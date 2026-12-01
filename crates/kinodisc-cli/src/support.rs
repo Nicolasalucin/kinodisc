@@ -104,7 +104,7 @@ pub fn format_duration(duration_ms: u64) -> String {
     format!("{hours:02}:{minutes:02}:{seconds:02}")
 }
 
-pub fn print_plan_summary(plan: &BitratePlan) {
+pub fn print_plan_summary(plan: &BitratePlan, project: &kinodisc_domain::Project) {
     println!("Plan de bitrate");
     println!("  Modo: {:?}", plan.mode);
     println!("  Capacidad nominal: {} bytes", plan.capacity_bytes);
@@ -121,12 +121,20 @@ pub fn print_plan_summary(plan: &BitratePlan) {
             avchd.frame_rate.as_f64(),
             avchd.interlaced
         ),
-        None => println!("  Perfil: {:?}", plan.profile),
+        None => println!(
+            "  Perfil: {}",
+            match plan.profile {
+                kinodisc_domain::DvdProfile::HalfD1 => "medio D1 (352 de ancho)",
+                kinodisc_domain::DvdProfile::D1 => "D1 (720 de ancho)",
+                kinodisc_domain::DvdProfile::Auto => "automático",
+            }
+        ),
     }
     println!("  Video: {} kbps", plan.video_kbps);
     println!(
-        "  Llenado previsto: hasta {:.1}% (objetivo 99.0%)",
-        plan.fill_ppm as f64 / 10_000.0
+        "  Llenado previsto: hasta {:.1}% del disco (objetivo {:.1}%)",
+        plan.fill_ppm as f64 / 10_000.0,
+        project.budget.disc_fill_ppm() as f64 / 10_000.0
     );
     println!("  Viable: {}", if plan.feasible { "sí" } else { "no" });
     for warning in &plan.warnings {

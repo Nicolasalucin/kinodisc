@@ -13,6 +13,23 @@ function readTheme(): ThemePreference {
   return "system";
 }
 
+/**
+ * Which interface is on screen: the redesigned one of 1.3.7 or the one
+ * before it. Both use the same stores, dialogs flags and menu bar.
+ */
+export type InterfaceKind = "modern" | "classic";
+
+const INTERFACE_KEY = "kinodisc_interface";
+
+function readInterface(): InterfaceKind {
+  try {
+    if (window.localStorage.getItem(INTERFACE_KEY) === "classic") return "classic";
+  } catch {
+    // Storage may be unavailable.
+  }
+  return "modern";
+}
+
 const DIALOGS = [
   "newProject",
   "about",
@@ -26,6 +43,8 @@ const DIALOGS = [
   "recent",
   "dataDisc",
   "eraseDisc",
+  // Modern interface only: the classic one has these settings in its header.
+  "discSettings",
 ] as const;
 export type DialogName = (typeof DIALOGS)[number];
 
@@ -42,6 +61,7 @@ class UiState {
   recent = $state(false);
   dataDisc = $state(false);
   eraseDisc = $state(false);
+  discSettings = $state(false);
   /** A dialog is working (queue, data disc, join, slideshow): `open` does nothing. */
   locked = $state(false);
   /** An image to burn, handed to the production dialog (data discs). */
@@ -54,6 +74,7 @@ class UiState {
   /** A newer Kinodisc release (status bar notice), or null. */
   update = $state<{ version: string; url: string } | null>(null);
   theme = $state<ThemePreference>(readTheme());
+  interface = $state<InterfaceKind>(readInterface());
   fullscreen = $state(false);
 
   /** The control that opened the current dialog; focus goes back to it. */
@@ -94,6 +115,21 @@ class UiState {
       // Best effort.
     }
   }
+
+  setInterface(kind: InterfaceKind): void {
+    this.interface = kind;
+    applyInterface(kind);
+    try {
+      window.localStorage.setItem(INTERFACE_KEY, kind);
+    } catch {
+      // Best effort.
+    }
+  }
+}
+
+/** `<html data-ui="modern|classic">`: the modern palette and pieces hang from it. */
+export function applyInterface(kind: InterfaceKind): void {
+  document.documentElement.setAttribute("data-ui", kind);
 }
 
 export function applyTheme(theme: ThemePreference): void {
@@ -107,3 +143,6 @@ export function applyTheme(theme: ThemePreference): void {
 }
 
 export const ui = new UiState();
+
+// Before the first paint, so the window never shows the other palette.
+if (typeof document !== "undefined") applyInterface(ui.interface);

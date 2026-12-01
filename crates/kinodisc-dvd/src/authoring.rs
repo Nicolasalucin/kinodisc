@@ -487,12 +487,16 @@ pub fn write_dvdauthor_xml(request: &AuthoringRequest<'_>, path: &Path) -> Resul
 #[derive(Debug, Clone)]
 pub struct DvdAuthor {
     pub binary: PathBuf,
+    /// `NTSC` or `PAL` for dvdauthor's VIDEO_FORMAT (without it, it prints
+    /// «no default video format» on every disc and infers the standard).
+    pub video_format: Option<&'static str>,
 }
 
 impl Default for DvdAuthor {
     fn default() -> Self {
         Self {
             binary: resolve_binary("dvdauthor"),
+            video_format: None,
         }
     }
 }
@@ -501,7 +505,14 @@ impl DvdAuthor {
     pub fn new(binary: impl Into<PathBuf>) -> Self {
         Self {
             binary: binary.into(),
+            video_format: None,
         }
+    }
+
+    /// The disc's TV standard, given to dvdauthor (`NTSC` or `PAL`).
+    pub fn with_video_format(mut self, format: &'static str) -> Self {
+        self.video_format = Some(format);
+        self
     }
 
     pub async fn author(&self, xml: &Path, output_dir: &Path) -> Result<(), AuthorError> {
@@ -509,7 +520,11 @@ impl DvdAuthor {
             std::fs::remove_dir_all(output_dir)?;
         }
         std::fs::create_dir_all(output_dir)?;
-        let result = Command::from(kinodisc_toolchain::background_command(&self.binary))
+        let mut command = Command::from(kinodisc_toolchain::background_command(&self.binary));
+        if let Some(format) = self.video_format {
+            command.env("VIDEO_FORMAT", format);
+        }
+        let result = command
             .arg("-o")
             .arg(output_dir)
             .arg("-x")

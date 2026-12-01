@@ -162,13 +162,25 @@ pub fn append_episode_object_then(
     playlist: u16,
     exit: HdmvCommand,
 ) -> Result<(Vec<u8>, u16), BdmvError> {
+    append_episode_object_with(movie_object, playlist, &[], exit)
+}
+
+/// Like [`append_episode_object_then`], running `before` (for example a
+/// `SetStream` that turns the subtitles on) before the playlist starts.
+pub fn append_episode_object_with(
+    movie_object: &[u8],
+    playlist: u16,
+    before: &[HdmvCommand],
+    exit: HdmvCommand,
+) -> Result<(Vec<u8>, u16), BdmvError> {
     // The register is cleared before leaving so the next episode (or the
     // next button press) starts from its beginning.
-    let commands: [HdmvCommand; 3] = [
+    let mut commands: Vec<HdmvCommand> = before.to_vec();
+    commands.extend([
         play_playlist_mark(u32::from(playlist), EPISODE_MARK_GPR),
         set_gpr(EPISODE_MARK_GPR, 0),
         exit,
-    ];
+    ]);
     if movie_object.len() < 50
         || (&movie_object[..8] != b"MOBJ0200" && &movie_object[..8] != b"MOBJ0100")
     {
@@ -208,6 +220,21 @@ mod tests {
             still_time: None,
         })
         .expect("mpls")
+    }
+
+    #[test]
+    fn episode_object_runs_the_commands_before_the_playlist() {
+        let base = build_movie_object(&[crate::opcodes::play_playlist(0)]).expect("mobj");
+        let on = crate::opcodes::set_subtitle_stream(0);
+        let (with, object) =
+            append_episode_object_with(&base, 3, &[on], jump_object(0)).expect("append");
+        let (without, _) = append_episode_object_then(&base, 3, jump_object(0)).expect("append");
+        let objects = crate::bdmv::movie_objects(&with).expect("read");
+        let commands = &objects[object as usize].1;
+        assert_eq!(commands.len(), 4);
+        assert_eq!(commands[0], on);
+        assert_eq!(commands[1], play_playlist_mark(3, EPISODE_MARK_GPR));
+        assert_eq!(with.len(), without.len() + 12);
     }
 
     #[test]

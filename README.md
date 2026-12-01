@@ -31,9 +31,28 @@ discs that play on a living-room player: menus with thumbnails, chapters,
 several audio and subtitle tracks, play all, scene selection — the whole disc,
 checked before it is burned.
 
-## What's new in 1.3 (nightly)
+## What's new in 1.3.7
 
-A nightly build: new and not fully tested (see the [changelog](CHANGELOG.md)).
+The first stable release since 1.2.6. Full list: [CHANGELOG.md](CHANGELOG.md).
+
+- **A new interface**, redesigned screen by screen, in dark and light. The
+  previous one is still there: View › Interface › Classic.
+- **A help guide** that opens the first time: one step per stage of a disc.
+- **Discs fill to 99.4 to 99.7 %** (the target is 99.9 %) in one encode: the space is shared among the
+  episodes by how hard each one is (99.70 % and 99.41 % on two full test discs).
+- **Frame-accurate editing**: zoom down to single frames, sound wave, level
+  meter and the kind of each picture.
+- **Subtitles on AVCHD and Blu-ray** land at their exact time (they came early
+  before); HD titles no longer lose their first and last 1.4 s. New: subtitles
+  drawn **in the picture**, always shown, for players that show no subtitle
+  track.
+- **24-picture films on NTSC DVDs are stored as 24 pictures**, and the
+  colours on the disc are those of the video.
+- **More quality for the same size** on AVCHD and Blu-ray: two-pass H.264 with
+  B-frames, content type, GOP up to 3 s and "Compression: Maximum".
+- **Kinodisc's own muxer** for AVCHD and Blu-ray; tsMuxeR is never used.
+
+## What's new in 1.3 (nightlies)
 
 - **More quality for the same size** on AVCHD and Blu-ray: two-pass H.264 with
   B-frames, about 20–30 % fewer bits for the same picture on SD, 15–35 % on HD.
@@ -117,18 +136,18 @@ Full list: [CHANGELOG.md](CHANGELOG.md).
 
 | | |
 |---|---|
-| ![Welcome](docs/screenshots/01-welcome.png) | ![Font picker](docs/screenshots/03-font-picker.png) |
-| Welcome screen, follows the system theme | Text on menus with a real font picker |
+| ![Welcome](docs/screenshots/01-welcome.png) | ![Help guide](docs/screenshots/03-guide.png) |
+| Welcome screen with the recent projects | The help guide that opens the first time |
 | ![Videos](docs/screenshots/04-videos.png) | ![Preview](docs/screenshots/05-preview.png) |
-| Trim and chapters on a filmstrip | Try the disc with a virtual remote |
-| ![Audio and subtitles](docs/screenshots/06-audio-subtitles.png) | ![Production](docs/screenshots/07-production.png) |
-| Audio languages, subtitles and offsets | ISO, disc folder, several discs, burning |
-| ![Fix the video](docs/screenshots/09-picture-fixes.png) | ![Test the quality](docs/screenshots/10-quality-test.png) |
-| Rotate, crop, colour, blurred sides for vertical videos | 10 s encoded as on the disc, side by side |
-| ![Templates](docs/screenshots/11-templates.png) | ![Cover and label](docs/screenshots/12-cover.png) |
-| 15 menu templates | Case cover and disc label to print |
+| Frame-accurate trim, sound wave and chapters | Try the disc with a remote |
+| ![Audio and subtitles](docs/screenshots/06-audio-subtitles.png) | ![Produce disc](docs/screenshots/07-production.png) |
+| One row per audio and subtitle track | ISO, folder or burning, with the options of your disc |
+| ![Picture](docs/screenshots/09-picture-fixes.png) | ![Try quality](docs/screenshots/10-quality-test.png) |
+| Rotate, crop, colour, noise, blurred sides | Original and disc on one picture, with a slider |
+| ![Templates](docs/screenshots/11-templates.png) | ![Space and quality](docs/screenshots/12-space.png) |
+| Menu templates by kind | Each episode's share of the disc |
 
-<p align="center"><img src="docs/screenshots/08-dark-theme.png" alt="Dark theme" width="80%" /></p>
+<p align="center"><img src="docs/screenshots/08-light-theme.png" alt="Light theme" width="80%" /></p>
 
 ## What it makes
 

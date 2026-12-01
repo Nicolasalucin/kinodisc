@@ -9,11 +9,16 @@ use serde::{Deserialize, Serialize};
 
 /// Capacity policy shared by the planner and the UI.
 #[derive(Debug, Clone, Serialize, Deserialize, specta::Type)]
-#[serde(rename_all = "camelCase")]
+// A field missing from a project file takes the default instead of refusing
+// the project («missing field», F-558).
+#[serde(rename_all = "camelCase", default)]
 pub struct BudgetPolicy {
-    /// 990_000 = 99 % of the effective VOB budget.
+    /// Share of the nominal capacity to fill. 999_000 = 99.9 %; 990_000 and
+    /// above mean «fill the disc» (`disc_fill_ppm`).
     pub target_fill_ppm: u32,
-    /// UDF/IFO/VMG/VTS/padding reserve. 30_000 = 3 %.
+    /// Reserve on top of the disc structure the planner counts itself
+    /// (IFO, file system, menus). 0 by default; the 30_000 (3 %) saved by
+    /// earlier versions is read as 0 (`extra_reserve_ppm`).
     pub header_margin_ppm: u32,
     /// MPEG-PS + NAV estimate applied to elementary streams. 25_000 = 2.5 %.
     pub mux_overhead_ppm: u32,
@@ -28,8 +33,8 @@ pub struct BudgetPolicy {
 impl Default for BudgetPolicy {
     fn default() -> Self {
         Self {
-            target_fill_ppm: 990_000,
-            header_margin_ppm: 30_000,
+            target_fill_ppm: DISC_FILL_PPM,
+            header_margin_ppm: 0,
             mux_overhead_ppm: 25_000,
             nav_overhead_ppm: 10_000,
             fixed_reserve_bytes: 0,
@@ -40,18 +45,58 @@ impl Default for BudgetPolicy {
     }
 }
 
+/// What the disc is filled to when the project asks for a full disc: 99.9 %
+/// of the nominal capacity. The nominal DVD-5 (4,700,000,000 bytes) is
+/// already under the smallest blank (DVD+R, 4,700,372,992 bytes).
+pub const DISC_FILL_PPM: u32 = 999_000;
+/// The fill target and header reserve saved by versions before 1.3.7 (99 %
+/// of the capacity minus a fixed 3 %): they meant «as full as it goes», with
+/// reserves that measured 141 MB where the structure took 0.8 MB (QA
+/// `iso-137e`).
+pub const LEGACY_TARGET_FILL_PPM: u32 = 990_000;
+pub const LEGACY_HEADER_MARGIN_PPM: u32 = 30_000;
+
 impl BudgetPolicy {
-    /// Maximum bytes available for VOBs after the header/filesystem reserve and
-    /// the fill target. This is the number the planner must not exceed.
+    /// The share of the nominal capacity to fill: `DISC_FILL_PPM` for a
+    /// full disc (the usual target and anything above it), or the
+    /// project's own lower target.
+    pub fn disc_fill_ppm(&self) -> u32 {
+        if self.target_fill_ppm >= LEGACY_TARGET_FILL_PPM {
+            DISC_FILL_PPM
+        } else {
+            self.target_fill_ppm
+        }
+    }
+
+    /// The reserve asked on top of the structure the planner counts; the
+    /// 3 % default of earlier versions counts as none.
+    pub fn extra_reserve_ppm(&self) -> u32 {
+        if self.header_margin_ppm == LEGACY_HEADER_MARGIN_PPM {
+            0
+        } else {
+            self.header_margin_ppm
+        }
+    }
+
+    /// Bytes the disc may hold, before the structure (IFO, menus) is taken
+    /// out: the fill target of `bytes`, minus the extra and fixed reserves.
+    pub fn fill_bytes(&self, bytes: u64) -> u64 {
+        let bytes = bytes as u128;
+        let target = bytes * self.disc_fill_ppm() as u128 / 1_000_000;
+        let extra = bytes * self.extra_reserve_ppm() as u128 / 1_000_000;
+        target
+            .saturating_sub(extra)
+            .saturating_sub(self.fixed_reserve_bytes as u128) as u64
+    }
+
+    /// Maximum bytes available for VOBs (menus and IFO included) on a DVD.
+    /// This is the number the planner must not exceed.
     pub fn effective_vob_bytes(&self, capacity: DiscCapacity) -> u64 {
-        let nominal = capacity.nominal_bytes() as u128;
-        let after_header = nominal * (1_000_000 - self.header_margin_ppm as u128) / 1_000_000;
-        let target = after_header * self.target_fill_ppm as u128 / 1_000_000;
-        target.saturating_sub(self.fixed_reserve_bytes as u128) as u64
+        self.fill_bytes(capacity.nominal_bytes())
     }
 
     pub fn header_margin_bytes(&self, capacity: DiscCapacity) -> u64 {
-        (capacity.nominal_bytes() as u128 * self.header_margin_ppm as u128 / 1_000_000) as u64
+        (capacity.nominal_bytes() as u128 * self.extra_reserve_ppm() as u128 / 1_000_000) as u64
     }
 
     pub fn mux_factor(&self) -> f64 {
@@ -181,9 +226,9 @@ mod tests {
         let policy = BudgetPolicy::default();
         assert_eq!(
             policy.effective_vob_bytes(DiscCapacity::Dvd5),
-            4_513_410_000
+            4_695_300_000
         );
-        assert_eq!(policy.header_margin_bytes(DiscCapacity::Dvd5), 141_000_000);
+        assert_eq!(policy.header_margin_bytes(DiscCapacity::Dvd5), 0);
     }
 
     #[test]
@@ -201,6 +246,27 @@ mod tests {
     fn default_policy_is_valid() {
         let diagnostics = BudgetPolicy::default().validate();
         assert!(diagnostics.iter().all(|d| !d.is_error()));
+    }
+
+    #[test]
+    fn earlier_defaults_mean_a_full_disc() {
+        let earlier = BudgetPolicy {
+            target_fill_ppm: LEGACY_TARGET_FILL_PPM,
+            header_margin_ppm: LEGACY_HEADER_MARGIN_PPM,
+            ..BudgetPolicy::default()
+        };
+        let now = BudgetPolicy::default();
+        assert_eq!(
+            earlier.effective_vob_bytes(DiscCapacity::Dvd5),
+            now.effective_vob_bytes(DiscCapacity::Dvd5)
+        );
+        assert_eq!(now.effective_vob_bytes(DiscCapacity::Dvd5), 4_695_300_000);
+        let own = BudgetPolicy {
+            target_fill_ppm: 900_000,
+            header_margin_ppm: 10_000,
+            ..BudgetPolicy::default()
+        };
+        assert_eq!(own.effective_vob_bytes(DiscCapacity::Dvd5), 4_183_000_000);
     }
 
     #[test]

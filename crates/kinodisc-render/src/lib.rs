@@ -1,6 +1,8 @@
 //! Reusable end-to-end DVD-Video render pipeline shared by the CLI and Tauri.
 
 pub mod compose;
+mod fill;
+use fill::{FillController, FillEntry, FillState};
 pub mod join;
 pub mod picture;
 pub mod sample;
@@ -38,7 +40,7 @@ use kinodisc_menu::{
     generate_menu_layers, write_button_shape_mask, write_spumux_xml, CompiledButton,
     MenuCompileRequest, MenuLayerRequest, Spumux,
 };
-use kinodisc_plan::{calculate_bitrate_plan, BitratePlan};
+use kinodisc_plan::BitratePlan;
 use kinodisc_store::{ArtifactKey, ArtifactKind as CacheArtifactKind, CacheLookup, Store};
 use kinodisc_toolchain::{
     detect_hardware_encoders, resolve_binary, resolve_hardware_encoder, CpuUsage,
@@ -175,6 +177,10 @@ pub struct RenderOptions {
     /// On by default (owner's decision, 1.3.6); no player has been tested
     /// with these discs yet.
     pub film_pulldown: bool,
+    /// Bytes of the blank in the burner, read from the drive: the disc is
+    /// filled to it instead of the standard size when it is of the
+    /// project's size (`kinodisc_plan::planned_capacity_bytes`).
+    pub media_capacity_bytes: Option<u64>,
 }
 
 impl Default for RenderOptions {
@@ -187,6 +193,7 @@ impl Default for RenderOptions {
             cpu_usage: CpuUsage::default(),
             content: kinodisc_toolchain::ContentType::default(),
             film_pulldown: true,
+            media_capacity_bytes: None,
         }
     }
 }
@@ -231,6 +238,9 @@ pub async fn render_project_with_options(
 ) -> Result<RenderOutcome, RenderError> {
     ensure_not_cancelled(&options.cancel)?;
     let mut options = options;
+    // Episode cards show and loop their own cut, not the file's first seconds.
+    let mut project = project;
+    kinodisc_menu::fit_thumbnails_to_cuts(&mut project);
     if options.composited_backgrounds.is_none() {
         // No editor composition (CLI, scripted batch): draw the menus here so
         // titles, labels and thumbnails are not missing from the disc.
@@ -339,8 +349,12 @@ async fn render_dvd_project(
     progress(&events, JobStage::Probe, 1000).await;
 
     stage(&events, JobStage::Plan, "Calculando bitrate").await;
-    let plan = calculate_bitrate_plan(&project, &probes)
-        .map_err(|error| RenderError::Plan(error.to_string()))?;
+    let plan = kinodisc_plan::calculate_bitrate_plan_for_media(
+        &project,
+        &probes,
+        options.media_capacity_bytes,
+    )
+    .map_err(|error| RenderError::Plan(error.to_string()))?;
     warnings.extend(plan.warnings.clone());
     emit_warnings(&events, &warnings).await;
     if !plan.feasible {
@@ -377,6 +391,22 @@ async fn render_dvd_project(
     // Episodes and menus are independent: overlap them instead of adding the
     // whole menu encode to the episode encode. If one side fails, try_join!
     // drops the other future and its children are killed on drop.
+    // The menus' real size goes to the disc-wide split once they are done.
+    let intro_bytes = intro.as_deref().map(file_len).unwrap_or(0);
+    let (menus_sender, menus_ready) = tokio::sync::oneshot::channel::<u64>();
+    let menus_future = async {
+        let menus = render_menus(
+            &project,
+            &project_dir,
+            &output_dir,
+            &encoder,
+            &events,
+            composited_backgrounds.as_deref(),
+        )
+        .await?;
+        let _ = menus_sender.send(menus.iter().map(|menu| file_len(&menu.mpeg)).sum());
+        Ok::<_, RenderError>(menus)
+    };
     let (episodes, menus) = tokio::try_join!(
         encode_episodes(
             &project,
@@ -386,16 +416,11 @@ async fn render_dvd_project(
             &encoder,
             &plan,
             options.film_pulldown,
+            intro_bytes,
+            menus_ready,
             &events,
         ),
-        render_menus(
-            &project,
-            &project_dir,
-            &output_dir,
-            &encoder,
-            &events,
-            composited_backgrounds.as_deref(),
-        ),
+        menus_future,
     )?;
 
     ensure_not_cancelled(&cancel)?;
@@ -413,6 +438,7 @@ async fn render_dvd_project(
     std::fs::write(&xml_path, xml)?;
     let dvd_dir = output_dir.join("dvd");
     DvdAuthor::default()
+        .with_video_format(dvd_video_format(project.disc.standard))
         .author(&xml_path, &dvd_dir)
         .await
         .map_err(|error| RenderError::Author(error.to_string()))?;
@@ -479,7 +505,14 @@ async fn render_dvd_project(
         .await;
     progress(&events, JobStage::Iso, 1000).await;
 
-    warn_if_larger_than_disc(&project, iso.size_bytes, &events, &mut warnings).await;
+    warn_if_larger_than_disc(
+        &project,
+        options.media_capacity_bytes,
+        iso.size_bytes,
+        &events,
+        &mut warnings,
+    )
+    .await;
     let verification = verify_artifact(&iso.iso_path, &events).await;
     let _ = events
         .send(JobEventKind::Completed {
@@ -602,12 +635,14 @@ async fn emit_warnings(events: &EventSink, warnings: &[Diagnostic]) {
 /// made, not at the burner (QA 1.2.4: a 5.08 GB AVCHD image for a DVD-5).
 async fn warn_if_larger_than_disc(
     project: &Project,
+    media: Option<u64>,
     size: u64,
     events: &EventSink,
     warnings: &mut Vec<Diagnostic>,
 ) {
     let capacity = project.disc.capacity;
-    let limit = capacity.medium_bytes();
+    // The blank in the burner when the disc was made for it.
+    let limit = kinodisc_plan::planned_capacity_bytes(capacity.medium_bytes(), media);
     if size <= limit {
         return;
     }
@@ -709,6 +744,8 @@ fn avchd_subtitle_tracks<'a>(
     episode
         .subtitles
         .iter()
+        // A track drawn into the picture is not a subtitle stream.
+        .filter(|track| !track.burn_in)
         .filter(|track| project.is_pgs_track(episode, track) || !track.bitmap)
         .collect()
 }
@@ -755,6 +792,7 @@ fn native_subtitle_style(
         },
         safe_area_percent: source.safe_area_percent,
         max_lines: source.max_lines,
+        bottom_percent: source.bottom_percent,
     }
 }
 
@@ -768,13 +806,23 @@ async fn build_avchd_subtitle_configs(
     height: u32,
     ffmpeg: &Path,
     events: &EventSink,
-) -> Result<Vec<AvchdSubtitleConfig>, RenderError> {
+) -> Result<(Vec<AvchdSubtitleConfig>, Option<PathBuf>), RenderError> {
     let mut configs = Vec::new();
+    let mut burn_path = None;
     let work_dir = output_dir
         .join("subtitles")
         .join(format!("episode-{:02}", episode.number));
-    for (index, track) in avchd_subtitle_tracks(project, episode).iter().enumerate() {
-        if project.is_pgs_track(episode, track) {
+    // The subtitle streams, then the text track drawn into the picture: it
+    // is rendered the same way (same look) into its own PGS file.
+    let tracks: Vec<(usize, &kinodisc_domain::SubtitleTrack, bool)> =
+        avchd_subtitle_tracks(project, episode)
+            .into_iter()
+            .enumerate()
+            .map(|(index, track)| (index, track, false))
+            .chain(episode.burned_subtitle().map(|track| (0, track, true)))
+            .collect();
+    for (index, track, burn) in tracks {
+        if !burn && project.is_pgs_track(episode, track) {
             configs.push(AvchdSubtitleConfig {
                 source_stream: track.source_path.is_none().then_some(track.source_stream),
                 source_path: track
@@ -817,12 +865,30 @@ async fn build_avchd_subtitle_configs(
         };
         let trim_start = episode.trim_start_ms.unwrap_or(0) as i64;
         let shift = track.delay_ms as i64 - trim_start;
+        // A cue that runs past the end of the episode is cut there: its clear
+        // set would fall after the episode's last picture and be lost, and
+        // the line would stay on screen over the next episode (F-600).
+        let length_ms = if episode.trim_end_ms.is_some() {
+            Some(episode.effective_duration_ms())
+        } else {
+            project
+                .asset(episode.video)
+                .and_then(|asset| asset.probe.duration_ms)
+                .map(|duration| duration.saturating_sub(trim_start as u64))
+        };
+        let length_ms = length_ms.filter(|length| *length > 0);
         let mut cues = parsed.cues;
         for cue in &mut cues {
             let start = cue.start_ms as i64 + shift;
             let end = cue.end_ms as i64 + shift;
             cue.start_ms = start.max(0) as u64;
             cue.end_ms = end.max(0) as u64;
+            if let Some(length) = length_ms {
+                // 100 ms before the end, so the clear lands on a picture.
+                let last = length.saturating_sub(100);
+                cue.start_ms = cue.start_ms.min(last);
+                cue.end_ms = cue.end_ms.min(last);
+            }
             cue.forced |= track.is_forced;
         }
         cues.retain(|cue| cue.end_ms > cue.start_ms);
@@ -839,16 +905,26 @@ async fn build_avchd_subtitle_configs(
             continue;
         }
         std::fs::create_dir_all(&work_dir)?;
-        let sup_path = work_dir.join(format!("track-{index:02}.sup"));
+        let sup_path = if burn {
+            work_dir.join("burn.sup")
+        } else {
+            work_dir.join(format!("track-{index:02}.sup"))
+        };
         let style = native_subtitle_style(track, project_dir);
         let options = kinodisc_subtitle::RasterOptions {
             width,
             height,
             style: &style,
+            // 480i/576i AVCHD stores 720 wide and shows it wider.
+            display_width: shown_width(width, height, project.disc.aspect),
         };
         let sup = kinodisc_subtitle::render_pgs(&cues, &options)
             .map_err(|error| RenderError::Menu(format!("PGS nativo: {error}")))?;
         std::fs::write(&sup_path, sup)?;
+        if burn {
+            burn_path = Some(sup_path);
+            continue;
+        }
         configs.push(AvchdSubtitleConfig {
             source_stream: None,
             source_path: Some(sup_path),
@@ -858,7 +934,7 @@ async fn build_avchd_subtitle_configs(
             delay_ms: 0,
         });
     }
-    Ok(configs)
+    Ok((configs, burn_path))
 }
 
 async fn extract_embedded_subtitle(
@@ -1009,15 +1085,15 @@ fn audio_pre_filter(audio: &kinodisc_domain::EpisodeAudio) -> Option<String> {
             loudness.target_lufs, loudness.true_peak_db, loudness.lra
         ));
     }
-    match audio.mastering.channel_mode {
-        kinodisc_domain::ChannelMode::Upmix51 => filters.push(
+    // DownmixStereo needs no filter here: the encoder's last filter
+    // (`kinodisc_toolchain::channel_layout_filter`) mixes 5.1 to stereo,
+    // normalised; the old pan formula clipped and named BL/BR, which a
+    // 5.1(side) source does not have.
+    if audio.mastering.channel_mode == kinodisc_domain::ChannelMode::Upmix51 {
+        filters.push(
             "pan=5.1|FL=FL|FR=FR|FC=0.707*FL+0.707*FR|LFE=0.5*FL+0.5*FR|BL=0.707*FL|BR=0.707*FR"
                 .to_string(),
-        ),
-        kinodisc_domain::ChannelMode::DownmixStereo => {
-            filters.push("pan=stereo|FL=FL+0.707*FC+0.707*BL|FR=FR+0.707*FC+0.707*BR".to_string())
-        }
-        _ => {}
+        );
     }
     if filters.is_empty() {
         None
@@ -1127,6 +1203,9 @@ fn canonical_hash<T: Serialize>(value: &T) -> Result<String, RenderError> {
 
 fn subtitle_inputs_hash(episode: &Episode, project_dir: &Path) -> String {
     let mut hasher = Sha256::new();
+    if !episode.subtitles.is_empty() {
+        hasher.update(kinodisc_subtitle::PGS_WRITER_REV.to_be_bytes());
+    }
     for track in &episode.subtitles {
         hasher.update(track.source_stream.to_be_bytes());
         hasher.update(track.language.as_bytes());
@@ -1139,6 +1218,10 @@ fn subtitle_inputs_hash(episode: &Episode, project_dir: &Path) -> String {
             u8::from(track.is_default),
             u8::from(track.bitmap),
         ]);
+        if track.burn_in {
+            // Only when set, so caches made before the option stay valid.
+            hasher.update(b"burn-in");
+        }
         hasher.update(serde_json::to_vec(&track.style).unwrap_or_default());
         if let Some(source_path) = &track.source_path {
             let source = resolve_project_path(project_dir, source_path);
@@ -1676,8 +1759,12 @@ async fn render_avchd_project(
     progress(&events, JobStage::Probe, 1000).await;
 
     stage(&events, JobStage::Plan, "Calculando bitrate HD").await;
-    let plan = calculate_bitrate_plan(&project, &probes)
-        .map_err(|error| RenderError::Plan(error.to_string()))?;
+    let plan = kinodisc_plan::calculate_bitrate_plan_for_media(
+        &project,
+        &probes,
+        options.media_capacity_bytes,
+    )
+    .map_err(|error| RenderError::Plan(error.to_string()))?;
     probe_warnings.extend(plan.warnings.clone());
     emit_warnings(&events, &probe_warnings).await;
     if !plan.feasible {
@@ -1690,7 +1777,14 @@ async fn render_avchd_project(
 
     prepare_avchd_output(&output_dir)?;
     let encoder = AvchdEncoder::default().with_cpu(options.cpu_usage);
-    let hardware_capabilities = detect_hardware_encoders(&encoder.ffmpeg);
+    // A CPU choice never uses the graphics card: skip probing it (it ran a
+    // test encode on each card first, F-501).
+    let hardware_capabilities = match options.hardware_encoding {
+        EncoderPreference::Auto | EncoderPreference::Prefer(_) => {
+            detect_hardware_encoders(&encoder.ffmpeg)
+        }
+        _ => kinodisc_toolchain::EncoderCapabilities::default(),
+    };
     // Hardware H.264 encoders write progressive frames only: 1080i and PsF
     // stay on x264, or a 1080i disc would carry 1080p25 (not a Blu-ray
     // format). QA 1.1.3. The cache key follows this choice.
@@ -1818,11 +1912,13 @@ async fn render_avchd_project(
             .map(|entry| entry.duration_ms)
             .or(probe.duration_ms)
             .unwrap_or(1);
+        // The project's own maximum too: the split never goes above it (F-571).
         let max_video_cap = if project.disc.capacity.is_blu_ray() {
             kinodisc_avchd::BLURAY_MAX_VIDEO_KBPS
         } else {
             kinodisc_avchd::AVCHD_MAX_VIDEO_KBPS
-        };
+        }
+        .min(project.budget.max_video_kbps.max(1));
         let planned_kbps = plan
             .per_episode
             .iter()
@@ -1902,8 +1998,8 @@ async fn render_avchd_project(
             &episode.filters,
             picture::PictureSource::from_probe(probe).is_some_and(|source| source.interlaced),
         );
-        let cache_key = if cache.is_some() {
-            let source_fp = source_fingerprint_for_asset(&input, asset).await?;
+        let key_parts = if cache.is_some() {
+            let source_fingerprint = source_fingerprint_for_asset(&input, asset).await?;
             // Hash the reconciled/harmonized audio actually encoded, so a
             // remapped stream or relabelled language never reuses a stale MKV.
             let audio_hash = format!(
@@ -1911,18 +2007,14 @@ async fn render_avchd_project(
                 audio_params_hash(&reconciled_episode),
                 current_audio_layout
             );
-            let subtitles_hash = subtitle_inputs_hash(episode, &project_dir);
-            let inputs_hash = canonical_hash(&EpisodeRenderInputs {
-                kind: "avchd",
-                source_fingerprint: &source_fp,
+            Some(HdKeyParts {
+                source_fingerprint,
+                audio_hash,
+                subtitles_hash: subtitle_inputs_hash(episode, &project_dir),
                 trim_in_ms: episode.trim_start_ms.unwrap_or(0),
                 trim_out_ms: episode.trim_end_ms.unwrap_or(duration_ms),
-                target_bitrate: planned_kbps,
-                audio_params_hash: &audio_hash,
-                fps_num: config.frame_rate.num,
-                fps_den: config.frame_rate.den,
+                fps: config.frame_rate,
                 scale_mode: episode.scale_mode,
-                video_kbps: planned_kbps,
                 maxrate_kbps: config.vbv_maxrate_kbps,
                 // Whether this disc carries subtitles changes the episode MKV
                 // (QA 1.1.3: an MKV made without them was reused on a disc
@@ -1954,25 +2046,15 @@ async fn render_avchd_project(
                     }
                 ),
                 gop_frames: config.keyint_frames,
-                b_frames: 3,
-                b_strategy: 2,
                 interlaced: config.resolution.interlaced(),
-                top_field_first: true,
-                dc_precision: 8,
-                resolution: Some(format!(
+                resolution: format!(
                     "{}x{}",
                     config.resolution.dimensions().0,
                     config.resolution.dimensions().1
-                )),
+                ),
                 standard: project.disc.standard,
                 aspect: project.disc.aspect,
-                subtitles_hash,
                 picture: pre_filter.clone(),
-            })?;
-            Some(ArtifactKey {
-                kind: CacheArtifactKind::Episode,
-                source_fingerprint: source_fp,
-                inputs_hash,
                 target_profile: format!(
                     "hdmv:{:?}:{:.3}:{:?}:{}:{:?}:{}:{}:{}:{}",
                     config.resolution,
@@ -1985,77 +2067,28 @@ async fn render_avchd_project(
                     project.disc.audio.channels,
                     project.disc.audio.ac3_kbps
                 ),
-                target_bitrate: planned_kbps,
-                audio_params_hash: audio_hash,
-                encoder_rev: ENCODER_REV,
-                toolchain_hash: toolchain_hash().to_string(),
             })
         } else {
             None
         };
-        let cached = match cache.as_ref().zip(cache_key.as_ref()) {
-            Some((store, key)) => match store.lookup_artifact(key) {
-                CacheLookup::Hit(artifact) if Path::new(&artifact.artifact_path).is_file() => {
-                    // Resume: an episode finished by an earlier (possibly
-                    // interrupted) render is reused instead of re-encoded.
-                    reused_episodes += 1;
-                    log(
-                        &events,
-                        format!(
-                            "«{}»: ya estaba codificado en un render anterior; se reutiliza.",
-                            episode.title
-                        ),
-                    )
-                    .await;
-                    Some(artifact)
-                }
-                CacheLookup::Hit(_) => None,
-                CacheLookup::Stale(reason) => {
-                    warn(
-                        &events,
-                        "W_CACHE_STALE",
-                        format!("La caché de artefactos quedó obsoleta: {reason}"),
-                    )
-                    .await;
-                    None
-                }
-                CacheLookup::Miss => None,
-                CacheLookup::Error(error) => {
-                    warn(
-                        &events,
-                        "W_CACHE_READ_FAILED",
-                        format!("No se pudo leer la caché de artefactos: {error}"),
-                    )
-                    .await;
-                    None
-                }
-            },
-            None => None,
-        };
-        if let Some(artifact) = &cached {
-            log(
-                &events,
-                format!(
-                    "Episodio AVCHD {}/{}: reutilizando caché de artefactos {}",
-                    index + 1,
-                    total,
-                    artifact.artifact_path
-                ),
-            )
-            .await;
-        }
+        let (native_subtitles, burn_subtitle) =
+            if pgs_enabled || episode.burned_subtitle().is_some() {
+                build_avchd_subtitle_configs(
+                    &project,
+                    &project_dir,
+                    episode,
+                    &episodes_dir,
+                    config.resolution.dimensions().0,
+                    config.resolution.dimensions().1,
+                    &encoder.ffmpeg,
+                    &events,
+                )
+                .await?
+            } else {
+                (Vec::new(), None)
+            };
         let native_subtitles = if pgs_enabled {
-            build_avchd_subtitle_configs(
-                &project,
-                &project_dir,
-                episode,
-                &episodes_dir,
-                config.resolution.dimensions().0,
-                config.resolution.dimensions().1,
-                &encoder.ffmpeg,
-                &events,
-            )
-            .await?
+            native_subtitles
         } else {
             Vec::new()
         };
@@ -2100,15 +2133,26 @@ async fn render_avchd_project(
             passlog: Some(episodes_dir.join(format!("episode-{:02}-x264", episode.number))),
             progressive_source,
             content: options.content,
+            burn_subtitle,
         };
+        let plan_entry = plan
+            .per_episode
+            .iter()
+            .find(|entry| entry.episode == episode.id);
         prepared_hd.push(PreparedHdEpisode {
             index,
             title: episode.title.clone(),
             planned_kbps,
             request,
             duration_ms,
-            cache_key,
-            cached: cached.map(|artifact| PathBuf::from(artifact.artifact_path)),
+            cache_key: None,
+            cached: None,
+            key_parts,
+            cap: max_video_cap,
+            video_copy,
+            audio_kbps: plan_entry.map_or(0, |entry| entry.audio_kbps),
+            plan_bytes: plan_entry.map_or(0, |entry| entry.estimated_bytes),
+            weight: episode.encoding_priority.weight(),
         });
         chapters.push(timeline_ms);
         episode_start_ms.insert(episode.id, timeline_ms);
@@ -2136,6 +2180,113 @@ async fn render_avchd_project(
         config.resolution.dimensions().1 <= 576,
         hardware_encoder.is_some(),
     );
+    // Disc-wide split (`fill`), as for DVD: x264 first passes, the room of
+    // the disc shared by complexity, final passes in disc order, each
+    // finished episode measured as packed M2TS correcting the rest.
+    let blu_ray = project.disc.capacity.is_blu_ray();
+    let rateless: Vec<Option<String>> = prepared_hd
+        .iter()
+        .map(|item| {
+            item.key_parts
+                .as_ref()
+                .map(|parts| hd_episode_key(parts, 0).map(|key| key.cache_id()))
+                .transpose()
+        })
+        .collect::<Result<_, _>>()?;
+    let memory_path = cache.as_ref().map(|store| {
+        fill::memory_path(
+            &cache_root(store),
+            &disc_fill_key("hdmv", &project, &rateless),
+        )
+    });
+    let mut memory = memory_path
+        .as_deref()
+        .map(fill::load_memory)
+        .unwrap_or_default();
+    for (position, item) in prepared_hd.iter_mut().enumerate() {
+        let (Some(store), Some(parts)) = (cache.as_ref(), item.key_parts.as_ref()) else {
+            continue;
+        };
+        let mut tries = Vec::new();
+        if let Some(kbps) = rateless[position]
+            .as_ref()
+            .and_then(|id| memory.kbps.get(&format!("{id}#{position}")))
+        {
+            tries.push(*kbps);
+        }
+        if !tries.contains(&item.planned_kbps) {
+            tries.push(item.planned_kbps);
+        }
+        for kbps in tries {
+            let key = hd_episode_key(parts, kbps)?;
+            if let Some(path) = lookup_cached(store, &key, &events).await {
+                reused_episodes += 1;
+                log(
+                    &events,
+                    format!(
+                        "«{}»: ya estaba codificado en un render anterior; se reutiliza.",
+                        item.title
+                    ),
+                )
+                .await;
+                set_hd_rate(&mut item.request, kbps, blu_ray, &config);
+                item.cache_key = Some(key);
+                item.cached = Some(path);
+                break;
+            }
+        }
+    }
+    let mut entries = Vec::with_capacity(prepared_hd.len());
+    for item in &prepared_hd {
+        let duration = item.duration_ms as f64;
+        let frames = duration * config.frame_rate.as_f64() / 1000.0;
+        let audio = f64::from(item.audio_kbps) * duration / 8.0;
+        // The M2TS model of the plan (`ts_overhead_bytes_for`), per kb/s.
+        let ts_fixed = (item.duration_ms.div_ceil(1000) * kinodisc_avchd::TS_TABLE_BYTES_PER_SEC)
+            as f64
+            + frames * kinodisc_avchd::TS_BYTES_PER_VIDEO_FRAME as f64;
+        let proportional = 1.0 + f64::from(kinodisc_avchd::AVCHD_TS_OVERHEAD_PPM) / 1_000_000.0;
+        let audio_extra = kinodisc_avchd::TS_AUDIO_EXTRA_PPM as f64 / 1_000_000.0;
+        let (fixed_bytes, bytes_per_kbps, min_kbps, max_kbps) = if item.video_copy {
+            (
+                item.plan_bytes as f64,
+                0.0,
+                item.planned_kbps,
+                item.planned_kbps,
+            )
+        } else {
+            (
+                audio * (proportional + audio_extra) + ts_fixed,
+                duration / 8.0 * proportional,
+                (item.planned_kbps / 2).clamp(1, item.cap),
+                item.cap,
+            )
+        };
+        let state = match &item.cached {
+            Some(path) => match kinodisc_avchd::measure_m2ts_bytes(&encoder.ffmpeg, path).await {
+                Ok(bytes) => FillState::Done {
+                    bytes,
+                    predicted: None,
+                },
+                Err(_) => FillState::Done {
+                    bytes: item.plan_bytes,
+                    predicted: None,
+                },
+            },
+            None => FillState::Pending,
+        };
+        entries.push(FillEntry {
+            duration_ms: item.duration_ms,
+            weight: item.weight,
+            complexity: None,
+            min_kbps,
+            max_kbps,
+            fixed_bytes,
+            bytes_per_kbps,
+            state,
+        });
+    }
+
     let shared = Arc::new(std::sync::Mutex::new(vec![0.0f64; total]));
     for item in prepared_hd.iter().filter(|item| item.cached.is_some()) {
         if let Ok(mut fractions) = shared.lock() {
@@ -2168,22 +2319,22 @@ async fn render_avchd_project(
         )
         .await;
     }
+
+    // x264 first passes, side by side (two-pass CPU episodes only).
     let permits = Arc::new(tokio::sync::Semaphore::new(jobs));
     let mut set = tokio::task::JoinSet::new();
-    for position in pending {
+    for position in pending.iter().copied() {
         let item = &prepared_hd[position];
+        if !kinodisc_avchd::two_pass(&item.request) {
+            continue;
+        }
         let encoder = encoder.clone();
         let request = item.request.clone();
         let events = events.clone();
         let shared = Arc::clone(&shared);
         let permits = Arc::clone(&permits);
         let cancel = cancel.clone();
-        let (index, duration_ms, title, planned_kbps) = (
-            item.index,
-            item.duration_ms,
-            item.title.clone(),
-            item.planned_kbps,
-        );
+        let (index, duration_ms, title) = (item.index, item.duration_ms, item.title.clone());
         set.spawn(async move {
             let _permit = permits
                 .acquire_owned()
@@ -2193,15 +2344,14 @@ async fn render_avchd_project(
             log(
                 &events,
                 format!(
-                    "Codificando episodio AVCHD {}/{}: {} ({} kbps)",
+                    "Analizando episodio AVCHD {}/{} (primera pasada): {}",
                     index + 1,
                     total,
-                    title,
-                    planned_kbps
+                    title
                 ),
             )
             .await;
-            let encoded = encode_avchd_episode_with_progress(
+            let complexity = hd_first_pass_with_progress(
                 &encoder,
                 &request,
                 duration_ms,
@@ -2211,14 +2361,120 @@ async fn render_avchd_project(
                 Some(shared),
             )
             .await?;
-            Ok::<_, RenderError>((position, encoded))
+            Ok::<_, RenderError>((position, complexity))
         });
     }
-    let mut encoded_by_position: HashMap<usize, AvchdOutputs> = HashMap::new();
+    let mut controller =
+        FillController::new(plan.target_bytes, entries, jobs.min(pending.len()).max(1));
+    let mut analysed: HashSet<usize> = HashSet::new();
     while let Some(joined) = set.join_next().await {
-        let (position, encoded) = joined
+        let (position, complexity) = joined
             .map_err(|error| RenderError::Encode(format!("tarea de codificación: {error}")))??;
+        if let Some(complexity) = complexity {
+            analysed.insert(position);
+            controller.entries[position].complexity = Some(complexity).filter(|value| *value > 0.0);
+        }
+    }
+
+    // Final passes in disc order; each start takes its share of what is left.
+    let mut set = tokio::task::JoinSet::new();
+    let mut queue = pending.iter().copied();
+    let mut running = 0usize;
+    let mut encoded_by_position: HashMap<usize, AvchdOutputs> = HashMap::new();
+    loop {
+        while running < jobs {
+            let Some(position) = queue.next() else {
+                break;
+            };
+            let kbps = controller.allocation()[position].max(1);
+            controller.start(position, kbps);
+            let item = &mut prepared_hd[position];
+            if !item.video_copy {
+                set_hd_rate(&mut item.request, kbps, blu_ray, &config);
+            }
+            item.cache_key = item
+                .key_parts
+                .as_ref()
+                .map(|parts| hd_episode_key(parts, item.request.video_kbps))
+                .transpose()?;
+            let encoder = encoder.clone();
+            let request = item.request.clone();
+            let events = events.clone();
+            let shared = Arc::clone(&shared);
+            let cancel = cancel.clone();
+            let was_analysed = analysed.contains(&position);
+            let (index, duration_ms, title) = (item.index, item.duration_ms, item.title.clone());
+            set.spawn(async move {
+                ensure_not_cancelled(&cancel)?;
+                log(
+                    &events,
+                    format!(
+                        "Codificando episodio AVCHD {}/{}: {} ({} kbps)",
+                        index + 1,
+                        total,
+                        title,
+                        request.video_kbps
+                    ),
+                )
+                .await;
+                let encoded = encode_avchd_episode_with_progress(
+                    &encoder,
+                    &request,
+                    was_analysed,
+                    duration_ms,
+                    &events,
+                    index,
+                    total,
+                    Some(shared),
+                )
+                .await?;
+                // What the episode takes on the disc, packed as the movie is.
+                let bytes =
+                    kinodisc_avchd::measure_m2ts_bytes(&encoder.ffmpeg, &encoded.stream_mkv)
+                        .await
+                        .ok();
+                Ok::<_, RenderError>((position, encoded, bytes))
+            });
+            running += 1;
+        }
+        let Some(joined) = set.join_next().await else {
+            break;
+        };
+        running -= 1;
+        let (position, encoded, bytes) = joined
+            .map_err(|error| RenderError::Encode(format!("tarea de codificación: {error}")))??;
+        let predicted = match controller.entries[position].state {
+            FillState::Started { predicted, .. } => predicted as u64,
+            _ => prepared_hd[position].plan_bytes,
+        };
+        controller.finish(position, bytes.unwrap_or(predicted));
+        if let (Some(path), Some(id)) = (&memory_path, &rateless[position]) {
+            memory.kbps.insert(
+                format!("{id}#{position}"),
+                prepared_hd[position].request.video_kbps,
+            );
+            fill::save_memory(path, &memory);
+        }
         encoded_by_position.insert(position, encoded);
+    }
+    if !pending.is_empty() {
+        let base = if blu_ray {
+            project.disc.capacity.effective_bytes()
+        } else {
+            project.disc.capacity.nominal_bytes()
+        };
+        let expected = controller.expected_bytes() as u64 + base.saturating_sub(plan.target_bytes)
+            - base.saturating_sub(project.budget.fill_bytes(base));
+        log(
+            &events,
+            format!(
+                "Reparto del disco: unos {} de {} bytes ({:.2} %).",
+                expected,
+                base,
+                expected as f64 * 100.0 / base.max(1) as f64
+            ),
+        )
+        .await;
     }
     for (position, item) in prepared_hd.iter().enumerate() {
         let stream_mkv = if let Some(path) = &item.cached {
@@ -2355,7 +2611,7 @@ async fn render_avchd_project(
     let bdmv_dir = output_dir.join("avchd");
     log(
         &events,
-        "Multiplexando BDMV con el backend nativo de FFmpeg".to_string(),
+        "Armando el BDMV con el multiplexor propio de Kinodisc".to_string(),
     )
     .await;
     let base_object = muxer
@@ -2455,6 +2711,9 @@ async fn render_avchd_project(
                 &context,
             ) {
                 Ok(compiled) => {
+                    // Made again here: the folder made at the start was found
+                    // gone after a 4-hour encode once (os error 3, F-520).
+                    std::fs::create_dir_all(output_dir.join("menus"))?;
                     let stem = format!("{index:02}-{}", menu.id);
                     let igs = output_dir.join("menus").join(format!("{stem}.igs"));
                     let m2ts = output_dir.join("menus").join(format!("{stem}.m2ts"));
@@ -2711,7 +2970,14 @@ async fn render_avchd_project(
         .await;
     progress(&events, JobStage::Iso, 1000).await;
 
-    warn_if_larger_than_disc(&project, final_iso_size, &events, &mut warnings).await;
+    warn_if_larger_than_disc(
+        &project,
+        options.media_capacity_bytes,
+        final_iso_size,
+        &events,
+        &mut warnings,
+    )
+    .await;
     let verification = verify_artifact(&final_iso_path, &events).await;
     let _ = events
         .send(JobEventKind::Completed {
@@ -2734,15 +3000,17 @@ async fn render_avchd_project(
     })
 }
 
-async fn encode_avchd_episode_with_progress(
-    encoder: &AvchdEncoder,
-    request: &AvchdEncodeRequest,
-    duration_ms: u64,
+/// Sends an HD episode's encode progress as the job's combined figure.
+fn hd_progress_forwarder(
     events: &EventSink,
+    duration_ms: u64,
     index: usize,
     total: usize,
     shared: Option<Arc<std::sync::Mutex<Vec<f64>>>>,
-) -> Result<AvchdOutputs, RenderError> {
+) -> (
+    mpsc::Sender<kinodisc_avchd::EncodeProgress>,
+    tokio::task::JoinHandle<()>,
+) {
     let (sender, mut receiver) = mpsc::channel::<kinodisc_avchd::EncodeProgress>(64);
     let event_sink = events.clone();
     let duration = duration_ms.max(1) as f64;
@@ -2781,7 +3049,43 @@ async fn encode_avchd_episode_with_progress(
                 .await;
         }
     });
-    let result = match encoder.encode_with_progress(request, Some(sender)).await {
+    (sender, forward)
+}
+
+async fn hd_first_pass_with_progress(
+    encoder: &AvchdEncoder,
+    request: &AvchdEncodeRequest,
+    duration_ms: u64,
+    events: &EventSink,
+    index: usize,
+    total: usize,
+    shared: Option<Arc<std::sync::Mutex<Vec<f64>>>>,
+) -> Result<Option<f64>, RenderError> {
+    let (sender, forward) = hd_progress_forwarder(events, duration_ms, index, total, shared);
+    let result = encoder
+        .first_pass(request, Some(&sender))
+        .await
+        .map_err(|error| RenderError::Encode(error.to_string()));
+    drop(sender);
+    let _ = forward.await;
+    result
+}
+
+/// The final pass (or the whole single-pass encode) of an HD episode;
+/// `analysed`: its first pass already ran (`hd_first_pass_with_progress`).
+#[allow(clippy::too_many_arguments)]
+async fn encode_avchd_episode_with_progress(
+    encoder: &AvchdEncoder,
+    request: &AvchdEncodeRequest,
+    analysed: bool,
+    duration_ms: u64,
+    events: &EventSink,
+    index: usize,
+    total: usize,
+    shared: Option<Arc<std::sync::Mutex<Vec<f64>>>>,
+) -> Result<AvchdOutputs, RenderError> {
+    let (sender, forward) = hd_progress_forwarder(events, duration_ms, index, total, shared);
+    let result = match encoder.finish(request, analysed, Some(&sender)).await {
         Ok(output) if request.hardware_encoder.is_some() => {
             match validate_h264_output(&output.stream_mkv).await {
                 Ok(()) => Ok(output),
@@ -2820,6 +3124,7 @@ async fn encode_avchd_episode_with_progress(
         }
         Err(error) => Err(RenderError::Encode(error.to_string())),
     };
+    drop(sender);
     let _ = forward.await;
     result
 }
@@ -3264,6 +3569,90 @@ fn audio_encode_config(
     }
 }
 
+/// Channels of each audio track across a DVD title set (1.3.7). The IFO has
+/// one set of audio attributes for every title of the set (`VTS_ATRT`), and
+/// the disc declared the first episode's: a stereo film followed by 5.1
+/// episodes was announced as stereo for all of them (measured in `iso-137b`).
+/// Owner's rule (2026-11-28): a track that mixes stereo and 5.1 goes stereo,
+/// so every episode sounds alike on a TV or any stereo player; a track that
+/// is 5.1 in every episode stays 5.1.
+fn dvd_titleset_channels(project: &Project) -> Vec<u8> {
+    let mut channels: Vec<u8> = Vec::new();
+    for episode in &project.episodes {
+        for (index, audio) in episode.audio.iter().enumerate() {
+            let encoded = audio.encoded_channels();
+            match channels.get_mut(index) {
+                Some(fewest) => *fewest = (*fewest).min(encoded),
+                None => channels.push(encoded),
+            }
+        }
+    }
+    channels
+}
+
+/// A DVD declares one language per audio track for all its titles: the
+/// first episode's. Says which tracks of `episode` end up labelled with
+/// another language (an untagged track became «English» unannounced, F-636).
+fn dvd_language_differences(project: &Project, episode: &Episode) -> Vec<String> {
+    let code = |language: &str| {
+        kinodisc_domain::LanguageCode::from_code(language)
+            .unwrap_or(kinodisc_domain::LanguageCode::Undetermined)
+            .iso_639_1()
+    };
+    let Some(first) = project.episodes.first() else {
+        return Vec::new();
+    };
+    if first.id == episode.id {
+        return Vec::new();
+    }
+    episode
+        .audio
+        .iter()
+        .zip(&first.audio)
+        .enumerate()
+        .filter(|(_, (own, shared))| code(&own.language) != code(&shared.language))
+        .map(|(index, (own, shared))| {
+            format!(
+                "Episodio {}: la pista de audio {} se marca en el disco como «{}» (el idioma de la pista {} del primer episodio); en un DVD todos los títulos comparten el idioma de cada pista. Su idioma era «{}».",
+                episode.number,
+                index + 1,
+                code(&shared.language),
+                index + 1,
+                own.language
+            )
+        })
+        .collect()
+}
+
+/// The episode with every audio track encoded with the title set's channels:
+/// a 5.1 track in a stereo set is downmixed (`-ac 2`). (Stereo is never
+/// raised to 5.1: in `fix-137r` a stereo film stored as 5.1 came out 6.8 LU
+/// quieter in a stereo downmix.)
+fn match_dvd_channels(episode: &Episode, channels: &[u8]) -> (Episode, Vec<Diagnostic>) {
+    let mut matched = episode.clone();
+    let mut warnings = Vec::new();
+    for (index, (track, &target)) in matched.audio.iter_mut().zip(channels).enumerate() {
+        if track.encoded_channels() == target {
+            continue;
+        }
+        track.mastering.channel_mode = if target > 2 {
+            kinodisc_domain::ChannelMode::Surround51
+        } else {
+            kinodisc_domain::ChannelMode::Stereo
+        };
+        warnings.push(Diagnostic::warning(
+            "W_DVD_AUDIO_CHANNELS_MATCHED",
+            format!(
+                "«{}»: la pista de audio {} se graba en {} porque otro episodio del disco la tiene en estéreo (un DVD declara los mismos canales para todos sus episodios).",
+                episode.title,
+                index + 1,
+                if target > 2 { "5.1" } else { "estéreo" }
+            ),
+        ));
+    }
+    (matched, warnings)
+}
+
 /// Silent AC-3 tracks for a DVD title whose video has no usable sound: one
 /// per declared track (at least one), so the title carries every audio
 /// stream the title set announces.
@@ -3271,7 +3660,7 @@ fn silent_dvd_audio(episode: &Episode, duration_ms: u64) -> Vec<AudioEncodeConfi
     let declared: Vec<(u16, u8)> = episode
         .audio
         .iter()
-        .map(|audio| (audio.ac3_kbps, audio.format.channels()))
+        .map(|audio| (audio.ac3_kbps, audio.encoded_channels()))
         .collect();
     let declared = if declared.is_empty() {
         vec![(192, 2)]
@@ -3453,9 +3842,29 @@ async fn mux_episode_subtitles(
             }
         };
         let shift = track.delay_ms as i64 - trim_start;
+        // Cut at the end of the episode, as on AVCHD (F-600, F-780): a cue
+        // past the end was written to the disc, and one that runs past it
+        // cleared after the title's last picture.
+        let episode = context.episode;
+        let length_ms = if episode.trim_end_ms.is_some() {
+            Some(episode.effective_duration_ms())
+        } else {
+            context
+                .project
+                .asset(episode.video)
+                .and_then(|asset| asset.probe.duration_ms)
+                .map(|duration| duration.saturating_sub(trim_start as u64))
+        }
+        .filter(|length| *length > 0);
         for cue in &mut parsed.cues {
             cue.start_ms = (cue.start_ms as i64 + shift).max(0) as u64;
             cue.end_ms = (cue.end_ms as i64 + shift).max(0) as u64;
+            if let Some(length) = length_ms {
+                // 100 ms before the end, so the clear lands on a picture.
+                let last = length.saturating_sub(100);
+                cue.start_ms = cue.start_ms.min(last);
+                cue.end_ms = cue.end_ms.min(last);
+            }
             cue.forced |= track.is_forced;
         }
         parsed.cues.retain(|cue| cue.end_ms > cue.start_ms);
@@ -3488,6 +3897,7 @@ async fn mux_episode_subtitles(
                 width,
                 height,
                 style: &style,
+                display_width: shown_width(width, height, context.project.disc.aspect),
             },
             context.output_dir,
             &format!("{}.s{}", context.stem, index + 1),
@@ -3506,6 +3916,7 @@ async fn mux_episode_subtitles(
         )
         .await;
         Spumux::default()
+            .with_video_format(dvd_video_format(context.project.disc.standard))
             .mux_stream(&xml, &current, &mpeg, stream_id)
             .await
             .map_err(|error| RenderError::Menu(error.to_string()))?;
@@ -3567,6 +3978,8 @@ async fn encode_episodes(
     encoder: &DvdEncoder,
     plan: &BitratePlan,
     film_pulldown: bool,
+    intro_bytes: u64,
+    menus_ready: tokio::sync::oneshot::Receiver<u64>,
     events: &EventSink,
 ) -> Result<Vec<EpisodeFile>, RenderError> {
     let mut files = Vec::with_capacity(project.episodes.len());
@@ -3584,6 +3997,7 @@ async fn encode_episodes(
     };
     let total = project.episodes.len().max(1);
     let mut reused_episodes = 0usize;
+    let titleset_channels = dvd_titleset_channels(project);
     let mut prepared: Vec<PreparedEpisode<'_>> = Vec::with_capacity(project.episodes.len());
     for (index, episode) in project.episodes.iter().enumerate() {
         let asset = project
@@ -3604,8 +4018,12 @@ async fn encode_episodes(
             .map(|entry| entry.duration_ms)
             .or(probe.duration_ms)
             .unwrap_or(1);
-        let (reconciled_audio, audio_warnings) = reconcile_episode_audio(episode, probe);
-        for diagnostic in audio_warnings {
+        let (matched, channel_warnings) = match_dvd_channels(episode, &titleset_channels);
+        for message in dvd_language_differences(project, episode) {
+            warn(events, "W_DVD_AUDIO_LANGUAGE_SHARED", message).await;
+        }
+        let (reconciled_audio, audio_warnings) = reconcile_episode_audio(&matched, probe);
+        for diagnostic in channel_warnings.into_iter().chain(audio_warnings) {
             warn(events, &diagnostic.code, diagnostic.message.clone()).await;
         }
         let mut audio_tracks: Vec<AudioEncodeConfig> = reconciled_audio
@@ -3614,16 +4032,18 @@ async fn encode_episodes(
             .collect();
         let silent = audio_tracks.is_empty();
         if silent {
-            audio_tracks = silent_dvd_audio(episode, duration);
+            audio_tracks = silent_dvd_audio(&matched, duration);
         }
         let audio_kbps: u32 = audio_tracks
             .iter()
             .map(|audio| audio.bitrate_kbps as u32)
             .sum();
+        // The project's own maximum too: the split never goes above it (F-571).
         let cap = 10_080u32
             .saturating_sub(audio_kbps)
             .saturating_sub(100)
-            .min(9_800);
+            .min(9_800)
+            .min(project.budget.max_video_kbps.max(1));
         let planned = plan
             .per_episode
             .iter()
@@ -3658,60 +4078,43 @@ async fn encode_episodes(
                 },
             ),
         );
-        let cache_key = if cache.is_some() {
-            let source_fp = source_fingerprint_for_asset(&input, asset).await?;
+        let target_profile = format!(
+            "dvd:{:?}:{:?}:{:?}:{:?}{}{}{}",
+            plan.profile,
+            project.disc.standard,
+            project.disc.aspect,
+            episode.scale_mode,
+            if silent {
+                silent_dvd_profile(&audio_tracks)
+            } else {
+                String::new()
+            },
+            first_pass_profile(project),
+            if film { ":film24" } else { "" }
+        );
+        let key_parts = if cache.is_some() {
+            let source_fingerprint = source_fingerprint_for_asset(&input, asset).await?;
             let audio_hash = audio_params_hash(&Episode {
                 audio: reconciled_audio.clone(),
                 ..episode.clone()
             });
-            let subtitles_hash = subtitle_inputs_hash(episode, project_dir);
-            let inputs_hash = canonical_hash(&EpisodeRenderInputs {
-                kind: "dvd",
-                source_fingerprint: &source_fp,
+            Some(DvdKeyParts {
+                source_fingerprint,
+                audio_hash,
+                subtitles_hash: subtitle_inputs_hash(episode, project_dir),
                 trim_in_ms: episode.trim_start_ms.unwrap_or(0),
                 trim_out_ms: episode.trim_end_ms.unwrap_or(duration),
-                target_bitrate: video_kbps,
-                audio_params_hash: &audio_hash,
-                fps_num: fps.num,
-                fps_den: fps.den,
+                fps,
                 scale_mode: episode.scale_mode,
-                video_kbps,
-                maxrate_kbps,
                 profile: format!("{:?}", plan.profile),
                 gop_frames: gop_for(project.disc.standard),
-                b_frames: 2,
-                b_strategy: 2,
                 interlaced,
                 top_field_first: is_top_field_first(probe),
-                dc_precision: dc_precision_for_kbps(video_kbps),
-                resolution: None,
                 standard: project.disc.standard,
                 aspect: project.disc.aspect,
-                subtitles_hash,
                 picture: pre_filter.clone(),
-            })?;
-            Some(ArtifactKey {
-                kind: CacheArtifactKind::Episode,
-                source_fingerprint: source_fp,
-                inputs_hash,
-                target_profile: format!(
-                    "dvd:{:?}:{:?}:{:?}:{:?}{}{}{}",
-                    plan.profile,
-                    project.disc.standard,
-                    project.disc.aspect,
-                    episode.scale_mode,
-                    if silent {
-                        silent_dvd_profile(&audio_tracks)
-                    } else {
-                        String::new()
-                    },
-                    first_pass_profile(project),
-                    if film { ":film24" } else { "" }
-                ),
-                target_bitrate: video_kbps,
-                audio_params_hash: audio_hash,
-                encoder_rev: ENCODER_REV,
-                toolchain_hash: toolchain_hash().to_string(),
+                target_profile,
+                cap,
             })
         } else {
             None
@@ -3744,59 +4147,108 @@ async fn encode_episodes(
                 .join("episodes")
                 .join(format!("episode-{:02}.passlog", episode.number)),
         };
-        let cached = match cache.as_ref().zip(cache_key.as_ref()) {
-            Some((store, key)) => match store.lookup_artifact(key) {
-                CacheLookup::Hit(artifact) if Path::new(&artifact.artifact_path).is_file() => {
-                    // Resume: an episode finished by an earlier (possibly
-                    // interrupted) render is reused instead of re-encoded.
-                    reused_episodes += 1;
-                    log(
-                        events,
-                        format!(
-                            "«{}»: ya estaba codificado en un render anterior; se reutiliza.",
-                            episode.title
-                        ),
-                    )
-                    .await;
-                    Some(artifact)
-                }
-                CacheLookup::Hit(_) => None,
-                CacheLookup::Stale(reason) => {
-                    warn(
-                        events,
-                        "W_CACHE_STALE",
-                        format!("La caché de artefactos quedó obsoleta: {reason}"),
-                    )
-                    .await;
-                    None
-                }
-                CacheLookup::Miss => None,
-                CacheLookup::Error(error) => {
-                    warn(
-                        events,
-                        "W_CACHE_READ_FAILED",
-                        format!("No se pudo leer la caché de artefactos: {error}"),
-                    )
-                    .await;
-                    None
-                }
-            },
-            None => None,
-        };
         prepared.push(PreparedEpisode {
             index,
             episode,
             request,
             duration,
             fps,
-            cache_key,
-            cached: cached.map(|artifact| PathBuf::from(artifact.artifact_path)),
+            cache_key: None,
+            cached: None,
+            key_parts,
+            planned: video_kbps,
+            cap,
+            audio_kbps,
         });
     }
 
-    // MPEG-2 encodes use few cores; several episodes run side by side
-    // (bounded) and the rest of the pipeline continues in disc order.
+    // Disc-wide split (`fill`): every episode's first pass, then the room
+    // of the disc shared by measured complexity, then the final passes in
+    // disc order, each finished episode's real size correcting the rest.
     let jobs = encode_concurrency(encoder.cpu);
+    let mux_factor = project.budget.mux_factor();
+    let rateless: Vec<Option<String>> = prepared
+        .iter()
+        .map(|item| {
+            item.key_parts
+                .as_ref()
+                .map(|parts| dvd_episode_key(parts, 0).map(|key| key.cache_id()))
+                .transpose()
+        })
+        .collect::<Result<_, _>>()?;
+    let memory_path = cache.as_ref().map(|store| {
+        fill::memory_path(
+            &cache_root(store),
+            &disc_fill_key("dvd", project, &rateless),
+        )
+    });
+    let mut memory = memory_path
+        .as_deref()
+        .map(fill::load_memory)
+        .unwrap_or_default();
+    // Episodes finished by an earlier render of this disc (an interrupted
+    // one, or one before a menu change) are found at the rate it chose, or
+    // at the planned rate (renders before 1.3.7).
+    for (position, item) in prepared.iter_mut().enumerate() {
+        let (Some(store), Some(parts)) = (cache.as_ref(), item.key_parts.as_ref()) else {
+            continue;
+        };
+        let mut tries = Vec::new();
+        if let Some(kbps) = rateless[position]
+            .as_ref()
+            .and_then(|id| memory.kbps.get(&format!("{id}#{position}")))
+        {
+            tries.push(*kbps);
+        }
+        if !tries.contains(&item.planned) {
+            tries.push(item.planned);
+        }
+        for kbps in tries {
+            let key = dvd_episode_key(parts, kbps)?;
+            if let Some(path) = lookup_cached(store, &key, events).await {
+                reused_episodes += 1;
+                log(
+                    events,
+                    format!(
+                        "«{}»: ya estaba codificado en un render anterior; se reutiliza.",
+                        item.episode.title
+                    ),
+                )
+                .await;
+                set_dvd_rate(&mut item.request, kbps, item.cap);
+                item.cache_key = Some(key);
+                item.cached = Some(path);
+                break;
+            }
+        }
+    }
+    let subtitle_bytes = |item: &PreparedEpisode<'_>| -> f64 {
+        dvd_subtitle_reserve_bytes(item.episode, item.duration, project_dir) as f64
+    };
+    let entries: Vec<FillEntry> = prepared
+        .iter()
+        .map(|item| {
+            let duration = item.duration as f64;
+            FillEntry {
+                duration_ms: item.duration,
+                weight: item.episode.encoding_priority.weight(),
+                complexity: None,
+                min_kbps: (item.planned / 2).clamp(1, item.cap),
+                max_kbps: item.cap,
+                fixed_bytes: f64::from(item.audio_kbps) * duration / 8.0 * mux_factor
+                    + subtitle_bytes(item),
+                bytes_per_kbps: duration / 8.0 * mux_factor,
+                state: match &item.cached {
+                    Some(path) => FillState::Done {
+                        bytes: file_len(path) + subtitle_bytes(item) as u64,
+                        predicted: None,
+                    },
+                    None => FillState::Pending,
+                },
+            }
+        })
+        .collect();
+
     let shared = Arc::new(std::sync::Mutex::new(vec![0.0f64; total]));
     for item in prepared.iter().filter(|item| item.cached.is_some()) {
         if let Ok(mut fractions) = shared.lock() {
@@ -3829,9 +4281,11 @@ async fn encode_episodes(
         )
         .await;
     }
+
+    // First passes, side by side.
     let permits = Arc::new(tokio::sync::Semaphore::new(jobs));
     let mut set = tokio::task::JoinSet::new();
-    for position in pending {
+    for position in pending.iter().copied() {
         let item = &prepared[position];
         let encoder = encoder.clone();
         let request = item.request.clone();
@@ -3846,10 +4300,15 @@ async fn encode_episodes(
                 .map_err(|error| RenderError::Encode(error.to_string()))?;
             log(
                 &events,
-                format!("Codificando episodio {}/{}: {}", index + 1, total, title),
+                format!(
+                    "Analizando episodio {}/{} (primera pasada): {}",
+                    index + 1,
+                    total,
+                    title
+                ),
             )
             .await;
-            let encoded = encode_episode_with_progress(
+            let report = dvd_first_pass_with_progress(
                 &encoder,
                 &request,
                 duration,
@@ -3859,14 +4318,122 @@ async fn encode_episodes(
                 Some(shared),
             )
             .await?;
-            Ok::<_, RenderError>((position, encoded))
+            Ok::<_, RenderError>((position, report))
         });
     }
-    let mut encoded_by_position: HashMap<usize, EncodeOutputs> = HashMap::new();
+    let mut controller = FillController::new(0, entries, jobs.min(pending.len()).max(1));
+    let mut reports: HashMap<usize, kinodisc_dvd::FirstPassReport> = HashMap::new();
     while let Some(joined) = set.join_next().await {
+        let (position, report) = joined
+            .map_err(|error| RenderError::Encode(format!("tarea de codificación: {error}")))??;
+        let entry = &mut controller.entries[position];
+        entry.complexity = report.complexity;
+        // Easy video that the lower quantiser floor still could not spend:
+        // more bits would not be used, so the episode is capped near what it
+        // spent and its room goes to the others.
+        if let Some(spent) = report.spent_kbps.filter(|_| report.low_floor) {
+            if spent < 0.97 * f64::from(report.pass1_kbps) {
+                entry.max_kbps = ((spent * 1.03) as u32).clamp(entry.min_kbps, entry.max_kbps);
+            }
+        }
+        reports.insert(position, report);
+    }
+
+    // The menus are encoded meanwhile; their real size leaves the room.
+    let menus_bytes = menus_ready.await.unwrap_or(plan.menus_bytes);
+    let aim = project.budget.fill_bytes(plan.capacity_bytes);
+    let reserve = menus_bytes
+        .saturating_add(intro_bytes)
+        .saturating_add(DVD_STRUCTURE_BYTES)
+        .saturating_add(DVD_STRUCTURE_BYTES_PER_TITLE * prepared.len() as u64);
+    controller.target_bytes = aim.saturating_sub(reserve);
+
+    // Final passes in disc order; each start takes its share of what is left.
+    let mut set = tokio::task::JoinSet::new();
+    let mut queue = pending.iter().copied();
+    let mut running = 0usize;
+    let mut encoded_by_position: HashMap<usize, EncodeOutputs> = HashMap::new();
+    loop {
+        while running < jobs {
+            let Some(position) = queue.next() else {
+                break;
+            };
+            let kbps = controller.allocation()[position].max(1);
+            controller.start(position, kbps);
+            let item = &mut prepared[position];
+            set_dvd_rate(&mut item.request, kbps, item.cap);
+            item.cache_key = item
+                .key_parts
+                .as_ref()
+                .map(|parts| dvd_episode_key(parts, kbps))
+                .transpose()?;
+            let encoder = encoder.clone();
+            let request = item.request.clone();
+            let events = events.clone();
+            let shared = Arc::clone(&shared);
+            let report = reports
+                .get(&position)
+                .copied()
+                .ok_or_else(|| RenderError::Encode("episodio sin primera pasada".to_string()))?;
+            let (index, duration, title) = (item.index, item.duration, item.episode.title.clone());
+            log(
+                &events,
+                format!(
+                    "Codificando episodio {}/{}: {} ({} kbps de vídeo)",
+                    index + 1,
+                    total,
+                    title,
+                    kbps
+                ),
+            )
+            .await;
+            set.spawn(async move {
+                let encoded = dvd_finish_with_progress(
+                    &encoder,
+                    &request,
+                    &report,
+                    duration,
+                    &events,
+                    index,
+                    total,
+                    Some(shared),
+                )
+                .await?;
+                Ok::<_, RenderError>((position, encoded))
+            });
+            running += 1;
+        }
+        let Some(joined) = set.join_next().await else {
+            break;
+        };
+        running -= 1;
         let (position, encoded) = joined
             .map_err(|error| RenderError::Encode(format!("tarea de codificación: {error}")))??;
+        let item = &prepared[position];
+        controller.finish(
+            position,
+            file_len(&encoded.muxed_mpg) + subtitle_bytes(item) as u64,
+        );
+        if let (Some(path), Some(id)) = (&memory_path, &rateless[position]) {
+            memory
+                .kbps
+                .insert(format!("{id}#{position}"), item.request.video.video_kbps);
+            fill::save_memory(path, &memory);
+        }
         encoded_by_position.insert(position, encoded);
+    }
+    if !pending.is_empty() {
+        let expected = controller.expected_bytes() as u64 + reserve;
+        log(
+            events,
+            format!(
+                "Reparto del disco: {} de {} bytes ({:.2} %).",
+                expected,
+                project.disc.capacity.nominal_bytes(),
+                expected as f64 * 100.0 / project.disc.capacity.nominal_bytes().max(1) as f64
+            ),
+        )
+        .await;
     }
 
     let mut used_files: HashSet<PathBuf> = HashSet::new();
@@ -3948,13 +4515,19 @@ async fn encode_episodes(
                     channels: 2,
                 }]
             } else {
+                // The title set's channels (`dvd_titleset_channels`): the
+                // tracks were encoded with them.
                 episode
                     .audio
                     .iter()
-                    .map(|track| AuthoredAudioTrack {
+                    .enumerate()
+                    .map(|(index, track)| AuthoredAudioTrack {
                         language: track.language.clone(),
                         format: "ac3".to_string(),
-                        channels: track.format.channels(),
+                        channels: titleset_channels
+                            .get(index)
+                            .copied()
+                            .unwrap_or_else(|| track.encoded_channels()),
                     })
                     .collect()
             },
@@ -3987,6 +4560,90 @@ struct PreparedHdEpisode {
     duration_ms: u64,
     cache_key: Option<ArtifactKey>,
     cached: Option<PathBuf>,
+    key_parts: Option<HdKeyParts>,
+    cap: u32,
+    video_copy: bool,
+    audio_kbps: u32,
+    /// The plan's M2TS estimate (copied episodes keep their size).
+    plan_bytes: u64,
+    weight: f64,
+}
+
+#[derive(Debug, Clone)]
+struct HdKeyParts {
+    source_fingerprint: String,
+    audio_hash: String,
+    subtitles_hash: String,
+    trim_in_ms: u64,
+    trim_out_ms: u64,
+    fps: FrameRate,
+    scale_mode: VideoScaleMode,
+    maxrate_kbps: u32,
+    profile: String,
+    gop_frames: u16,
+    interlaced: bool,
+    resolution: String,
+    standard: TvStandard,
+    aspect: AspectRatio,
+    picture: Option<String>,
+    target_profile: String,
+}
+
+/// The cache key of an AVCHD/Blu-ray episode at `video_kbps` (0: without
+/// the rate).
+fn hd_episode_key(parts: &HdKeyParts, video_kbps: u32) -> Result<ArtifactKey, RenderError> {
+    let inputs_hash = canonical_hash(&EpisodeRenderInputs {
+        kind: "avchd",
+        source_fingerprint: &parts.source_fingerprint,
+        trim_in_ms: parts.trim_in_ms,
+        trim_out_ms: parts.trim_out_ms,
+        target_bitrate: video_kbps,
+        audio_params_hash: &parts.audio_hash,
+        fps_num: parts.fps.num,
+        fps_den: parts.fps.den,
+        scale_mode: parts.scale_mode,
+        video_kbps,
+        maxrate_kbps: parts.maxrate_kbps,
+        profile: parts.profile.clone(),
+        gop_frames: parts.gop_frames,
+        b_frames: 3,
+        b_strategy: 2,
+        interlaced: parts.interlaced,
+        top_field_first: true,
+        dc_precision: 8,
+        resolution: Some(parts.resolution.clone()),
+        standard: parts.standard,
+        aspect: parts.aspect,
+        subtitles_hash: parts.subtitles_hash.clone(),
+        picture: parts.picture.clone(),
+    })?;
+    Ok(ArtifactKey {
+        kind: CacheArtifactKind::Episode,
+        source_fingerprint: parts.source_fingerprint.clone(),
+        inputs_hash,
+        target_profile: parts.target_profile.clone(),
+        target_bitrate: video_kbps,
+        audio_params_hash: parts.audio_hash.clone(),
+        encoder_rev: ENCODER_REV,
+        toolchain_hash: toolchain_hash().to_string(),
+    })
+}
+
+fn set_hd_rate(
+    request: &mut AvchdEncodeRequest,
+    video_kbps: u32,
+    blu_ray: bool,
+    config: &kinodisc_domain::AvchdVideoConfig,
+) {
+    request.video_kbps = video_kbps;
+    request.maxrate_kbps = if blu_ray {
+        config
+            .vbv_maxrate_kbps
+            .min(kinodisc_avchd::BLURAY_MAX_VIDEO_KBPS)
+            .max(video_kbps)
+    } else {
+        kinodisc_avchd::AVCHD_MAX_VIDEO_KBPS
+    };
 }
 
 struct PreparedEpisode<'a> {
@@ -3997,6 +4654,179 @@ struct PreparedEpisode<'a> {
     fps: FrameRate,
     cache_key: Option<ArtifactKey>,
     cached: Option<PathBuf>,
+    /// What the cache key is made of, but the rate (`dvd_episode_key`).
+    key_parts: Option<DvdKeyParts>,
+    /// Video kb/s of the plan (the first pass runs at it).
+    planned: u32,
+    /// Most video kb/s the DVD allows next to this episode's audio.
+    cap: u32,
+    audio_kbps: u32,
+}
+
+/// Subtitle packs of a track whose cues cannot be counted (embedded text):
+/// dialogue has a cue every 2 to 4 s.
+const SUBTITLE_RESERVE_KBPS: u32 = 10;
+/// Subtitle packs per cue of a text file: 74 short cues took about 0.3 MB
+/// (4 KB each, QA `iso-137e`); two-line dialogue cues are larger.
+const SUBTITLE_BYTES_PER_CUE: u64 = 6 * 1024;
+
+/// What an episode's DVD subtitle tracks will add: counted from the cues of
+/// its `.srt`/`.ass` files, or by rate when the file cannot be read.
+fn dvd_subtitle_reserve_bytes(episode: &Episode, duration_ms: u64, project_dir: &Path) -> u64 {
+    episode
+        .subtitles
+        .iter()
+        .map(|track| {
+            let cues = track
+                .source_path
+                .as_deref()
+                .and_then(|path| {
+                    std::fs::read_to_string(resolve_project_path(project_dir, path)).ok()
+                })
+                .map(|text| {
+                    text.lines()
+                        .filter(|line| line.contains("-->") || line.starts_with("Dialogue:"))
+                        .count() as u64
+                });
+            match cues {
+                Some(cues) => cues * SUBTITLE_BYTES_PER_CUE + 64 * 1024,
+                None => u64::from(SUBTITLE_RESERVE_KBPS) * duration_ms / 8,
+            }
+        })
+        .sum()
+}
+/// IFO, BUP and the file system of a DVD: 0.82 MB measured on a 12-title
+/// disc (QA `iso-137e`); reserved with room.
+const DVD_STRUCTURE_BYTES: u64 = 2 * 1024 * 1024;
+const DVD_STRUCTURE_BYTES_PER_TITLE: u64 = 64 * 1024;
+
+#[derive(Debug, Clone)]
+struct DvdKeyParts {
+    source_fingerprint: String,
+    audio_hash: String,
+    subtitles_hash: String,
+    trim_in_ms: u64,
+    trim_out_ms: u64,
+    fps: FrameRate,
+    scale_mode: VideoScaleMode,
+    profile: String,
+    gop_frames: u16,
+    interlaced: bool,
+    top_field_first: bool,
+    standard: TvStandard,
+    aspect: AspectRatio,
+    picture: Option<String>,
+    target_profile: String,
+    cap: u32,
+}
+
+/// The cache key of a DVD episode encoded at `video_kbps` (0: the same key
+/// without the rate, to recognise the episode across rates).
+fn dvd_episode_key(parts: &DvdKeyParts, video_kbps: u32) -> Result<ArtifactKey, RenderError> {
+    let maxrate_kbps = if video_kbps == 0 {
+        0
+    } else {
+        dvd_maxrate_kbps(video_kbps, parts.cap)
+    };
+    let inputs_hash = canonical_hash(&EpisodeRenderInputs {
+        kind: "dvd",
+        source_fingerprint: &parts.source_fingerprint,
+        trim_in_ms: parts.trim_in_ms,
+        trim_out_ms: parts.trim_out_ms,
+        target_bitrate: video_kbps,
+        audio_params_hash: &parts.audio_hash,
+        fps_num: parts.fps.num,
+        fps_den: parts.fps.den,
+        scale_mode: parts.scale_mode,
+        video_kbps,
+        maxrate_kbps,
+        profile: parts.profile.clone(),
+        gop_frames: parts.gop_frames,
+        b_frames: 2,
+        b_strategy: 2,
+        interlaced: parts.interlaced,
+        top_field_first: parts.top_field_first,
+        dc_precision: if video_kbps == 0 {
+            0
+        } else {
+            dc_precision_for_kbps(video_kbps)
+        },
+        resolution: None,
+        standard: parts.standard,
+        aspect: parts.aspect,
+        subtitles_hash: parts.subtitles_hash.clone(),
+        picture: parts.picture.clone(),
+    })?;
+    Ok(ArtifactKey {
+        kind: CacheArtifactKind::Episode,
+        source_fingerprint: parts.source_fingerprint.clone(),
+        inputs_hash,
+        target_profile: parts.target_profile.clone(),
+        target_bitrate: video_kbps,
+        audio_params_hash: parts.audio_hash.clone(),
+        encoder_rev: ENCODER_REV,
+        toolchain_hash: toolchain_hash().to_string(),
+    })
+}
+
+fn set_dvd_rate(request: &mut EncodeRequest, video_kbps: u32, cap: u32) {
+    request.video.video_kbps = video_kbps;
+    request.video.maxrate_kbps = dvd_maxrate_kbps(video_kbps, cap);
+}
+
+/// Folder of the artifact cache (the split's memory lives next to it).
+fn cache_root(store: &Store) -> PathBuf {
+    store
+        .path()
+        .parent()
+        .map(Path::to_path_buf)
+        .unwrap_or_else(|| PathBuf::from("."))
+}
+
+/// One name per disc for the split's memory: the mode, the disc and its
+/// episodes without their rates, in order.
+fn disc_fill_key(kind: &str, project: &Project, rateless: &[Option<String>]) -> String {
+    let mut hasher = Sha256::new();
+    hasher.update(kind.as_bytes());
+    hasher.update(project.disc.capacity.label().as_bytes());
+    for id in rateless {
+        hasher.update(b"|");
+        hasher.update(id.as_deref().unwrap_or("-").as_bytes());
+    }
+    hex::encode(hasher.finalize())
+}
+
+fn file_len(path: &Path) -> u64 {
+    std::fs::metadata(path).map(|meta| meta.len()).unwrap_or(0)
+}
+
+/// A finished artifact in the cache, or `None` (stale and unreadable
+/// entries are reported, as before).
+async fn lookup_cached(store: &Store, key: &ArtifactKey, events: &EventSink) -> Option<PathBuf> {
+    match store.lookup_artifact(key) {
+        CacheLookup::Hit(artifact) if Path::new(&artifact.artifact_path).is_file() => {
+            Some(PathBuf::from(artifact.artifact_path))
+        }
+        CacheLookup::Hit(_) | CacheLookup::Miss => None,
+        CacheLookup::Stale(reason) => {
+            warn(
+                events,
+                "W_CACHE_STALE",
+                format!("La caché de artefactos quedó obsoleta: {reason}"),
+            )
+            .await;
+            None
+        }
+        CacheLookup::Error(error) => {
+            warn(
+                events,
+                "W_CACHE_READ_FAILED",
+                format!("No se pudo leer la caché de artefactos: {error}"),
+            )
+            .await;
+            None
+        }
+    }
 }
 
 /// DVD episodes encoded at the same time (MPEG-2 two pass uses ~3-4
@@ -4555,6 +5385,7 @@ async fn render_menus(
 
         let sub_mpeg = menu_dir.join("menu_sub.mpg");
         Spumux::default()
+            .with_video_format(dvd_video_format(project.disc.standard))
             .mux(&xml_path, &base_mpeg, &sub_mpeg)
             .await
             .map_err(|error| RenderError::Menu(error.to_string()))?;
@@ -4591,15 +5422,15 @@ fn eta_for(out_time_us: u64, duration_ms: u64, speed_x: Option<f32>) -> Option<u
     Some((remaining / speed).ceil() as u64)
 }
 
-async fn encode_episode_with_progress(
-    encoder: &DvdEncoder,
-    request: &EncodeRequest,
-    duration_ms: u64,
+/// Sends an episode's encode progress (DVD passes) as the job's combined
+/// figure; the sender goes to the encoder, the handle ends with it.
+fn dvd_progress_forwarder(
     events: &EventSink,
+    duration_ms: u64,
     index: usize,
     total: usize,
     shared: Option<Arc<std::sync::Mutex<Vec<f64>>>>,
-) -> Result<EncodeOutputs, RenderError> {
+) -> (mpsc::Sender<EncodeProgress>, tokio::task::JoinHandle<()>) {
     let (sender, mut receiver) = mpsc::channel::<EncodeProgress>(64);
     let event_sink = events.clone();
     let duration = duration_ms.max(1) as f64;
@@ -4639,10 +5470,45 @@ async fn encode_episode_with_progress(
                 .await;
         }
     });
+    (sender, forward)
+}
+
+async fn dvd_first_pass_with_progress(
+    encoder: &DvdEncoder,
+    request: &EncodeRequest,
+    duration_ms: u64,
+    events: &EventSink,
+    index: usize,
+    total: usize,
+    shared: Option<Arc<std::sync::Mutex<Vec<f64>>>>,
+) -> Result<kinodisc_dvd::FirstPassReport, RenderError> {
+    let (sender, forward) = dvd_progress_forwarder(events, duration_ms, index, total, shared);
     let result = encoder
-        .encode_with_progress(request, Some(sender))
+        .first_pass(request, Some(&sender))
         .await
         .map_err(|error| RenderError::Encode(error.to_string()));
+    drop(sender);
+    let _ = forward.await;
+    result
+}
+
+#[allow(clippy::too_many_arguments)]
+async fn dvd_finish_with_progress(
+    encoder: &DvdEncoder,
+    request: &EncodeRequest,
+    first: &kinodisc_dvd::FirstPassReport,
+    duration_ms: u64,
+    events: &EventSink,
+    index: usize,
+    total: usize,
+    shared: Option<Arc<std::sync::Mutex<Vec<f64>>>>,
+) -> Result<EncodeOutputs, RenderError> {
+    let (sender, forward) = dvd_progress_forwarder(events, duration_ms, index, total, shared);
+    let result = encoder
+        .finish(request, first, Some(&sender))
+        .await
+        .map_err(|error| RenderError::Encode(error.to_string()));
+    drop(sender);
     let _ = forward.await;
     result
 }
@@ -4774,9 +5640,8 @@ async fn encode_menu_audio(
     }
     push_file_input(&mut command, input);
     command.arg("-t").arg(&duration);
-    if !filters.is_empty() {
-        command.arg("-af").arg(filters.join(","));
-    }
+    filters.push(kinodisc_toolchain::channel_layout_filter(2));
+    command.arg("-af").arg(filters.join(","));
     let result = timeout(
         AUX_FFMPEG_TIMEOUT,
         command
@@ -6104,9 +6969,8 @@ async fn encode_hd_menu_audio(
         filters.push(format!("adelay={}:all=1", transition.duration_ms));
     }
     command.args(["-vn"]);
-    if !filters.is_empty() {
-        command.args(["-af", &filters.join(",")]);
-    }
+    filters.push(kinodisc_toolchain::channel_layout_filter(2));
+    command.args(["-af", &filters.join(",")]);
     command.args(["-c:a", "ac3", "-b:a", "192k", "-ar", "48000", "-ac", "2"]);
     // Pass the OsStr path itself; never fall back to a CWD-relative name.
     command.arg(path);
@@ -6312,9 +7176,24 @@ fn attach_episode_playback(
             }
             _ => jump_object(u32::from(root_object)),
         };
-        let (updated, object) =
-            kinodisc_hdmv::episodes::append_episode_object_then(&movie_object, playlist, exit)
-                .map_err(menu_error)?;
+        // A track marked «on at the start» (isDefault) is turned on when the
+        // episode starts: the disc has to say so with a SetStream command (a
+        // flag on the track alone is left to the player; F-601). Episodes
+        // without one leave the viewer's choice as it is.
+        let subtitles_on = project.episode(item.episode).and_then(|episode| {
+            avchd_subtitle_tracks(project, episode)
+                .iter()
+                .position(|track| track.is_default)
+                .and_then(|position| u8::try_from(position).ok())
+        });
+        let before: Vec<HdmvCommand> = subtitles_on.map(set_subtitle_stream).into_iter().collect();
+        let (updated, object) = kinodisc_hdmv::episodes::append_episode_object_with(
+            &movie_object,
+            playlist,
+            &before,
+            exit,
+        )
+        .map_err(menu_error)?;
         if object != item.object {
             return Err(RenderError::Menu(format!(
                 "el objeto de episodio esperado era {}, pero se creó {object}",
@@ -6329,6 +7208,27 @@ fn attach_episode_playback(
         write_bdmv_file(&backup, &movie_object)?;
     }
     Ok(())
+}
+
+/// The width a TV shows a stored SD picture at (720 wide, non-square
+/// pixels); `None` for HD pictures, whose pixels are square.
+fn shown_width(width: u32, height: u32, aspect: kinodisc_domain::AspectRatio) -> Option<u32> {
+    if width != 720 || !(height == 480 || height == 576) {
+        return None;
+    }
+    let (wide, tall) = match aspect {
+        kinodisc_domain::AspectRatio::SixteenNine => (16, 9),
+        kinodisc_domain::AspectRatio::FourThree => (4, 3),
+    };
+    Some(height * wide / tall)
+}
+
+/// dvdauthor's and spumux's name for the disc's TV standard.
+fn dvd_video_format(standard: kinodisc_domain::TvStandard) -> &'static str {
+    match standard {
+        kinodisc_domain::TvStandard::Ntsc => "NTSC",
+        kinodisc_domain::TvStandard::Pal => "PAL",
+    }
 }
 
 fn read_bdmv_file(path: &Path) -> Result<Vec<u8>, RenderError> {
@@ -6923,7 +7823,8 @@ mod tests {
         let path =
             PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/projects/minimal.json");
         let project = kinodisc_project::load_project(path).expect("fixture");
-        let mut plan = calculate_bitrate_plan(&project, &HashMap::new()).expect("plan");
+        let mut plan =
+            kinodisc_plan::calculate_bitrate_plan(&project, &HashMap::new()).expect("plan");
         plan.capacity_bytes = 4_700_000_000;
         plan.fill_ppm = 990_000;
         // 1.3.0 planned 99 % of a DVD-5 and the image took 71 %.
@@ -7240,6 +8141,43 @@ mod tests {
         assert_eq!(layout(&adapted), canonical);
         assert!(adapted.iter().all(|config| !config.copy && !config.silent));
         assert_eq!(warnings.len(), 2);
+    }
+
+    #[test]
+    fn a_dvd_title_set_declares_one_channel_count_per_track() {
+        // iso-137b: a stereo film followed by 5.1 episodes was declared
+        // stereo for the whole title set while the episodes carried 5.1.
+        // Owner's rule: a track that mixes stereo and 5.1 goes stereo.
+        let (base, _) = fixture_episode();
+        let mut film = base.clone();
+        film.title = "Película".to_string();
+        film.audio = vec![audio_track(1, "spa")];
+        film.audio[0].format = kinodisc_domain::AudioFormat::Ac3Stereo;
+        let mut series = base.clone();
+        series.title = "Serie".to_string();
+        series.audio = vec![audio_track(1, "spa"), audio_track(2, "eng")];
+        series.audio[0].format = kinodisc_domain::AudioFormat::Ac3Surround51;
+        series.audio[1].format = kinodisc_domain::AudioFormat::Ac3Stereo;
+        let mut project = kinodisc_project::load_project(
+            PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/projects/minimal.json"),
+        )
+        .expect("fixture");
+        project.episodes = vec![film.clone(), series.clone()];
+        assert_eq!(dvd_titleset_channels(&project), vec![2, 2]);
+        project.episodes = vec![series.clone(), series.clone()];
+        assert_eq!(dvd_titleset_channels(&project), vec![6, 2]);
+        let (film_matched, none) = match_dvd_channels(&film, &[2, 2]);
+        assert!(none.is_empty());
+        assert_eq!(film_matched.audio[0].encoded_channels(), 2);
+        let (down, warnings) = match_dvd_channels(&series, &[2, 2]);
+        assert_eq!(down.audio[0].encoded_channels(), 2);
+        assert_eq!(warnings.len(), 1);
+        assert_eq!(warnings[0].code, "W_DVD_AUDIO_CHANNELS_MATCHED");
+        // `-ac 2` (FFmpeg's normalised downmix), no pan filter.
+        assert_eq!(audio_encode_config(&down.audio[0], 1_000).pre_filter, None);
+        let (same, none) = match_dvd_channels(&series, &[6, 2]);
+        assert!(none.is_empty());
+        assert_eq!(same.audio[0].encoded_channels(), 6);
     }
 
     #[test]

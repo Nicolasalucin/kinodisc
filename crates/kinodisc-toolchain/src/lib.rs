@@ -512,6 +512,21 @@ impl DiscColour {
     }
 }
 
+/// Last audio filter before an AC-3 encode with `channels` channels: the
+/// channel conversion done by FFmpeg's resampler with its matrix normalised
+/// (`rematrix_maxval=1`, LFE left out). Without it, `-ac 2` on float audio
+/// adds the centre and the surrounds at full weight: a 5.1 film mixed to
+/// stereo came out 7.65 dB over FFmpeg's normalised downmix and clipped
+/// (`fix-137s`, 1.3.7). A layout that does not change is left alone.
+pub fn channel_layout_filter(channels: u8) -> String {
+    let layout = match channels {
+        1 => "mono",
+        6 => "5.1",
+        _ => "stereo",
+    };
+    format!("aresample=out_chlayout={layout}:rematrix_maxval=1")
+}
+
 /// `filter` after `head` (a `source_filter`), either of them optional.
 pub fn chain_after(head: Option<String>, filter: Option<String>) -> Option<String> {
     match (head, filter) {

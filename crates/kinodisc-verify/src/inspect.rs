@@ -92,7 +92,10 @@ impl DiscSource {
             return Ok(Self::Image(Box::new(reader), label));
         }
         if !path.is_dir() {
-            return Err(format!("{} no existe.", path.display()));
+            return Err(format!(
+                "No se encuentra «{}»: indica una imagen .iso o una carpeta con VIDEO_TS o BDMV.",
+                path.display()
+            ));
         }
         let name = path
             .file_name()
@@ -521,9 +524,73 @@ struct BdPlaylist {
     clip: u32,
     duration_ms: u64,
     chapter_starts_ms: Vec<f64>,
-    audio: u8,
-    pg: u8,
+    audio: Vec<InspectedStream>,
+    pg: Vec<InspectedStream>,
     ig: u8,
+}
+
+/// The audio and subtitle streams of a PlayItem's STN table (codec,
+/// language, channels), read from each entry's stream attributes.
+fn stn_streams(bytes: &[u8], stn: usize) -> (Vec<InspectedStream>, Vec<InspectedStream>, u8) {
+    let mut audio = Vec::new();
+    let mut pg = Vec::new();
+    let Some(numbers) = bytes.get(stn + 4..stn + 8) else {
+        return (audio, pg, 0);
+    };
+    let (video, audio_count, pg_count, ig) = (numbers[0], numbers[1], numbers[2], numbers[3]);
+    let mut at = stn + 16;
+    let total = usize::from(video) + usize::from(audio_count) + usize::from(pg_count);
+    for index in 0..total {
+        // stream_entry, then stream_attributes; each starts with its length.
+        let Some(&entry) = bytes.get(at) else { break };
+        let attributes = at + 1 + usize::from(entry);
+        let Some(&length) = bytes.get(attributes) else {
+            break;
+        };
+        let attr = bytes
+            .get(attributes + 1..attributes + 1 + usize::from(length))
+            .unwrap_or(&[]);
+        at = attributes + 1 + usize::from(length);
+        let coding = attr.first().copied().unwrap_or(0);
+        let lang = |from: usize| {
+            attr.get(from..from + 3)
+                .and_then(|code| std::str::from_utf8(code).ok())
+                .map(|code| code.trim_matches(char::from(0)).trim().to_string())
+                .unwrap_or_default()
+        };
+        if index < usize::from(video) {
+            continue;
+        }
+        if index < usize::from(video) + usize::from(audio_count) {
+            let codec = match coding {
+                0x80 => "lpcm",
+                0x81 => "ac3",
+                0x82 => "dts",
+                0x83 => "truehd",
+                0x84 | 0xA1 => "eac3",
+                0x85 | 0x86 | 0xA2 => "dts-hd",
+                _ => "audio",
+            };
+            let channels = match attr.get(1).map(|value| value >> 4) {
+                Some(1) => 1,
+                Some(3) => 2,
+                Some(6) | Some(12) => 6,
+                _ => 0,
+            };
+            audio.push(InspectedStream {
+                codec: codec.to_string(),
+                language: lang(2),
+                channels,
+            });
+        } else {
+            pg.push(InspectedStream {
+                codec: if coding == 0x90 { "pgs" } else { "subtitle" }.to_string(),
+                language: lang(1),
+                channels: 0,
+            });
+        }
+    }
+    (audio, pg, ig)
 }
 
 fn parse_mpls(bytes: &[u8], number: u32) -> Option<BdPlaylist> {
@@ -542,7 +609,7 @@ fn parse_mpls(bytes: &[u8], number: u32) -> Option<BdPlaylist> {
     let mut duration = 0u64;
     let mut clip = None;
     let mut first_in = 0u32;
-    let mut counts = (0u8, 0u8, 0u8);
+    let mut streams = (Vec::new(), Vec::new(), 0u8);
     for item in 0..items.min(999) {
         let length = be16(bytes, cursor) as usize;
         let start = cursor + 2;
@@ -552,10 +619,7 @@ fn parse_mpls(bytes: &[u8], number: u32) -> Option<BdPlaylist> {
         if item == 0 {
             clip = std::str::from_utf8(name).ok()?.parse::<u32>().ok();
             first_in = in_time;
-            let stn = start + 32;
-            if let Some(numbers) = bytes.get(stn + 4..stn + 8) {
-                counts = (numbers[1], numbers[2], numbers[3]);
-            }
+            streams = stn_streams(bytes, start + 32);
         }
         duration += u64::from(out_time.saturating_sub(in_time));
         cursor = start + length;
@@ -577,9 +641,9 @@ fn parse_mpls(bytes: &[u8], number: u32) -> Option<BdPlaylist> {
         clip: clip?,
         duration_ms: duration / 45,
         chapter_starts_ms: chapter_starts,
-        audio: counts.0,
-        pg: counts.1,
-        ig: counts.2,
+        audio: streams.0,
+        pg: streams.1,
+        ig: streams.2,
     })
 }
 
@@ -621,17 +685,22 @@ fn inspect_bdmv(source: &DiscSource, files: &[FileInfo], out: &mut DiscInspectio
             "El disco está cifrado (AACS): se puede inspeccionar, pero no importar.".to_string(),
         );
     }
-    let mut seen: Vec<(u32, u64)> = Vec::new();
+    let mut seen: Vec<u32> = Vec::new();
     for playlist in bd_playlists(source, files) {
         // Menus (interactive graphics without chapters) and very short
         // clips are not titles.
+        // A menu clip carries interactive graphics and at most one mark.
         if playlist.duration_ms < 5_000
-            || (playlist.ig > 0 && playlist.chapter_starts_ms.is_empty())
+            || (playlist.ig > 0 && playlist.chapter_starts_ms.len() <= 1)
         {
             continue;
         }
-        let duplicate = seen.contains(&(playlist.clip, playlist.duration_ms));
-        seen.push((playlist.clip, playlist.duration_ms));
+        // The import copies whole clips: a playlist on a clip already listed
+        // (an episode inside the full series, F-740) is marked and imported
+        // once, as the first playlist on that clip (the longest, with every
+        // chapter, on Kinodisc discs).
+        let duplicate = seen.contains(&playlist.clip);
+        seen.push(playlist.clip);
         let bytes = source
             .find(files, &format!("BDMV/STREAM/{:05}.m2ts", playlist.clip))
             .map(|(_, size)| size)
@@ -642,20 +711,8 @@ fn inspect_bdmv(source: &DiscSource, files: &[FileInfo], out: &mut DiscInspectio
             chapters: playlist.chapter_starts_ms.len() as u32,
             chapter_starts_ms: playlist.chapter_starts_ms.clone(),
             bytes: bytes as f64,
-            audio: (0..playlist.audio)
-                .map(|_| InspectedStream {
-                    codec: "audio".to_string(),
-                    language: String::new(),
-                    channels: 0,
-                })
-                .collect(),
-            subtitles: (0..playlist.pg)
-                .map(|_| InspectedStream {
-                    codec: "subtitle".to_string(),
-                    language: String::new(),
-                    channels: 0,
-                })
-                .collect(),
+            audio: playlist.audio.clone(),
+            subtitles: playlist.pg.clone(),
             group: playlist.clip,
             duplicate,
         });
@@ -797,6 +854,35 @@ fn copy_sectors(
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn stn_streams_read_codec_language_and_channels() {
+        // STN: length, reserved, counts (1 video, 1 audio, 1 PG, 0 IG),
+        // reserved to 16 bytes; then entry + attributes for each stream.
+        let mut stn = vec![0u8, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+        stn.extend([9u8, 1, 0x10, 0x11, 0, 0, 0, 0, 0, 0]); // video entry
+        stn.extend([5u8, 0x1B, 0x41, 0, 0, 0]); // video attributes
+        stn.extend([9u8, 1, 0x11, 0x00, 0, 0, 0, 0, 0, 0]); // audio entry
+        stn.extend([5u8, 0x81, 0x61, b'e', b'n', b'g']); // AC-3, 5.1, eng
+        stn.extend([9u8, 1, 0x12, 0x00, 0, 0, 0, 0, 0, 0]); // PG entry
+        stn.extend([5u8, 0x90, b's', b'p', b'a', 0]); // PGS, spa
+        let (audio, pg, ig) = stn_streams(&stn, 0);
+        assert_eq!(ig, 0);
+        assert_eq!(audio.len(), 1);
+        assert_eq!(
+            (
+                audio[0].codec.as_str(),
+                audio[0].language.as_str(),
+                audio[0].channels
+            ),
+            ("ac3", "eng", 6)
+        );
+        assert_eq!(pg.len(), 1);
+        assert_eq!(
+            (pg[0].codec.as_str(), pg[0].language.as_str()),
+            ("pgs", "spa")
+        );
+    }
     use super::*;
 
     #[test]

@@ -194,8 +194,8 @@ pub struct AvchdVideoConfig {
     pub keyint_frames: u16,
     pub slices: u8,
     /// Seconds between key frames (1.3): 1 is the Blu-ray rule; 2 gives more
-    /// quality at low bitrates and a PS4 plays it on AVCHD discs; 3 is untested
-    /// on any player.
+    /// quality at low bitrates and a PS4 plays it on AVCHD discs; 3 looked fine
+    /// on the owner's PS4 with an AVCHD disc (2026-11-28, one test); 4 (1.3.7) is untested and its saving is not measured.
     #[serde(default = "default_gop_seconds")]
     pub gop_seconds: u8,
 }
@@ -461,12 +461,12 @@ impl AvchdVideoConfig {
         } else if self.gop_seconds == 3 {
             diagnostics.push(Diagnostic::warning(
                 "W_GOP_3_EXPERIMENTAL",
-                "GOP de 3 segundos: muy experimental, no se probó en ningún reproductor. Adelantar salta de a 3 segundos y un error de lectura dura más.",
+                "GOP de 3 segundos: experimental. Se vio bien en una PS4 con un disco AVCHD (una prueba); otros reproductores no se probaron. Adelantar salta de a 3 segundos y un error de lectura dura más.",
             ));
         } else if self.gop_seconds == 2 && blu_ray {
             diagnostics.push(Diagnostic::warning(
                 "W_LONG_GOP_BLU_RAY",
-                "GOP de 2 segundos en un Blu-ray: la norma pide 1 segundo. Se probó en una PS4 con discos AVCHD; otros reproductores de Blu-ray podrían rechazarlo.",
+                "GOP de 2 segundos en un Blu-ray: la norma pide 1 segundo. No se probó en reproductores (uno de 3 s se vio bien en una PS4 con un disco AVCHD); otros reproductores de Blu-ray podrían rechazarlo.",
             ));
         }
         if !self.bluray_compat {
@@ -745,6 +745,14 @@ pub enum VideoEncodeMode {
 }
 
 impl Episode {
+    /// The text subtitle track drawn into the picture on AVCHD and Blu-ray,
+    /// if any (the first one marked; bitmap tracks cannot be drawn).
+    pub fn burned_subtitle(&self) -> Option<&SubtitleTrack> {
+        self.subtitles
+            .iter()
+            .find(|track| track.burn_in && !track.bitmap)
+    }
+
     /// Duración efectiva cuando el editor definió `trim_end_ms`.
     /// Si no hay fin explícito, devuelve 0; el planificador usa la sonda del
     /// medio como fallback para no romper proyectos antiguos.
@@ -927,6 +935,10 @@ pub struct SubtitleStyle {
     pub safe_area_percent: u8,
     #[serde(default = "default_subtitle_max_lines")]
     pub max_lines: u8,
+    /// Bottom-aligned lines: distance from the bottom of the picture to the
+    /// bottom of the text, in % of the height. `None` keeps the safe margin.
+    #[serde(default)]
+    pub bottom_percent: Option<f32>,
 }
 
 impl Default for SubtitleStyle {
@@ -945,6 +957,7 @@ impl Default for SubtitleStyle {
             alignment: SubtitleAlignment::BottomCenter,
             safe_area_percent: default_subtitle_safe_area(),
             max_lines: default_subtitle_max_lines(),
+            bottom_percent: None,
         }
     }
 }
@@ -998,6 +1011,11 @@ pub struct SubtitleTrack {
     /// PGS/VobSub/DVB bitmap subtitles cannot be converted to SRT without OCR.
     #[serde(default)]
     pub bitmap: bool,
+    /// AVCHD and Blu-ray: draw this (text) track into the picture instead of
+    /// a subtitle stream. Always shown, on any player (a PS4 showed no
+    /// subtitle stream of ours), and cannot be turned off (2026-11-30).
+    #[serde(default)]
+    pub burn_in: bool,
     #[serde(default)]
     pub style: SubtitleStyle,
 }
@@ -1161,6 +1179,7 @@ impl Project {
             let current: Vec<String> = episode
                 .subtitles
                 .iter()
+                .filter(|track| !track.burn_in)
                 .filter(|track| self.is_pgs_track(episode, track) || !track.bitmap)
                 .map(|track| track.language.to_ascii_lowercase())
                 .collect();
@@ -1881,7 +1900,10 @@ fn validate_action(
                 diagnostics.push(
                     Diagnostic::error(
                         "E_ACTION_EPISODE_MISSING",
-                        "El botón referencia un episodio inexistente.",
+                        format!(
+                            "El botón «{}» del menú «{}» lleva a un episodio que ya no está en el proyecto: elige otro episodio o borra el botón.",
+                            button.name, menu.name
+                        ),
                     )
                     .with_entity(entity.to_string()),
                 );
@@ -1892,7 +1914,10 @@ fn validate_action(
                 diagnostics.push(
                     Diagnostic::error(
                         "E_ACTION_MENU_MISSING",
-                        "El botón referencia un menú inexistente.",
+                        format!(
+                            "El botón «{}» del menú «{}» lleva a un menú que ya no está en el proyecto.",
+                            button.name, menu.name
+                        ),
                     )
                     .with_entity(entity.to_string()),
                 );
@@ -1903,7 +1928,10 @@ fn validate_action(
                 None => diagnostics.push(
                     Diagnostic::error(
                         "E_ACTION_EPISODE_MISSING",
-                        "El salto a capítulo referencia un episodio inexistente.",
+                        format!(
+                            "El botón «{}» del menú «{}» salta a un capítulo de un episodio que ya no está en el proyecto.",
+                            button.name, menu.name
+                        ),
                     )
                     .with_entity(entity.to_string()),
                 ),
@@ -2103,6 +2131,7 @@ mod tests {
             is_forced: false,
             is_default: false,
             bitmap: true,
+            burn_in: false,
             style: SubtitleStyle::default(),
         }
     }
@@ -2123,6 +2152,7 @@ mod tests {
             is_forced: false,
             is_default: false,
             bitmap: false,
+            burn_in: false,
             style: SubtitleStyle::default(),
         };
         assert_eq!(project.avchd_subtitle_layout(), (None, true));

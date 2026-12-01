@@ -1,7 +1,8 @@
 /**
  * Native menu bar (File, Edit, View, Disc, Help), built from the frontend so
  * its labels come from the same translations as the rest of the interface.
- * It is rebuilt when the language, theme, expert mode or recent list change.
+ * It is rebuilt when the language, theme, interface, expert mode or recent
+ * list change.
  *
  * Shortcuts: on Windows/Linux the shortcut is shown in the label (the Win32
  * "\t" convention) and handled by the app's own keydown listener, so it
@@ -10,10 +11,11 @@
 import { setUpdateChecks, updateChecksEnabled } from "./updates";
 import { CheckMenuItem, Menu, MenuItem, PredefinedMenuItem, Submenu } from "@tauri-apps/api/menu";
 import { getCurrentWindow } from "@tauri-apps/api/window";
+import { commands } from "../api/bindings";
 import * as actions from "../actions";
 import { i18n, LOCALES, t, type Locale } from "../i18n/index.svelte";
 import { projectStore } from "../stores/project.svelte";
-import { ui, type ThemePreference } from "./state.svelte";
+import { ui, type InterfaceKind, type ThemePreference } from "./state.svelte";
 
 export const isMac = typeof navigator !== "undefined" && /Mac/i.test(navigator.platform);
 
@@ -110,9 +112,15 @@ async function build(): Promise<void> {
 
   const themeItem = async (id: ThemePreference, text: string) =>
     CheckMenuItem.new({ id: `theme-${id}`, text, checked: ui.theme === id, action: () => ui.setTheme(id) });
+  const interfaceItem = async (id: InterfaceKind, text: string) =>
+    CheckMenuItem.new({ id: `interface-${id}`, text, checked: ui.interface === id, action: () => ui.setInterface(id) });
   const view = await Submenu.new({
     text: t("Ver"),
     items: [
+      await Submenu.new({
+        text: t("Interfaz"),
+        items: [await interfaceItem("modern", t("Moderna")), await interfaceItem("classic", t("Clásica"))],
+      }),
       await Submenu.new({
         text: t("Tema"),
         items: [
@@ -183,6 +191,8 @@ async function build(): Promise<void> {
 
   const menu = await Menu.new({ items: [file, edit, view, disc, help] });
   await menu.setAsAppMenu();
+  // A new menu shows its bar again: keep it hidden in full screen (F-792).
+  if (ui.fullscreen) await commands.windowSetFullscreen(true);
 }
 
 /**

@@ -40,6 +40,7 @@ export const icons = {
   chevronDown: "m6 9 6 6 6-6",
   chevronRight: "m9 6 6 6-6 6",
   queue: "M4 6h12 M4 12h12 M4 18h8 M18 14v6 M15 17h6",
+  minus: "M5 12h14",
   inspect: "M4 4h16v12H4z M8 20h8 M12 16v4 M10 10a2 2 0 1 0 0-.01 M11.5 11.5 14 14",
 } as const;
 

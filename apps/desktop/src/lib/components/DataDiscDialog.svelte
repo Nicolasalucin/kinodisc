@@ -153,7 +153,7 @@
       <div>
         <span class="ui-label">{t("Carpeta que quieres grabar")}</span>
         <div class="flex items-center gap-2">
-          <input class="ui-input w-full font-mono" value={folder} readonly placeholder={t("Ninguna carpeta elegida")} />
+          <input class="ui-input w-full font-mono" value={folder} readonly placeholder={t("Ninguna carpeta elegida")} aria-label={t("Carpeta que quieres grabar")} />
           <button type="button" class="ui-btn shrink-0" onclick={pickFolder} disabled={working}>{t("Elegir…")}</button>
         </div>
         {#if size}
@@ -179,7 +179,7 @@
       <div>
         <span class="ui-label">{t("Carpeta de salida")}</span>
         <div class="flex items-center gap-2">
-          <input class="ui-input w-full font-mono" bind:value={outputDir} disabled={working} />
+          <input class="ui-input w-full font-mono" bind:value={outputDir} disabled={working} aria-label={t("Carpeta de salida")} />
           <button type="button" class="ui-btn shrink-0" onclick={pickOutput} disabled={working}>{t("Elegir…")}</button>
         </div>
         <p class="ui-hint mt-1">{t("Aquí se guarda la imagen .iso del disco; después puedes grabarla.")}</p>

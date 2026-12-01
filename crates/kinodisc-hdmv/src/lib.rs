@@ -14,6 +14,7 @@ pub mod native;
 pub mod opcodes;
 pub mod palette;
 pub mod pes;
+pub mod pg_pack;
 pub mod rle;
 pub mod segments;
 

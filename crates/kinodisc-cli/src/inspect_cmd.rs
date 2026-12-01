@@ -28,6 +28,7 @@ pub fn run(args: &[String]) -> ExitCode {
             !arg.starts_with('-') && (*index == 0 || args[index - 1] != "--import")
         })
         .map(|(_, arg)| arg)
+        .filter(|arg| !arg.trim().is_empty())
     else {
         eprintln!("Uso: kinodisc-cli inspect <disco.iso|carpeta> [--json] [--import <carpeta>]");
         return ExitCode::FAILURE;
@@ -51,9 +52,14 @@ pub fn run(args: &[String]) -> ExitCode {
         } else {
             format!(" · {}", report.video)
         };
+        let kind = match report.kind {
+            kinodisc_verify::inspect::InspectedKind::DvdVideo => "DVD-Video",
+            kinodisc_verify::inspect::InspectedKind::Bdmv => "Blu-ray o AVCHD",
+            kinodisc_verify::inspect::InspectedKind::Data => "Disco de datos",
+        };
         println!(
-            "{:?} «{}» · {} archivos · {:.2} GB{}{}",
-            report.kind,
+            "{} «{}» · {} archivos · {:.2} GB{}{}",
+            kind,
             report.volume_label,
             report.file_count,
             report.total_bytes / 1e9,
@@ -62,12 +68,12 @@ pub fn run(args: &[String]) -> ExitCode {
         );
         for title in &report.titles {
             println!(
-                "  Título {:>3}: {} · {} capítulos · {} audio · {} subtítulos · {:.0} MB{}",
+                "  Título {:>3}: {} · {} · {} audio · {} · {:.0} MB{}",
                 title.number,
                 clock(title.duration_ms),
-                title.chapters,
+                count(title.chapters as usize, "capítulo", "capítulos"),
                 title.audio.len(),
-                title.subtitles.len(),
+                count(title.subtitles.len(), "subtítulo", "subtítulos"),
                 title.bytes / 1e6,
                 if title.duplicate { " (repetido)" } else { "" }
             );
@@ -82,9 +88,9 @@ pub fn run(args: &[String]) -> ExitCode {
             Ok(titles) => {
                 for title in titles {
                     println!(
-                        "Importado: {} ({} capítulos)",
+                        "Importado: {} ({})",
                         title.path,
-                        title.chapter_starts_ms.len()
+                        count(title.chapter_starts_ms.len(), "capítulo", "capítulos")
                     );
                 }
             }
@@ -95,4 +101,9 @@ pub fn run(args: &[String]) -> ExitCode {
         }
     }
     ExitCode::SUCCESS
+}
+
+/// «1 capítulo», «2 capítulos» (F-821: it said «1 capítulos»).
+fn count(n: usize, one: &str, many: &str) -> String {
+    format!("{n} {}", if n == 1 { one } else { many })
 }

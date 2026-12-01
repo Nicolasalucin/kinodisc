@@ -202,6 +202,9 @@ pub struct AvchdEncodeRequest {
     pub progressive_source: bool,
     /// Encoder tuning for the kind of picture.
     pub content: kinodisc_toolchain::ContentType,
+    /// A PGS file at the disc's resolution, timed from the episode start,
+    /// drawn into the picture after scaling ("subtitles in the picture").
+    pub burn_subtitle: Option<PathBuf>,
 }
 
 /// Which pass of a two-pass encode, or a single pass.
@@ -213,7 +216,8 @@ pub enum EncodePass {
     Second,
 }
 
-/// One-second GOP (Blu-ray/AVCHD maximum): 24 at 23.976, 30 at 29.97.
+/// Frames per GOP: one second (the Blu-ray rule) is 24 at 23.976 and 30 at
+/// 29.97; the project may ask for 2 or 3 seconds.
 pub fn gop_frames(config: &AvchdVideoConfig) -> u32 {
     let seconds = u32::from(config.gop_seconds.clamp(1, 3));
     (config.frame_rate.as_f64().round() as u32 * seconds).max(1)
@@ -398,19 +402,63 @@ impl AvchdEncoder {
         request: &AvchdEncodeRequest,
         progress: Option<EncodeProgressSink>,
     ) -> Result<AvchdOutputs, AvchdError> {
+        let analysed = self.first_pass(request, progress.as_ref()).await?;
+        self.finish(request, analysed.is_some(), progress.as_ref())
+            .await
+    }
+
+    /// The x264 analysis pass alone (two-pass CPU path only; `None`
+    /// otherwise). Returns the complexity of the statistics: the sum over
+    /// frames of bits × quantiser scale. A disc-wide split runs this for
+    /// every episode, then `finish` with each episode's share of the disc.
+    pub async fn first_pass(
+        &self,
+        request: &AvchdEncodeRequest,
+        progress: Option<&EncodeProgressSink>,
+    ) -> Result<Option<f64>, AvchdError> {
         request.validate()?;
         std::fs::create_dir_all(&request.output_dir)?;
+        if !two_pass(request) {
+            return Ok(None);
+        }
+        let first = build_encode_args_for(request, EncodePass::First);
+        run_stage(&self.ffmpeg, self.cpu, &first, "avchd-pass1", progress).await?;
+        let complexity = request
+            .passlog
+            .as_ref()
+            .and_then(|passlog| {
+                let mut name = passlog.clone().into_os_string();
+                name.push("-0.log");
+                std::fs::read_to_string(PathBuf::from(name)).ok()
+            })
+            .and_then(|log| x264_complexity_of(&log));
+        Ok(Some(complexity.unwrap_or(0.0)))
+    }
 
+    /// The final pass after `first_pass` (`analysed`), or the whole single
+    /// pass encode. `request` may ask for another bitrate than the first
+    /// pass did: x264 scales its statistics to the new rate.
+    pub async fn finish(
+        &self,
+        request: &AvchdEncodeRequest,
+        analysed: bool,
+        progress: Option<&EncodeProgressSink>,
+    ) -> Result<AvchdOutputs, AvchdError> {
+        request.validate()?;
+        std::fs::create_dir_all(&request.output_dir)?;
+        let progress = progress.cloned();
         if two_pass(request) {
-            let first = build_encode_args_for(request, EncodePass::First);
-            run_stage(
-                &self.ffmpeg,
-                self.cpu,
-                &first,
-                "avchd-pass1",
-                progress.as_ref(),
-            )
-            .await?;
+            if !analysed {
+                let first = build_encode_args_for(request, EncodePass::First);
+                run_stage(
+                    &self.ffmpeg,
+                    self.cpu,
+                    &first,
+                    "avchd-pass1",
+                    progress.as_ref(),
+                )
+                .await?;
+            }
             let second = build_encode_args_for(request, EncodePass::Second);
             run_stage(
                 &self.ffmpeg,
@@ -429,6 +477,110 @@ impl AvchdEncoder {
             stream_mkv: request.stream_mkv(),
         })
     }
+}
+
+/// Complexity of an x264 first-pass statistics file: one line per frame,
+/// `in:0 out:0 type:I dur:2 cpbdur:2 q:23.45 aq:21.02 tex:91390 mv:1003
+/// misc:1123 …;`. Bits × quantiser scale (0.85 × 2^((qp − 12) / 6), x264's
+/// own conversion), summed: the bits the episode would take at scale 1.
+pub fn x264_complexity_of(log: &str) -> Option<f64> {
+    let mut frames = 0u64;
+    let mut complexity = 0f64;
+    for line in log.lines().filter(|line| line.starts_with("in:")) {
+        let mut bits = 0f64;
+        let mut qp = None;
+        for field in line.split(' ') {
+            let Some((name, value)) = field.split_once(':') else {
+                continue;
+            };
+            let value = value.trim_end_matches(';');
+            match name {
+                "tex" | "mv" | "misc" => bits += value.parse::<f64>().unwrap_or(0.0),
+                "q" => qp = value.parse::<f64>().ok(),
+                _ => {}
+            }
+        }
+        let Some(qp) = qp else {
+            continue;
+        };
+        frames += 1;
+        complexity += bits * 0.85 * 2f64.powf((qp - 12.0) / 6.0);
+    }
+    (frames > 0).then_some(complexity)
+}
+
+/// Bytes an episode stream takes once packed as M2TS, measured: FFmpeg packs
+/// it with the same options as the disc's movie (`native::mux_movie`) and the
+/// output is counted, not stored. The disc-wide split uses it to know what a
+/// finished episode really takes on the disc.
+pub async fn measure_m2ts_bytes(ffmpeg: &Path, stream: &Path) -> Result<u64, AvchdError> {
+    let mut args = vec![
+        "-hide_banner".to_string(),
+        "-loglevel".to_string(),
+        "error".to_string(),
+    ];
+    push_file_input(&mut args, stream);
+    args.extend(
+        [
+            "-map",
+            "0:v:0",
+            "-map",
+            "0:a?",
+            "-map",
+            "0:s?",
+            "-c",
+            "copy",
+            "-mpegts_m2ts_mode",
+            "1",
+            "-mpegts_flags",
+            "+resend_headers",
+            "-output_ts_offset",
+            "600",
+            "-f",
+            "mpegts",
+            "pipe:1",
+        ]
+        .map(str::to_string),
+    );
+    let mut child = Command::new(ffmpeg)
+        .args(&args)
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .kill_on_drop(true)
+        .spawn()?;
+    let mut stdout = child
+        .stdout
+        .take()
+        .ok_or_else(|| AvchdError::InvalidConfig("sin salida de FFmpeg".to_string()))?;
+    let mut stderr = child
+        .stderr
+        .take()
+        .ok_or_else(|| AvchdError::InvalidConfig("sin errores de FFmpeg".to_string()))?;
+    let errors = tokio::spawn(async move {
+        let mut text = String::new();
+        let _ = stderr.read_to_string(&mut text).await;
+        text
+    });
+    let mut buffer = vec![0u8; 1 << 20];
+    let mut total = 0u64;
+    loop {
+        let read = stdout.read(&mut buffer).await?;
+        if read == 0 {
+            break;
+        }
+        total += read as u64;
+    }
+    let status = child.wait().await?;
+    let errors = errors.await.unwrap_or_default();
+    if !status.success() {
+        return Err(AvchdError::Ffmpeg {
+            stage: "medir el M2TS",
+            code: status.code().unwrap_or(-1),
+            stderr: format!("{}: {}", stream.display(), errors.trim()),
+        });
+    }
+    Ok(total)
 }
 
 /// Appends a local file input with an explicit protocol whitelist so crafted
@@ -467,7 +619,8 @@ fn audio_filter_chain(audio: &AvchdAudioConfig) -> Option<String> {
         }
         filters.push(filter);
     }
-    (!filters.is_empty()).then(|| filters.join(","))
+    filters.push(kinodisc_toolchain::channel_layout_filter(audio.channels));
+    Some(filters.join(","))
 }
 
 pub fn build_encode_args(request: &AvchdEncodeRequest) -> Vec<String> {
@@ -515,6 +668,21 @@ pub fn build_encode_args_for(request: &AvchdEncodeRequest, pass: EncodePass) -> 
             next_input += 1;
         }
     }
+    // The subtitles drawn into the picture come last, so the inputs above
+    // keep their numbers.
+    let burn_input = match &request.burn_subtitle {
+        Some(path) if !request.video_copy => {
+            args.extend(["-f".to_string(), "sup".to_string()]);
+            push_file_input(&mut args, path);
+            Some(next_input)
+        }
+        _ => None,
+    };
+    let video_map = if burn_input.is_some() {
+        "[kdburn]"
+    } else {
+        "0:v:0"
+    };
     let duration_ms = if request.trim_end_ms.is_some() {
         let start = request.trim_start_ms.unwrap_or(0);
         request
@@ -547,7 +715,8 @@ pub fn build_encode_args_for(request: &AvchdEncodeRequest, pass: EncodePass) -> 
             chain.push(pre.clone());
         }
         chain.push(build_filter(request, spec));
-        let mut filter = chain.join(",");
+        let scaled = chain.join(",");
+        let mut filter = String::new();
         let keyint = gop_frames(&request.config);
         let interlaced = codes_interlaced(request);
         // Progressive frames on an interlaced format, flagged with pic_struct.
@@ -572,12 +741,16 @@ pub fn build_encode_args_for(request: &AvchdEncodeRequest, pass: EncodePass) -> 
         if hardware == Some(kinodisc_toolchain::HardwareEncoder::VaapiH264) {
             filter.push_str(",format=nv12,hwupload");
         }
-        args.extend([
-            "-vf".to_string(),
-            filter,
-            "-c:v".to_string(),
-            codec.to_string(),
-        ]);
+        match burn_input {
+            // The PGS is made at the disc's size: it goes over the scaled
+            // picture, then the field and upload steps as without it.
+            Some(input) => args.extend([
+                "-filter_complex".to_string(),
+                format!("[0:v:0]{scaled}[kdscaled];[kdscaled][{input}:s:0]overlay=eof_action=pass{filter}[kdburn]"),
+            ]),
+            None => args.extend(["-vf".to_string(), format!("{scaled}{filter}")]),
+        }
+        args.extend(["-c:v".to_string(), codec.to_string()]);
         if let Some(hardware) = hardware {
             if hardware == kinodisc_toolchain::HardwareEncoder::NvencH264 {
                 args.extend(["-preset".to_string(), "p5".to_string()]);
@@ -666,7 +839,7 @@ pub fn build_encode_args_for(request: &AvchdEncodeRequest, pass: EncodePass) -> 
             // Statistics only: no audio, subtitles or file.
             args.extend([
                 "-map".to_string(),
-                "0:v:0".to_string(),
+                video_map.to_string(),
                 "-an".to_string(),
                 "-sn".to_string(),
                 "-dn".to_string(),
@@ -680,7 +853,7 @@ pub fn build_encode_args_for(request: &AvchdEncodeRequest, pass: EncodePass) -> 
             return args;
         }
     }
-    args.extend(["-map".to_string(), "0:v:0".to_string()]);
+    args.extend(["-map".to_string(), video_map.to_string()]);
     if request.audios.is_empty() {
         args.extend(["-map".to_string(), "1:a:0".to_string()]);
     } else {
@@ -714,6 +887,8 @@ pub fn build_encode_args_for(request: &AvchdEncodeRequest, pass: EncodePass) -> 
             "48000".to_string(),
             "-ac".to_string(),
             "2".to_string(),
+            "-filter:a".to_string(),
+            kinodisc_toolchain::channel_layout_filter(2),
         ]);
     } else {
         for (index, audio) in request.audios.iter().enumerate() {
@@ -1074,6 +1249,25 @@ fn normalize_language(language: &str) -> String {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn x264_statistics_give_complexity() {
+        // Two frames of 10,000 bits at qp 18 (scale 0.85 x 2 = 1.7) and a
+        // comment line that is not a frame.
+        let log = "#options: 1280x720 fps=24000/1001
+in:0 out:0 type:I dur:2 cpbdur:2 q:18.00 aq:17.00 tex:9000 mv:500 misc:500 imb:3600 pmb:0 smb:0 d:- ref:;
+in:1 out:1 type:P dur:2 cpbdur:2 q:18.00 aq:17.00 tex:9000 mv:500 misc:500 imb:0 pmb:3600 smb:0 d:- ref:0;
+";
+        let complexity = x264_complexity_of(log).unwrap();
+        assert!((complexity - 34_000.0).abs() < 0.5, "{complexity}");
+        assert_eq!(
+            x264_complexity_of(
+                "#options: none
+"
+            ),
+            None
+        );
+    }
+
     use super::*;
 
     #[test]
@@ -1162,7 +1356,36 @@ mod tests {
             passlog: None,
             progressive_source: false,
             content: kinodisc_toolchain::ContentType::Film,
+            burn_subtitle: None,
         }
+    }
+
+    #[test]
+    fn burned_subtitles_go_over_the_scaled_picture() {
+        let mut burned = request();
+        burned.burn_subtitle = Some(PathBuf::from("burn.sup"));
+        let args = build_encode_args(&burned);
+        let joined = args.join(" ");
+        assert!(!args.contains(&"-vf".to_string()));
+        let graph_at = args
+            .iter()
+            .position(|arg| arg == "-filter_complex")
+            .expect("graph");
+        let graph = &args[graph_at + 1];
+        assert!(graph.starts_with("[0:v:0]"));
+        assert!(graph.contains("[kdscaled][1:s:0]overlay=eof_action=pass"));
+        assert!(graph.ends_with("[kdburn]"));
+        assert!(joined.contains("-f sup -protocol_whitelist"));
+        assert!(joined.contains("burn.sup"));
+        assert!(joined.contains("-map [kdburn]"));
+        // Without it, the plain filter and the first video stream.
+        let plain = build_encode_args(&request()).join(" ");
+        assert!(plain.contains("-vf "));
+        assert!(plain.contains("-map 0:v:0"));
+        // A copied stream cannot have anything drawn on it.
+        let mut copied = burned.clone();
+        copied.video_copy = true;
+        assert!(!build_encode_args(&copied).join(" ").contains("burn.sup"));
     }
 
     #[test]

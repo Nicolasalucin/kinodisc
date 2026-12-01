@@ -15,18 +15,19 @@ use tauri_specta::{collect_commands, Builder};
 use commands::menu_apply_setup_menu;
 use commands::{
     autosave_discard, autosave_list, autosave_write, bundle_export, bundle_import, burn_cancel,
-    burn_erase, burn_list_devices, burn_start, data_folder_size, data_iso_cancel, data_iso_create,
-    disc_import, disc_inspect, image_save_png, job_history_list, join_create, logs_open,
-    media_detect_crop, media_detect_scenes, media_extract_frame, media_filter_preview,
-    media_missing, media_playback_support, media_prepare_preview, media_preview_url,
-    media_probe_file, media_sidecar_subtitles, menu_apply_chapter_menus, menu_apply_template,
-    menu_navigation, menu_save_background, menu_save_labels, menu_templates, open_folder,
-    open_release_page, plan_calculate, project_new, project_open, project_save, project_split,
-    read_image_data_url, recent_project_forget, recent_projects_list, render_cancel,
-    render_compare_options, render_export_folder, render_iso_exists, render_quality_sample,
-    render_start, slideshow_create, startup_project_path, system_fonts, system_shutdown,
-    toolchain_install, toolchain_install_options, toolchain_needs_install, tools_doctor,
-    update_check, verify_iso, PlaybackSupport,
+    burn_erase, burn_list_devices, burn_probe_media, burn_start, data_folder_size, data_iso_cancel,
+    data_iso_create, disc_import, disc_inspect, image_save_png, job_history_list, join_create,
+    logs_open, media_audio_peaks, media_detect_crop, media_detect_scenes, media_extract_frame,
+    media_filter_preview, media_missing, media_picture_kind, media_playback_support,
+    media_prepare_preview, media_preview_url, media_probe_file, media_sidecar_subtitles,
+    menu_apply_chapter_menus, menu_apply_template, menu_navigation, menu_save_background,
+    menu_save_labels, menu_templates, open_folder, open_release_page, plan_calculate, project_new,
+    project_open, project_save, project_split, read_image_data_url, recent_project_forget,
+    recent_projects_list, render_cancel, render_compare_options, render_export_folder,
+    render_iso_exists, render_quality_sample, render_start, slideshow_create, startup_project_path,
+    system_fonts, system_shutdown, toolchain_install, toolchain_install_options,
+    toolchain_needs_install, tools_doctor, update_check, verify_iso, window_set_fullscreen,
+    PlaybackSupport,
 };
 
 pub const BINDINGS_PATH: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../src/lib/api/bindings.ts");
@@ -49,6 +50,8 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             media_detect_crop,
             media_filter_preview,
             media_extract_frame,
+            media_audio_peaks,
+            media_picture_kind,
             slideshow_create,
             join_create,
             render_quality_sample,
@@ -68,6 +71,7 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             plan_calculate,
             project_split,
             burn_list_devices,
+            burn_probe_media,
             render_start,
             render_cancel,
             render_iso_exists,
@@ -83,6 +87,7 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             system_shutdown,
             update_check,
             open_release_page,
+            window_set_fullscreen,
             menu_save_background,
             menu_save_labels,
             image_save_png,
@@ -152,6 +157,28 @@ pub fn run() {
                 commands::media::set_cache_root(std::path::PathBuf::from(cache));
             } else if let Ok(cache) = app.path().app_cache_dir() {
                 commands::media::set_cache_root(cache);
+            }
+            // On a screen smaller than the window (a 1280 × 720 laptop leaves
+            // 672 px over the taskbar) the window would start past the
+            // screen's edges: it starts maximised instead.
+            if let Some(window) = app.get_webview_window("main") {
+                if let (Ok(Some(monitor)), Ok(size)) =
+                    (window.current_monitor(), window.outer_size())
+                {
+                    let work = monitor.work_area();
+                    if size.width > work.size.width || size.height > work.size.height {
+                        // The size it gets back when it is no longer maximised
+                        // fits the work area too (QA ui-137p: 1284 x 681 on a
+                        // 1280 x 720 screen).
+                        let fit = tauri::PhysicalSize::new(
+                            size.width.min(work.size.width * 92 / 100),
+                            size.height.min(work.size.height * 92 / 100),
+                        );
+                        let _ = window.set_size(fit);
+                        let _ = window.center();
+                        let _ = window.maximize();
+                    }
+                }
             }
             Ok(())
         })

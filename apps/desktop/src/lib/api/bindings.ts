@@ -53,6 +53,17 @@ export const commands = {
 	 */
 	mediaFilterPreview: (videoPath: string, timestampMs: number, filters: VideoFilters_Deserialize, wide: boolean, progressive: boolean, scaleMode: VideoScaleMode) => typedError<string, string>(__TAURI_INVOKE("media_filter_preview", { videoPath, timestampMs, filters, wide, progressive, scaleMode })),
 	mediaExtractFrame: (videoPath: string, timestampMs: number, outputPng: string | null) => typedError<string, string>(__TAURI_INVOKE("media_extract_frame", { videoPath, timestampMs, outputPng })),
+	/**
+	 *  Peaks of audio track `audio_index` (0 is the first audio stream of the
+	 *  file) over `duration_ms`, in `buckets` equal parts (16 to 8192). The
+	 *  answer is kept in the cache, keyed by the file's path, size and date.
+	 */
+	mediaAudioPeaks: (path: string, audioIndex: number, durationMs: number, buckets: number) => typedError<AudioPeaks, string>(__TAURI_INVOKE("media_audio_peaks", { path, audioIndex, durationMs, buckets })),
+	/**
+	 *  The kind of the picture shown at `time_ms` of the video, or `None` when
+	 *  the file names no picture there.
+	 */
+	mediaPictureKind: (path: string, timeMs: number) => typedError<PictureKind | null, string>(__TAURI_INVOKE("media_picture_kind", { path, timeMs })),
 	/**  Builds (or reuses) a photo slideshow video in the per-user cache. */
 	slideshowCreate: (request: SlideshowRequest_Deserialize) => typedError<SlideshowOutcome, string>(__TAURI_INVOKE("slideshow_create", { request })),
 	/**
@@ -124,7 +135,13 @@ export const commands = {
 	 */
 	projectSplit: (project: Project_Deserialize, strategy: SplitStrategy) => typedError<SplitResult_Serialize, string>(__TAURI_INVOKE("project_split", { project, strategy })),
 	burnListDevices: () => typedError<OpticalDevice[], string>(__TAURI_INVOKE("burn_list_devices")),
-	renderStart: (project: Project_Deserialize, outputDir: string, hardwareEncoding: EncoderPreference, isoName: string | null, cpuUsage: CpuUsage | null, content: ContentType | null, filmPulldown: boolean | null, channel: Channel<JobEvent_Deserialize>) => typedError<RenderOutcome_Serialize, string>(__TAURI_INVOKE("render_start", { project, outputDir, hardwareEncoding, isoName, cpuUsage, content, filmPulldown, channel })),
+	/**
+	 *  What disc is in `device` and how much space it has left (owner,
+	 *  2026-11-29: «leer el disco»). Read only: it never writes or locks the
+	 *  drive, so the produce window can show it before anything is made.
+	 */
+	burnProbeMedia: (device: string) => typedError<MediaInfo_Serialize, string>(__TAURI_INVOKE("burn_probe_media", { device })),
+	renderStart: (project: Project_Deserialize, outputDir: string, hardwareEncoding: EncoderPreference, isoName: string | null, cpuUsage: CpuUsage | null, content: ContentType | null, filmPulldown: boolean | null, mediaCapacityBytes: number | null, channel: Channel<JobEvent_Deserialize>) => typedError<RenderOutcome_Serialize, string>(__TAURI_INVOKE("render_start", { project, outputDir, hardwareEncoding, isoName, cpuUsage, content, filmPulldown, mediaCapacityBytes, channel })),
 	/**
 	 *  Cancela la generación activa. Los procesos FFmpeg/herramientas se crean con
 	 *  `kill_on_drop` y la bandera compartida detiene la escritura UDF, por lo que
@@ -181,6 +198,12 @@ export const commands = {
 	 *  so the update notice can never become a way to open arbitrary links.
 	 */
 	openReleasePage: (url: string) => typedError<null, string>(__TAURI_INVOKE("open_release_page", { url })),
+	/**
+	 *  Full screen on or off. The window's menu bar (Windows and Linux) is
+	 *  hidden in full screen and shown again after (F-792: the bar stayed above
+	 *  the app and took 20 px of a 720 px screen). macOS has no window menu bar.
+	 */
+	windowSetFullscreen: (full: boolean) => typedError<null, string>(__TAURI_INVOKE("window_set_fullscreen", { full })),
 	menuSaveBackground: (projectId: string, menuId: string, dataUrl: string) => typedError<string, string>(__TAURI_INVOKE("menu_save_background", { projectId, menuId, dataUrl })),
 	/**
 	 *  Guarda la capa transparente con textos, sombras e iconos que se superpone
@@ -252,6 +275,16 @@ export type AudioMastering_Serialize = {
 	channelMode: ChannelMode,
 	codec: AudioCodec | null,
 	passthrough: boolean,
+};
+
+/**
+ *  Peaks of one audio track: `peaks[bucket * 2]` is the left channel and
+ *  `peaks[bucket * 2 + 1]` the right one, 0 (silence) to 255 (full scale).
+ */
+export type AudioPeaks = {
+	buckets: number,
+	durationMs: number,
+	peaks: number[],
 };
 
 export type AudioStreamInfo = AudioStreamInfo_Serialize | AudioStreamInfo_Deserialize;
@@ -330,8 +363,8 @@ export type AvchdVideoConfig_Deserialize = {
 	slices: number,
 	/**
 	 *  Seconds between key frames (1.3): 1 is the Blu-ray rule; 2 gives more
-	 *  quality at low bitrates and a PS4 plays it on AVCHD discs; 3 is untested
-	 *  on any player.
+	 *  quality at low bitrates and a PS4 plays it on AVCHD discs; 3 looked fine
+	 *  on the owner's PS4 with an AVCHD disc (2026-11-28, one test); 4 (1.3.7) is untested and its saving is not measured.
 	 */
 	gopSeconds?: number,
 };
@@ -347,8 +380,8 @@ export type AvchdVideoConfig_Serialize = {
 	slices: number,
 	/**
 	 *  Seconds between key frames (1.3): 1 is the Blu-ray rule; 2 gives more
-	 *  quality at low bitrates and a PS4 plays it on AVCHD discs; 3 is untested
-	 *  on any player.
+	 *  quality at low bitrates and a PS4 plays it on AVCHD discs; 3 looked fine
+	 *  on the owner's PS4 with an AVCHD disc (2026-11-28, one test); 4 (1.3.7) is untested and its saving is not measured.
 	 */
 	gopSeconds: number,
 };
@@ -408,10 +441,43 @@ export type BitratePlan_Serialize = {
 };
 
 /**  Capacity policy shared by the planner and the UI. */
-export type BudgetPolicy = {
-	/**  990_000 = 99 % of the effective VOB budget. */
+export type BudgetPolicy = BudgetPolicy_Serialize | BudgetPolicy_Deserialize;
+
+/**  Capacity policy shared by the planner and the UI. */
+export type BudgetPolicy_Deserialize = {
+	/**
+	 *  Share of the nominal capacity to fill. 999_000 = 99.9 %; 990_000 and
+	 *  above mean «fill the disc» (`disc_fill_ppm`).
+	 */
+	targetFillPpm?: number,
+	/**
+	 *  Reserve on top of the disc structure the planner counts itself
+	 *  (IFO, file system, menus). 0 by default; the 30_000 (3 %) saved by
+	 *  earlier versions is read as 0 (`extra_reserve_ppm`).
+	 */
+	headerMarginPpm?: number,
+	/**  MPEG-PS + NAV estimate applied to elementary streams. 25_000 = 2.5 %. */
+	muxOverheadPpm?: number,
+	/**  NAV overhead applied when measuring an already muxed `.mpg`. 10_000 = 1 %. */
+	navOverheadPpm?: number,
+	fixedReserveBytes?: number,
+	minVideoKbps?: number,
+	maxVideoKbps?: number,
+	defaultAc3Kbps?: number,
+};
+
+/**  Capacity policy shared by the planner and the UI. */
+export type BudgetPolicy_Serialize = {
+	/**
+	 *  Share of the nominal capacity to fill. 999_000 = 99.9 %; 990_000 and
+	 *  above mean «fill the disc» (`disc_fill_ppm`).
+	 */
 	targetFillPpm: number,
-	/**  UDF/IFO/VMG/VTS/padding reserve. 30_000 = 3 %. */
+	/**
+	 *  Reserve on top of the disc structure the planner counts itself
+	 *  (IFO, file system, menus). 0 by default; the 30_000 (3 %) saved by
+	 *  earlier versions is read as 0 (`extra_reserve_ppm`).
+	 */
 	headerMarginPpm: number,
 	/**  MPEG-PS + NAV estimate applied to elementary streams. 25_000 = 2.5 %. */
 	muxOverheadPpm: number,
@@ -707,6 +773,8 @@ export type DiscInspection = {
 	titles: InspectedTitle[],
 	notes: string[],
 };
+
+export type DiscMediaKind = "dvdR" | "dvdPlusR" | "dvdRw" | "dvdPlusRw" | "dvdRom" | "dvdRam" | "bdR" | "bdRe" | "bdRom" | "unknown";
 
 export type DiscPart = DiscPart_Serialize | DiscPart_Deserialize;
 
@@ -1225,6 +1293,28 @@ export type MediaChapter_Serialize = {
 	language: string | null,
 };
 
+export type MediaInfo = MediaInfo_Serialize | MediaInfo_Deserialize;
+
+export type MediaInfo_Deserialize = {
+	kind: DiscMediaKind,
+	status: MediaStatus,
+	capacityBytes: number,
+	freeBytes: number,
+	writable: boolean,
+	rewritable: boolean,
+	maxSpeedX?: number | null,
+};
+
+export type MediaInfo_Serialize = {
+	kind: DiscMediaKind,
+	status: MediaStatus,
+	capacityBytes: number,
+	freeBytes: number,
+	writable: boolean,
+	rewritable: boolean,
+	maxSpeedX: number | null,
+};
+
 export type MediaKind = "video" | "audio" | "image" | "subtitle";
 
 export type MediaProbe = MediaProbe_Serialize | MediaProbe_Deserialize;
@@ -1252,6 +1342,8 @@ export type MediaProbe_Serialize = {
 	subtitleTracks: SubtitleStreamInfo_Serialize[],
 	chapters: MediaChapter_Serialize[],
 };
+
+export type MediaStatus = "blank" | "appendable" | "complete" | "closed" | "unknown";
 
 export type Menu = Menu_Serialize | Menu_Deserialize;
 
@@ -1595,6 +1687,12 @@ export type OptionResult = {
 };
 
 /**
+ *  How a picture is coded: whole (I), from earlier ones (P), or from earlier
+ *  and later ones (B).
+ */
+export type PictureKind = "i" | "p" | "b";
+
+/**
  *  Production rectangle. Coordinates are even and half-open:
  *  `[x0, x1) x [y0, y1)`.
  */
@@ -1677,7 +1775,7 @@ export type Project_Deserialize = {
 	rootMenu: MenuId,
 	episodes?: Episode_Deserialize[],
 	playAll?: PlayAllConfig_Deserialize,
-	budget?: BudgetPolicy,
+	budget?: BudgetPolicy_Deserialize,
 	burn?: BurnPreferences_Deserialize,
 };
 
@@ -1695,7 +1793,7 @@ export type Project_Serialize = {
 	rootMenu: MenuId,
 	episodes: Episode_Serialize[],
 	playAll: PlayAllConfig_Serialize,
-	budget: BudgetPolicy,
+	budget: BudgetPolicy_Serialize,
 	burn: BurnPreferences_Serialize,
 };
 
@@ -1959,6 +2057,11 @@ export type SubtitleStyle_Deserialize = {
 	alignment?: SubtitleAlignment,
 	safeAreaPercent?: number,
 	maxLines?: number,
+	/**
+	 *  Bottom-aligned lines: distance from the bottom of the picture to the
+	 *  bottom of the text, in % of the height. `None` keeps the safe margin.
+	 */
+	bottomPercent?: number | null,
 };
 
 export type SubtitleStyle_Serialize = {
@@ -1975,6 +2078,11 @@ export type SubtitleStyle_Serialize = {
 	alignment: SubtitleAlignment,
 	safeAreaPercent: number,
 	maxLines: number,
+	/**
+	 *  Bottom-aligned lines: distance from the bottom of the picture to the
+	 *  bottom of the text, in % of the height. `None` keeps the safe margin.
+	 */
+	bottomPercent: number | null,
 };
 
 export type SubtitleTrack = SubtitleTrack_Serialize | SubtitleTrack_Deserialize;
@@ -1990,6 +2098,12 @@ export type SubtitleTrack_Deserialize = {
 	isDefault?: boolean,
 	/**  PGS/VobSub/DVB bitmap subtitles cannot be converted to SRT without OCR. */
 	bitmap?: boolean,
+	/**
+	 *  AVCHD and Blu-ray: draw this (text) track into the picture instead of
+	 *  a subtitle stream. Always shown, on any player (a PS4 showed no
+	 *  subtitle stream of ours), and cannot be turned off (2026-11-30).
+	 */
+	burnIn?: boolean,
 	style?: SubtitleStyle_Deserialize,
 };
 
@@ -2004,6 +2118,12 @@ export type SubtitleTrack_Serialize = {
 	isDefault: boolean,
 	/**  PGS/VobSub/DVB bitmap subtitles cannot be converted to SRT without OCR. */
 	bitmap: boolean,
+	/**
+	 *  AVCHD and Blu-ray: draw this (text) track into the picture instead of
+	 *  a subtitle stream. Always shown, on any player (a PS4 showed no
+	 *  subtitle stream of ours), and cannot be turned off (2026-11-30).
+	 */
+	burnIn: boolean,
 	style: SubtitleStyle_Serialize,
 };
 

@@ -287,6 +287,7 @@ pub async fn render_start(
     cpu_usage: Option<kinodisc_toolchain::CpuUsage>,
     content: Option<kinodisc_toolchain::ContentType>,
     film_pulldown: Option<bool>,
+    media_capacity_bytes: Option<u64>,
     channel: Channel<JobEvent>,
 ) -> Result<RenderOutcome, String> {
     let job_id = JobId::new();
@@ -349,6 +350,7 @@ pub async fn render_start(
                 cpu_usage: cpu_usage.unwrap_or_default(),
                 content: content.unwrap_or_default(),
                 film_pulldown: film_pulldown.unwrap_or(true),
+                media_capacity_bytes,
                 ..RenderOptions::default()
             },
             sender,

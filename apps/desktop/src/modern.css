@@ -1,0 +1,799 @@
+/*
+ * The "modern" interface of 1.3.7 (<html data-ui="modern">, View > Interface).
+ * The classic one stays as it was: everything here hangs from the attribute.
+ *
+ * Three parts:
+ *  1. tokens (`--m-*`), dark and light, and the bundled font, so that every
+ *     system draws the same sizes;
+ *  2. the classic palette and `ui-*` classes re-skinned with those tokens, for
+ *     the screens that are still the classic components;
+ *  3. the pieces of the redesigned screens (`m-*`).
+ *
+ * Sizes are in px on purpose. Text on the accent is white: the accent keeps
+ * 4.5:1 against it at rest and on hover (hover goes darker, never lighter).
+ */
+@import "@fontsource-variable/inter/wght.css";
+
+/* ------------------------------------------------------------------ tokens */
+:root[data-ui="modern"] {
+  --m-frame: #17191c;
+  --m-panel: #212429;
+  --m-raised: #2c3036;
+  --m-well: #121416;
+  --m-edge: #000000;
+  --m-line: #3a3f47;
+  --m-line-soft: #2a2e34;
+  --m-text: #e9ebee;
+  --m-muted: #9ba1aa;
+  --m-blue: #2f6fe0;
+  --m-blue-lo: #2a62cc;
+  --m-blue-edge: #1c3f86;
+  --m-blue-soft: #1f3a6e;
+  --m-blue-text: #9cc0ff;
+  --m-on-soft: #c9d6ee;
+  --m-amber: #f2a33a;
+  --m-amber-soft: #3a2a0e;
+  --m-ok: #45c08a;
+  --m-ok-soft: #14301f;
+  --m-danger: #ff9c9c;
+  --m-danger-fill: #b53f3f;
+  --m-danger-soft: #3a1c1c;
+  --m-btn-top: #3b4048;
+  --m-btn-bot: #2c3036;
+  --m-btn-edge: #0b0c0e;
+  --m-shine: rgba(255, 255, 255, 0.08);
+  --m-veil: rgba(11, 12, 14, 0.8);
+  --m-shadow: 0 14px 40px rgba(0, 0, 0, 0.6);
+  --m-ui: "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+
+  font-family: var(--m-ui);
+  font-size: 13px;
+  line-height: 1.4;
+  font-feature-settings: "tnum" 0;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+
+  /* The classic utilities (bg-slate-*, text-slate-*) take the modern palette. */
+  --color-slate-50: #f6f7f8;
+  --color-slate-100: #e9ebee;
+  --color-slate-200: #d9dce1;
+  --color-slate-300: #c3c8cf;
+  --color-slate-400: #a7adb6;
+  --color-slate-500: #8d949e;
+  --color-slate-600: #5a606a;
+  --color-slate-700: #3a3f47;
+  --color-slate-800: #2c3036;
+  --color-slate-900: #212429;
+  --color-slate-950: #17191c;
+  --app-bg: #17191c;
+  --app-text: #e9ebee;
+}
+
+/* Japanese keeps a font with kana metrics; the Latin text of the page is Inter. */
+:root[data-ui="modern"]:lang(ja) {
+  font-family: "Inter Variable", "Yu Gothic UI", "Meiryo UI", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-ui="modern"]:not([data-theme="dark"]) {
+    --m-frame: #e4e7eb;
+    --m-panel: #f6f7f9;
+    --m-raised: #e9ecf0;
+    --m-well: #ffffff;
+    --m-edge: #aab0ba;
+    --m-line: #c3c8cf;
+    --m-line-soft: #dde0e5;
+    --m-text: #16181b;
+    --m-muted: #59606b;
+    --m-blue: #2b66d9;
+    --m-blue-lo: #2557b8;
+    --m-blue-edge: #1c3f86;
+    --m-blue-soft: #d7e4ff;
+    --m-blue-text: #2453b3;
+    --m-on-soft: #3a4352;
+    --m-amber: #8a5200;
+    --m-amber-soft: #fbeed6;
+    --m-ok: #17734a;
+    --m-ok-soft: #dcf3e7;
+    --m-danger: #b3261e;
+    --m-danger-fill: #b3261e;
+    --m-danger-soft: #fbe3e1;
+    --m-btn-top: #ffffff;
+    --m-btn-bot: #eceef2;
+    --m-btn-edge: #aab0ba;
+    --m-shine: rgba(255, 255, 255, 0.9);
+    --m-veil: rgba(40, 44, 52, 0.45);
+    --m-shadow: 0 14px 40px rgba(20, 24, 32, 0.28);
+    --color-slate-50: #101214;
+    --color-slate-100: #16181b;
+    --color-slate-200: #24272c;
+    --color-slate-300: #353a41;
+    --color-slate-400: #4a505a;
+    --color-slate-500: #59606b;
+    --color-slate-600: #8f96a1;
+    --color-slate-700: #c3c8cf;
+    --color-slate-800: #dfe2e7;
+    --color-slate-900: #f3f4f6;
+    --color-slate-950: #ffffff;
+    --app-bg: #e4e7eb;
+    --app-text: #16181b;
+  }
+}
+
+:root[data-ui="modern"][data-theme="light"] {
+  --m-frame: #e4e7eb;
+  --m-panel: #f6f7f9;
+  --m-raised: #e9ecf0;
+  --m-well: #ffffff;
+  --m-edge: #aab0ba;
+  --m-line: #c3c8cf;
+  --m-line-soft: #dde0e5;
+  --m-text: #16181b;
+  --m-muted: #59606b;
+  --m-blue: #2b66d9;
+  --m-blue-lo: #2557b8;
+  --m-blue-edge: #1c3f86;
+  --m-blue-soft: #d7e4ff;
+  --m-blue-text: #2453b3;
+  --m-on-soft: #3a4352;
+  --m-amber: #8a5200;
+  --m-amber-soft: #fbeed6;
+  --m-ok: #17734a;
+  --m-ok-soft: #dcf3e7;
+  --m-danger: #b3261e;
+  --m-danger-fill: #b3261e;
+  --m-danger-soft: #fbe3e1;
+  --m-btn-top: #ffffff;
+  --m-btn-bot: #eceef2;
+  --m-btn-edge: #aab0ba;
+  --m-shine: rgba(255, 255, 255, 0.9);
+  --m-veil: rgba(40, 44, 52, 0.45);
+  --m-shadow: 0 14px 40px rgba(20, 24, 32, 0.28);
+  --color-slate-50: #101214;
+  --color-slate-100: #16181b;
+  --color-slate-200: #24272c;
+  --color-slate-300: #353a41;
+  --color-slate-400: #4a505a;
+  --color-slate-500: #59606b;
+  --color-slate-600: #8f96a1;
+  --color-slate-700: #c3c8cf;
+  --color-slate-800: #dfe2e7;
+  --color-slate-900: #f3f4f6;
+  --color-slate-950: #ffffff;
+  --app-bg: #e4e7eb;
+  --app-text: #16181b;
+}
+
+/* ------------------------------------- classic pieces with the modern skin */
+@layer components {
+  :root[data-ui="modern"] .ui-panel {
+    background: var(--m-panel);
+  }
+  :root[data-ui="modern"] .ui-panel-header {
+    background: var(--m-raised);
+    border-color: var(--m-edge);
+  }
+  :root[data-ui="modern"] .ui-btn {
+    border-radius: 4px;
+    border-color: var(--m-btn-edge);
+    background: linear-gradient(var(--m-btn-top), var(--m-btn-bot));
+    box-shadow: inset 0 1px 0 var(--m-shine);
+    color: var(--m-text);
+    font-weight: 600;
+  }
+  :root[data-ui="modern"] .ui-btn:hover:not(:disabled) {
+    border-color: var(--m-line);
+    filter: brightness(1.08);
+  }
+  :root[data-ui="modern"] .ui-btn-primary,
+  :root[data-ui="modern"] .ui-btn-primary:hover:not(:disabled) {
+    border-color: var(--m-blue-edge);
+    background: linear-gradient(var(--m-blue), var(--m-blue-lo));
+    color: #ffffff;
+    filter: none;
+  }
+  :root[data-ui="modern"] .ui-btn-primary:hover:not(:disabled) {
+    background: var(--m-blue-lo);
+  }
+  :root[data-ui="modern"] .ui-btn-ghost {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+    font-weight: 400;
+  }
+  :root[data-ui="modern"] .ui-btn-ghost:hover:not(:disabled) {
+    border-color: transparent;
+    background: var(--m-raised);
+    filter: none;
+  }
+  :root[data-ui="modern"] .ui-btn-danger {
+    color: var(--m-danger);
+  }
+  :root[data-ui="modern"] .ui-input {
+    border-radius: 4px;
+    border-color: var(--m-btn-edge);
+    background: var(--m-well);
+    color: var(--m-text);
+  }
+  :root[data-ui="modern"] .ui-input:hover {
+    border-color: var(--m-line);
+  }
+  :root[data-ui="modern"] .ui-input:focus {
+    border-color: var(--m-blue);
+  }
+  :root[data-ui="modern"] .ui-seg {
+    border-radius: 4px;
+    border-color: var(--m-btn-edge);
+    background: var(--m-well);
+  }
+  :root[data-ui="modern"] .ui-seg > button + button {
+    border-color: var(--m-line-soft);
+  }
+  :root[data-ui="modern"] .ui-seg > button[aria-pressed="true"] {
+    background: linear-gradient(var(--m-blue), var(--m-blue-lo));
+    color: #ffffff;
+    font-weight: 600;
+  }
+  :root[data-ui="modern"] .ui-tabs {
+    border-color: var(--m-edge);
+  }
+  :root[data-ui="modern"] .ui-tabs > button[aria-selected="true"],
+  :root[data-ui="modern"] .ui-tabs > [role="tablist"] > button[aria-selected="true"] {
+    border-color: var(--m-blue);
+    color: var(--m-text);
+    font-weight: 600;
+  }
+  :root[data-ui="modern"] .ui-chip {
+    border-radius: 3px;
+  }
+  :root[data-ui="modern"] .ui-backdrop {
+    background: var(--m-veil);
+  }
+  :root[data-ui="modern"] .ui-dialog {
+    border-radius: 5px;
+    border-color: var(--m-edge);
+    background: var(--m-panel);
+    box-shadow: var(--m-shadow);
+  }
+  :root[data-ui="modern"] .ui-dialog-header {
+    border-color: var(--m-edge);
+    background: var(--m-raised);
+    padding: 10px 14px;
+  }
+  :root[data-ui="modern"] .ui-dialog-footer {
+    border-color: var(--m-edge);
+    background: var(--m-raised);
+    padding: 10px 14px;
+  }
+  :root[data-ui="modern"] .ui-check {
+    accent-color: var(--m-blue);
+  }
+  :root[data-ui="modern"] .ui-meter {
+    border-radius: 2px;
+    background: var(--m-well);
+  }
+}
+
+/* --------------------------------------------- pieces of the modern screens */
+@layer components {
+  /* Window frame: top bar, the screen, status bar. Fills the window at any size. */
+  .m-app {
+    display: grid;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--m-frame);
+    color: var(--m-text);
+  }
+  .m-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 0 10px;
+    border-bottom: 1px solid var(--m-edge);
+    background: var(--m-panel);
+  }
+  .m-brand {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    margin-right: 4px;
+    font-weight: 600;
+  }
+  .m-brand-mark {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--m-panel) 22%, var(--m-blue) 24%);
+  }
+  .m-stages {
+    display: flex;
+    min-width: 0;
+    gap: 4px;
+  }
+  .m-stage {
+    display: flex;
+    height: 32px;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    padding: 0 12px;
+    border: 1px solid var(--m-btn-edge);
+    border-radius: 5px;
+    background: linear-gradient(var(--m-btn-top), var(--m-btn-bot));
+    box-shadow: inset 0 1px 0 var(--m-shine);
+    color: var(--m-text);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .m-stage[aria-selected="true"] {
+    border-color: var(--m-blue-edge);
+    background: linear-gradient(var(--m-blue), var(--m-blue-lo));
+    color: #ffffff;
+  }
+  .m-grow {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .m-status {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 0 10px;
+    border-top: 1px solid var(--m-edge);
+    background: var(--m-panel);
+    color: var(--m-muted);
+    font-size: 12px;
+  }
+
+  /* Boxes */
+  .m-pad {
+    display: grid;
+    min-height: 0;
+    gap: 8px;
+    padding: 8px;
+  }
+  .m-box {
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--m-edge);
+    border-radius: 4px;
+    background: var(--m-panel);
+  }
+  .m-head {
+    display: flex;
+    height: 32px;
+    flex: none;
+    align-items: center;
+    gap: 10px;
+    padding: 0 10px;
+    border-bottom: 1px solid var(--m-edge);
+    background: var(--m-raised);
+    font-weight: 600;
+  }
+  .m-head > .m-sub {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--m-muted);
+    font-weight: 400;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .m-scroll {
+    min-height: 0;
+    flex: 1 1 0;
+    overflow: auto;
+  }
+  .m-rows {
+    padding: 4px 0;
+  }
+  .m-row {
+    display: grid;
+    min-height: 32px;
+    grid-template-columns: var(--m-label, 148px) minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    padding: 3px 10px;
+  }
+  .m-row > label,
+  .m-row > .m-label {
+    color: var(--m-muted);
+  }
+  .m-hint {
+    margin: 0;
+    padding: 0 10px 6px calc(var(--m-label, 148px) + 18px);
+    color: var(--m-muted);
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .m-say {
+    margin: 0;
+    padding: 8px 10px;
+    color: var(--m-muted);
+  }
+  .m-note {
+    display: flex;
+    gap: 8px;
+    margin: 6px 10px;
+    padding: 8px 10px;
+    border-left: 3px solid var(--m-ok);
+    border-radius: 0 4px 4px 0;
+    background: var(--m-well);
+  }
+  .m-note-warn {
+    border: 1px solid var(--m-amber);
+    border-radius: 4px;
+    background: var(--m-amber-soft);
+  }
+  .m-note-ok {
+    border: 1px solid var(--m-ok);
+    border-radius: 4px;
+    background: var(--m-ok-soft);
+  }
+  .m-note-bad {
+    border: 1px solid var(--m-danger);
+    border-radius: 4px;
+    background: var(--m-danger-soft);
+  }
+
+  /* Controls: 28 px high inside forms, 32 px for buttons in bars. */
+  .m-btn {
+    display: inline-flex;
+    height: 30px;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 11px;
+    border: 1px solid var(--m-btn-edge);
+    border-radius: 4px;
+    background: linear-gradient(var(--m-btn-top), var(--m-btn-bot));
+    box-shadow: inset 0 1px 0 var(--m-shine);
+    color: var(--m-text);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .m-btn:hover:not(:disabled) {
+    border-color: var(--m-line);
+    filter: brightness(1.08);
+  }
+  .m-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+  .m-btn-sm {
+    height: 26px;
+    padding: 0 8px;
+  }
+  .m-btn-lg {
+    height: 36px;
+    padding: 0 16px;
+  }
+  .m-btn-icon {
+    width: 28px;
+    padding: 0;
+  }
+  .m-btn-go,
+  .m-btn-go:hover:not(:disabled) {
+    border-color: var(--m-blue-edge);
+    background: linear-gradient(var(--m-blue), var(--m-blue-lo));
+    color: #ffffff;
+    filter: none;
+  }
+  .m-btn-go:hover:not(:disabled) {
+    background: var(--m-blue-lo);
+  }
+  .m-btn-red,
+  .m-btn-red:hover:not(:disabled) {
+    border-color: var(--m-btn-edge);
+    background: var(--m-danger-fill);
+    color: #ffffff;
+    filter: none;
+  }
+  .m-btn-flat {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+    font-weight: 400;
+  }
+  .m-field {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    height: 28px;
+    align-items: center;
+    padding: 0 8px;
+    border: 1px solid var(--m-btn-edge);
+    border-radius: 4px;
+    outline: none;
+    background: var(--m-well);
+    color: var(--m-text);
+  }
+  .m-field:hover {
+    border-color: var(--m-line);
+  }
+  .m-field:focus {
+    border-color: var(--m-blue);
+  }
+  .m-field::placeholder {
+    color: var(--m-muted);
+  }
+  textarea.m-field {
+    height: auto;
+    padding: 6px 8px;
+    line-height: 1.45;
+    resize: none;
+  }
+  .m-num {
+    font-variant-numeric: tabular-nums;
+  }
+  /* One choice of a few, all in view; the chosen one is blue. */
+  .m-seg {
+    display: flex;
+    min-width: 0;
+    min-height: 28px;
+    flex-wrap: wrap;
+    overflow: hidden;
+    border: 1px solid var(--m-btn-edge);
+    border-radius: 4px;
+    background: var(--m-well);
+  }
+  .m-seg > button {
+    min-width: max-content;
+    flex: 1 1 auto;
+    padding: 4px 10px;
+    color: var(--m-muted);
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+  .m-seg > button + button {
+    border-left: 1px solid var(--m-line-soft);
+  }
+  .m-seg > button:hover:not(:disabled) {
+    color: var(--m-text);
+  }
+  .m-seg > button[aria-pressed="true"] {
+    background: linear-gradient(var(--m-blue), var(--m-blue-lo));
+    color: #ffffff;
+    font-weight: 600;
+  }
+  .m-seg > button:disabled {
+    opacity: 0.45;
+  }
+  .m-check {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    accent-color: var(--m-blue);
+  }
+  .m-range {
+    width: 100%;
+    height: 16px;
+    accent-color: var(--m-blue);
+  }
+  .m-chip {
+    display: inline-flex;
+    height: 18px;
+    align-items: center;
+    padding: 0 6px;
+    border: 1px solid var(--m-line);
+    border-radius: 3px;
+    background: var(--m-well);
+    color: var(--m-muted);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .m-chip-ok {
+    border-color: var(--m-ok);
+    color: var(--m-ok);
+  }
+  .m-chip-bad {
+    border-color: var(--m-danger);
+    color: var(--m-danger);
+  }
+  .m-chip-blue {
+    border-color: var(--m-blue);
+    color: var(--m-blue-text);
+  }
+  .m-prog {
+    height: 14px;
+    overflow: hidden;
+    border: 1px solid var(--m-btn-edge);
+    border-radius: 3px;
+    background: var(--m-well);
+  }
+  .m-prog > i {
+    display: block;
+    height: 100%;
+    background: linear-gradient(var(--m-blue), var(--m-blue-lo));
+  }
+
+  /* Big choices (disc type, what to do). */
+  .m-tile {
+    display: grid;
+    gap: 2px;
+    padding: 10px 12px;
+    border: 1px solid var(--m-btn-edge);
+    border-radius: 5px;
+    background: var(--m-raised);
+    color: var(--m-text);
+    text-align: left;
+  }
+  .m-tile > small {
+    color: var(--m-muted);
+  }
+  .m-tile:hover:not(:disabled) {
+    border-color: var(--m-line);
+  }
+  .m-tile[aria-pressed="true"] {
+    border-color: var(--m-blue);
+    background: var(--m-blue-soft);
+    box-shadow: inset 0 0 0 1px var(--m-blue);
+  }
+  /* Secondary text on the blue tint: the plain muted grey is under 4.5:1 there. */
+  .m-tile[aria-pressed="true"] > small {
+    color: var(--m-on-soft);
+  }
+
+  /* Tables */
+  .m-tbl {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .m-tbl th {
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--m-edge);
+    background: var(--m-raised);
+    color: var(--m-muted);
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+  }
+  .m-tbl td {
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--m-line-soft);
+  }
+  .m-tbl tr[aria-selected="true"] > td {
+    background: var(--m-blue-soft);
+  }
+
+  /* Folded sections: one line says what is inside. */
+  details.m-acc {
+    border-top: 1px solid var(--m-line-soft);
+  }
+  details.m-acc > summary {
+    display: grid;
+    grid-template-columns: 16px auto minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    cursor: pointer;
+    font-weight: 600;
+    list-style: none;
+  }
+  details.m-acc > summary::-webkit-details-marker {
+    display: none;
+  }
+  details.m-acc > summary::before {
+    width: 7px;
+    height: 7px;
+    justify-self: center;
+    border-right: 2px solid var(--m-muted);
+    border-bottom: 2px solid var(--m-muted);
+    content: "";
+    transform: rotate(-45deg);
+  }
+  details.m-acc[open] > summary::before {
+    transform: rotate(45deg);
+  }
+  details.m-acc > summary > span {
+    overflow: hidden;
+    color: var(--m-muted);
+    font-weight: 400;
+    text-align: right;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  details.m-acc[open] > summary {
+    background: var(--m-raised);
+  }
+
+  /* Tabs */
+  .m-tabs {
+    display: flex;
+    flex: none;
+    gap: 4px;
+    padding: 8px 10px 0;
+    border-bottom: 1px solid var(--m-edge);
+  }
+  .m-tabs > button {
+    padding: 6px 14px;
+    border: 1px solid var(--m-btn-edge);
+    border-bottom: 0;
+    border-radius: 4px 4px 0 0;
+    background: var(--m-well);
+    color: var(--m-muted);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .m-tabs > button[aria-selected="true"] {
+    background: var(--m-raised);
+    box-shadow: inset 0 2px 0 var(--m-blue);
+    color: var(--m-text);
+  }
+
+  /* Windows over the screen. They never grow past the window: the body scrolls. */
+  .m-veil {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .m-veil > .m-shade {
+    position: absolute;
+    inset: 0;
+    background: var(--m-veil);
+    cursor: default;
+  }
+  .m-win {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    width: 100%;
+    max-height: 100%;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--m-edge);
+    border-radius: 5px;
+    background: var(--m-panel);
+    box-shadow: var(--m-shadow);
+    animation: ui-dialog-in 180ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  /* A window is as tall as its content; when the app window is small the
+     body gives way and scrolls. */
+  .m-win > .m-scroll {
+    flex: 0 1 auto;
+  }
+  .m-win > .m-head {
+    height: 40px;
+    font-size: 15px;
+  }
+  .m-win > .m-head > .m-sub {
+    font-size: 13px;
+  }
+  .m-foot {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    padding: 10px;
+    border-top: 1px solid var(--m-edge);
+    background: var(--m-raised);
+    color: var(--m-muted);
+  }
+  .m-x {
+    display: grid;
+    width: 26px;
+    height: 26px;
+    flex: none;
+    margin-left: auto;
+    place-items: center;
+    border: 1px solid var(--m-btn-edge);
+    border-radius: 4px;
+    background: var(--m-panel);
+    color: var(--m-muted);
+  }
+  .m-x:hover {
+    color: var(--m-text);
+  }
+}

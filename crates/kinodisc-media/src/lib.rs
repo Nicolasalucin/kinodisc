@@ -7,7 +7,9 @@
 use kinodisc_domain::{
     AudioStreamInfo, FrameRate, MediaChapter, MediaProbe, SubtitleStreamInfo, VideoStreamInfo,
 };
+pub mod picture;
 pub mod scenes;
+pub mod waveform;
 
 use kinodisc_toolchain::{resolve_binary, CpuUsage, MEDIA_PROTOCOL_WHITELIST};
 use serde::Deserialize;
@@ -30,6 +32,10 @@ pub enum MediaError {
     FfprobeFailed { code: i32, stderr: String },
     #[error("ffprobe superó el tiempo límite")]
     Timeout,
+    #[error("ffmpeg falló con código {code}: {stderr}")]
+    FfmpegFailed { code: i32, stderr: String },
+    #[error("el archivo no tiene la pista de audio {0}")]
+    NoAudioTrack(u32),
     #[error("la ruta no es un archivo regular: {0}")]
     NotAFile(String),
     #[error("salida JSON de ffprobe inválida: {0}")]
@@ -323,7 +329,29 @@ fn parse_probe_json(bytes: &[u8]) -> Result<MediaProbe, MediaError> {
         .filter_map(|stream| parse_duration_ms(stream.duration.as_deref()))
         .max();
 
-    let duration_ms = parse_duration_ms(format.duration.as_deref()).or(stream_duration_ms);
+    // The picture and sound decide the length: a subtitle track that runs
+    // past them stretches the container (a 30 s clip read as 9:54, F-649).
+    // Matroska keeps a stream's length in its DURATION tag, not in the
+    // stream's duration field.
+    let picture_sound_ms = raw
+        .streams
+        .iter()
+        .filter(|stream| matches!(stream.codec_type.as_deref(), Some("video" | "audio")))
+        .filter_map(|stream| {
+            parse_duration_ms(stream.duration.as_deref()).or_else(|| {
+                stream.tags.as_ref().and_then(|tags| {
+                    tags.iter()
+                        .find(|(key, _)| key.eq_ignore_ascii_case("DURATION"))
+                        .and_then(|(_, value)| parse_clock_ms(value))
+                })
+            })
+        })
+        .max();
+    let container_ms = parse_duration_ms(format.duration.as_deref());
+    let duration_ms = match (container_ms, picture_sound_ms) {
+        (Some(container), Some(media)) if container > media.saturating_add(1_000) => Some(media),
+        (container, media) => container.or(media).or(stream_duration_ms),
+    };
 
     let size_bytes = parse_u64_opt(format.size.as_deref());
     let bitrate_bps = parse_u64_opt(format.bit_rate.as_deref());
@@ -397,6 +425,19 @@ fn parse_frame_rate(value: Option<&str>) -> Option<FrameRate> {
         return None;
     }
     Some(FrameRate { num, den })
+}
+
+/// `HH:MM:SS.fraction` (Matroska's DURATION tag) in milliseconds.
+fn parse_clock_ms(value: &str) -> Option<u64> {
+    let mut parts = value.trim().split(':');
+    let hours: f64 = parts.next()?.parse().ok()?;
+    let minutes: f64 = parts.next()?.parse().ok()?;
+    let seconds: f64 = parts.next()?.parse().ok()?;
+    if parts.next().is_some() {
+        return None;
+    }
+    let total = hours * 3_600.0 + minutes * 60.0 + seconds;
+    (total.is_finite() && total >= 0.0).then(|| (total * 1000.0).round() as u64)
 }
 
 fn parse_duration_ms(value: Option<&str>) -> Option<u64> {

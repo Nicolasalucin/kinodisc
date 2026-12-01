@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./theme.css";
+@import "./modern.css";
 
 /*
  * Kinodisc follows the operating system theme (light/dark); the View menu can
@@ -73,7 +74,11 @@ button:not(:disabled):active {
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    /* 0s, not a tiny time: with any time above zero EVERY property of every
+       element becomes a transition (the property list defaults to "all"),
+       and a width written by a script is not in the layout until the next
+       frame. The timeline's scroll was cut to the old width that way. */
+    transition-duration: 0s !important;
     scroll-behavior: auto !important;
   }
   button:not(:disabled):active {
@@ -174,15 +179,21 @@ button:not(:disabled):active {
   .ui-tabs {
     @apply flex items-stretch gap-0.5 border-b border-slate-800 px-2;
   }
-  .ui-tabs > button {
+  /* The tabs may sit inside a `role="tablist"` wrapper (`display: contents`),
+     which is where the buttons-only rule of axe wants them. */
+  .ui-tabs > button,
+  .ui-tabs > [role="tablist"] > button {
     @apply -mb-px flex h-9 min-w-0 items-center gap-1.5 whitespace-nowrap border-b-2 border-transparent px-2.5 text-[13px] text-slate-400 hover:text-slate-100;
   }
   /* Longer labels (Japanese, German) shrink their padding instead of wrapping. */
   :root:lang(ja) .ui-tabs > button,
-  :root:lang(de) .ui-tabs > button {
+  :root:lang(de) .ui-tabs > button,
+  :root:lang(ja) .ui-tabs > [role="tablist"] > button,
+  :root:lang(de) .ui-tabs > [role="tablist"] > button {
     @apply gap-1 px-1.5;
   }
-  .ui-tabs > button[aria-selected="true"] {
+  .ui-tabs > button[aria-selected="true"],
+  .ui-tabs > [role="tablist"] > button[aria-selected="true"] {
     @apply border-cyan-500 text-slate-50;
   }
   .ui-empty {

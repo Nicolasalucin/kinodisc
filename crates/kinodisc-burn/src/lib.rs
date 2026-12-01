@@ -38,6 +38,15 @@ pub const DVD_1X_BYTES_PER_SECOND: f64 = 1_385_000.0;
 /// Blu-ray 1x is 4495 KB/s (36 Mbit/s), per the BD-ROM specification.
 pub const BD_1X_BYTES_PER_SECOND: f64 = 4_495_000.0;
 
+/// The image does not fit in what the disc has left (owner, 2026-11-29:
+/// «si ve que la iso pesa mas que el disco que tiene libre que te diga
+/// espacio insuficiente de disco»). The app reads the two byte counts.
+pub fn no_space_error(iso_size: u64, available: u64) -> BurnError {
+    BurnError::InvalidRequest(format!(
+        "espacio insuficiente en el disco: la imagen ocupa {iso_size} bytes y el disco tiene {available} bytes libres"
+    ))
+}
+
 /// Shared media/speed validation used by the macOS and Windows backends.
 pub fn validate_media_budget(
     media: &MediaInfo,
@@ -58,16 +67,10 @@ pub fn validate_media_budget(
         ));
     }
     if iso_size > media.capacity_bytes {
-        return Err(BurnError::InvalidRequest(format!(
-            "el ISO ({} bytes) supera la capacidad del medio ({} bytes)",
-            iso_size, media.capacity_bytes
-        )));
+        return Err(no_space_error(iso_size, media.capacity_bytes));
     }
     if media.free_bytes > 0 && iso_size > media.free_bytes {
-        return Err(BurnError::InvalidRequest(format!(
-            "el ISO ({} bytes) supera el espacio libre del medio ({} bytes)",
-            iso_size, media.free_bytes
-        )));
+        return Err(no_space_error(iso_size, media.free_bytes));
     }
     if let Some(speed) = speed_x {
         if speed == 0 {

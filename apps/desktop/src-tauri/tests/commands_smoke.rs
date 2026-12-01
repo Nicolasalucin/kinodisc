@@ -148,6 +148,7 @@ async fn render_start_forwards_job_events_and_produces_iso() {
         None,
         None,
         None,
+        None,
         channel,
     )
     .await

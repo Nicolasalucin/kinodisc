@@ -258,12 +258,15 @@ pub fn write_spumux_xml(
 #[derive(Debug, Clone)]
 pub struct Spumux {
     pub binary: PathBuf,
+    /// `NTSC` or `PAL` for spumux's VIDEO_FORMAT (see `DvdAuthor`).
+    pub video_format: Option<&'static str>,
 }
 
 impl Default for Spumux {
     fn default() -> Self {
         Self {
             binary: resolve_binary("spumux"),
+            video_format: None,
         }
     }
 }
@@ -272,7 +275,14 @@ impl Spumux {
     pub fn new(binary: impl Into<PathBuf>) -> Self {
         Self {
             binary: binary.into(),
+            video_format: None,
         }
+    }
+
+    /// The disc's TV standard, given to spumux (`NTSC` or `PAL`).
+    pub fn with_video_format(mut self, format: &'static str) -> Self {
+        self.video_format = Some(format);
+        self
     }
 
     /// Runs `spumux -m dvd <xml> < menu_base.mpg > menu_sub.mpg`.
@@ -299,7 +309,11 @@ impl Spumux {
         }
         let stdin = std::fs::File::open(input_mpeg)?;
         let stdout = std::fs::File::create(output_mpeg)?;
-        let status = Command::from(kinodisc_toolchain::background_command(&self.binary))
+        let mut command = Command::from(kinodisc_toolchain::background_command(&self.binary));
+        if let Some(format) = self.video_format {
+            command.env("VIDEO_FORMAT", format);
+        }
+        let status = command
             .arg("-m")
             .arg("dvd")
             .arg("-s")
@@ -823,6 +837,88 @@ pub fn set_all_thumbnail_motion(
     changed
 }
 
+/// Keeps every episode card's picture inside its episode's cut (1.3.7).
+///
+/// Thumbnails count from the start of the video file. A card left at frame 0
+/// of an episode cut at 200 s showed the start of the whole film, and three
+/// episodes cut from one file showed the same picture. A still picture
+/// outside the cut moves inside it the way the compositor picks a poster for
+/// an uncut video (a tenth of the length in, 10 s at most, so it is not the
+/// black first frame); a moving loop outside it starts at the cut; a loop that would run past the end is shortened (1 s at
+/// least). A frame chosen inside the cut is kept. Returns how many buttons
+/// changed. Mirrored in the app by `projectStore.fitThumbnailsToCuts`.
+pub fn fit_thumbnails_to_cuts(project: &mut kinodisc_domain::Project) -> usize {
+    type Cut = (kinodisc_domain::AssetId, u64, Option<u64>, Option<u64>);
+    let cuts: HashMap<kinodisc_domain::EpisodeId, Cut> = project
+        .episodes
+        .iter()
+        .map(|episode| {
+            let file_ms = project
+                .asset(episode.video)
+                .and_then(|asset| asset.probe.duration_ms);
+            (
+                episode.id,
+                (
+                    episode.video,
+                    episode.trim_start_ms.unwrap_or(0),
+                    episode.trim_end_ms,
+                    file_ms,
+                ),
+            )
+        })
+        .collect();
+    let mut changed = 0;
+    for menu in &mut project.menus {
+        for button in &mut menu.buttons {
+            let ButtonAction::PlayEpisode { episode } = button.action else {
+                continue;
+            };
+            let Some(&(video, start, end, file_ms)) = cuts.get(&episode) else {
+                continue;
+            };
+            let outside = |ms: u64| ms < start || end.is_some_and(|end| ms >= end);
+            let mut touched = false;
+            if let Some(thumbnail) = button.thumbnail.as_mut() {
+                if thumbnail.asset == video && thumbnail.fps.num > 0 {
+                    let ms = thumbnail.in_frame * 1000 * u64::from(thumbnail.fps.den)
+                        / u64::from(thumbnail.fps.num);
+                    if outside(ms) {
+                        // The compositor's poster rule, inside the cut.
+                        let length = end.or(file_ms).map(|end| end.saturating_sub(start));
+                        let offset = length.map_or(1_000, |length| (length / 10).min(10_000));
+                        let at = start + offset;
+                        // Rounded up: the first picture at or after `at`.
+                        thumbnail.in_frame = (at * u64::from(thumbnail.fps.num))
+                            .div_ceil(1000 * u64::from(thumbnail.fps.den).max(1));
+                        touched = true;
+                    }
+                }
+            }
+            let uses_video = button
+                .thumbnail
+                .as_ref()
+                .is_none_or(|thumbnail| thumbnail.asset == video);
+            if let (Some(motion), true) = (button.motion_preview.as_mut(), uses_video) {
+                if outside(motion.source_start_ms) {
+                    motion.source_start_ms = start;
+                    touched = true;
+                }
+                if let Some(end) = end {
+                    let room = end.saturating_sub(motion.source_start_ms).max(1_000);
+                    if motion.loop_duration_ms > room {
+                        motion.loop_duration_ms = room;
+                        touched = true;
+                    }
+                }
+            }
+            if touched {
+                changed += 1;
+            }
+        }
+    }
+    changed
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1142,5 +1238,68 @@ mod tests {
         assert!(xml.contains("aspect=\"16:9\""));
         assert!(xml.contains("force=\"yes\""));
         assert!(xml.contains("sub &amp; title.srt"));
+    }
+
+    #[test]
+    fn episode_cards_show_their_own_cut() {
+        // 1.3.7: three episodes cut from one film all showed (and looped)
+        // the film's first seconds.
+        let mut project = kinodisc_project::load_project(
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/projects/minimal.json"),
+        )
+        .unwrap();
+        let base = project.episodes[0].clone();
+        project.episodes.clear();
+        project.play_all.order.clear();
+        let cuts = [
+            (None, Some(200_000)),
+            (Some(200_000), Some(400_000)),
+            (Some(400_000), None),
+        ];
+        for (index, (start, end)) in cuts.into_iter().enumerate() {
+            let mut episode = base.clone();
+            episode.id = kinodisc_domain::EpisodeId::new();
+            episode.number = index as u16 + 1;
+            episode.title = format!("Parte {}", index + 1);
+            episode.trim_start_ms = start;
+            episode.trim_end_ms = end;
+            project.episodes.push(episode);
+        }
+        let result =
+            crate::templates::apply_template(&project, kinodisc_domain::MenuTemplateId::CinemaDark)
+                .unwrap();
+        project.menus = result.menus;
+        set_all_thumbnail_motion(&mut project, true, 10_000);
+        let ids: Vec<_> = project.episodes.iter().map(|episode| episode.id).collect();
+        // A loop that would run past the end of a short cut is shortened.
+        project.episodes[1].trim_end_ms = Some(204_000);
+        assert_eq!(fit_thumbnails_to_cuts(&mut project), 2);
+        let card = |episode| {
+            project
+                .menus
+                .iter()
+                .flat_map(|menu| menu.buttons.iter())
+                .find(|button| {
+                    matches!(button.action, ButtonAction::PlayEpisode { episode: id } if id == episode)
+                })
+                .unwrap()
+                .clone()
+        };
+        let first = card(ids[0]);
+        assert_eq!(first.thumbnail.unwrap().in_frame, 0);
+        assert_eq!(first.motion_preview.unwrap().source_start_ms, 0);
+        let second = card(ids[1]);
+        let thumbnail = second.thumbnail.unwrap();
+        let ms =
+            thumbnail.in_frame * 1000 * u64::from(thumbnail.fps.den) / u64::from(thumbnail.fps.num);
+        // A tenth of the 4 s cut in, as the compositor does for a whole video.
+        assert!((200_400..=200_500).contains(&ms), "{ms}");
+        let motion = second.motion_preview.unwrap();
+        assert_eq!(motion.source_start_ms, 200_000);
+        assert_eq!(motion.loop_duration_ms, 4_000);
+        let third = card(ids[2]);
+        assert_eq!(third.motion_preview.unwrap().source_start_ms, 400_000);
+        // Nothing left to move: a second pass changes nothing.
+        assert_eq!(fit_thumbnails_to_cuts(&mut project), 0);
     }
 }

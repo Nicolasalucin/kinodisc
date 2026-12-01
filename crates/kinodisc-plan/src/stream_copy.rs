@@ -50,6 +50,12 @@ pub fn avchd_copy_decision(
             "Recodificación elegida para este episodio.",
         );
     }
+    if episode.burned_subtitle().is_some() {
+        return CopyDecision::no(
+            "COPY_BURNED_SUBTITLES",
+            "Los subtítulos se dibujan en la imagen; se recodifica.",
+        );
+    }
     if !episode.filters.is_neutral() {
         return CopyDecision::no(
             "COPY_FILTERS",

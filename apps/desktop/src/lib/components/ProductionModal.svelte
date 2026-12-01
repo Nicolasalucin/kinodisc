@@ -4,6 +4,7 @@
   import { ui } from "../ui/state.svelte";
   import Icon from "../ui/Icon.svelte";
   import BurnErrorBox from "./BurnErrorBox.svelte";
+  import DriveDisc from "./DriveDisc.svelte";
   import type { IconName } from "../ui/icons";
   const modeIcons: Record<string, IconName> = { iso: "disc", folder: "folder", isoBurn: "burn", existing: "open" };
   import { i18n, t, formatDecimal, formatPercent } from "../i18n/index.svelte";
@@ -79,6 +80,11 @@
   let localError = $state<string | null>(null);
   let producedList = $state<string[]>([]);
   let refreshing = $state(false);
+  // The disc in the burner (read only): «Actualizar» reads it again.
+  let driveRefresh = $state(0);
+  let driveNoSpace = $state(false);
+  /** The blank in the burner, when the disc can be filled to it. */
+  let driveFillBytes = $state(0);
   let defaultsReady = $state(false);
   let cancelRequested = $state(false);
   /** The "replace the image?" question is open. */
@@ -304,6 +310,8 @@
       ? null
       : needsBurn && !effectiveDevice
         ? t("No hay ninguna grabadora conectada. Conecta una y pulsa «Actualizar», o elige «Solo ISO».")
+        : needsBurn && driveNoSpace
+          ? t("El disco de la grabadora no sirve para este disco: mira el aviso junto a la unidad.")
         : mode !== "existing" && projectStore.planError && localizeProjectErrors(projectStore.planError)
           ? localizeProjectErrors(projectStore.planError)
         : mode !== "existing" && emptyMenu
@@ -524,6 +532,7 @@
       await projectStore.refreshDevices();
     } finally {
       refreshing = false;
+      driveRefresh += 1;
     }
   }
 
@@ -645,6 +654,9 @@
             cancelRequested = true;
             projectStore.renderStage = t("Cancelado");
             projectStore.renderSummary = t("Generación cancelada.");
+            // A cancelled job is not shown as almost done.
+            projectStore.renderPercent = 0;
+            partIndex = 1;
             return;
           }
         }
@@ -685,7 +697,7 @@
         // name, so an "<name>.iso" made earlier is neither replaced nor removed.
         const isoName = mode === "folder" ? `${partName}.kinodisc-tmp.iso` : `${partName}.iso`;
         const outcome = await unwrap(
-          commands.renderStart(part.project, root, encoderPreference(encoderChoice), isoName, cpuUsage, contentType, filmPulldown && filmSources > 0, channel),
+          commands.renderStart(part.project, root, encoderPreference(encoderChoice), isoName, cpuUsage, contentType, filmPulldown && filmSources > 0, mode !== "folder" && driveFillBytes > 0 ? driveFillBytes : null, channel),
         );
         elapsedMs += outcome.elapsedMs;
         projectStore.renderVerification = outcome.verification ?? null;
@@ -718,6 +730,9 @@
       if (cancelRequested) {
         projectStore.renderStage = t("Cancelado");
         projectStore.renderSummary = t("Generación cancelada.");
+        // A cancelled job is not shown as almost done.
+        projectStore.renderPercent = 0;
+        partIndex = 1;
         return;
       }
       projectStore.renderPercent = 100;
@@ -743,6 +758,9 @@
         projectStore.renderError = null;
         projectStore.renderStage = t("Cancelado");
         projectStore.renderSummary = t("Generación cancelada.");
+        // A cancelled job is not shown as almost done.
+        projectStore.renderPercent = 0;
+        partIndex = 1;
       } else {
         // The error is the result: no "ISO created" or verification left
         // over from an earlier disc of the same run.
@@ -874,7 +892,7 @@
 </script>
 
 <!-- Escape belongs to a dialog opened on top (erase disc), if any. -->
-<svelte:window onkeydown={(event) => { if (event.key === "Escape" && !ui.anyDialog) close(); }} />
+<svelte:window onkeydown={(event) => { if (event.key === "Escape" && !ui.anyDialog && !projectStore.guideOpen) close(); }} />
 
 <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
   <button
@@ -971,6 +989,47 @@
         </label>
       {/if}
 
+      {#if mode === "iso"}
+        <div class="mt-3 rounded-md border border-slate-700 p-3 text-[13px] text-slate-300">
+          <span class="font-semibold text-slate-100">{t("Disco a llenar")}</span>
+          {#if devices.length === 0}
+            <p class="mt-1 text-[12px] leading-5">{t("No hay grabadora: el disco se llena al tamaño estándar de su tipo.")}</p>
+          {:else}
+            <p class="mt-1 text-[12px] leading-5">{t("Inserta en la grabadora el disco vacío que vas a usar y pulsa «Actualizar»: Kinodisc lee su tamaño real y lo llena por completo.")}</p>
+            <div class="mt-2 flex items-center gap-2">
+              <select
+                class="ui-input ui-input-sm flex-1"
+                aria-label={t("Unidad")}
+                value={effectiveDevice}
+                onchange={(event) => (selectedDevice = event.currentTarget.value)}
+                disabled={busy}
+              >
+                {#each devices as device}
+                  <option value={device.id}>{device.id} · {device.vendor} {device.model}</option>
+                {/each}
+              </select>
+              <button type="button" onclick={refreshDevices} disabled={refreshing || busy} class="ui-btn ui-btn-sm">
+                {refreshing ? "…" : t("Actualizar")}
+              </button>
+            </div>
+            {#if effectiveDevice && project}
+              <DriveDisc
+                device={effectiveDevice}
+                mediaPresent={devices.find((item) => item.id === effectiveDevice)?.mediaPresent ?? false}
+                capacity={project.disc.capacity}
+                refreshKey={driveRefresh}
+                bind:fillBytes={driveFillBytes}
+              />
+            {/if}
+            <p class="mt-1 text-[12px] leading-5">
+              {driveFillBytes > 0
+                ? t("Se llena el disco de la grabadora: {size}.", { size: formatBytes(driveFillBytes) })
+                : t("Sin un disco vacío del mismo tipo en la grabadora se usa el tamaño estándar.")}
+            </p>
+          {/if}
+        </div>
+      {/if}
+
       <label class="mt-3 flex items-center gap-2 text-[13px] text-slate-300">
         <input type="checkbox" class="ui-check" bind:checked={ui.shutdownWhenDone} disabled={busy && !ui.shutdownWhenDone} />
         {t("Apagar la computadora al terminar")}
@@ -1048,8 +1107,8 @@
                 onchange={(event) => projectStore.setGopSeconds(Number(event.currentTarget.value))}
               >
                 <option value="1">{t("1 s (norma Blu-ray)")}</option>
-                <option value="2">{t("2 s: ~5 % menos bits en película, ~15 % en animación (probado en PS4)")}</option>
-                <option value="3">{t("3 s: ~7 % menos bits en película, ~20 % en animación (muy experimental, sin probar en reproductores)")}</option>
+                <option value="2">{t("2 s: ~5 % menos bits en película, ~15 % en animación")}</option>
+                <option value="3">{t("3 s: ~7 % menos bits en película, ~20 % en animación (experimental: se vio bien en una PS4)")}</option>
               </select>
             </label>
             <p class="ui-hint mt-1.5">{t("Cada cuánto va una imagen completa. Más segundos dan más calidad a bitrate bajo; adelantar salta de a esa distancia.")}</p>
@@ -1326,6 +1385,7 @@
               {:else}
                 <select
                   class="ui-input mt-2 w-full"
+                  aria-label={t("Unidad")}
                   value={effectiveDevice}
                   onchange={(event) => (selectedDevice = event.currentTarget.value)}
                   disabled={busy}
@@ -1336,6 +1396,17 @@
                     </option>
                   {/each}
                 </select>
+              {/if}
+              {#if effectiveDevice && project}
+                <DriveDisc
+                  device={effectiveDevice}
+                  mediaPresent={devices.find((item) => item.id === effectiveDevice)?.mediaPresent ?? false}
+                  capacity={project.disc.capacity}
+                  plannedBytes={mode === "existing" ? 0 : projectStore.planUsedBytes}
+                  refreshKey={driveRefresh}
+                  bind:noSpace={driveNoSpace}
+                  bind:fillBytes={driveFillBytes}
+                />
               {/if}
             </div>
 

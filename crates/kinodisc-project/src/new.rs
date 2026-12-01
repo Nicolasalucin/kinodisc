@@ -190,7 +190,6 @@ pub fn new_project(
                 vec![menu],
                 menu_id,
                 BudgetPolicy {
-                    header_margin_ppm: 30_000,
                     mux_overhead_ppm: 50_000,
                     min_video_kbps: 1_000,
                     // AVCHD on DVD media (the planner caps it there too).

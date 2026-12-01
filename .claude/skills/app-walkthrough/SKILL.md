@@ -17,8 +17,13 @@ config; release builds never do (see the `desktop-hardening` skill).
 
 ```bash
 cd apps/desktop
-npx tauri build --debug --no-bundle --config ../../.claude/skills/app-walkthrough/scripts/walkthrough-config.json
+VITE_WALKTHROUGH=1 npx tauri build --debug --no-bundle --config ../../.claude/skills/app-walkthrough/scripts/walkthrough-config.json
 ```
+
+`VITE_WALKTHROUGH=1` is part of the command: without it the page has no
+`window.__kd` (`{ projectStore, actions, ui }`) and no safety net (below).
+Check `window.__qaShim === true` after every launch; if it is not, the build
+is the wrong one: stop.
 
 Launch with a project (or none, for a first-run test):
 
@@ -49,9 +54,27 @@ window.__set=(sel,val)=>{sel.value=val;sel.dispatchEvent(new Event('change',{bub
 ```
 
 Keyboard: `window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))`.
-Native file dialogs cannot be scripted: open projects with `KINODISC_PROJECT`,
-or call the store from the console for the step after the dialog, and note
-that the dialog itself was not tested.
+### The safety net of the walkthrough build
+
+In this build every call to the backend passes through
+`apps/desktop/src/walkthrough/core.ts` (Tauri does not let a page replace
+`window.__TAURI_INTERNALS__.invoke`, so the net is compiled in):
+
+- `window.__qaCalls` lists every call: `command`, `args` (text), `at`,
+  `outcome` (`ok`, `error`, `refused`, `dialog`, `pending`) and `result`.
+- Refused and never sent: `system_shutdown` (it turns the PC off at once),
+  `toolchain_install`, `burn_start`, `burn_erase`, `open_folder`,
+  `logs_open`, `open_release_page`. The control that asked gets an error; in
+  the report it is «refused by the QA build», with the arguments it carried.
+- Native dialogs never open. They are answered from `window.__qaDialogs`, in
+  order: push a path (or a list of paths, or `null`) before pressing a
+  control that opens «open» or «save», and `true` or `false` before one that
+  asks a question. With nothing queued the answer is «cancelled».
+
+So a file or a project can be chosen through the app's own buttons. What
+stays untested is the native dialog window itself, and whatever depends on
+the scope a real dialog grants: say so. `KINODISC_PROJECT` still opens a
+project at launch.
 
 Always **Read the screenshot** after a step; judge what a person would see.
 

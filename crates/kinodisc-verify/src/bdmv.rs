@@ -505,21 +505,13 @@ fn check_streams(reader: &UdfReader<'_>, checks: &mut CheckList) {
             "BDMV-IG",
             "El PMT declara un stream Interactive Graphics (0x91).",
         );
-    } else if has_pgs {
-        warn_with(
-            checks,
-            "BDMV-IG",
-            "El PMT solo declara PGS (0x90); no se encontró IG (0x91).".to_string(),
-            "BDMV/STREAM",
-            None,
-        );
     } else {
-        warn_with(
-            checks,
+        // A disc made without a menu has no IG stream: that is not a fault
+        // (it warned on every menu-less disc, F-575).
+        checks.skip(
             "BDMV-IG",
-            "No se encontró un stream IG en los PMT inspeccionados.".to_string(),
-            "BDMV/STREAM",
-            None,
+            "Sin stream Interactive Graphics (0x91): el disco no tiene menú interactivo."
+                .to_string(),
         );
     }
     // Only a PGS stream (0x90) is a subtitle; the menu's IG (0x91) is not
@@ -591,6 +583,9 @@ struct PgsSegment {
     pts: u32,
 }
 
+/// How much of each stream the PGS check reads.
+const PGS_SCAN_BYTES: usize = 128 * 1024 * 1024;
+
 fn check_pgs_display_sets(reader: &UdfReader<'_>, checks: &mut CheckList) {
     let streams = paths_with_prefix(reader, "BDMV/STREAM/");
     let mut inspected = 0usize;
@@ -598,7 +593,9 @@ fn check_pgs_display_sets(reader: &UdfReader<'_>, checks: &mut CheckList) {
     let mut chronological = true;
     let mut last_pts = 0u32;
     for path in streams.iter().filter(|path| path.ends_with(".m2ts")) {
-        let Ok(prefix) = read_prefix(reader, path, 1024 * 1024) else {
+        // The first subtitle of a film may come minutes in: read far enough
+        // to reach it (it read 1 MiB, where only the empty anchor is, F-490).
+        let Ok(prefix) = read_prefix(reader, path, PGS_SCAN_BYTES) else {
             continue;
         };
         let Some(pid) = pgs_pid(&prefix) else {
@@ -642,14 +639,14 @@ fn check_pgs_display_sets(reader: &UdfReader<'_>, checks: &mut CheckList) {
     if inspected == 0 {
         checks.skip(
             "BDMV-PGS-DS",
-            "Sin datos PGS en el primer MiB; no se puede validar el display set.".to_string(),
+            "Sin datos PGS en los primeros 128 MiB de cada stream; no se puede validar el display set.".to_string(),
         );
         return;
     }
     if display_sets > 0 {
         checks.pass(
             "BDMV-PGS-DS",
-            format!("{display_sets} display sets PGS con PCS/ODS/END en {inspected} streams."),
+            format!("{display_sets} display sets PGS con PCS/ODS/END en los primeros 128 MiB de {inspected} streams."),
         );
     } else {
         checks.skip(

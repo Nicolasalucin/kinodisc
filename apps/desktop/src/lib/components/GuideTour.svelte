@@ -144,7 +144,8 @@
     </div>
     <div class="min-w-0 flex-1">
       <p class="ui-section-title">
-        {t("Guía · paso {current} de {total}", { current: index + 1, total: steps.length })}
+        <!-- The welcome card is not one of the six steps it announces. -->
+        {index === 0 ? t("Guía") : t("Guía · paso {current} de {total}", { current: index, total: steps.length - 1 })}
       </p>
       <h2 id="guide-title" class="mt-0.5 text-[15px] font-semibold text-slate-50">{t(step.title)}</h2>
       <p class="mt-1.5 text-[12px] leading-5 text-slate-300">{t(step.body)}</p>

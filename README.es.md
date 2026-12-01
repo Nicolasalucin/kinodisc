@@ -31,9 +31,29 @@ discos que se reproducen en el reproductor del living: menús con miniaturas,
 capítulos, varias pistas de audio y subtítulos, «reproducir todo», menús de
 escenas… el disco completo, revisado antes de grabarlo.
 
-## Novedades de la 1.3 (nightly)
+## Novedades de la 1.3.7
 
-Una versión nightly: nueva y no del todo probada (ver el [registro de cambios](CHANGELOG.md)).
+La primera versión estable desde la 1.2.6. Lista completa: [CHANGELOG.md](CHANGELOG.md).
+
+- **Interfaz nueva**, rediseñada pantalla por pantalla, en oscuro y en claro.
+  La anterior sigue disponible: Ver › Interfaz › Clásica.
+- **Guía de ayuda** que se abre la primera vez: un paso por cada etapa del disco.
+- **Los discos se llenan al 99,4 a 99,7 %** (el objetivo es 99,9 %) en una sola codificación: el
+  espacio se reparte entre los episodios según lo difícil de cada uno (99,70 % y
+  99,41 % en dos discos completos de prueba).
+- **Edición al fotograma**: zoom hasta cada imagen, onda del sonido, medidor de
+  nivel y el tipo de cada imagen.
+- **Subtítulos en AVCHD y Blu-ray** en su tiempo exacto (antes salían
+  adelantados); los títulos HD ya no pierden 1,4 s al principio ni al final.
+  Nuevo: subtítulos **en la imagen**, siempre visibles, para reproductores
+  que no muestran la pista de subtítulos.
+- **Las películas de 24 imágenes en DVD NTSC se guardan en 24**, y los colores
+  del disco son los del vídeo.
+- **Más calidad en el mismo tamaño** en AVCHD y Blu-ray: H.264 en dos pasadas
+  con cuadros B, tipo de contenido, GOP de hasta 3 s y «Compresión: Máxima».
+- **Multiplexor propio** para AVCHD y Blu-ray; nunca se usa tsMuxeR.
+
+## Novedades de la 1.3 (nightlies)
 
 - **Más calidad en el mismo tamaño** en AVCHD y Blu-ray: H.264 en dos pasadas
   con cuadros B, entre un 20 y un 30 % menos de bits para la misma imagen en SD
@@ -122,18 +142,18 @@ Lista completa: [CHANGELOG.md](CHANGELOG.md).
 
 | | |
 |---|---|
-| ![Bienvenida](docs/screenshots/01-welcome.png) | ![Selector de fuentes](docs/screenshots/03-font-picker.png) |
-| Pantalla de bienvenida, sigue el tema del sistema | Textos del menú con selector de fuentes |
+| ![Bienvenida](docs/screenshots/01-welcome.png) | ![Guía de ayuda](docs/screenshots/03-guide.png) |
+| Bienvenida con los proyectos recientes | La guía de ayuda que se abre la primera vez |
 | ![Vídeos](docs/screenshots/04-videos.png) | ![Vista previa](docs/screenshots/05-preview.png) |
-| Recorte y capítulos sobre una tira de fotogramas | Prueba el disco con un mando virtual |
-| ![Audio y subtítulos](docs/screenshots/06-audio-subtitles.png) | ![Producción](docs/screenshots/07-production.png) |
-| Idiomas de audio, subtítulos y desfases | ISO, carpeta del disco, varios discos, grabación |
-| ![Arreglar el vídeo](docs/screenshots/09-picture-fixes.png) | ![Probar calidad](docs/screenshots/10-quality-test.png) |
-| Girar, recortar, color, laterales desenfocados | 10 s codificados como en el disco, lado a lado |
-| ![Plantillas](docs/screenshots/11-templates.png) | ![Carátula y etiqueta](docs/screenshots/12-cover.png) |
-| 15 plantillas de menú | Carátula y etiqueta para imprimir |
+| Recorte al fotograma, onda del sonido y capítulos | Prueba el disco con el mando |
+| ![Audio y subtítulos](docs/screenshots/06-audio-subtitles.png) | ![Producir disco](docs/screenshots/07-production.png) |
+| Una fila por pista de audio y de subtítulos | ISO, carpeta o grabación, con las opciones de tu disco |
+| ![Imagen](docs/screenshots/09-picture-fixes.png) | ![Probar calidad](docs/screenshots/10-quality-test.png) |
+| Girar, recortar, color, ruido, laterales desenfocados | Original y disco en una imagen, con deslizador |
+| ![Plantillas](docs/screenshots/11-templates.png) | ![Espacio y calidad](docs/screenshots/12-space.png) |
+| Plantillas de menú por tipo | Lo que le toca del disco a cada episodio |
 
-<p align="center"><img src="docs/screenshots/08-dark-theme.png" alt="Tema oscuro" width="80%" /></p>
+<p align="center"><img src="docs/screenshots/08-light-theme.png" alt="Tema claro" width="80%" /></p>
 
 ## Qué discos crea
 

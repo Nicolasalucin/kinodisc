@@ -9,6 +9,11 @@ pub struct RasterOptions<'a> {
     pub width: u32,
     pub height: u32,
     pub style: &'a SubtitleStyle,
+    /// The width the TV shows the picture at, when the stored picture is
+    /// squeezed (a 16:9 DVD stores 720 and shows 1024 in PAL, 853 in NTSC).
+    /// The text is drawn at that width and then squeezed like the video,
+    /// so the letters keep their shape on the TV. `None`: square pixels.
+    pub display_width: Option<u32>,
 }
 
 #[derive(Debug, Clone)]
@@ -34,13 +39,68 @@ pub fn rasterize_cues(
 ) -> Result<Vec<RasterCue>, SubtitleError> {
     let provider = FontProvider::new();
     let resolved = provider.resolve(options.style)?;
+    // Drawn at the shown width, then squeezed to the stored width.
+    let shown = options
+        .display_width
+        .filter(|shown| *shown > options.width)
+        .map(|shown| RasterOptions {
+            width: shown,
+            height: options.height,
+            style: options.style,
+            display_width: None,
+        });
     let mut output = Vec::new();
     for cue in cues {
-        if let Some(raster) = rasterize_cue(cue, options, &resolved)? {
-            output.push(raster);
+        if let Some(raster) = rasterize_cue(cue, shown.as_ref().unwrap_or(options), &resolved)? {
+            output.push(match &shown {
+                Some(wide) => squeeze_cue(raster, wide.width, options.width),
+                None => raster,
+            });
         }
     }
     Ok(output)
+}
+
+/// Squeezes a cue drawn `from` pixels wide into `to` pixels (area average
+/// per row), as the video is squeezed on a 16:9 DVD.
+fn squeeze_cue(cue: RasterCue, from: u32, to: u32) -> RasterCue {
+    let ratio = f64::from(to) / f64::from(from);
+    let left = (f64::from(cue.x) * ratio).floor();
+    let right = (f64::from(cue.x + cue.width) * ratio)
+        .ceil()
+        .min(f64::from(to));
+    let width = ((right - left) as u32).max(1);
+    let squeeze = |mask: &[u8]| -> Vec<u8> {
+        let mut out = vec![0u8; (width * cue.height) as usize];
+        for row in 0..cue.height as usize {
+            let source = &mask[row * cue.width as usize..(row + 1) * cue.width as usize];
+            for column in 0..width as usize {
+                // The source span of this output pixel, in source pixels.
+                let start = (left + column as f64) / ratio - f64::from(cue.x);
+                let end = start + 1.0 / ratio;
+                let mut sum = 0.0;
+                let mut at = start.floor().max(0.0);
+                while at < end && (at as usize) < source.len() {
+                    let piece = (at + 1.0).min(end) - at.max(start);
+                    if piece > 0.0 {
+                        sum += f64::from(source[at as usize]) * piece;
+                    }
+                    at += 1.0;
+                }
+                out[row * width as usize + column] =
+                    (sum / (end - start)).round().clamp(0.0, 255.0) as u8;
+            }
+        }
+        out
+    };
+    RasterCue {
+        x: left as u32,
+        width,
+        fill: squeeze(&cue.fill),
+        outline: squeeze(&cue.outline),
+        shadow: squeeze(&cue.shadow),
+        ..cue
+    }
 }
 
 fn rasterize_cue(
@@ -73,7 +133,15 @@ fn rasterize_cue(
     let block_top = match alignment {
         SubtitleAlignment::TopCenter => safe_y,
         SubtitleAlignment::Center => ((options.height as f32 - total_height) / 2.0).max(safe_y),
-        _ => (options.height as f32 - safe_y - total_height).max(safe_y),
+        _ => {
+            // A chosen height, or the safe margin, from the bottom.
+            let bottom = options
+                .style
+                .bottom_percent
+                .map(|percent| options.height as f32 * percent.clamp(0.0, 90.0) / 100.0)
+                .unwrap_or(safe_y);
+            (options.height as f32 - bottom - total_height).max(0.0)
+        }
     };
 
     let mut fill = vec![0u8; width * height];

@@ -289,6 +289,7 @@ mod tests {
             is_forced: false,
             is_default: false,
             bitmap,
+            burn_in: false,
             style: SubtitleStyle::default(),
         }
     }

@@ -550,7 +550,8 @@ Smart Render Cache v2:
 
 - **x264 (AVCHD/Blu-ray, CPU)**: two passes (`passlog`, `EncodePass`), `bf 3`
   with `b-pyramid=strict`, GOP `gop_frames` = round(fps) × `gop_seconds`
-  (1 default, 2 tested on a PS4, 3 very experimental), `ref=4` at 1080 lines,
+  (1 default, 2 tested on a PS4, 3 experimental and looked fine on a PS4;
+  3 is the maximum), `ref=4` at 1080 lines,
   progressive sources on 480i/576i coded with `fake-interlaced=1:pic-struct=1`
   (x264 writes pic_struct 0), BT.601 tags on SD, 18 Mb/s cap on DVD media.
   Section 7's "DTS = PTS" rule is lifted: a PS4 plays B-frames. `ContentType`
@@ -616,7 +617,7 @@ Smart Render Cache v2:
   The television system (NTSC or PAL) is the user's choice and is never
   changed by the app. "Keep the video's frames" works only inside what the
   standard allows (on an NTSC DVD: 24 stored with repeat flags, everything
-  else at 29.97). Anything outside a standard (a 2 or 3 second GOP on
+  else at 29.97). Anything outside a standard (a 2, 3 or 4 second GOP on
   Blu-ray) is opt-in, off by default, and says so.
 - **Film repeat flags** (`kinodisc-dvd::pulldown`, own code written from
   ISO/IEC 13818-2; FFmpeg's encoder does not write them). With
@@ -706,6 +707,203 @@ Smart Render Cache v2:
   arm64/x86_64 and the FreeBSD x86_64 CLI (built in a VM). Keep the 32-bit and
   FreeBSD archive names stable. CI runs the whole headless test suite on
   FreeBSD.
+
+### 25. Kinodisc 1.3.7: two interfaces
+
+- **The app has two interfaces and both stay** (owner, 2026-11-27):
+  `modern` (the redesign, default) and `classic` (the interface of 1.3.6).
+  `ui.interface` in `lib/ui/state.svelte.ts`, kept in `localStorage` under
+  `kinodisc_interface`, set as `<html data-ui="…">` before the first paint,
+  switched in View › Interface. `App.svelte` mounts `lib/modern/Shell.svelte`
+  or the classic header, body and status bar.
+- **Never edit a classic component to build a modern screen.** A modern
+  screen is a new file under `apps/desktop/src/lib/modern/`. Both interfaces
+  share the stores (`projectStore`, `ui`), the actions, the native menu and
+  the dialogs that `App.svelte` mounts for both (guide, about, cover, data
+  disc, erase, join, slideshow, inspector). Every stage has its modern screen;
+  only the expert stages «Animación» and «Mapa VM» show the classic component
+  inside the modern frame. The small dialogs (slideshow, join, data disc,
+  erase, inspector, cover, about) are shared: they take the modern look
+  through the re-skinned `ui-*` classes.
+- The classic header (`StudioHeader.svelte`) also holds logic: the plan is
+  recalculated 650 ms after a change, the toasts, the tools, queue and
+  history windows. The modern frame has its own copy (`planWatch.svelte.ts`,
+  `Shell.svelte`). A change to one needs the same change in the other.
+- **Styles.** `src/modern.css` holds everything modern: the tokens `--m-*`
+  (dark and light), the bundled Inter font (`@fontsource-variable/inter`,
+  OFL-1.1, listed in `THIRD-PARTY-NOTICES.md`), the classic palette and the
+  `ui-*` classes re-skinned under `[data-ui="modern"]`, and the pieces
+  `m-*`. Every rule in it is scoped to `[data-ui="modern"]` or to an `m-*`
+  class: the classic interface must not move by one pixel. Sizes are logical
+  pixels and the font is bundled, so that a screen measures the same on
+  Windows, macOS, Linux and FreeBSD (owner's requirement); do not use
+  system fonts or native-looking controls in a modern screen.
+- **Every modern screen works in dark and in light, and at the minimum
+  window (1024 × 600: a 1280 × 720 laptop leaves 629 px inside a maximised
+  window), the default one and fullscreen**: no page scroll,
+  nothing cut, and a window taller than the viewport scrolls its body and
+  keeps its foot in view (`Window.svelte`: focus on the first control, Tab
+  stays inside, Escape closes).
+- **One place per setting** (owner, 2026-11-27). The project fixes the kind
+  of disc: a DVD project never offers Blu-ray or AVCHD options, and the
+  other way round. «New project» asks only for the kind of disc and its
+  format (DVD: NTSC or PAL; Blu-ray and AVCHD: resolution and frame rate).
+  Capacity, aspect, region, player preset and label live only in «Disc
+  settings»; the production window shows the disc as a read-only line.
+  Do not add a second control for a setting that already has one.
+- **A redesigned screen keeps every option the screen had.** List the
+  options from every component that feeds the screen (the header popover
+  too), not from memory. Essentials in view, the rest folded with one line
+  that says what is inside.
+- Icons of modern screens are drawn ones (`lib/modern/glyphs.ts`,
+  `MIcon.svelte`, 20 × 20), not text symbols.
+- **Edit screen** (`lib/modern/EditScreen.svelte`). Two commands feed it:
+  `media_audio_peaks` (`kinodisc-media::waveform`: FFmpeg decodes the track
+  to 8000 Hz stereo on a pipe and the peaks are taken as it arrives, never
+  the whole track in memory; cached under `peaks/` by path, size, date,
+  track, length and bucket count) and `media_picture_kind`
+  (`kinodisc-media::picture`: ffprobe over half a second around the instant,
+  never the whole file). The level meter shows the peak at the playhead, it
+  does not listen to the playback. Cut points move by the chosen step
+  (frame, second, minute), as in the classic screen; the half-second rule of
+  1.3.6 still decides what a cut may leave.
+- **ffprobe intervals** (`picture.rs`; measured, F-304). An interval end
+  written with `+` is counted from the key picture where the read began; in
+  a file without an index the read begins at the key picture AFTER the start
+  asked for; the read ends at the first packet past the end, in coding
+  order; and a file's clock may not start at 0. So: both ends absolute, a
+  lead of 2 s (12 s on the second try), a tail of 1 s, `format=start_time`
+  added to the moment. `tests/timeline_smoke.rs` checks every picture of
+  four clips with real FFmpeg; run it after any change there.
+- Interactive elements are never nested: the chapter flags and the playhead
+  sit outside the timeline's slider.
+- **The walkthrough build has a safety net** (`VITE_WALKTHROUGH=1`):
+  `vite.config.ts` routes `@tauri-apps/api/core` through
+  `src/walkthrough/core.ts`, which lists every backend call in
+  `window.__qaCalls`, refuses the commands that reach outside the app
+  (shutdown, tool install, burn, erase, open folder, logs, release page) and
+  answers the native dialogs from `window.__qaDialogs`. A release build must
+  not contain it: `grep -r __qa apps/desktop/dist` finds nothing after
+  `npm run build`. A new command that reaches outside the app goes into the
+  refused list in the same change. Never call a backend command from
+  component code other than through `lib/api/bindings.ts`, or it goes
+  around the net.
+- **Three modern screens copy the logic of a classic one unchanged**, so that
+  the classic stays as it is: `PreviewScreen.svelte` (script of
+  `Simulator.svelte`), `ProduceWindow.svelte` (script of
+  `ProductionModal.svelte`, plus a block marked «Modern additions»),
+  `JobsWindow.svelte` (script of `BatchQueue.svelte`, plus the history). A
+  fix in one of those scripts goes into its copy in the same change.
+- **Choosing an episode**: `projectStore.selectEpisode` also switches to the
+  stage Vídeos (classic behaviour); a modern screen that only chooses one
+  (the disc strip, «Audio y subtítulos», «Espacio y calidad») calls
+  `chooseEpisode`, which does not change the stage.
+- **Media kind on import** (`guessMediaKind`): a file with a picture
+  extension (png, jpg, jpeg, webp, bmp) or that ffprobe reads with an image
+  demuxer (`image2`, `*_pipe`) is an image, even when ffprobe reports a video
+  stream for it; then video, audio, subtitle by extension. A PNG used to
+  become a video episode with no length (F-353, also in 1.3.6).
+- **Reduced motion**: the rule in `app.css` sets `transition-duration: 0s`,
+  never a tiny duration. With `0.01ms` on every element, every style change
+  made by a script (a width, a scroll position that depends on it) reached
+  the layout one frame late (F-295).
+- **Menus**: `duplicateSelectedButton` puts the copy at the nearest free
+  place that keeps the menu's spacing (16 px scaled), else the 4 px minimum,
+  else refuses with a message; it never overlaps. `applyLayout` removes the
+  menus that only the replaced buttons reached (a template's other pages)
+  and takes the page mark « · n/m» off the template title; links to a removed
+  menu go to the root.
+- **Small screens**: the setup in `src-tauri/src/lib.rs` starts the window
+  maximised when it is larger than the monitor's work area, after giving it a
+  size that fits (so un-maximising does not put it past the screen). Every app
+  check runs in fullscreen, in a window and after switching (owner, 2026-11-27).
+- **Words for a beginner** (owner, 2026-11-27): a disabled control says why
+  under it, a number says its unit and range, a setting that moves another
+  one says so (priority), a reserved budget says «Reservado para …». The QA
+  runs end with usability suggestions; the owner decides which are built.
+- **Episode cards inside their cut** (`kinodisc_menu::fit_thumbnails_to_cuts`,
+  mirrored by `fitThumbnailsToCuts` in `editor/thumbnailKey.ts`): a
+  thumbnail's `in_frame` and a moving loop's `source_start_ms` count from the
+  start of the FILE. A picture or loop outside its episode's cut moves to the
+  cut's start (rounded up to a whole picture); one inside is kept; a loop past
+  the end is shortened (1 s at least). The render applies it first; the app
+  applies it in `touch()`, when a project opens (before the history baseline)
+  and in `compositeProjectMenus`.
+- **One channel count per DVD track** (`dvd_titleset_channels`,
+  `match_dvd_channels` in `kinodisc-render`): the IFO declares one set of
+  audio attributes per title set. Owner's rule (2026-11-28): track N is
+  stereo if any episode has it stereo (5.1 is downmixed with `-ac 2`), 5.1
+  only when every episode has it 5.1. Never raise stereo to 5.1: stored as
+  5.1 it came out 6.8 LU quieter in a stereo downmix (`fix-137r`). New 5.1
+  tracks are imported at 384 kb/s (owner, 2026-11-28).
+  Warning `W_DVD_AUDIO_CHANNELS_MATCHED`. The authored `<audio channels>` is
+  the title set's, never `format.channels()`.
+- **Channel conversion last and normalised**
+  (`kinodisc_toolchain::channel_layout_filter`): every AC-3 encode of an
+  episode track, and the menu music, ends its `-af` chain with
+  `aresample=out_chlayout=<layout>:rematrix_maxval=1`. Plain `-ac 2` on
+  float audio does not normalise and a 5.1 downmix went 7.65 dB over
+  (`fix-137s`). `ChannelMode::DownmixStereo` adds no pan filter any more.
+  FFmpeg 9.1 names the option `out_chlayout` (`ocl` does not exist).
+- **GOP maximum is 3 s** (AVCHD/Blu-ray, owner 2026-11-29 «deja gop 3 como
+  maximo»). A 4 s option existed during 1.3.7 and was removed: `gop-137`
+  measured 4 to 20 s with no quality gain over 3 s at the same bitrate.
+  Do not add GOPs above 3 s without a new measurement that shows a saving.
+- **Disc-wide fill** (owner 2026-11-29 «si hacelo con los tres cambios», target 99.9 %): `kinodisc-render/src/fill.rs`.
+  First passes of all episodes first, the room shared by first-pass complexity (bits × quantiser scale), final passes in
+  disc order with each finished episode's real disc size (DVD `.mpg`; HD M2TS measured by `measure_m2ts_bytes`) correcting
+  the rest. Reserves are the real structure (DVD menus measured, IFO/UDF 2 MiB, HD 8 MiB, HD menus by background kind).
+  `BudgetPolicy::disc_fill_ppm` reads 990,000 and above as 99.9 %; `extra_reserve_ppm` reads the old 30,000 as 0. Never
+  plan above the disc; keep the 1 % margin on the last window. Rates chosen are remembered in the cache folder (`fill/`)
+  so a resumed render reuses its episodes. Two passes are never removed (the DVD first pass is redone when the DC precision changes).
+- **PGS subtitles** (`kinodisc_subtitle::render_pgs`): the stream opens
+  with an empty Epoch Start at PTS 0 (FFmpeg rebases every input to 0
+  without `-copyts`; without the anchor cues played early by the first cue
+  time, F-480), and every cue is its own Epoch Start with WDS, PDS and ODS;
+  clears are Normal sets with no object. A Normal set may not change the
+  window inside an epoch and a PS4 showed no text (F-481). Bump
+  `PGS_WRITER_REV` whenever the written bytes change (it is in the episode
+  cache key).
+- **HD PlayItem IN = first picture** (`kinodisc-avchd/src/native.rs`,
+  `presentation_in_time`): FFmpeg's TS muxer puts the first picture ~1.4 s
+  after `-output_ts_offset 600`; the main clip's IN is its first video PTS
+  and OUT = IN + duration, marks are offsets from IN (F-491). Menu clips
+  still use 600 s.
+- **PGS packing: one segment per PES** (`kinodisc_hdmv::pg_pack::split_pg_pes_per_segment`,
+  called in `kinodisc-avchd/src/native.rs` after FFmpeg's m2ts mux, before
+  `fix_m2ts_in_place`): FFmpeg writes a whole display set in one PES; disc
+  muxers write each segment in its own PES with the set's PTS/DTS. The
+  owner's PS4 showed no subtitle track until this (ps4-sub3 with tsMuxeR's
+  packing, ps4-sub4 with ours, 2026-11-30). Only PIDs 0x1200 to 0x121F are
+  rewritten; never remove this step.
+- **Subtitles on at the start**: a track with `isDefault` gets a SetStream
+  command at the top of its episode's movie object
+  (`append_episode_object_with`); without it the PS4 showed nothing (F-601).
+  DVD titles use the `subtitle=64+N` pre command. Imported subtitles start
+  OFF (owner, 2026-11-28); `project subtitles --default` turns one on.
+- **Cues end inside the episode**: on DVD, AVCHD and Blu-ray every cue is
+  cut 100 ms before the episode's end (cut or video length) and a cue past
+  the end is dropped (F-600, F-780).
+- **Subtitles in the picture** (`SubtitleTrack.burn_in`, AVCHD and Blu-ray
+  only): the track is drawn as PGS (`burn.sup`) and overlaid on the scaled
+  video; it is left out of the subtitle layout, a burned episode is never a
+  copy (`COPY_BURNED_SUBTITLES`), and the switch applies to the track in
+  every episode.
+- **Subtitle style**: `bottom_percent` puts the bottom of the text at that
+  share of the height from the bottom; the modern «Cómo se ven los
+  subtítulos» preview edits size, position and height for the track in
+  every episode. SD subtitles (720 wide) are drawn at the shown width (1024
+  PAL / 853 NTSC for 16:9) and squeezed like the picture; DVD images use
+  four colours without dither (`PGS_WRITER_REV` 4).
+- **Full screen** goes through `window_set_fullscreen`, which hides the
+  window menu bar (Windows, Linux) and shows it again on leaving; a menu
+  rebuilt in full screen is hidden again.
+- **CLI text**: `<command> --help` and `help <command>` print only that
+  command; `verify` and `inspect` print disc kinds in words and name a
+  missing path. `inspect --import` copies each clip once.
+- **First-run guide** (`lib/modern/FirstRunGuide.svelte`, `firstRun.ts`):
+  opens once (`kinodisc_guide_137_seen`); walkthrough builds open it only
+  with `localStorage.kinodisc_qa_first_run = "1"`.
 
 ## Development commands
 

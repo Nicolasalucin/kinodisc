@@ -29,16 +29,23 @@ Uso:
   kinodisc-cli project intro <proyecto.json> <vídeo> [--no-skip] [--idle-only]
   kinodisc-cli project intro <proyecto.json> --remove
   kinodisc-cli project subtitles <proyecto.json> <archivo.srt|carpeta> [...]
-        [--episode <N>] [--lang <código>]
+        [--episode <N>] [--lang <código>] [--label <texto>] [--default] [--burn]
         (.srt/.ass/.ssa/.vtt; cada archivo va al episodio cuyo vídeo tiene el
-         mismo nombre: «Ep 01.mkv» con «Ep 01.spa.srt»; el idioma sale del
-         nombre o de --lang; --episode lo fuerza para un solo archivo)
+         mismo nombre: «Ep 01.mkv» con «Ep 01.spa.srt»; el idioma sale de
+         --lang o del nombre; --episode lo fuerza para un solo archivo;
+         empiezan apagados: --default los muestra al empezar;
+         --burn los dibuja en la imagen en AVCHD y Blu-ray: se ven en
+         cualquier reproductor y no se pueden apagar)
+  kinodisc-cli project trim <proyecto.json> <N> <inicio> <fin>
+        (recorta el episodio N: inicio y fin en segundos, por ejemplo 4 o
+         12.5; «-» deja ese extremo sin recortar)
   kinodisc-cli project episodes <proyecto.json> --after next|menu|stop
         (al terminar cada episodio: el siguiente, volver al menú o parar;
          los episodios nuevos siguen con el próximo)
   kinodisc-cli project gop <proyecto.json> 1|2|3
         (AVCHD/Blu-ray: una imagen completa cada 1, 2 o 3 segundos; 2 da más
-         calidad a bitrate bajo y se probó en PS4; 3 es muy experimental)
+         calidad a bitrate bajo; 3 es experimental (se vio
+         bien en una PS4))
   kinodisc-cli project passes <proyecto.json> fast|full
         (DVD: siempre dos pasadas; full analiza el vídeo con más detalle en
          la primera y tarda bastante más)
@@ -55,6 +62,7 @@ pub async fn run(args: &[String]) -> ExitCode {
         Some("new") => new(&args[1..]).await,
         Some("add") => add(&args[1..]).await,
         Some("menu") => menu(&args[1..]).await,
+        Some("trim") => trim(&args[1..]),
         Some("intro") => intro(&args[1..]).await,
         Some("episodes") => episodes(&args[1..]),
         Some("subtitles") => subtitles(&args[1..]),
@@ -504,8 +512,11 @@ fn subtitles(args: &[String]) -> Result<(), String> {
     use kinodisc_project::import::{
         add_subtitle_file, subtitle_language, subtitle_matches_episode, SUBTITLE_EXTENSIONS,
     };
-    let (positional, options) = parse(args, &[])?;
-    reject_unknown(&options, &["episode", "lang"])?;
+    let (positional, options) = parse(args, &["burn", "default"])?;
+    reject_unknown(&options, &["episode", "lang", "label", "default", "burn"])?;
+    let burn = options.iter().any(|(name, _)| name == "burn");
+    let shown = options.iter().any(|(name, _)| name == "default");
+    let label = option(&options, "label").map(str::to_string);
     let [project_path, inputs @ ..] = positional.as_slice() else {
         return Err(USAGE.to_string());
     };
@@ -573,12 +584,39 @@ fn subtitles(args: &[String]) -> Result<(), String> {
             unmatched.push(file.display().to_string());
             continue;
         };
-        let language = subtitle_language(file)
-            .or_else(|| option(&options, "lang").map(str::to_string))
+        // --lang wins over the language in the file name.
+        let language = option(&options, "lang")
+            .map(str::to_string)
+            .or_else(|| subtitle_language(file))
             .unwrap_or_else(|| "und".to_string());
         add_subtitle_file(&mut project, episode, file, &language)?;
+        if let Some(target) = project.episodes.iter_mut().find(|item| item.id == episode) {
+            let last = target.subtitles.len().saturating_sub(1);
+            if let Some(label) = &label {
+                target.subtitles[last].label = label.clone();
+            }
+            if shown {
+                // One track shown at the start per episode: the new one.
+                for (index, track) in target.subtitles.iter_mut().enumerate() {
+                    track.is_default = index == last;
+                }
+            }
+        }
+        if burn {
+            // One track in the picture per episode: the new one.
+            if let Some(target) = project.episodes.iter_mut().find(|item| item.id == episode) {
+                let last = target.subtitles.len().saturating_sub(1);
+                for (index, track) in target.subtitles.iter_mut().enumerate() {
+                    track.burn_in = index == last;
+                }
+            }
+        }
         let number = project.episode(episode).map_or(0, |episode| episode.number);
-        println!("+ episodio {number}: {} ({language})", file.display());
+        let place = if burn { ", en la imagen" } else { "" };
+        println!(
+            "+ episodio {number}: {} ({language}{place})",
+            file.display()
+        );
         added += 1;
     }
     if added == 0 {
@@ -595,20 +633,24 @@ fn subtitles(args: &[String]) -> Result<(), String> {
     // AVCHD/Blu-ray carry subtitles only when every episode has the same
     // tracks (W_PGS_LAYOUT_MISMATCH at render time).
     if matches!(project.disc.video, VideoConfig::Avchd(_)) {
-        let layouts: std::collections::BTreeSet<usize> = project
-            .episodes
-            .iter()
-            .map(|episode| episode.subtitles.len())
-            .collect();
-        if layouts.len() > 1 {
-            let with = project
+        // The same rule the render applies (burned tracks do not count).
+        let (_, same_tracks) = project.avchd_subtitle_layout();
+        if !same_tracks {
+            let counts: Vec<String> = project
                 .episodes
                 .iter()
-                .filter(|episode| !episode.subtitles.is_empty())
-                .count();
+                .map(|episode| {
+                    let tracks = episode
+                        .subtitles
+                        .iter()
+                        .filter(|track| !track.burn_in)
+                        .count();
+                    format!("{}: {tracks}", episode.number)
+                })
+                .collect();
             println!(
-                "Aviso: en AVCHD y Blu-ray los subtítulos solo se graban si todos los episodios tienen las mismas pistas; ahora {with} de {} episodios tienen subtítulos, así que el disco saldrá sin ellos.",
-                project.episodes.len()
+                "Aviso: en AVCHD y Blu-ray los subtítulos solo se graban si todos los episodios tienen las mismas pistas (mismos idiomas, en el mismo orden); ahora no es así (pistas por episodio: {}), así que el disco saldría sin ellos.",
+                counts.join(", ")
             );
         }
     }
@@ -634,11 +676,84 @@ fn gop(args: &[String]) -> Result<(), String> {
     save(&project, project_path)?;
     println!(
         "GOP de {seconds} s.{}",
-        if value == 3 {
+        if value == 4 {
             " Muy experimental: no se probó en ningún reproductor."
+        } else if value == 3 {
+            " Experimental: se vio bien en una PS4 con un disco AVCHD (una prueba)."
         } else {
             ""
         }
+    );
+    Ok(())
+}
+
+/// Cuts an episode: start and end in seconds, `-` for no cut on that side.
+fn trim(args: &[String]) -> Result<(), String> {
+    let [project_path, number, start, end] = args else {
+        return Err(USAGE.to_string());
+    };
+    let number: u32 = number
+        .parse()
+        .map_err(|_| format!("El episodio es un número, no «{number}»."))?;
+    let millis = |value: &str| -> Result<Option<u64>, String> {
+        if value == "-" {
+            return Ok(None);
+        }
+        let seconds: f64 = value
+            .replace(',', ".")
+            .parse()
+            .map_err(|_| format!("«{value}» no es un tiempo en segundos."))?;
+        if !seconds.is_finite() || seconds < 0.0 {
+            return Err(format!("«{value}» no es un tiempo válido."));
+        }
+        Ok(Some((seconds * 1000.0).round() as u64))
+    };
+    let (start_ms, end_ms) = (millis(start)?, millis(end)?);
+    let mut project = load(project_path)?;
+    let duration = {
+        let episode = project
+            .episodes
+            .iter()
+            .find(|episode| u32::from(episode.number) == number)
+            .ok_or_else(|| format!("No hay episodio {number}."))?;
+        project
+            .asset(episode.video)
+            .and_then(|asset| asset.probe.duration_ms)
+    };
+    let first = start_ms.unwrap_or(0);
+    let last = end_ms.or(duration).unwrap_or(u64::MAX);
+    // The same rule as the editor: the cut leaves half a second of video.
+    if last <= first.saturating_add(500) {
+        return Err("El recorte tiene que dejar al menos medio segundo de vídeo.".to_string());
+    }
+    if let (Some(end), Some(duration)) = (end_ms, duration) {
+        if end > duration {
+            return Err(format!(
+                "El fin ({:.1} s) pasa del final del vídeo ({:.1} s).",
+                end as f64 / 1000.0,
+                duration as f64 / 1000.0
+            ));
+        }
+    }
+    let episode = project
+        .episodes
+        .iter_mut()
+        .find(|episode| u32::from(episode.number) == number)
+        .ok_or_else(|| format!("No hay episodio {number}."))?;
+    episode.trim_start_ms = start_ms.filter(|value| *value > 0);
+    episode.trim_end_ms = end_ms;
+    episode.trim = None;
+    save(&project, project_path)?;
+    println!(
+        "Episodio {number}: de {} a {}.",
+        start_ms.map_or("el principio".to_string(), |value| format!(
+            "{:.3} s",
+            value as f64 / 1000.0
+        )),
+        end_ms.map_or("el final".to_string(), |value| format!(
+            "{:.3} s",
+            value as f64 / 1000.0
+        ))
     );
     Ok(())
 }
@@ -932,6 +1047,7 @@ fn show(args: &[String]) -> Result<(), String> {
         "episodes": project.episodes.iter().map(|episode| serde_json::json!({
             "number": episode.number,
             "title": episode.title,
+            "seconds": episode_seconds(&project, episode),
             "audioTracks": episode.audio.len(),
             "subtitles": episode.subtitles.len(),
             "chapters": episode.chapters.len(),
@@ -956,6 +1072,18 @@ fn show(args: &[String]) -> Result<(), String> {
         serde_json::to_string_pretty(&summary).map_err(|error| error.to_string())?
     );
     Ok(())
+}
+
+/// The length that goes on the disc: the cut, or the video's (picture and
+/// sound), in seconds (F-712).
+fn episode_seconds(project: &Project, episode: &kinodisc_domain::Episode) -> f64 {
+    let source = project
+        .asset(episode.video)
+        .and_then(|asset| asset.probe.duration_ms)
+        .unwrap_or(0);
+    let start = episode.trim_start_ms.unwrap_or(0);
+    let end = episode.trim_end_ms.unwrap_or(source);
+    end.saturating_sub(start) as f64 / 1000.0
 }
 
 #[cfg(test)]

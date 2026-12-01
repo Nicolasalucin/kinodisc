@@ -56,7 +56,7 @@ import { i18n, t } from "../i18n/index.svelte";
 import { languageEntry, normalizeLanguageCode } from "../i18n/languages";
 import { hexToRgb, rgbToHex } from "../utils/color";
 import { isPlaceholderAsset } from "../utils/assets";
-import { thumbnailKey, thumbnailTimeMs } from "../editor/thumbnailKey";
+import { fitThumbnailsToCuts, thumbnailKey, thumbnailTimeMs } from "../editor/thumbnailKey";
 
 export type StudioMode =
   | "menu"
@@ -88,11 +88,12 @@ function defaultSubtitleStyle(): SubtitleStyle_Serialize {
     alignment: "bottomCenter",
     safeAreaPercent: 5,
     maxLines: 3,
+    bottomPercent: null,
   };
 }
 const AVCHD_BUDGET = {
-  targetFillPpm: 990_000,
-  headerMarginPpm: 30_000,
+  targetFillPpm: 999_000,
+  headerMarginPpm: 0,
   muxOverheadPpm: 50_000,
   navOverheadPpm: 10_000,
   fixedReserveBytes: 0,
@@ -103,8 +104,8 @@ const AVCHD_BUDGET = {
 /** Concurrent ffmpeg frame extractions for UI thumbnails. */
 const THUMBNAIL_CONCURRENCY = 3;
 const DVD_BUDGET = {
-  targetFillPpm: 990_000,
-  headerMarginPpm: 30_000,
+  targetFillPpm: 999_000,
+  headerMarginPpm: 0,
   muxOverheadPpm: 25_000,
   navOverheadPpm: 10_000,
   fixedReserveBytes: 0,
@@ -410,6 +411,17 @@ function readFlag(key: string): boolean {
 }
 
 /** Size factor of a menu canvas relative to the 720x480 DVD reference. */
+/** `wanted`, or `wanted 2`, `wanted 3`… when a button of the menu already
+ *  has that name: a menu cannot hold two buttons with one name. */
+function freeButtonName(menu: Menu_Serialize, wanted: string): string {
+  const taken = new Set(menu.buttons.map((button) => button.name));
+  if (!taken.has(wanted)) return wanted;
+  for (let number = 2; ; number += 1) {
+    const name = `${wanted} ${number}`;
+    if (!taken.has(name)) return name;
+  }
+}
+
 function menuScale(menu: Menu_Serialize): number {
   return Math.max(1, menu.canvas.height / 480);
 }
@@ -605,14 +617,26 @@ export function filtersAreNeutral(filters: VideoFilters_Serialize | undefined | 
 }
 
 export function guessMediaKind(path: string, probe: MediaProbe_Serialize): MediaKind {
+  const lower = path.toLowerCase();
+  // FFprobe reads a still picture as a one-frame video stream ("png_pipe",
+  // "image2"): without this a PNG became a video episode of no length
+  // (QA ui-137f, F-353).
+  if (/\.(png|jpe?g|webp|bmp)$/.test(lower) || /(^|,)(image2|[a-z0-9]+_pipe)(,|$)/.test(probe.formatName)) {
+    return "image";
+  }
   if (probe.video) return "video";
   if (probe.audio.length > 0) return "audio";
-  const lower = path.toLowerCase();
   if (/\.(srt|ass|ssa|vtt)$/.test(lower)) return "subtitle";
   return "image";
 }
 
 class ProjectStore {
+  /**
+   * The «Guardar» action (asks for a name the first time). `actions.ts`
+   * registers it when it loads; the store cannot import `actions.ts`, which
+   * imports the store (F-762: the dynamic import broke the build's chunks).
+   */
+  saveAction: (() => Promise<void>) | null = null;
   project = $state<Project_Serialize | null>(null);
   /** Undo/redo and unsaved-changes tracking. */
   readonly history = new ProjectHistory();
@@ -878,6 +902,9 @@ class ProjectStore {
         this.rescaleMenu(menu, target);
       }
     }
+    // Episode cards show their own cut (1.3.7); before the baseline, so opening
+    // an older project does not count as a change.
+    fitThumbnailsToCuts(project);
     this.project = project;
     // Results, errors and notices of another project do not carry over.
     if (!this.rendering) {
@@ -941,6 +968,8 @@ class ProjectStore {
 
   touch(): void {
     if (!this.project) return;
+    // Episode cards show their own cut (1.3.7): after a new cut or template.
+    if (fitThumbnailsToCuts(this.project)) void this.loadFrameThumbnails();
     this.project.modifiedAt = new Date().toISOString();
     this.history.schedule(() => this.project);
   }
@@ -1014,6 +1043,11 @@ class ProjectStore {
     this.selectedEpisodeId = episodeId;
     this.studioMode = "trim";
     this.previewState = "normal";
+  }
+
+  /** Chooses the episode without leaving the current stage (modern interface). */
+  chooseEpisode(episodeId: string): void {
+    this.selectedEpisodeId = episodeId;
   }
 
   assetFor(id: string): MediaAsset_Serialize | null {
@@ -1565,6 +1599,17 @@ class ProjectStore {
     }
   }
 
+  /** Copies the subtitle and audio tracks of one episode to another
+   *  (same video): files and streams alike, styles included. */
+  copyEpisodeTracks(fromId: string, toId: string): void {
+    const from = this.project?.episodes.find((item) => item.id === fromId);
+    const to = this.project?.episodes.find((item) => item.id === toId);
+    if (!from || !to) return;
+    to.subtitles = from.subtitles.map((track) => ({ ...track, style: { ...track.style } }));
+    to.audio = from.audio.map((track) => ({ ...track }));
+    this.touch();
+  }
+
   addEpisodeFromAsset(assetId: string): Episode_Serialize | null {
     const project = this.project;
     const asset = project?.assets.find((item) => item.id === assetId);
@@ -1613,7 +1658,8 @@ class ProjectStore {
             ? t("Comentario {number}", { number: index + 1 })
             : t("Pista {number}", { number: index + 1 })),
         gainDb: 0,
-        ac3Kbps: 192,
+        // 384 kb/s for 5.1 (owner, 2026-11-28), as `import.rs`.
+        ac3Kbps: stream.channels >= 6 ? 384 : 192,
         delayMs: 0,
         format: stream.channels >= 6 ? "ac3Surround51" : "ac3Stereo",
         // The default audio is always the first track (the disc plays it first);
@@ -1629,13 +1675,12 @@ class ProjectStore {
         label: stream.title?.trim() || t("Subtítulo {number}", { number: index + 1 }),
         delayMs: 0,
         isForced: stream.forced,
-        isDefault:
-          index ===
-          singleDefaultIndex(
-            streams.map((item) => item.default),
-            false,
-          ),
+        // Off at the start even when the file marks one as default: on a
+        // Spanish film with Spanish audio that showed subtitles nobody asked
+        // for (F-474). Forced tracks still show (isForced).
+        isDefault: false,
         bitmap: stream.bitmap,
+        burnIn: false,
         style: defaultSubtitleStyle(),
       })),
       encodingPriority: "medium",
@@ -1897,7 +1942,7 @@ class ProjectStore {
             ? t("Comentario {number}", { number: episode.audio.length + 1 })
             : t("Pista {number}", { number: episode.audio.length + 1 })),
         gainDb: 0,
-        ac3Kbps: 192,
+        ac3Kbps: (stream?.channels ?? 2) >= 6 ? 384 : 192,
         delayMs: 0,
         format: (stream?.channels ?? 2) >= 6 ? "ac3Surround51" : "ac3Stereo",
         default: episode.audio.length === 0,
@@ -1926,9 +1971,15 @@ class ProjectStore {
         ...audio,
         ...patch,
         format,
-        // 5.1 needs at least 192 kbps: switching a low stereo track to 5.1
-        // raises it instead of leaving an invalid track.
-        ac3Kbps: format === "ac3Surround51" ? Math.max(192, patch.ac3Kbps ?? current.ac3Kbps) : (patch.ac3Kbps ?? current.ac3Kbps),
+        // 5.1 needs at least 192 kbps; a stereo track switched to 5.1 takes
+        // the 5.1 default (384) unless a rate is given with the switch.
+        ac3Kbps:
+          format === "ac3Surround51"
+            ? Math.max(
+                current.format !== "ac3Surround51" && patch.ac3Kbps === undefined ? 384 : 192,
+                patch.ac3Kbps ?? current.ac3Kbps,
+              )
+            : (patch.ac3Kbps ?? current.ac3Kbps),
         delayMs: patch.delayMs ?? current.delayMs,
         gainDb: patch.gainDb ?? current.gainDb,
         default: patch.default ?? current.default,
@@ -1971,6 +2022,8 @@ class ProjectStore {
   /**
    * Adds a subtitle from a file (`sourcePath`) or from one of the video's own
    * subtitle streams (`sourcePath` null, `sourceStream` = its stream index).
+   * Returns false when the episode already has that file or stream (F-795:
+   * the sidecar .srt came in with the video and was added again by hand).
    */
   addEpisodeSubtitleTrack(
     episodeId: string,
@@ -1979,14 +2032,21 @@ class ProjectStore {
     label?: string,
     sourceStream = 0,
     bitmap = false,
-  ): void {
+  ): boolean {
     const episode = this.project?.episodes.find((item) => item.id === episodeId);
-    if (!episode) return;
+    if (!episode) return false;
     if (sourcePath === null) {
       // Only a real subtitle stream of the video (stream 0 is usually video).
       const asset = this.assetFor(episode.video);
-      if (!asset?.probe.subtitleTracks?.some((stream) => stream.index === sourceStream)) return;
+      if (!asset?.probe.subtitleTracks?.some((stream) => stream.index === sourceStream)) return false;
     }
+    const same = (path: string | null) => (path ?? "").replace(/\\/g, "/").toLowerCase();
+    const already = episode.subtitles.some((existing) =>
+      sourcePath === null
+        ? existing.sourcePath === null && existing.sourceStream === sourceStream
+        : existing.sourcePath !== null && same(existing.sourcePath) === same(sourcePath),
+    );
+    if (already) return false;
     const track: SubtitleTrack_Serialize = {
       sourceStream,
       sourcePath,
@@ -1994,12 +2054,15 @@ class ProjectStore {
       label: label ?? t("Subtítulo {number}", { number: episode.subtitles.length + 1 }),
       delayMs: 0,
       isForced: false,
-      isDefault: episode.subtitles.length === 0,
+      // Off at the start; the viewer turns them on (owner, 2026-11-28).
+      isDefault: false,
       bitmap,
+      burnIn: false,
       style: defaultSubtitleStyle(),
     };
     episode.subtitles = [...episode.subtitles, track];
     this.touch();
+    return true;
   }
 
   updateEpisodeSubtitleTrack(
@@ -2015,6 +2078,36 @@ class ProjectStore {
       }
       return { ...track, ...patch };
     });
+    this.touch();
+  }
+
+  /**
+   * AVCHD and Blu-ray: draws the subtitle track at `index` into the picture
+   * in every episode (or stops). A disc needs the same subtitle streams in
+   * every episode, so the choice is the same for all; one track at most.
+   */
+  setSubtitleBurnIn(index: number, on: boolean): void {
+    if (!this.project) return;
+    for (const episode of this.project.episodes) {
+      episode.subtitles = episode.subtitles.map((track, position) => ({
+        ...track,
+        burnIn: on && position === index && !track.bitmap,
+      }));
+    }
+    this.touch();
+  }
+
+  /**
+   * The look of the subtitle track at `index` (size, position…), in every
+   * episode: the episodes of a disc share their subtitle tracks.
+   */
+  setSubtitleStyle(index: number, patch: Partial<SubtitleStyle_Serialize>): void {
+    if (!this.project) return;
+    for (const episode of this.project.episodes) {
+      episode.subtitles = episode.subtitles.map((track, position) =>
+        position === index && !track.bitmap ? { ...track, style: { ...track.style, ...patch } } : track,
+      );
+    }
     this.touch();
   }
 
@@ -2153,6 +2246,9 @@ class ProjectStore {
       return null;
     }
     if (this.project !== project) return null;
+    // Nothing but the start: no scene was found. The chapters the episode
+    // has (made by hand, or by another button) stay as they are.
+    if (result.data.length <= 1) return result.data.length;
     episode.chapters = result.data.map((offset, index) => ({
       id: crypto.randomUUID(),
       title: index === 0 ? t("Inicio") : t("Capítulo {number}", { number: index + 1 }),
@@ -2502,7 +2598,7 @@ class ProjectStore {
     const action: MenuButton_Serialize["action"] = episode
       ? { kind: "playEpisode", episode: episode.id }
       : { kind: "playAll" };
-    const name = episode?.title ?? t("Reproducir todo");
+    const name = freeButtonName(menu, episode?.title ?? t("Reproducir todo"));
     const scale = menuScale(menu);
     const buttonWidth = Math.round((styleKind === "thumbnailCard" ? 240 : 200) * scale);
     const buttonHeight = Math.round((styleKind === "thumbnailCard" ? 150 : 64) * scale);
@@ -2791,14 +2887,36 @@ class ProjectStore {
     if (!menu || !source) return false;
     const copy = JSON.parse(JSON.stringify(source)) as typeof source;
     copy.id = crypto.randomUUID();
-    copy.name = `${source.name} (${t("copia")})`;
-    const offset = 16 * menuScale(menu);
-    const { x, y, w, h } = { x: copy.rect.x ?? 0, y: copy.rect.y ?? 0, w: copy.rect.w ?? 0, h: copy.rect.h ?? 0 };
-    copy.rect = {
-      ...copy.rect,
-      x: Math.min(x + offset, Math.max(0, menu.canvas.width - w)),
-      y: Math.min(y + offset, Math.max(0, menu.canvas.height - h)),
+    copy.name = freeButtonName(menu, `${source.name} (${t("copia")})`);
+    // The copy goes to the free place nearest to the original that keeps the
+    // 4 px gap to every button (QA ui-137h: a fixed 16 px offset overlapped).
+    const width = menu.canvas.width;
+    const height = menu.canvas.height;
+    const from = normalizeRect(source.rect, width, height);
+    const w = from.x1 - from.x0;
+    const h = from.y1 - from.y0;
+    const others = menu.buttons.map((button) => normalizeRect(button.rect, width, height));
+    const step = Math.max(2, even(8 * menuScale(menu)));
+    // The menu's own spacing first (the gap a new button gets), then the
+    // 4 px minimum when nothing else fits.
+    const find = (gap: number) => {
+      let found: { x: number; y: number; distance: number } | null = null;
+      for (let y = 0; y + h <= height; y += step) {
+        for (let x = 0; x + w <= width; x += step) {
+          const candidate = { x0: x, y0: y, x1: x + w, y1: y + h };
+          if (!others.every((other) => hasGap(candidate, other, gap))) continue;
+          const distance = Math.hypot(x - from.x0, y - from.y0);
+          if (!found || distance < found.distance) found = { x, y, distance };
+        }
+      }
+      return found;
     };
+    const best = find(Math.max(4, Math.round(16 * menuScale(menu)))) ?? find(4);
+    if (!best) {
+      this.error = t("No queda espacio libre con la separación mínima de 4 px.");
+      return false;
+    }
+    copy.rect = { x: best.x, y: best.y, w, h };
     copy.navOverride = { up: null, down: null, left: null, right: null };
     menu.buttons = [...menu.buttons, copy];
     this.selectedButtonId = copy.id;
@@ -2844,6 +2962,9 @@ class ProjectStore {
       this.error = t("Importa y añade al menos un episodio antes de autogenerar el menú.");
       return false;
     }
+    // Pages that only this menu's old buttons reached (a template's other
+    // pages) go with them (QA ui-137h: they stayed, unreachable).
+    const reachedBefore = this.reachableMenus();
     const width = menu.canvas.width;
     const height = menu.canvas.height;
     const marginX = even(width * 0.06);
@@ -2949,6 +3070,12 @@ class ProjectStore {
       });
     }
     menu.buttons = buttons;
+    if (this.dropMenusNoLongerReached(reachedBefore)) {
+      // The template's page mark ("Title · 1/2") no longer holds with one page.
+      for (const item of menu.items) {
+        if (item.kind === "text" && item.id === "tpl:title") item.text = item.text.replace(/ · \d+\/\d+$/, "");
+      }
+    }
     this.selectedButtonId = buttons[0]?.id ?? null;
     this.error = null;
     this.syncPlayAll();
@@ -2956,6 +3083,46 @@ class ProjectStore {
     for (const episode of episodes) {
       void this.ensureVideoThumbnail(episode.video);
     }
+    return true;
+  }
+
+  /** The menus the viewer can reach from the root menu through the buttons. */
+  private reachableMenus(): Set<string> {
+    const project = this.project;
+    const reached = new Set<string>();
+    if (!project) return reached;
+    const queue = [project.rootMenu];
+    while (queue.length > 0) {
+      const id = queue.shift()!;
+      if (reached.has(id)) continue;
+      reached.add(id);
+      const menu = project.menus.find((item) => item.id === id);
+      for (const button of menu?.buttons ?? []) {
+        if (button.action.kind === "gotoMenu" && !reached.has(button.action.menu)) queue.push(button.action.menu);
+      }
+    }
+    return reached;
+  }
+
+  /**
+   * Removes the menus that were reachable before a change and are not any
+   * more. Menus that were already unreachable (being designed) stay.
+   */
+  private dropMenusNoLongerReached(before: Set<string>): boolean {
+    const project = this.project;
+    if (!project) return false;
+    const after = this.reachableMenus();
+    const lost = new Set([...before].filter((id) => !after.has(id) && id !== project.rootMenu));
+    if (lost.size === 0) return false;
+    project.menus = project.menus.filter((menu) => !lost.has(menu.id));
+    for (const menu of project.menus) {
+      for (const button of menu.buttons) {
+        if (button.action.kind === "gotoMenu" && lost.has(button.action.menu)) {
+          button.action = { kind: "gotoMenu", menu: project.rootMenu };
+        }
+      }
+    }
+    if (this.selectedMenuId && lost.has(this.selectedMenuId)) this.selectedMenuId = project.rootMenu;
     return true;
   }
 
@@ -3254,7 +3421,7 @@ class ProjectStore {
       video.vbvBufsizeKbps = bluRay ? 35_000 : 24_000;
       project.budget.minVideoKbps = 1_000;
       project.budget.maxVideoKbps = bluRay ? 38_000 : 24_000;
-      project.budget.headerMarginPpm = 30_000;
+      project.budget.headerMarginPpm = 0;
       project.budget.muxOverheadPpm = 50_000;
     }
     this.plan = null;
@@ -3301,7 +3468,7 @@ class ProjectStore {
     this.touch();
   }
 
-  /** AVCHD/Blu-ray: seconds between key frames (1, 2 or 3). */
+  /** AVCHD/Blu-ray: seconds between key frames (1, 2, 3 or 4). */
   setGopSeconds(seconds: number): void {
     const project = this.project;
     if (!project || project.disc.video.kind !== "avchd") return;
@@ -3664,8 +3831,7 @@ class ProjectStore {
       { title: "Kinodisc", kind: "warning", buttons: { yes: save, no: discard, cancel: t("Cancelar") } },
     );
     if (choice === save || choice === "Yes") {
-      const actions = await import("../actions");
-      await actions.saveProject();
+      await this.saveAction?.();
       // Saving can be cancelled (no file chosen) or fail: then stay.
       return !this.dirty;
     }

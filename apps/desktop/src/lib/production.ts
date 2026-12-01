@@ -4,7 +4,7 @@ import { messageOf, unwrap } from "./api/client";
 import { exportMenu, exportMotionMenu } from "./editor/exportMenu";
 import { itemAssets } from "./editor/menuItems";
 import { t } from "./i18n/index.svelte";
-import { thumbnailKey, thumbnailTimeMs, type ThumbnailRef } from "./editor/thumbnailKey";
+import { fitThumbnailsToCuts, thumbnailKey, thumbnailTimeMs, type ThumbnailRef } from "./editor/thumbnailKey";
 
 export interface MenuPreviewSource {
   backgroundColor: string;
@@ -22,6 +22,8 @@ export async function compositeProjectMenus(
   source: MenuPreviewSource,
 ): Promise<string[]> {
   const warnings: string[] = [];
+  // The same rule the render applies: each card shows its own episode's cut.
+  fitThumbnailsToCuts(project);
   // One preview table shared by every menu: chapter menus reuse the same
   // background and episode thumbnails, so each missing asset is resolved once.
   const thumbnails: Record<string, string> = { ...source.previewUrls };

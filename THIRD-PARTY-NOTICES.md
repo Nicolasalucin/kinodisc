@@ -30,3 +30,14 @@ and the EP map is built from FFmpeg's output instead of tsMuxeR's own muxer.
 The test fixtures `crates/kinodisc-hdmv/tests/fixtures/tsmuxer-avchd-*` are
 files tsMuxeR 2.7.0 wrote (a 24-second test clip), kept to check that
 Kinodisc's output matches them byte for byte.
+
+## Inter
+
+- Project: Inter, <https://github.com/rsms/inter>, taken from the npm package
+  `@fontsource-variable/inter` 5.3.0.
+- License: SIL Open Font License 1.1. A copy is in `LICENSES/OFL-1.1-Inter.txt`.
+- Copyright: 2016 The Inter Project Authors.
+
+The typeface of the modern interface (1.3.7). The font files are shipped
+unchanged inside the application, so that the interface has the same sizes on
+every system.

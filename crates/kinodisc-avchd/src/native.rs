@@ -166,6 +166,9 @@ impl NativeBdmvMuxer {
             stream_path.display().to_string(),
         ]);
         run_stage(&self.ffmpeg, self.cpu, &args, "m2ts nativo", None).await?;
+        // One subtitle segment per PES, as disc muxers write it (a PS4 showed
+        // none of our subtitles with FFmpeg's one display set per PES).
+        kinodisc_hdmv::pg_pack::split_pg_pes_per_segment(&stream_path).map_err(native_error)?;
 
         let mut streams = resolve_streams(
             &stream_path,
@@ -174,7 +177,12 @@ impl NativeBdmvMuxer {
             request.video_attr,
             request.video_aspect,
         )?;
-        let in_time = BDAV_START_45K;
+        // FFmpeg's TS muxer delays the first picture (mux delay plus B-frame
+        // reorder: 1.4 s at 600 s offset). The PlayItem starts at the first
+        // picture, as tsMuxeR writes it; starting at 600 s showed 1.4 s of
+        // nothing and cut the last 1.4 s of every title (F-491).
+        let scan = scan_m2ts(&stream_path).map_err(native_error)?;
+        let in_time = presentation_in_time(&scan);
         let out_time = in_time
             .checked_add(u32::try_from(request.duration_ms.saturating_mul(45)).unwrap_or(u32::MAX))
             .ok_or_else(|| AvchdError::InvalidConfig("duración BDMV fuera de rango".into()))?;
@@ -192,8 +200,9 @@ impl NativeBdmvMuxer {
         if marks.first().copied() != Some(in_time) {
             marks.insert(0, in_time);
         }
-        let (source_packets, transport) = make_bdav_clip(
+        let (source_packets, transport) = make_bdav_clip_scanned(
             &stream_path,
+            scan,
             &mut streams,
             request.video_attr,
             request.video_aspect,
@@ -416,6 +425,35 @@ fn make_bdav_clip(
     out_time: u32,
 ) -> Result<(u32, ClipTransport), AvchdError> {
     let scan = scan_m2ts(path).map_err(native_error)?;
+    make_bdav_clip_scanned(
+        path,
+        scan,
+        streams,
+        video_attr,
+        video_aspect,
+        in_time,
+        out_time,
+    )
+}
+
+/// PlayItem IN time (45 kHz) for a clip: its first video picture, or the
+/// fixed 600 s base when the clip has no video.
+fn presentation_in_time(scan: &kinodisc_hdmv::bdav::M2tsScan) -> u32 {
+    scan.first_video_pts
+        .and_then(|pts| u32::try_from(pts / 2).ok())
+        .filter(|time| *time >= BDAV_START_45K)
+        .unwrap_or(BDAV_START_45K)
+}
+
+fn make_bdav_clip_scanned(
+    path: &Path,
+    scan: kinodisc_hdmv::bdav::M2tsScan,
+    streams: &mut [NativeStream],
+    video_attr: u8,
+    video_aspect: u8,
+    in_time: u32,
+    out_time: u32,
+) -> Result<(u32, ClipTransport), AvchdError> {
     for stream in streams.iter_mut() {
         if let Some(facts) = scan.ac3_for(stream.pid) {
             stream.audio_attr = facts.attribute();

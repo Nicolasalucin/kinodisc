@@ -136,7 +136,9 @@ pub fn add_episode(project: &mut Project, asset: AssetId) -> Result<EpisodeId, S
                 "sourceStream": stream.index,
                 "language": stream.language.clone().unwrap_or_else(|| "und".to_string()),
                 "label": label,
-                "ac3Kbps": 192,
+                // 384 kb/s for 5.1 (owner, 2026-11-28; at 192 the six
+                // channels lost more than stereo in `fix-137r`).
+                "ac3Kbps": if stream.channels >= 6 { 384 } else { 192 },
                 "format": if stream.channels >= 6 { "ac3Surround51" } else { "ac3Stereo" },
                 // The disc plays the first track first.
                 "default": index == 0,
@@ -249,7 +251,9 @@ pub fn add_subtitle_file(
         "sourcePath": path.display().to_string(),
         "language": language,
         "label": label,
-        "isDefault": episode.subtitles.is_empty(),
+        // Off at the start: the viewer turns them on (owner, 2026-11-28; on
+        // AVCHD/Blu-ray a track marked on is now really turned on).
+        "isDefault": false,
     }))
     .map_err(|error| error.to_string())?;
     episode.subtitles.push(track);
@@ -336,7 +340,7 @@ mod tests {
         add_subtitle_file(&mut project, id, Path::new("/x/Ep 01.eng.srt"), "eng").unwrap();
         let subtitles = &project.episode(id).unwrap().subtitles;
         assert_eq!(subtitles.len(), 2);
-        assert!(subtitles[0].is_default && !subtitles[1].is_default);
+        assert!(!subtitles[0].is_default && !subtitles[1].is_default);
         assert_eq!(
             subtitles[0].source_path.as_deref(),
             Some("/x/Ep 01.spa.srt")

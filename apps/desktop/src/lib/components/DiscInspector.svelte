@@ -71,6 +71,14 @@
   function onkeydown(event: KeyboardEvent) {
     if (event.key === "Escape" && !working) onclose();
   }
+
+  /** 1.0, 2.0 or 5.1, as on the disc's audio attributes. */
+  function channelLabel(channels: number): string {
+    if (channels >= 6) return "5.1";
+    if (channels === 2) return "2.0";
+    if (channels === 1) return "1.0";
+    return "";
+  }
 </script>
 
 <svelte:window {onkeydown} />
@@ -129,8 +137,8 @@
                   <td class="py-1 tabular-nums">{title.number}{title.duplicate ? ` (${t("repetido")})` : ""}</td>
                   <td class="py-1 tabular-nums">{clock(title.durationMs)}</td>
                   <td class="py-1 tabular-nums">{title.chapters}</td>
-                  <td class="py-1">{title.audio.map((stream) => [stream.language, stream.codec].filter(Boolean).join(" ")).join(", ") || "—"}</td>
-                  <td class="py-1">{title.subtitles.length || "—"}</td>
+                  <td class="py-1">{title.audio.map((stream) => [stream.language, stream.codec.toUpperCase(), channelLabel(stream.channels)].filter(Boolean).join(" ")).join(", ") || "—"}</td>
+                  <td class="py-1">{title.subtitles.map((stream) => stream.language).filter(Boolean).join(", ") || title.subtitles.length || "—"}</td>
                   <td class="py-1 text-right tabular-nums">{formatBytes(title.bytes)}</td>
                 </tr>
               {/each}

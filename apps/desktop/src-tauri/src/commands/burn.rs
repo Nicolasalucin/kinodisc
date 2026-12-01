@@ -1,7 +1,7 @@
 use crate::joblog::JobLog;
 use kinodisc_burn::{
     platform_burner, BurnProgress, BurnReport, BurnRequest, CancellationToken, DeviceId,
-    EraseReport, OpticalDevice,
+    EraseReport, MediaInfo, OpticalDevice,
 };
 use kinodisc_domain::JobId;
 use std::sync::{Mutex, OnceLock};
@@ -64,6 +64,18 @@ pub fn burn_cancel() -> Result<(), String> {
         .ok_or_else(|| "No hay una grabación activa.".to_string())?;
     cancel.cancel();
     Ok(())
+}
+
+/// What disc is in `device` and how much space it has left (owner,
+/// 2026-11-29: «leer el disco»). Read only: it never writes or locks the
+/// drive, so the produce window can show it before anything is made.
+#[tauri::command]
+#[specta::specta]
+pub async fn burn_probe_media(device: String) -> Result<MediaInfo, String> {
+    platform_burner()
+        .probe_media(&DeviceId::new(device))
+        .await
+        .map_err(|error| error.to_string())
 }
 
 #[tauri::command]

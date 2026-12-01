@@ -7,9 +7,10 @@ pub mod project;
 pub mod render;
 pub mod store;
 pub mod system;
+pub mod timeline;
 pub mod verify;
 
-pub use burn::{burn_cancel, burn_erase, burn_list_devices, burn_start};
+pub use burn::{burn_cancel, burn_erase, burn_list_devices, burn_probe_media, burn_start};
 pub use data::{data_folder_size, data_iso_cancel, data_iso_create};
 pub use media::{
     disc_import, disc_inspect, join_create, media_detect_crop, media_detect_scenes,
@@ -33,5 +34,7 @@ pub use store::{job_history_list, recent_project_forget, recent_projects_list};
 pub use system::{
     logs_open, open_folder, open_release_page, system_fonts, system_shutdown, toolchain_install,
     toolchain_install_options, toolchain_needs_install, tools_doctor, update_check,
+    window_set_fullscreen,
 };
+pub use timeline::{media_audio_peaks, media_picture_kind};
 pub use verify::verify_iso;

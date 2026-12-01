@@ -14,6 +14,10 @@
   import StudioHeader from "./lib/components/StudioHeader.svelte";
   import Welcome from "./lib/components/Welcome.svelte";
   import Lazy from "./lib/components/Lazy.svelte";
+  import ModernNewProject from "./lib/modern/NewProject.svelte";
+  import ModernShell from "./lib/modern/Shell.svelte";
+  import ModernDiscSettings from "./lib/modern/DiscSettings.svelte";
+  import { shouldOpenGuideAtStart } from "./lib/modern/firstRun";
   import { projectStore } from "./lib/stores/project.svelte";
   import { handleShortcut, refreshAppMenu } from "./lib/ui/appMenu";
   import Icon from "./lib/ui/Icon.svelte";
@@ -31,7 +35,9 @@
     motion: () => import("./lib/components/MotionPanel.svelte"),
     vbr: () => import("./lib/components/VbrPanel.svelte"),
     production: () => import("./lib/components/ProductionModal.svelte"),
+    produceModern: () => import("./lib/modern/ProduceWindow.svelte"),
     guide: () => import("./lib/components/GuideTour.svelte"),
+    guideModern: () => import("./lib/modern/FirstRunGuide.svelte"),
     about: () => import("./lib/components/AboutDialog.svelte"),
     slideshow: () => import("./lib/components/SlideshowDialog.svelte"),
     join: () => import("./lib/components/JoinDialog.svelte"),
@@ -58,6 +64,18 @@
     dialogWasOpen = open;
   });
 
+  // Switching interface closes what belongs to the other one (the produce
+  // window and the guide differ between them), unless a disc is being made.
+  let shownInterface = ui.interface;
+  $effect(() => {
+    const now = ui.interface;
+    if (now === shownInterface) return;
+    shownInterface = now;
+    projectStore.guideOpen = false;
+    ui.discSettings = false;
+    if (!projectStore.rendering && !projectStore.burning) projectStore.productionOpen = false;
+  });
+
   // Success notices fade after a few seconds.
   $effect(() => {
     if (!ui.notice) return;
@@ -80,6 +98,7 @@
     void [
       i18n.locale,
       ui.theme,
+      ui.interface,
       projectStore.expertMode,
       projectStore.recentProjects.length,
       Boolean(projectStore.project),
@@ -101,11 +120,17 @@
         const startupProject = await commands.startupProjectPath();
         if (startupProject) {
           await projectStore.openProject(startupProject);
+          if (ui.interface === "modern" && shouldOpenGuideAtStart()) projectStore.guideOpen = true;
           return;
         }
         recovery = await commands.autosaveList();
       } catch (cause) {
         projectStore.error = messageOf(cause);
+      }
+      // The help guide of the modern interface opens by itself the first
+      // time, after the recovery question (it would cover it).
+      if (ui.interface === "modern" && recovery.length === 0 && shouldOpenGuideAtStart()) {
+        projectStore.guideOpen = true;
       }
     })();
 
@@ -203,6 +228,11 @@
 </script>
 
 <div class="flex h-screen min-h-0 flex-col overflow-hidden bg-slate-950 text-slate-100">
+  <!-- Two interfaces over the same stores, dialogs and menu bar (View >
+       Interface): the modern one of 1.3.7 and the classic one before it. -->
+  {#if ui.interface === "modern"}
+    <ModernShell />
+  {:else}
   <StudioHeader />
 
   {#if !projectStore.project}
@@ -261,6 +291,7 @@
   {/if}
 
   <StatusBar />
+  {/if}
 
   {#if dragging}
     <div class="pointer-events-none fixed inset-2 z-[60] flex items-center justify-center rounded-lg border-2 border-dashed border-cyan-500 bg-cyan-500/10">
@@ -271,13 +302,26 @@
   {/if}
 
   {#if projectStore.productionOpen}
-    <Lazy loader={screens.production} />
+    <Lazy loader={ui.interface === "modern" ? screens.produceModern : screens.production} />
+  {/if}
+  <!-- After the produce window: opened from it, the disc settings go on top
+       of it (and Escape, which closes the window on top, reaches them). -->
+  {#if ui.interface === "modern" && ui.discSettings && projectStore.project}
+    <ModernDiscSettings onClose={() => (ui.discSettings = false)} />
   {/if}
   {#if ui.newProject}
-    <NewProjectModal onClose={() => (ui.newProject = false)} />
+    {#if ui.interface === "modern"}
+      <ModernNewProject onClose={() => (ui.newProject = false)} />
+    {:else}
+      <NewProjectModal onClose={() => (ui.newProject = false)} />
+    {/if}
   {/if}
   {#if projectStore.guideOpen}
-    <Lazy loader={screens.guide} props={{ onClose: () => (projectStore.guideOpen = false), onNewProject: () => ui.open("newProject") }} />
+    {#if ui.interface === "modern"}
+      <Lazy loader={screens.guideModern} props={{ onClose: () => (projectStore.guideOpen = false) }} />
+    {:else}
+      <Lazy loader={screens.guide} props={{ onClose: () => (projectStore.guideOpen = false), onNewProject: () => ui.open("newProject") }} />
+    {/if}
   {/if}
   {#if ui.shutdownCountdown !== null}
     <!-- Above every other dialog (production, queue) that may still be open. -->

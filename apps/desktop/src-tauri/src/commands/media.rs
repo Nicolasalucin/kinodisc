@@ -1405,7 +1405,7 @@ fn preview_is_direct(extension: &str, video_codec: &str, audio_codec: &str) -> b
     }
 }
 
-fn resolve_media_path(path: &str) -> Result<PathBuf, String> {
+pub(crate) fn resolve_media_path(path: &str) -> Result<PathBuf, String> {
     let mut resolved = PathBuf::from(path);
     if resolved.is_relative() {
         if let Some(project_dir) = crate::context::project_dir() {
@@ -1419,7 +1419,7 @@ fn ffmpeg_binary() -> PathBuf {
     kinodisc_toolchain::resolve_binary("ffmpeg")
 }
 
-fn path_fingerprint(path: &Path) -> String {
+pub(crate) fn path_fingerprint(path: &Path) -> String {
     use sha2::{Digest, Sha256};
 
     let mut hasher = Sha256::new();

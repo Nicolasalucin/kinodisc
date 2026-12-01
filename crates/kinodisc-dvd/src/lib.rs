@@ -143,6 +143,63 @@ pub struct EncodeProgress {
 
 pub type EncodeProgressSink = mpsc::Sender<EncodeProgress>;
 
+/// What the analysis pass found, for a disc-wide bitrate split.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct FirstPassReport {
+    /// Video kb/s the first pass was asked for.
+    pub pass1_kbps: u32,
+    /// The pass ran again with the lower quantiser floor.
+    pub low_floor: bool,
+    /// Video kb/s the (last) first pass spent.
+    pub spent_kbps: Option<f64>,
+    /// Sum over frames of bits × quantiser scale: the bits a frame would
+    /// take at quantiser 1. Shares of a disc in proportion to it give every
+    /// episode about the same quantiser (the same quality).
+    pub complexity: Option<f64>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct PassStats {
+    kbps: f64,
+    complexity: f64,
+}
+
+/// Rate and complexity of an FFmpeg MPEG-2 first-pass log (see
+/// `first_pass_percent_of` for the line format; `q` is in lambda units,
+/// 118 per quantiser step).
+fn first_pass_stats_of(log: &str, rate: (u64, u64)) -> Option<PassStats> {
+    let mut frames = 0u64;
+    let mut bits_total = 0f64;
+    let mut complexity = 0f64;
+    for line in log.lines().filter(|line| line.starts_with("in:")) {
+        frames += 1;
+        let mut bits = 0f64;
+        let mut q = 0f64;
+        for field in line.split(' ') {
+            let Some((name, value)) = field.split_once(':') else {
+                continue;
+            };
+            let value = value.trim_end_matches(';');
+            match name {
+                "itex" | "ptex" | "mv" | "misc" => bits += value.parse::<f64>().unwrap_or(0.0),
+                "q" => q = value.parse::<f64>().unwrap_or(0.0),
+                _ => {}
+            }
+        }
+        bits_total += bits;
+        complexity += bits * (q / 118.0).max(1.0);
+    }
+    let (num, den) = rate;
+    if frames == 0 || num == 0 || den == 0 {
+        return None;
+    }
+    let seconds = frames as f64 * den as f64 / num as f64;
+    Some(PassStats {
+        kbps: bits_total / seconds / 1000.0,
+        complexity,
+    })
+}
+
 #[derive(Debug, Clone)]
 pub struct MenuEncodeRequest {
     pub background_png: PathBuf,
@@ -377,11 +434,23 @@ impl DvdEncoder {
         request: &EncodeRequest,
         progress: Option<EncodeProgressSink>,
     ) -> Result<EncodeOutputs, EncodeError> {
+        let first = self.first_pass(request, progress.as_ref()).await?;
+        self.finish(request, &first, progress.as_ref()).await
+    }
+
+    /// The analysis pass alone. A disc-wide bitrate split runs this for every
+    /// episode first, then `finish` with each episode's share; `encode` runs
+    /// both with the same request and does what it always did.
+    pub async fn first_pass(
+        &self,
+        request: &EncodeRequest,
+        progress: Option<&EncodeProgressSink>,
+    ) -> Result<FirstPassReport, EncodeError> {
         request.validate()?;
         std::fs::create_dir_all(&request.output_dir)?;
 
         let pass1 = build_pass1_args(request);
-        run_stage(&self.ffmpeg, self.cpu, &pass1, "pass1", progress.as_ref()).await?;
+        run_stage(&self.ffmpeg, self.cpu, &pass1, "pass1", progress).await?;
 
         // Easy video on a disc with room: the first pass could not spend the
         // bitrate, so both passes run with the lower quantiser floor. Still
@@ -389,13 +458,52 @@ impl DvdEncoder {
         let spend = first_pass_percent(request).is_some_and(|share| share < SPEND_BELOW_PERCENT);
         if spend {
             let pass1 = with_low_quant_floor(pass1);
-            run_stage(&self.ffmpeg, self.cpu, &pass1, "pass1", progress.as_ref()).await?;
+            run_stage(&self.ffmpeg, self.cpu, &pass1, "pass1", progress).await?;
+        }
+        let stats = std::fs::read_to_string(passlog_file(request))
+            .ok()
+            .and_then(|log| first_pass_stats_of(&log, request.video.coded_rate()));
+        Ok(FirstPassReport {
+            pass1_kbps: request.video.video_kbps,
+            low_floor: spend,
+            spent_kbps: stats.map(|stats| stats.kbps),
+            complexity: stats.map(|stats| stats.complexity),
+        })
+    }
+
+    /// The final pass, audio and mux after `first_pass`. `request` may ask
+    /// for another bitrate than the first pass did: when the first pass spent
+    /// under `SPEND_BELOW_PERCENT` of the new rate with the default floor,
+    /// it is done again with the lower floor, as `encode` would have; when
+    /// the new rate takes another DC precision, it is done again too (both
+    /// passes must code the same way).
+    pub async fn finish(
+        &self,
+        request: &EncodeRequest,
+        first: &FirstPassReport,
+        progress: Option<&EncodeProgressSink>,
+    ) -> Result<EncodeOutputs, EncodeError> {
+        request.validate()?;
+        std::fs::create_dir_all(&request.output_dir)?;
+        let under_spent = !first.low_floor
+            && first.spent_kbps.is_some_and(|kbps| {
+                kbps * 100.0 < SPEND_BELOW_PERCENT as f64 * f64::from(request.video.video_kbps)
+            });
+        let other_dc = dc_precision(first.pass1_kbps) != dc_precision(request.video.video_kbps);
+        let spend = first.low_floor || under_spent;
+        if under_spent || other_dc {
+            let mut pass1 = build_pass1_args(request);
+            if spend {
+                pass1 = with_low_quant_floor(pass1);
+            }
+            run_stage(&self.ffmpeg, self.cpu, &pass1, "pass1", progress).await?;
         }
 
         let mut pass2 = build_pass2_args(request);
         if spend {
             pass2 = with_low_quant_floor(pass2);
         }
+        let progress = progress.cloned();
         run_stage(&self.ffmpeg, self.cpu, &pass2, "pass2", progress.as_ref()).await?;
         if request.video.film_pulldown {
             flag_film_pictures(request.video_m2v()).await?;
@@ -783,10 +891,16 @@ pub fn build_scale_filter(video: &VideoEncodeConfig) -> String {
     // A film with repeat flags is stored at 23.976 and flagged as 29.97
     // after the encode (`pulldown`).
     let (rate_num, rate_den) = video.coded_rate();
+    // `start_time=0`: when the first picture comes late (a cut in a file
+    // without an index, a video that starts after its sound) the filter
+    // itself fills the gap. Left to FFmpeg, only the second pass filled it
+    // (its output has a fixed rate, the first pass's null output has not),
+    // met more pictures than the first pass had counted and failed with
+    // "Operation not permitted" (QA `ui-137d`, F-320).
     let fps = if rate_den == 1 {
-        format!("fps={rate_num},")
+        format!("fps={rate_num}:start_time=0,")
     } else {
-        format!("fps={rate_num}/{rate_den},")
+        format!("fps={rate_num}/{rate_den}:start_time=0,")
     };
     let fit = match video.scale_mode {
         VideoScaleMode::Letterbox | VideoScaleMode::Contain => FrameFit::Contain,
@@ -1014,16 +1128,17 @@ pub fn build_audio_args(request: &EncodeRequest, index: usize) -> Vec<String> {
             audio.delay_ms.unsigned_abs() as f64 / 1000.0
         );
         if audio.duration_ms > 0 {
+            // The filters run before the cut's second seek: the pad has to
+            // reach the end of the episode counted from where the read began.
             filter.push_str(&format!(
                 ",apad=whole_dur={:.3}",
-                audio.duration_ms as f64 / 1000.0
+                audio.duration_ms as f64 / 1000.0 + cut_rest_seconds(request)
             ));
         }
         filters.push(filter);
     }
-    if !filters.is_empty() {
-        args.extend(["-af".to_string(), filters.join(",")]);
-    }
+    filters.push(kinodisc_toolchain::channel_layout_filter(audio.channels));
+    args.extend(["-af".to_string(), filters.join(",")]);
     args.extend([
         "-vn".to_string(),
         "-sn".to_string(),
@@ -1138,6 +1253,9 @@ pub fn build_menu_encode_args(request: &MenuEncodeRequest) -> Vec<String> {
             "48000".to_string(),
             "-ac".to_string(),
             "2".to_string(),
+            // Normalised downmix, as on the episodes (F-465).
+            "-filter:a".to_string(),
+            kinodisc_toolchain::channel_layout_filter(2),
         ]);
     }
     args.extend([
@@ -1357,8 +1475,11 @@ pub fn build_motion_menu_args(request: &MotionMenuEncodeRequest) -> Vec<String> 
     } else {
         String::new()
     };
+    // The normalised stereo conversion, as on the episodes (F-465: a 5.1
+    // source went through a plain `-ac 2`, which can clip).
     filters.push(format!(
-        "[{audio_index}:a]atrim=duration={duration},asetpts=PTS-STARTPTS{audio_delay}[aout]"
+        "[{audio_index}:a]atrim=duration={duration},asetpts=PTS-STARTPTS{audio_delay},{}[aout]",
+        kinodisc_toolchain::channel_layout_filter(2)
     ));
 
     args.extend([
@@ -1411,15 +1532,54 @@ pub fn build_motion_menu_args(request: &MotionMenuEncodeRequest) -> Vec<String> 
     args
 }
 
+/// How far before a cut FFmpeg begins to read. A seek before the input is
+/// fast but, in a file without an index (an MPEG program or transport
+/// stream), it lands on the key picture AFTER the time asked for, and the
+/// pictures and the sound up to it are lost. So the input seek goes this far
+/// before the cut and a second seek, after the input, discards up to the
+/// exact start (measured on a program stream with a GOP of 12, QA
+/// `ui-137d`: the first picture is then the one at the cut).
+const SEEK_LEAD_SECONDS: f64 = 5.0;
+
+/// Seconds discarded after the input seek to reach a cut at `start` seconds.
+fn seek_rest_seconds(start: f64) -> f64 {
+    start.clamp(0.0, SEEK_LEAD_SECONDS)
+}
+
+/// `-ss` before the input (when the cut is further in than the lead), the
+/// input, and `-ss` after it for the rest.
+fn push_cut_input(args: &mut Vec<String>, input: &Path, start: f64, decimals: usize) {
+    let rest = seek_rest_seconds(start);
+    let lead = start - rest;
+    if lead > 0.0 {
+        args.push("-ss".to_string());
+        args.push(format!("{lead:.decimals$}"));
+    }
+    push_file_input(args, input);
+    if rest > 0.0 {
+        args.push("-ss".to_string());
+        args.push(format!("{rest:.decimals$}"));
+    }
+}
+
+/// Seconds the episode's cut discards after its input seek (0 without a cut
+/// at the start): what a filter that counts from the start of the read has
+/// to add.
+fn cut_rest_seconds(request: &EncodeRequest) -> f64 {
+    if request.trim_start_ms.is_some() || request.trim_end_ms.is_some() {
+        seek_rest_seconds(request.trim_start_ms.unwrap_or(0) as f64 / 1000.0)
+    } else if let Some(trim) = request.trim {
+        seek_rest_seconds(trim.start as f64 / request.fps.as_f64())
+    } else {
+        0.0
+    }
+}
+
 fn input_args(request: &EncodeRequest) -> Vec<String> {
     let mut args = vec!["-hide_banner".to_string(), "-y".to_string()];
     if request.trim_start_ms.is_some() || request.trim_end_ms.is_some() {
         let start_ms = request.trim_start_ms.unwrap_or(0);
-        if start_ms > 0 {
-            args.push("-ss".to_string());
-            args.push(format_millis(start_ms));
-        }
-        push_file_input(&mut args, &request.input);
+        push_cut_input(&mut args, &request.input, start_ms as f64 / 1000.0, 3);
         let end_ms = request.trim_end_ms;
         let duration = end_ms
             .map(|end| end.saturating_sub(start_ms))
@@ -1431,13 +1591,16 @@ fn input_args(request: &EncodeRequest) -> Vec<String> {
         return args;
     }
     if let Some(trim) = request.trim {
-        args.push("-ss".to_string());
-        args.push(format_seconds(trim.start, request.fps));
-    }
-    push_file_input(&mut args, &request.input);
-    if let Some(trim) = request.trim {
+        push_cut_input(
+            &mut args,
+            &request.input,
+            trim.start as f64 / request.fps.as_f64(),
+            6,
+        );
         args.push("-t".to_string());
         args.push(format_seconds(trim.duration(), request.fps));
+    } else {
+        push_file_input(&mut args, &request.input);
     }
     args
 }
@@ -1706,7 +1869,7 @@ mod tests {
         assert!(filter.contains("pad=720:480:(ow-iw)/2:(oh-ih)/2"));
         assert!(filter.contains("setsar=8/9"));
         assert!(filter.contains("format=yuv420p"));
-        assert!(filter.starts_with("fps=30000/1001,"));
+        assert!(filter.starts_with("fps=30000/1001:start_time=0,"));
     }
 
     #[test]
@@ -1765,18 +1928,18 @@ mod tests {
         film.video.gop_frames = 18;
         film.validate().unwrap();
         let args = build_pass2_args(&film).join(" ");
-        assert!(args.contains("fps=24000/1001,"), "{args}");
+        assert!(args.contains("fps=24000/1001:start_time=0,"), "{args}");
         assert!(!args.contains("fps=30000/1001"), "{args}");
         // 14 film pictures last 35 fields: the longest GOP inside 36.
         assert!(args.contains("-g 14 "), "{args}");
         let first = build_pass1_args(&film).join(" ");
-        assert!(first.contains("fps=24000/1001,"), "{first}");
+        assert!(first.contains("fps=24000/1001:start_time=0,"), "{first}");
         assert!(first.contains("-g 14 "), "{first}");
         assert_eq!(film.video.coded_rate(), (24_000, 1_001));
 
         let plain = request();
         let args = build_pass2_args(&plain).join(" ");
-        assert!(args.contains("fps=30000/1001,"), "{args}");
+        assert!(args.contains("fps=30000/1001:start_time=0,"), "{args}");
         assert_eq!(plain.video.coded_rate(), (30_000, 1_001));
     }
 
@@ -1813,6 +1976,17 @@ mod tests {
         interlaced.video.film_pulldown = true;
         interlaced.video.interlaced = true;
         assert!(interlaced.validate().is_err());
+    }
+
+    #[test]
+    fn first_pass_stats_give_rate_and_complexity() {
+        // 25 PAL frames of 100,000 bits at quantiser 2 (q 236): 2,500 kb/s,
+        // complexity 25 x 100,000 x 2.
+        let line = "in:0 out:0 type:1 q:236 itex:90000 ptex:4000 mv:5000 misc:1000 fcode:1 bcode:1 mc-var:0 var:0 icount:1350 hbits:1534;\n";
+        let stats = first_pass_stats_of(&line.repeat(25), (25, 1)).unwrap();
+        assert!((stats.kbps - 2_500.0).abs() < 0.01, "{stats:?}");
+        assert!((stats.complexity - 5_000_000.0).abs() < 1.0, "{stats:?}");
+        assert_eq!(first_pass_stats_of("", (25, 1)), None);
     }
 
     #[test]
@@ -1909,13 +2083,18 @@ mod tests {
         let mut req = request();
         req.audio_tracks[0].delay_ms = 750;
         let positive = build_audio_args(&req, 0);
-        assert!(has_pair(&positive, "-af", "adelay=750:all=1"));
+        // The channel conversion always goes last (normalised downmix).
+        assert!(has_pair(
+            &positive,
+            "-af",
+            "adelay=750:all=1,aresample=out_chlayout=stereo:rematrix_maxval=1"
+        ));
         req.audio_tracks[0].delay_ms = -500;
         let negative = build_audio_args(&req, 0);
         assert!(has_pair(
             &negative,
             "-af",
-            "atrim=start=0.500,asetpts=PTS-STARTPTS"
+            "atrim=start=0.500,asetpts=PTS-STARTPTS,aresample=out_chlayout=stereo:rematrix_maxval=1"
         ));
     }
 
@@ -1966,18 +2145,65 @@ mod tests {
         let mut req = request();
         req.trim_start_ms = Some(12_500);
         req.trim_end_ms = Some(74_500);
-        let args = build_pass1_args(&req);
-        let seek = args.iter().position(|arg| arg == "-ss").expect("seek");
+        // Both passes and the sound read from 5 s before the cut (a fast
+        // seek before the input) and discard those 5 s after it.
+        for args in [
+            build_pass1_args(&req),
+            build_pass2_args(&req),
+            build_audio_args(&req, 0),
+        ] {
+            let input = args.iter().position(|arg| arg == "-i").expect("input");
+            let seeks: Vec<usize> = args
+                .iter()
+                .enumerate()
+                .filter(|(_, arg)| arg.as_str() == "-ss")
+                .map(|(index, _)| index)
+                .collect();
+            assert_eq!(seeks.len(), 2, "{args:?}");
+            assert!(seeks[0] < input && input < seeks[1], "{args:?}");
+            assert_eq!(args[seeks[0] + 1], "7.500");
+            assert_eq!(args[seeks[1] + 1], "5.000");
+            assert!(has_pair(&args, "-t", "62.000"));
+        }
+    }
+
+    #[test]
+    fn a_cut_near_the_start_reads_from_the_beginning() {
+        let mut req = request();
+        req.trim_start_ms = Some(3_200);
+        req.trim_end_ms = Some(60_000);
+        let args = build_pass2_args(&req);
         let input = args.iter().position(|arg| arg == "-i").expect("input");
-        assert!(seek < input);
-        assert_eq!(args[seek + 1], "12.500");
-        assert!(has_pair(&args, "-t", "62.000"));
+        let seeks: Vec<usize> = args
+            .iter()
+            .enumerate()
+            .filter(|(_, arg)| arg.as_str() == "-ss")
+            .map(|(index, _)| index)
+            .collect();
+        // No seek before the input: the read begins at the start of the file.
+        assert_eq!(seeks.len(), 1, "{args:?}");
+        assert!(input < seeks[0]);
+        assert_eq!(args[seeks[0] + 1], "3.200");
+        assert!(has_pair(&args, "-t", "56.800"));
+
+        // A cut only at the end seeks nowhere.
+        req.trim_start_ms = None;
+        let args = build_pass1_args(&req);
+        assert!(!args.iter().any(|arg| arg == "-ss"), "{args:?}");
+        assert!(has_pair(&args, "-t", "60.000"));
+    }
+
+    #[test]
+    fn sound_brought_forward_is_padded_past_the_discarded_lead() {
+        let mut req = request();
+        req.trim_start_ms = Some(12_500);
+        req.trim_end_ms = Some(74_500);
+        req.audio_tracks[0].delay_ms = -250;
+        req.audio_tracks[0].duration_ms = 62_000;
         let audio = build_audio_args(&req, 0);
-        assert!(
-            audio.iter().position(|arg| arg == "-ss").expect("seek")
-                < audio.iter().position(|arg| arg == "-i").expect("input")
-        );
-        assert!(has_pair(&audio, "-t", "62.000"));
+        let filter = audio[audio.iter().position(|arg| arg == "-af").expect("af") + 1].clone();
+        // 62 s of episode after the 5 s the second seek discards.
+        assert!(filter.contains("apad=whole_dur=67.000"), "{filter}");
     }
 
     #[test]
@@ -2013,6 +2239,10 @@ mod tests {
         req.trim = Some(FrameRange { start: 25, end: 50 });
         req.fps = FrameRate::PAL;
         let args = build_pass1_args(&req);
+        // One second in: read from the start, discard that second.
+        let input = args.iter().position(|arg| arg == "-i").expect("input");
+        let seek = args.iter().position(|arg| arg == "-ss").expect("seek");
+        assert!(input < seek);
         assert!(has_pair(&args, "-ss", "1.000000"));
         assert!(has_pair(&args, "-t", "1.000000"));
     }

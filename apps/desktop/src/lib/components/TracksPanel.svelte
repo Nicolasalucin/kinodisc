@@ -120,7 +120,9 @@
     if (typeof picked !== "string") return;
     const name = basename(picked);
     const language = normalizeLanguageCode(name.match(/\.([a-z]{2,3})\./i)?.[1]);
-    projectStore.addEpisodeSubtitleTrack(episode.id, picked, language, name);
+    if (!projectStore.addEpisodeSubtitleTrack(episode.id, picked, language, name)) {
+      ui.notice = t("Ese subtítulo ya está en este episodio.");
+    }
   }
 
   function addEmbeddedSubtitle() {

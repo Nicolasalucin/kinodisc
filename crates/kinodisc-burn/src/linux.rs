@@ -1,3 +1,4 @@
+use crate::no_space_error;
 use crate::{
     BurnBackend, BurnError, BurnProgress, BurnReport, BurnRequest, DeviceId, DiscBurner,
     DiscMediaKind, MediaInfo, MediaStatus, OpticalDevice, ProgressSink, VerifyReport,
@@ -727,16 +728,10 @@ pub fn validate_burn_guards(
         ));
     }
     if iso_size > media.capacity_bytes {
-        return Err(BurnError::InvalidRequest(format!(
-            "el ISO ({} bytes) supera la capacidad del medio ({} bytes)",
-            iso_size, media.capacity_bytes
-        )));
+        return Err(no_space_error(iso_size, media.capacity_bytes));
     }
     if media.free_bytes > 0 && iso_size > media.free_bytes {
-        return Err(BurnError::InvalidRequest(format!(
-            "el ISO ({} bytes) supera el espacio libre del medio ({} bytes)",
-            iso_size, media.free_bytes
-        )));
+        return Err(no_space_error(iso_size, media.free_bytes));
     }
     if let Some(speed) = request.speed_x {
         if speed == 0 {
@@ -1153,6 +1148,13 @@ mod tests {
         let error = validate_burn_guards(&request, &media, media.capacity_bytes + 1)
             .expect_err("must reject");
         assert!(matches!(error, BurnError::InvalidRequest(_)));
+        // The app matches this wording and reads both sizes from it.
+        let text = error.to_string();
+        assert!(text.contains("espacio insuficiente en el disco"), "{text}");
+        assert!(
+            text.contains(&format!("{} bytes", media.capacity_bytes + 1)),
+            "{text}"
+        );
     }
 
     #[test]

@@ -18,6 +18,15 @@ export async function confirmReplace(question: string): Promise<boolean> {
   }
 }
 
+/** Asks before going on with something that changes what is open. */
+export async function confirmContinue(question: string, okLabel: string): Promise<boolean> {
+  try {
+    return await confirm(question, { kind: "warning", okLabel, cancelLabel: t("Cancelar") });
+  } catch {
+    return false;
+  }
+}
+
 export async function confirmDelete(question: string): Promise<boolean> {
   try {
     return await confirm(question, {

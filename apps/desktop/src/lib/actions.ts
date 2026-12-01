@@ -66,6 +66,7 @@ export async function openPath(picked: string): Promise<void> {
 /** Saves to the current file; asks for a name the first time. */
 export async function saveProject(): Promise<void> {
   if (!projectStore.project) return;
+  if (!hasEpisodes()) return;
   if (!projectStore.projectPath) return saveProjectAs();
   try {
     await projectStore.saveProject(projectStore.projectPath);
@@ -75,9 +76,20 @@ export async function saveProject(): Promise<void> {
   }
 }
 
+projectStore.saveAction = saveProject;
+
+/** A project needs one video to be saved (F-843: the save failed with the
+ *  code «[E_NO_EPISODES]»). */
+function hasEpisodes(): boolean {
+  if ((projectStore.project?.episodes.length ?? 0) > 0) return true;
+  ui.notice = t("Añade al menos un vídeo antes de guardar el proyecto.");
+  return false;
+}
+
 export async function saveProjectAs(): Promise<void> {
   const current = projectStore.project;
   if (!current) return;
+  if (!hasEpisodes()) return;
   const path = await save({
     defaultPath: `${fileStem(current.name)}.json`,
     filters: [{ name: t("Proyecto de Kinodisc"), extensions: ["json"] }],
@@ -138,7 +150,10 @@ export async function importMedia(paths?: string[]): Promise<void> {
     list = Array.isArray(selected) ? selected : [selected];
   }
   const before = new Set(projectStore.project.assets.map((asset) => asset.id));
-  const count = await projectStore.importMedia(list);
+  await projectStore.importMedia(list);
+  // A file already in the project comes back as its old entry: only the
+  // new entries count (F-811: it said «1 archivo importado.» for none).
+  const count = (projectStore.project?.assets ?? []).filter((asset) => !before.has(asset.id)).length;
   // Each imported video becomes an episode, as the guide and the empty
   // project promise; images and audio stay in the library for menus.
   const project = projectStore.project;
@@ -170,6 +185,10 @@ export async function importMedia(paths?: string[]): Promise<void> {
   } else if (count > 0) {
     ui.notice = t(count === 1 ? "{count} archivo importado." : "{count} archivo(s) importados.", { count });
     projectStore.mediaTab = "media";
+  } else if (list.length > 0) {
+    // Nothing new: the files were already in the project (F-796).
+    ui.notice = t("Ya está en el proyecto. Para hacer otro episodio con el mismo vídeo, usa «Añadir otra vez como episodio» en su menú de Medios.");
+    projectStore.mediaTab = "media";
   }
 }
 
@@ -177,7 +196,8 @@ export async function toggleFullscreen(): Promise<void> {
   const window = getCurrentWindow();
   try {
     const isFull = await window.isFullscreen();
-    await window.setFullscreen(!isFull);
+    // The menu bar goes away in full screen (F-792).
+    await unwrap(commands.windowSetFullscreen(!isFull));
     ui.fullscreen = !isFull;
   } catch (cause) {
     fail(cause);

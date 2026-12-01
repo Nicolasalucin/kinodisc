@@ -22,7 +22,7 @@
   <span class="mb-1 block text-[12px] text-slate-400">{label}</span>
   <div class="flex h-8 items-stretch overflow-hidden rounded-md border border-slate-700 bg-slate-900">
     <button type="button" class={step} onclick={() => set(value - 2)} disabled={value <= min} aria-label={t("Más pequeño")}>
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14" /></svg>
+      <Icon name="minus" size={14} />
     </button>
     <input
       type="number"

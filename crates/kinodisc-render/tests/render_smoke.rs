@@ -163,6 +163,7 @@ async fn renders_fixture_with_external_subtitle_to_iso() {
         is_forced: false,
         is_default: true,
         bitmap: false,
+        burn_in: false,
         style: Default::default(),
     }];
     let project_dir = root.join("fixtures/projects");

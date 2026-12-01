@@ -345,6 +345,7 @@ async fn encode(
                     source.is_some_and(|source| source.interlaced),
                 ),
                 content: variant.content,
+                burn_subtitle: None,
             };
             let spec = kinodisc_avchd::ResolutionSpec::from_config(&config);
             let scale = kinodisc_avchd::build_filter(&request, spec);

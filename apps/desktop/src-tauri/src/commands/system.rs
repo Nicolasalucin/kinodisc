@@ -232,6 +232,23 @@ pub fn update_check() -> Result<Option<kinodisc_toolchain::update::UpdateInfo>, 
     kinodisc_toolchain::update::check(env!("CARGO_PKG_VERSION"))
 }
 
+/// Full screen on or off. The window's menu bar (Windows and Linux) is
+/// hidden in full screen and shown again after (F-792: the bar stayed above
+/// the app and took 20 px of a 720 px screen). macOS has no window menu bar.
+#[tauri::command]
+#[specta::specta]
+pub fn window_set_fullscreen(window: tauri::WebviewWindow, full: bool) -> Result<(), String> {
+    window
+        .set_fullscreen(full)
+        .map_err(|error| error.to_string())?;
+    let menu = if full {
+        window.hide_menu()
+    } else {
+        window.show_menu()
+    };
+    menu.map_err(|error| error.to_string())
+}
+
 /// Opens an official release page in the browser. Any other URL is refused,
 /// so the update notice can never become a way to open arbitrary links.
 #[tauri::command(async)]

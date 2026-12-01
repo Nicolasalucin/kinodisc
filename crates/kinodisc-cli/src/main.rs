@@ -58,11 +58,19 @@ async fn main() -> ExitCode {
         "slideshow",
     ];
     if COMMANDS.contains(&command) && args[1..].iter().any(|arg| arg == "--help" || arg == "-h") {
-        if command == "project" {
-            println!("{}", project_cmd::USAGE);
+        let words: Vec<&str> = args
+            .iter()
+            .map(String::as_str)
+            .take_while(|arg| !arg.starts_with('-'))
+            .take(2)
+            .collect();
+        // `project <sub> --help` names the subcommand only when it is a word.
+        let words = if command == "project" {
+            words
         } else {
-            print_help();
-        }
+            words[..1].to_vec()
+        };
+        print_command_help(&words);
         return ExitCode::SUCCESS;
     }
 
@@ -90,7 +98,12 @@ async fn main() -> ExitCode {
             ExitCode::SUCCESS
         }
         "help" | "--help" | "-h" => {
-            print_help();
+            let words: Vec<&str> = args[1..].iter().map(String::as_str).take(2).collect();
+            if words.first().is_some_and(|word| COMMANDS.contains(word)) {
+                print_command_help(&words);
+            } else {
+                print_help();
+            }
             ExitCode::SUCCESS
         }
         unknown => {
@@ -203,7 +216,7 @@ async fn plan(args: &[String]) -> ExitCode {
                 return ExitCode::FAILURE;
             }
             println!("Plan escrito en {}", path.display());
-            print_plan_summary(&plan);
+            print_plan_summary(&plan, &project);
         }
         _ => println!("{json}"),
     }
@@ -376,6 +389,16 @@ async fn verify_command(args: &[String]) -> ExitCode {
         }
     };
     let path = args.iso.clone();
+    // A missing path says which one (F-760: it printed only the system's
+    // «path not found»).
+    if path.as_os_str().is_empty() {
+        eprintln!("Uso: kinodisc-cli verify <iso> [--deep] [--json] [--strict]");
+        return ExitCode::FAILURE;
+    }
+    if !path.exists() {
+        eprintln!("No se encuentra la imagen de disco: «{}».", path.display());
+        return ExitCode::FAILURE;
+    }
     // The verifier reads disc images. A VIDEO_TS/BDMV folder used to fail with
     // the operating system's "access denied".
     if path.is_dir() {
@@ -409,9 +432,20 @@ async fn verify_command(args: &[String]) -> ExitCode {
         }
     } else {
         println!("Kinodisc verify · {}", report.iso_path);
+        // Plain words, not the internal names («DvdVideo», «Pass»).
+        let disc = match report.profile {
+            kinodisc_verify::report::VerifyProfile::DvdVideo => "DVD-Video",
+            kinodisc_verify::report::VerifyProfile::Bdmv => "Blu-ray o AVCHD",
+            kinodisc_verify::report::VerifyProfile::Auto => "sin reconocer",
+        };
+        let verdict = match report.verdict {
+            kinodisc_verify::report::VerifyVerdict::Pass => "correcto",
+            kinodisc_verify::report::VerifyVerdict::Warn => "con avisos",
+            kinodisc_verify::report::VerifyVerdict::Fail => "con fallos",
+        };
         println!(
-            "Perfil: {:?} · {} bytes · {:?} · {} ms",
-            report.profile, report.size_bytes, report.verdict, report.elapsed_ms
+            "Disco: {disc} · {} bytes · {verdict} · {} ms",
+            report.size_bytes, report.elapsed_ms
         );
         for check in &report.checks {
             let status = match check.status {
@@ -744,64 +778,189 @@ fn print_report(report: &ToolchainReport, verbose: bool) {
     }
 }
 
-fn print_help() {
-    println!("Kinodisc CLI {VERSION}");
-    println!();
-    println!("Uso:");
-    println!("  kinodisc-cli doctor [--json] [--verbose]");
-    println!("  kinodisc-cli project new|add|menu|intro|show …   (arma un proyecto completo; `project` muestra la ayuda)");
-    println!("  kinodisc-cli plan <project.json> [-o <plan.json>] [--probe]");
-    println!("  kinodisc-cli probe <archivo|/dev/srX> [--json]");
-    println!(
+fn help_text() -> String {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    let _ = writeln!(out, "Kinodisc CLI {VERSION}");
+    let _ = writeln!(out);
+    let _ = writeln!(out, "Uso:");
+    let _ = writeln!(out, "  kinodisc-cli doctor [--json] [--verbose]");
+    let _ = writeln!(
+        out,
+        "  kinodisc-cli project new|add|menu|intro|show …   (arma un proyecto completo; `project` muestra la ayuda)");
+    let _ = writeln!(
+        out,
+        "  kinodisc-cli plan <project.json> [-o <plan.json>] [--probe]"
+    );
+    let _ = writeln!(out, "  kinodisc-cli probe <archivo|/dev/srX> [--json]");
+    let _ = writeln!(
+        out,
         "  kinodisc-cli scenes <project.json> [-o <salida.json>]   (menús de escenas por capítulo)"
     );
-    println!(
+    let _ = writeln!(
+        out,
         "  kinodisc-cli template <project.json> <plantilla> [-o <salida.json>]   (plantilla de menú; --list las muestra)"
     );
-    println!(
+    let _ = writeln!(
+        out,
         "  kinodisc-cli join <vídeo> <vídeo> [...] -o <unido.mp4> [--4x3] [--fps N]   (une vídeos en uno)"
     );
-    println!(
+    let _ = writeln!(
+        out,
         "  kinodisc-cli slideshow <foto> [<foto> ...] -o <carpeta> [--seconds N] [--fade N] [--fps N] [--music <audio>] [--4x3]   (presentación de fotos)"
     );
-    println!(
+    let _ = writeln!(
+        out,
         "  kinodisc-cli chapters <project.json> --scenes [--sensitivity 0..1] [-o <salida.json>]   (capítulos en los cambios de escena)"
     );
-    println!("  kinodisc-cli split <project.json> [--per-episode]   (un proyecto por disco)");
-    println!("  kinodisc-cli render <project.json> [-o <dir>] [--mode dvd|avchd] [--encoder <tipo>] [--cpu <uso>] [--no-film-pulldown] [--folder] [--no-probe]");
-    println!(
+    let _ = writeln!(
+        out,
+        "  kinodisc-cli split <project.json> [--per-episode]   (un proyecto por disco)"
+    );
+    let _ = writeln!(
+        out,
+        "  kinodisc-cli render <project.json> [-o <dir>] [--mode dvd|avchd] [--encoder <tipo>] [--cpu <uso>] [--no-film-pulldown] [--folder] [--no-probe]");
+    let _ = writeln!(
+        out,
         "      --no-film-pulldown  DVD NTSC: no guarda las películas de 24 imágenes como 24 con marcas de repetición"
     );
-    println!(
+    let _ = writeln!(
+        out,
         "                (por defecto sí: menos bits a igual calidad; sin probar en reproductores)."
     );
-    println!("      --folder  también escribe <dir>/disc con VIDEO_TS o BDMV (idéntico al ISO)");
-    println!("      --encoder auto|cpu-fast|cpu-medium|cpu-slow|cpu-slower|cpu-veryslow|nvenc|qsv|amf|vaapi|videotoolbox");
-    println!("                H.264 para AVCHD/Blu-ray (auto: hardware si hay, si no cpu-medium).");
-    println!("                El tamaño del disco no cambia: cambian la calidad y el tiempo.");
-    println!("      --cpu background|balanced|full");
-    println!(
+    let _ = writeln!(
+        out,
+        "      --folder  también escribe <dir>/disc con VIDEO_TS o BDMV (idéntico al ISO)"
+    );
+    let _ = writeln!(
+        out,
+        "      --encoder auto|cpu-fast|cpu-medium|cpu-slow|cpu-slower|cpu-veryslow|nvenc|qsv|amf|vaapi|videotoolbox");
+    let _ = writeln!(
+        out,
+        "                H.264 para AVCHD/Blu-ray (auto: hardware si hay, si no cpu-medium)."
+    );
+    let _ = writeln!(
+        out,
+        "                El tamaño del disco no cambia: cambian la calidad y el tiempo."
+    );
+    let _ = writeln!(out, "      --cpu background|balanced|full");
+    let _ = writeln!(
+        out,
         "                background: un episodio a la vez, la mitad de los hilos, prioridad baja."
     );
-    println!("                balanced (por defecto) · full: todos los núcleos, varios episodios a la vez.");
-    println!("      --content film|animation|grain");
-    println!("                ajusta el codificador al tipo de imagen (por defecto film).");
-    println!("  kinodisc-cli verify <iso> [--deep] [--json] [--strict]");
-    println!("  kinodisc-cli inspect <disco.iso|carpeta> [--json] [--import <carpeta>]   (qué hay en un disco)");
-    println!("  kinodisc-cli devices [--json]");
-    println!(
+    let _ = writeln!(
+        out,
+        "                balanced (por defecto) · full: todos los núcleos, varios episodios a la vez.");
+    let _ = writeln!(out, "      --content film|animation|grain");
+    let _ = writeln!(
+        out,
+        "                ajusta el codificador al tipo de imagen (por defecto film)."
+    );
+    let _ = writeln!(
+        out,
+        "  kinodisc-cli verify <iso> [--deep] [--json] [--strict]"
+    );
+    let _ = writeln!(
+        out,
+        "  kinodisc-cli inspect <disco.iso|carpeta> [--json] [--import <carpeta>]   (qué hay en un disco)");
+    let _ = writeln!(out, "  kinodisc-cli devices [--json]");
+    let _ = writeln!(
+        out,
         "  kinodisc-cli burn <iso> --device <dev> [--speed X] [--verify] [--eject] [--skip-verify]"
     );
-    println!("  kinodisc-cli toolchain install <ffmpeg|ffprobe>");
-    println!("  kinodisc-cli batch <cola.json> [--json] [--resume] [--fail-fast]");
-    println!("  kinodisc-cli bundle export <project.json> [-o <archivo.kinodisc-bundle>]");
-    println!("  kinodisc-cli bundle import <archivo.kinodisc-bundle> -o <carpeta>");
-    println!("  kinodisc-cli bundle info <archivo.kinodisc-bundle> [--json]");
-    println!("  kinodisc-cli version");
-    println!("  kinodisc-cli help");
-    println!();
-    println!("`plan` usa los metadatos guardados por defecto; --probe los refresca con ffprobe.");
-    println!("`probe` usa FFprobe para archivos y dvd+rw-mediainfo para /dev/srX.");
-    println!("`doctor` detecta FFmpeg, FFprobe, DVDAuthor, Spumux, xorriso,");
-    println!("growisofs y dvd+rw-mediainfo.");
+    let _ = writeln!(out, "  kinodisc-cli toolchain install <ffmpeg|ffprobe>");
+    let _ = writeln!(
+        out,
+        "  kinodisc-cli batch <cola.json> [--json] [--resume] [--fail-fast]"
+    );
+    let _ = writeln!(
+        out,
+        "  kinodisc-cli bundle export <project.json> [-o <archivo.kinodisc-bundle>]"
+    );
+    let _ = writeln!(
+        out,
+        "  kinodisc-cli bundle import <archivo.kinodisc-bundle> -o <carpeta>"
+    );
+    let _ = writeln!(
+        out,
+        "  kinodisc-cli bundle info <archivo.kinodisc-bundle> [--json]"
+    );
+    let _ = writeln!(out, "  kinodisc-cli version");
+    let _ = writeln!(out, "  kinodisc-cli help");
+    let _ = writeln!(out);
+    let _ = writeln!(
+        out,
+        "`plan` usa los metadatos guardados por defecto; --probe los refresca con ffprobe."
+    );
+    let _ = writeln!(
+        out,
+        "`probe` usa FFprobe para archivos y dvd+rw-mediainfo para /dev/srX."
+    );
+    let _ = writeln!(
+        out,
+        "`doctor` detecta FFmpeg, FFprobe, DVDAuthor, Spumux, xorriso,"
+    );
+    let _ = writeln!(out, "growisofs y dvd+rw-mediainfo.");
+    out
+}
+
+fn print_help() {
+    print!("{}", help_text());
+}
+
+/// The lines of a help text for one command: each line that starts with
+/// `prefix`, with the indented lines that follow it.
+fn help_lines(text: &str, prefix: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut taking = false;
+    for line in text.lines() {
+        let trimmed = line.trim_start();
+        if trimmed.starts_with("kinodisc-cli ") {
+            taking = trimmed == prefix.trim_end()
+                || trimmed.starts_with(&format!("{} ", prefix.trim_end()));
+        } else if !line.starts_with("    ") {
+            taking = false;
+        }
+        if taking {
+            out.push(line.to_string());
+        }
+    }
+    out
+}
+
+/// The help of one command (`kinodisc-cli <command> --help` and
+/// `kinodisc-cli help <command>`); `project <sub>` narrows to that
+/// subcommand. Falls back to the whole help when nothing matches.
+fn print_command_help(words: &[&str]) {
+    let Some(command) = words.first() else {
+        print_help();
+        return;
+    };
+    let (text, prefix) = if *command == "project" {
+        match words.get(1) {
+            Some(sub) => (
+                project_cmd::USAGE.to_string(),
+                format!("kinodisc-cli project {sub}"),
+            ),
+            None => {
+                println!("{}", project_cmd::USAGE);
+                return;
+            }
+        }
+    } else {
+        (help_text(), format!("kinodisc-cli {command}"))
+    };
+    let lines = help_lines(&text, &prefix);
+    if lines.is_empty() {
+        if *command == "project" {
+            println!("{}", project_cmd::USAGE);
+        } else {
+            print_help();
+        }
+        return;
+    }
+    println!("Uso:");
+    for line in lines {
+        println!("{line}");
+    }
 }

@@ -9,7 +9,23 @@ const PDS: u8 = 0x14;
 const ODS: u8 = 0x15;
 const END: u8 = 0x80;
 
+/// Bumped whenever the bytes `render_pgs` writes change, so episodes encoded
+/// with an older writer are not reused from the cache. 2: PTS-0 anchor and one
+/// Epoch Start per cue (2026-11-29). 3: cues cut at the end of the episode
+/// (the cut is made by the render; 2026-11-30). 4: SD subtitles drawn at
+/// the shown width, DVD images without dither (2026-11-30).
+pub const PGS_WRITER_REV: u32 = 4;
+
 /// Renders cues into a raw PGS `.sup` stream (13-byte PG segment headers).
+///
+/// The stream opens with an empty display set at PTS 0. FFmpeg moves the
+/// start of every input file to 0 (no `-copyts`), so without that anchor a
+/// `.sup` whose first cue is at 81 s would play every cue 81 s early.
+///
+/// Every cue is its own Epoch Start (full window, palette and object). A
+/// Normal display set may not change the window inside an epoch, and a
+/// player that turns the subtitles on mid-film only starts decoding at an
+/// Epoch Start; with one epoch per film a hardware decoder showed nothing.
 pub fn render_pgs(
     cues: &[SubtitleCue],
     options: &RasterOptions<'_>,
@@ -17,7 +33,10 @@ pub fn render_pgs(
     let raster = rasterize_cues(cues, options)?;
     let mut output = Vec::new();
     let mut composition = 0u16;
-    let mut first = true;
+    if raster.first().is_some_and(|cue| cue.start_ms > 0) {
+        write_empty_epoch(&mut output, options.width, options.height, composition)?;
+        composition = composition.wrapping_add(1);
+    }
     for (index, cue) in raster.iter().enumerate() {
         let pts = u32::try_from(cue.start_ms.saturating_mul(90))
             .map_err(|_| SubtitleError::Raster("PTS fuera de rango".to_string()))?;
@@ -28,10 +47,9 @@ pub fn render_pgs(
             options.height,
             pts,
             composition,
-            first,
+            true,
         )?;
         composition = composition.wrapping_add(1);
-        first = false;
         let next_start = raster
             .get(index + 1)
             .map(|next| next.start_ms)
@@ -73,6 +91,37 @@ fn write_display_set(
     push_segment(output, ODS, pts, &build_ods(cue)?)?;
     push_segment(output, END, pts, &[])?;
     Ok(())
+}
+
+/// Epoch Start with no window and no object at PTS 0: shows nothing and pins
+/// the stream clock to the start of the episode.
+fn write_empty_epoch(
+    output: &mut Vec<u8>,
+    video_width: u32,
+    video_height: u32,
+    composition: u16,
+) -> Result<(), SubtitleError> {
+    push_segment(
+        output,
+        PCS,
+        0,
+        &empty_pcs(video_width, video_height, composition, 0x80),
+    )?;
+    push_segment(output, END, 0, &[])?;
+    Ok(())
+}
+
+fn empty_pcs(video_width: u32, video_height: u32, composition: u16, state: u8) -> Vec<u8> {
+    let mut payload = Vec::with_capacity(11);
+    payload.extend_from_slice(&(video_width as u16).to_be_bytes());
+    payload.extend_from_slice(&(video_height as u16).to_be_bytes());
+    payload.push(0x10);
+    payload.extend_from_slice(&composition.to_be_bytes());
+    payload.push(state);
+    payload.push(0);
+    payload.push(0);
+    payload.push(0);
+    payload
 }
 
 fn write_clear_set(

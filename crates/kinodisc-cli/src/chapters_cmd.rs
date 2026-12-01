@@ -105,10 +105,16 @@ pub async fn run(args: &[String]) -> ExitCode {
                 thumbnail: None,
             })
             .collect();
+        let chapters = episode.chapters.len();
         println!(
-            "Episodio {}: {} capítulos",
+            "Episodio {}: {} {}",
             episode.number,
-            episode.chapters.len()
+            chapters,
+            if chapters == 1 {
+                "capítulo"
+            } else {
+                "capítulos"
+            }
         );
         total += episode.chapters.len();
     }

@@ -7,6 +7,8 @@
  * ("código 0xC0AA0202"), which is the most reliable thing to match.
  */
 import { t } from "./index.svelte";
+import { formatBytes } from "../utils/format";
+import { formatDecimal } from "./index.svelte";
 
 export interface BurnExplanation {
   /** Why it failed. */
@@ -105,6 +107,22 @@ function explain(entry: Entry): BurnExplanation {
 
 /** The explanation for a burn or erase error, or null when it is unknown. */
 export function explainBurnError(message: string): BurnExplanation | null {
+  // Every system checks the image against the disc before writing.
+  const space = /espacio insuficiente en el disco: la imagen ocupa (\d+) bytes y el disco tiene (\d+) bytes libres/i.exec(message);
+  if (space) {
+    const image = Number(space[1]);
+    const free = Number(space[2]);
+    return {
+      reason: t("Espacio insuficiente en el disco: la imagen pesa {image} y el disco tiene {free} libres (faltan {missing}).", {
+        // Two decimals: a near miss would read «4,7 GB y 4,7 GB» (F-539).
+        image: `${formatDecimal(image / 1e9, 2)} GB`,
+        free: `${formatDecimal(free / 1e9, 2)} GB`,
+        missing: formatBytes(Math.max(0, image - free)),
+      }),
+      advice: t("Usa un disco vacío de más capacidad (por ejemplo de doble capa) o vuelve a generar el disco con menos vídeo."),
+      suggestErase: false,
+    };
+  }
   const code = /0x(C0AA[0-9A-F]{4})/i.exec(message)?.[1]?.toUpperCase();
   if (code && IMAPI[code]) return explain(IMAPI[code]);
   for (const [pattern, entry] of PHRASES) {

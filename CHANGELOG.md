@@ -1,5 +1,127 @@
 # Changelog
 
+## 1.3.7 — 2026-12-01
+
+The first normal (not nightly) release since 1.2.6. It gathers everything of the 1.3 versions published as nightlies (listed below) with a new interface on top.
+
+### Since 1.2.6, in short
+
+Interface
+- A new interface, redesigned screen by screen, in dark and light; the old one stays under View › Interface › Classic.
+- A help guide that opens the first time, one step per stage of a disc (F1 opens it again).
+- A new edit screen: frame-accurate timeline with zoom down to single frames, sound wave, level meter, picture kind (I/P/B) and chapter flags.
+- Media as cards or as a table; the episode in its own column; a "Picture" window with the frame as the disc will show it.
+- Menu editor in four tabs; menu templates grouped by kind, including three for long series (12, 18 and 24 episodes a page).
+- Audio and subtitles, and space and quality, as tables; a preview with a large TV and a drawn remote.
+- Produce disc in three columns, with only the options of the project's kind of disc; New project asks only for the kind of disc and its format.
+- Try quality with a slider and several picture filters at once; the queue and the history in one Jobs window; disc tools grouped by task.
+- The frames per second of each video in the media list; a disc bar that fills as the disc does.
+
+Disc size and picture quality
+- Discs fill to 99.4 to 99.7 % in one encode (the target is 99.9 %): every first pass runs first, the space is shared by how hard each episode is, and each finished episode corrects the ones still to come (99.70 % and 99.41 % on two full test discs).
+- With a burner, the produce window reads the blank disc's real size and fills it; it warns before burning when the disc is too small, full or closed.
+- H.264 (AVCHD, Blu-ray): two passes, B-frames, up to 4 reference frames, content type (film, animation, grain), GOP of 1, 2 or 3 seconds, and "Compression: Maximum" (x264 veryslow: on two test excerpts, 8 to 12 % fewer bits than "CPU fast" for the same quality, at 2.2 to 2.7 times the time).
+- DVD: a 24-picture film on an NTSC DVD is stored as 24 pictures with repeat flags (3 to 7 % fewer bytes for the same quality in our measurements); full picture width kept down to 1000 kb/s; pictures resized once to the exact disc frame; easy video (animation) uses more of its planned rate on a DVD (1.3.4).
+- Colours: the disc uses the colour coding of each video (BT.601 or BT.709) and converts full-range video; HD menus and slideshows in BT.709.
+- Subtitles in the picture on AVCHD and Blu-ray, for players that show no subtitle track.
+- 5.1 audio imported at 384 kb/s and mixed down to stereo without clipping; a track that is stereo in any episode is stereo in all.
+
+Discs
+- AVCHD and Blu-ray discs are always built by Kinodisc's own muxer; tsMuxeR is never used.
+- Intro video and "if nobody chooses" (stay, play all, intro and back) on every format; episodes go on to the next one.
+- Animated episode thumbnails on menus, each showing its own cut.
+- The verifier reads the DVD's video (rate, GOP length, field order).
+- The CLI can build a whole disc: `project new`, `project add`, `project menu`, `project gop`, `--help` on every command.
+
+Fixed (many of them also in 1.2.6)
+- Subtitles on AVCHD and Blu-ray did not show on a PS4 (each subtitle went in one big packet; now one piece per packet, as disc muxers do), came early, and «on at the start» did nothing; HD titles began 1.4 s early and lost their last 1.4 s.
+- DVD audio channels declared from the first episode only; 5.1 downmix clipping.
+- A DVD with an episode cut at its start could fail; pictures imported as zero-length videos; duplicated button names.
+- "Fill, cropping" on DVD distorted the picture; 16:9 DVDs had a black column at the side.
+- AVCHD and Blu-ray discs with a menu failed when tsMuxeR was installed (1.3.0); animated DVD menus could stop near their end.
+- A render that cannot find a file now names it before encoding; a trim that leaves no video is stopped before encoding.
+
+Not tested: real DVD and Blu-ray players beyond the owner's PS4 and one DVD player, burning with a real burner, and the look of the interface on Linux and macOS.
+
+**A new interface.** Every screen of the app was redesigned, one at a time, and each design was chosen by the project owner from three. The interface of 1.3.6 is still there: View › Interface › Classic switches to it, and back.
+
+### Added
+
+- **The modern interface** (the default): a top bar with the stages of a disc (Videos, Menu, Audio and subtitles, Space and quality, Preview, Produce disc), a bar at the bottom that fills as the disc does (used, capacity, length and quality), and a status line with the tools, the jobs and the language. Dark and light themes. The Inter typeface is bundled with the app (OFL-1.1) instead of the fonts of each system. Only Windows was looked at; Linux and macOS were not.
+- **A new edit screen**: the picture with a two-bar sound level meter, transport keys, the step (frame, second, minute), and a clock with the frame number and the kind of picture under the playhead (I, P or B, read with ffprobe); lanes across the whole window with a ruler, the picture strip with the cut points, the sound wave and the chapter flags; zoom from the whole video down to single frames, with the playhead kept in view. On four test videos (MPEG-2 in Matroska, MPEG-2 program stream, a program stream with key pictures 3 s apart, H.264 in MP4), the picture kind matched ffprobe's reading of the whole file at every one of their pictures.
+- **Media as cards and as a table**: the media column shows the files as cards; the library shows one row per file with its kind, picture size, pictures per second, length, size and what the project uses it for.
+- **The episode column and the "Picture" window**: title, cut, scaling, video mode on HD discs, AC-3 rate, what happens at the end, thumbnail and chapters; orientation, borders, brightness, contrast, saturation, noise, interlacing and the sides of an upright video, with the frame as the disc will show it.
+- **The menu editor in four tabs** (Button, Background, Sound, Animation), with the menus and what can be added on the left. **Menu templates by kind**: film and series, occasions, long series, basic layouts.
+- **Audio and subtitles as a table**, one row per track, with the tracks over time under it.
+- **Preview**: a large TV with a drawn remote, the focused button, the navigation warnings and a map of the disc to jump to any menu or episode.
+- **Space and quality as a table**, one row per episode, with the disc's budget beside it.
+- **Produce disc in three columns**: what to make and where, the disc and only the encoding options of that kind of disc, and the plan, progress and log. For Blu-ray and AVCHD, **"Measure the saving on this disc"** encodes 10 seconds of the chosen video with each encoder speed, content type and GOP length and says how many bits each saves for the same quality.
+- **Try quality** compares the original and the disc on one picture split by a slider, and tries several picture filters at once (noise, deinterlacing, black borders, blurred sides, brightness, contrast, saturation) before applying them to the episode.
+- **Jobs**: the queue and the finished jobs in one window, in two tabs.
+- **Disc tools by task**: which discs can be made now, then converting the videos, building the DVD and burning, each with its programs.
+- **"Not enough space on the disc"** when the image is bigger than what the blank disc in the burner has left: the burn stops before writing anything and says how big the image is, how much space the disc has and how much is missing (every system; it used to give the two sizes in bytes without an explanation). Before you start, the produce window now reads the disc in the chosen burner and shows what it is and how much space it has left, says when the planned disc does not fit or the disc is full or closed (and does not start), and says when the disc is of another size than the project (a dual-layer DVD in a DVD-5 project, for example) so you can change the capacity in "Disc settings". Not tried with a real burner.
+- **Discs fill to 99.4 to 99.7 % in one encode (DVD, AVCHD and Blu-ray; the target is 99.9 %).** Before, a fixed 3 % reserve, 20 MB per DVD menu page and 20 kb/s per subtitle track were set aside, and the planned rate was the same for every episode; a 136-minute DVD came out at 92.3 %, and a short one at 55 % while the plan said 85.9 %. Now every episode's first pass runs first, the disc is shared by what each episode measured it needs (easy video that cannot use more bits gives them to the others), and the final passes run in disc order: what each finished episode really takes on the disc (the DVD program stream; on AVCHD and Blu-ray the episode packed as M2TS) corrects the rates of the ones still to encode. The real size of the DVD menus is counted; HD menus are estimated by kind of background. The disc never goes over its capacity: the last episodes keep a 0.5 % margin, since nothing comes after them. The plan's fill is now a share of the whole disc. Projects saved before keep working (their 99 % target and 3 % reserve are read as «fill the disc»); a lower target you set yourself is kept. Episodes whose new rate needs another DC precision redo their first pass. Measured on two full discs made with this code: a PAL DVD with twelve films (136 minutes, subtitles, animated menus) came out at 99.70 % of a DVD-5 (92.3 % before), and an AVCHD DVD-5 with eight feature films at 720p (nine menus, subtitles) at 99.41 %; both verified without warnings.
+- **"Insert the blank disc to fill it completely"**: when you make only an ISO or a folder, the produce window asks for the blank disc in the burner, reads its real size and plans the disc to fill it; without a burner it says so and uses the standard size. Not tried with a real burner (this was written on a PC without one).
+- **Subtitles in the picture (AVCHD and Blu-ray)**: a new column «In the picture» in Audio and subtitles (and `project subtitles --burn` in the CLI) draws a text subtitle track into the video of every episode, with the same look as the subtitle stream. It shows on any player and cannot be turned off. Useful on players that show no subtitle track; since the packing fix below, the owner's PS4 shows the normal subtitle tracks too (both turned on by hand and turned on by the disc).
+- **Subtitle preview** in Audio and subtitles: a picture of the episode with a sample line where the subtitles will show and at their size, with the safe margin drawn; the letter size (3 to 8 % of the picture height), the position (bottom, centre, top) and, for lines at the bottom, their height from the bottom (1 to 40 %) are set there for the track in every episode. The preview uses the system's letters, so their shape can differ a little from the disc's; size and place follow the disc's drawing.
+- **A help guide for the new interface** opens by itself the first time Kinodisc 1.3.7 starts: eight steps, one per stage of the top bar, each with a button that takes you there. It opens again with F1 or the "?" button. The classic interface keeps its own guide.
+- **The GOP stays at 3 seconds at most.** The 3-second GOP was tried once by the owner on an AVCHD disc on a PS4 and looked smooth; its texts now say so (other players are still untested). Longer GOPs were measured and left out: at the same bitrate, 4 to 20 seconds gave no measurable quality gain over 3 seconds (at most +0.02 VMAF NEG on a 60-second film excerpt, and no trend on a dark, misty scene at 283 kb/s), while fast-forward jumps further and a read error lasts longer.
+- **New project asks only for the kind of disc and its format**; everything else about the disc is in "Disc settings", the one place where it is set.
+
+### Fixed
+
+- **Subtitles on AVCHD and Blu-ray discs did not show on a PS4.** FFmpeg packs a whole subtitle (all its pieces) in one packet of the disc's stream; disc muxers put each piece in its own packet. The owner's PS4 showed none of our subtitles, and showed the same subtitles, byte for byte, packed one piece per packet by tsMuxeR. Kinodisc now repacks the subtitle streams itself after FFmpeg (own code; tsMuxeR is still never run). On the owner's PS4, a Kinodisc AVCHD disc now shows its subtitles, turned on with OPTIONS and turned on by the disc (2026-11-30). Earlier versions had the same defect.
+- **"Subtitles on at the start" did nothing on AVCHD and Blu-ray discs.** The track was only flagged, and the disc never turned the subtitles on: that was left to the player. Each episode whose subtitle track is marked to show at the start now turns it on with a disc command when it starts; the others leave the viewer's choice as it is. Earlier versions had the same defect.
+- **The last subtitle line of an AVCHD or Blu-ray episode could stay on screen over the next one**: a line running past the end of the episode lost its clearing. Lines are now cut 100 ms before the episode ends.
+- **Subtitles on AVCHD and Blu-ray discs were shown early.** Each episode's subtitles were shifted earlier by the time of its first line (81.7 s in a film whose first line comes at 1:21), because FFmpeg moved the start of the subtitle file to zero. And only the first line opened a subtitle "epoch": every later line changed the window, the colours and the picture inside it, which a hardware decoder does not take (on a PS4 the track could be selected and no text appeared). Now the subtitle stream starts at zero with an empty set, and every line is a complete set of its own. Measured on test discs: 42 lines of two films land at their exact time (0 ms off). Not seen on a player other than the owner's PS4 (see the packing fix below). Episodes with subtitles are encoded again (the cache does not reuse the old ones). Earlier versions had the same defects.
+- **AVCHD and Blu-ray titles started 1.4 s before their first picture and lost their last 1.4 s.** The title's start was fixed at a point 1.4 s before the first picture, so a title began with 1.4 s of nothing, ended 1.4 s before its last picture, and on a disc with several episodes in one stream the second episode began with the end of the first. Each title now starts at its first picture and ends after its last (measured on three test discs; the picture and sound streams are unchanged). Menus keep their timing. Earlier versions had the same defect.
+- **DVD audio channels**: a DVD declares one set of audio attributes for all the titles of a title set, and Kinodisc declared the first episode's. A stereo film followed by 5.1 episodes was announced as stereo for all of them (measured on a test disc; what a player does with it was not tested). Now a track that is stereo in any episode is stereo in all of them (the 5.1 ones are downmixed), so every episode sounds alike on a TV or a stereo player; a track that is 5.1 in every episode stays 5.1. The app says when it downmixes.
+- **5.1 mixed down to stereo no longer clips.** FFmpeg's `-ac 2` on the encoder's float audio adds the centre and the surrounds at full weight: a 5.1 film mixed to stereo came out 7.65 dB over a normalised downmix and hundreds of samples went past full scale (measured on Big Buck Bunny). Every episode track (DVD, AVCHD, Blu-ray) and the menu music now go through a normalised channel conversion as the last filter; the "downmix to stereo" option uses it too (its old formula also missed the side channels of a 5.1(side) file). Earlier versions used the same conversion whenever a 5.1 track was set to stereo (not measured on them).
+- **5.1 tracks are imported at 384 kb/s** instead of 192: at 192 the six channels lost more than stereo on some passages (measured on Tears of Steel). About 86 MB more per hour of 5.1 audio.
+- **Menu cards of episodes cut from one video** showed, and looped, the first seconds of the whole file, so three parts of one film had the same picture. Each card now shows and loops its own episode's cut; a picture or loop chosen inside the cut is kept, and a loop that would run past the end of a short cut is shortened.
+- **A DVD with an episode cut at its start could fail.** With a source in an MPEG program stream cut a few seconds in, the second encoding pass stopped with "Operation not permitted". The cut now reads from 5 s before and drops the pictures up to the exact cut, for the picture and the sound. On 20 test DVDs, NTSC and PAL, every one was made and verified, and each cut title started at the cut or one picture after it (read from a timecode burned into the source: cuts at 1, 4 and 10 s started exactly there; a cut at 4.5 s started at 4.52 s, one picture later); the sound kept its place (0 ms on a tone clip, −10 ms on a film clip). Blu-ray and AVCHD were not changed; whether their first picture is the exact one was not measured.
+- **A PNG or JPEG picture imported into a project could become a video episode with no length**, which broke the plan and the production. Pictures are now always pictures.
+- "Add button" gave the new button the name of an existing one, and the plan then failed. New buttons get a free name ("name 2", "name 3").
+- "By scenes" removed the chapters of an episode when it found no scene changes. They are now kept.
+- "Duplicate" on a menu button put the copy 16 pixels away, on top of the original. The copy now goes to the nearest free place, keeping the menu's spacing, or the app says there is no room.
+- A basic layout applied after a template that made several menu pages kept the other pages in the project, where no button reached them any more (one of them repeated an episode). They are now removed, and the "· 1/2" page mark goes from the title.
+- The two folder fields of "Data disc" had no name for a screen reader.
+- In the new interface, the top bar, the welcome screen, New project, "Disc settings", the window close buttons and the font, size, cover, join, erase and data-disc controls used the icons of the old interface (another size and stroke). They all use the new set now; the save icon was redrawn.
+- "Disc settings" opened from "Produce disc" appeared behind it, and Escape did not close it.
+- A cancelled production kept showing its last percentage (98.8 %) next to "Generation cancelled".
+- The recent projects on the welcome screen never showed a picture: each card now shows the main menu's still background (or the first picture the project uses).
+- In the templates window, some previews ran past their card and long names were cut; previews stay inside and names wrap.
+- **Imported subtitles start off**, in the app and in the CLI: a file or a track inside the video no longer shows at the start just because the file marked it (a Spanish film with Spanish audio showed Spanish subtitles nobody asked for). «Al empezar» turns one on; the CLI has `--default`, plus `--label`, and `--lang` now wins over the language in the file name.
+- **`kinodisc-cli project trim <project> <N> <start> <end>`** cuts an episode from the command line (seconds; `-` leaves a side uncut).
+- **The AVCHD and Blu-ray plan says when the video rate falls below the project's minimum** (it went by silently; the DVD plan already refused it).
+- **A DVD says when an episode's audio is labelled with another language**: every title of a DVD shares the language of each track (the first episode's), and an untagged track became «English» without a word.
+- The verifier no longer warns about a missing menu stream on an AVCHD or Blu-ray made without a menu, and it reads up to 128 MiB of each stream to find the subtitles (it read 1 MiB, where only the empty start is).
+- DVDAuthor and Spumux are told the TV standard, so the logs no longer say «no default video format».
+- The intro and transition clips of a DVD mix 5.1 down to stereo with the same normalised conversion as the episodes.
+- With a CPU encoder chosen, the render no longer test-runs the graphics card's encoders first.
+- A button that leads to a missing episode or menu is named, with its menu, in the error.
+- A project file without some budget fields opens with the defaults instead of being refused.
+- New interface: choosing another episode scrolls its column back to the top (the cut fields were under the header); switching interface closes the guide and the produce window of the other one; the produce plan says «Vídeo (promedio)», since each episode gets its own rate; the quality test says its verdict comes from PSNR; the main area and the project title are marked for screen readers.
+- The classic guide counted 7 steps in its header and said there were 6.
+- **DVD subtitles looked grainy and too wide.** Their edges were drawn with a dot pattern, and on a 16:9 DVD the text was drawn for square pixels, so the TV stretched it (42 % wider in PAL, 21 % in NTSC). The text is now drawn at the width the TV shows and squeezed like the picture, and the edges use the DVD's four colours (letter, a halfway edge, outline, transparent). The same width correction applies to 480i/576i AVCHD.
+- «Inspect disc» on an AVCHD or Blu-ray disc no longer imports the menu clip as a title, imports each clip once (the episodes of a series stay as its chapters), and shows each track's codec, channels and language instead of «audio» with 0 channels (in the app's disc inspector and in `inspect --json`). The disc inspector also shows the subtitle languages.
+- `kinodisc-cli <command> --help` and `kinodisc-cli help <command>` show the help of that command only (also `project subtitles`, `project trim` and the other `project` subcommands); before, most printed the whole help.
+- **DVD subtitles past the end of an episode.** A subtitle file longer than the episode (or a cut) wrote its later lines to the disc, and a line that ran past the end cleared after the title's last picture. DVD subtitles are now cut at the end of the episode, as AVCHD and Blu-ray already were.
+- In full screen (F11) the window menu bar (Archivo, Edición…) stayed above the app on Windows and Linux; it is now hidden in full screen and comes back when you leave it.
+- The warning for a 2-second GOP on a Blu-ray said it was tested on a PS4; it was not (the 3-second test was): it now says so.
+- Classic interface: Escape with the guide open over the production window closed both; now only the guide.
+- Recent projects on the welcome screen say the kind of disc («AVCHD 720p · DVD-5»), not only its size; projects saved before keep their old label until saved again.
+- Saving a project with no videos failed with the code «[E_NO_EPISODES]»; the app now says to add a video first. The GOP list of Produce disc shows short names (1 s, 2 s, 3 s) with the saving written under it; the long names were cut in English.
+- Escape now closes the help guide (and any window) when it is open over the preview or the media library; before, those screens took the key.
+- Adding a subtitle file that the episode already has (the .srt that came in with the video) no longer makes a second identical track; the app says it is already there.
+- Importing a video that is already in the project says so (it said «1 file imported»), and its menu in Media offers «Add again as an episode», to make two parts of one film; the new part keeps the film's subtitles and audio tracks. The «In the picture» column says it applies to all episodes.
+- `kinodisc-cli render` printed each plan warning twice (in the plan summary and again while rendering); now once.
+- `verify` and `inspect` say the disc type in words («DVD-Video», «Blu-ray o AVCHD») and the result («correcto») instead of internal names («DvdVideo», «Bdmv», «Pass»), and say «1 capítulo», «1 subtítulo» in the singular.
+- `verify` and `inspect` with a path that does not exist name it (before: «path not found» from the system, or « no existe.» with an empty path).
+- A video whose subtitle track runs past the picture was read as that long (a 30-second clip showed as 9:54, and its thumbnails failed): the length now comes from the picture and the sound (also in Matroska files, which keep it in a tag). `project show` prints each episode's length. Audio and subtitles no longer says the file has no subtitles when they are already in the list.
+- The tabs "Media / Layouts / Styles" were drawn crowded together.
+- With "reduce motion" set in the system, a size set by the app reached the screen one frame late, so a jump in zoom could leave the playhead out of view. The rule that shortens animations no longer does that.
+
 ## 1.3.6 nightly — 2026-11-27
 
 **Nightly build**: new and not fully tested. No DVD or Blu-ray player has played these discs.

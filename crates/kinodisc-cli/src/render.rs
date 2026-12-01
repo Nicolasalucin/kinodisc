@@ -140,7 +140,7 @@ pub(crate) async fn render(args: &RenderArgs) -> Result<PathBuf, String> {
     }
     let mut plan = calculate_bitrate_plan(&project, &probes).map_err(|error| error.to_string())?;
     plan.warnings.extend(probe_warnings);
-    print_plan_summary(&plan);
+    print_plan_summary(&plan, &project);
     if !plan.feasible {
         return Err("El plan de bitrate no es viable.".to_string());
     }
@@ -160,13 +160,22 @@ pub(crate) async fn render(args: &RenderArgs) -> Result<PathBuf, String> {
         project.disc.capacity.label()
     );
 
+    // The plan's warnings are already in the summary above; the render
+    // repeats them when it plans again (F-770): print each warning once.
+    let mut shown: std::collections::HashSet<(String, String)> = plan
+        .warnings
+        .iter()
+        .map(|warning| (warning.code.to_string(), warning.message.clone()))
+        .collect();
     let (sender, mut receiver) = mpsc::channel(256);
     let drain = tokio::spawn(async move {
         while let Some(kind) = receiver.recv().await {
             match kind {
                 JobEventKind::StageStarted { label, .. } => println!("{label}..."),
                 JobEventKind::Warning { code, message } => {
-                    eprintln!("Aviso {code}: {message}");
+                    if shown.insert((code.to_string(), message.clone())) {
+                        eprintln!("Aviso {code}: {message}");
+                    }
                 }
                 JobEventKind::Completed { summary } => println!("{summary}"),
                 JobEventKind::Failed { message, .. } => eprintln!("Error: {message}"),
@@ -180,7 +189,10 @@ pub(crate) async fn render(args: &RenderArgs) -> Result<PathBuf, String> {
                             || message.starts_with("Menú animado:")
                             || message.starts_with("Intro HD")
                             || message.starts_with("Menú raíz sin elección")
-                            || message.starts_with("Episodios: ")) =>
+                            || message.starts_with("Episodios: ")
+                            || message.starts_with("Analizando episodio")
+                            || message.starts_with("Codificando episodio")
+                            || message.starts_with("Reparto del disco")) =>
                 {
                     println!("  {message}");
                 }
@@ -205,6 +217,7 @@ pub(crate) async fn render(args: &RenderArgs) -> Result<PathBuf, String> {
             cpu_usage: args.cpu,
             content: args.content,
             film_pulldown: args.film_pulldown,
+            media_capacity_bytes: None,
         },
         sender,
     ));

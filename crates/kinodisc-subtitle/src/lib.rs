@@ -13,7 +13,7 @@ pub mod style;
 
 pub use cues::{CueStyle, ParsedSubtitles, SubtitleCue, SubtitleFormat, SubtitleWarning};
 pub use fonts::{FontProvider, ResolvedFont};
-pub use pgs::render_pgs;
+pub use pgs::{render_pgs, PGS_WRITER_REV};
 pub use raster::{rasterize_cues, RasterCue, RasterOptions};
 pub use spumux::{render_spumux_assets, SpumuxAssets};
 pub use style::{parse_color, SubtitleAlignment, SubtitleStyle};

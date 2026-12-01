@@ -21,7 +21,25 @@ pub const CRATE_NAME: &str = "kinodisc-plan";
 
 const MENU_VIDEO_KBPS: u32 = 5_000;
 const INTRO_VIDEO_KBPS: u32 = 5_000;
-const SUBTITLE_KBPS_PER_TRACK: u32 = 20;
+/// DVD subtitle packs per track: a cue every 10 s took about 3 kb/s (QA
+/// `iso-137e`); dialogue has more cues.
+const SUBTITLE_KBPS_PER_TRACK: u32 = 10;
+/// BDMV files (index, objects, playlists, clip info) and the UDF 2.50 file
+/// system of an HD disc, reserved with room.
+pub const HD_STRUCTURE_BYTES: u64 = 8 * 1024 * 1024;
+/// HD menu clips are x264 at constant quality (CRF 23), so their size is
+/// the picture's: video kb/s at 1920x1080 by kind of background, scaled by
+/// the picture area. Measured in the M2TS at 720p with 192 kb/s music: the
+/// Harry Potter disc's nine 61 s poster menus, 0.63 to 1.0 Mb/s (QA
+/// `hp-137`, run 8); a 60 s page of five moving thumbnails, 9.1 MB, 1.19
+/// Mb/s (QA `iso-137f`). The nine poster menus add up under the still figure (59 MB for 46);
+/// the root one alone is 1 MB over. A
+/// full-screen video background was not measured.
+const HD_MENU_STILL_KBPS: u32 = 1_200;
+const HD_MENU_MOTION_BUTTONS_KBPS: u32 = 2_400;
+const HD_MENU_VIDEO_KBPS: u32 = 10_000;
+const HD_MENU_AUDIO_KBPS: u32 = 192;
+const HD_MENU_SECONDS: u64 = 62;
 const MENU_OVERHEAD_BYTES: u64 = 2_000_000;
 const INTRO_OVERHEAD_BYTES: u64 = 1_000_000;
 const IFO_BYTES: u64 = 2 * 1024 * 1024;
@@ -95,7 +113,30 @@ pub fn calculate_bitrate_plan(
     project: &Project,
     probes: &HashMap<AssetId, MediaProbe>,
 ) -> Result<BitratePlan, PlanError> {
-    let mut plan = calculate_plan_for_format(project, probes)?;
+    calculate_bitrate_plan_for_media(project, probes, None)
+}
+
+/// The size a disc is planned for: the blank in the burner (`media`, read
+/// from the drive) when it is of the project's size, else the standard
+/// capacity. A disc from another family (a DVD-9 blank in a DVD-5 project)
+/// or one with little room left is not used: the produce window says so.
+pub fn planned_capacity_bytes(standard: u64, media: Option<u64>) -> u64 {
+    match media {
+        Some(bytes) if bytes >= standard / 2 && bytes as u128 * 100 <= standard as u128 * 102 => {
+            bytes
+        }
+        _ => standard,
+    }
+}
+
+/// `calculate_bitrate_plan` for the blank in the burner (owner, 2026-11-29:
+/// «inserte disco para llenar completamente el disco»).
+pub fn calculate_bitrate_plan_for_media(
+    project: &Project,
+    probes: &HashMap<AssetId, MediaProbe>,
+    media: Option<u64>,
+) -> Result<BitratePlan, PlanError> {
+    let mut plan = calculate_plan_for_format(project, probes, media)?;
     // Player preset: compatibility notes travel with the plan so the UI and
     // the render log show them next to the capacity warnings.
     plan.warnings
@@ -146,6 +187,7 @@ pub fn calculate_bitrate_plan(
 fn calculate_plan_for_format(
     project: &Project,
     probes: &HashMap<AssetId, MediaProbe>,
+    media: Option<u64>,
 ) -> Result<BitratePlan, PlanError> {
     let errors: Vec<String> = project
         .validate()
@@ -158,7 +200,7 @@ fn calculate_plan_for_format(
     }
 
     if let VideoConfig::Avchd(config) = &project.disc.video {
-        return calculate_avchd_plan(project, probes, config);
+        return calculate_avchd_plan(project, probes, config, media);
     }
     // `auto_half_d1_after_ms` is no longer read: the bitrate decides (1.3).
     let requested_profile = match &project.disc.video {
@@ -171,7 +213,8 @@ fn calculate_plan_for_format(
 
     let capacity = project.disc.capacity;
     let policy = &project.budget;
-    let vob_budget = policy.effective_vob_bytes(capacity);
+    let disc_bytes = planned_capacity_bytes(capacity.nominal_bytes(), media);
+    let vob_budget = policy.fill_bytes(disc_bytes);
     let mut warnings = Vec::new();
 
     let audio_layout = project.episodes.first().map(|episode| episode.audio.len());
@@ -360,11 +403,10 @@ fn calculate_plan_for_format(
         });
     }
 
-    let effective_capacity = capacity.nominal_bytes() as u128
-        * (1_000_000 - policy.header_margin_ppm as u128)
-        / 1_000_000;
+    // Of the whole disc, so «99 %» is 99 % of the disc (it was of the disc
+    // minus the reserve, F-550).
     let fill_ppm = (estimated_total as u128 * 1_000_000)
-        .checked_div(effective_capacity)
+        .checked_div(disc_bytes as u128)
         .unwrap_or(0) as u32;
 
     let under_min = video_kbps < min_video_kbps;
@@ -375,7 +417,7 @@ fn calculate_plan_for_format(
         warnings.push(Diagnostic::warning(
             "W_UNDERFILL",
             format!(
-                "El plan solo llena el {:.1}% de la capacidad efectiva; el contenido es demasiado corto para alcanzar el 99% sin superar el bitrate máximo.",
+                "El plan solo llena el {:.1}% del disco; el contenido es demasiado corto para llenarlo sin superar el bitrate máximo.",
                 fill_ppm as f64 / 10_000.0
             ),
         ));
@@ -417,7 +459,7 @@ fn calculate_plan_for_format(
     Ok(BitratePlan {
         mode: AuthoringMode::DvdVideo,
         avchd: None,
-        capacity_bytes: capacity.nominal_bytes(),
+        capacity_bytes: disc_bytes,
         header_margin_bytes: policy.header_margin_bytes(capacity),
         target_bytes: vob_budget,
         intro_bytes,
@@ -443,6 +485,7 @@ fn calculate_avchd_plan(
     project: &Project,
     probes: &HashMap<AssetId, MediaProbe>,
     config: &AvchdVideoConfig,
+    media: Option<u64>,
 ) -> Result<BitratePlan, PlanError> {
     let capacity = project.disc.capacity;
     let config_errors: Vec<String> = config
@@ -459,19 +502,21 @@ fn calculate_avchd_plan(
     }
 
     let nominal = capacity.nominal_bytes();
-    let capacity_base = if capacity.is_blu_ray() {
-        capacity.effective_bytes()
-    } else {
-        nominal
-    };
-    let header_margin = if capacity.is_blu_ray() {
-        (capacity_base as u128 * kinodisc_avchd::AVCHD_HEADER_MARGIN_PPM as u128 / 1_000_000) as u64
-    } else {
-        kinodisc_avchd::header_margin_bytes(capacity)
-    };
-    let target_bytes = ((capacity_base - header_margin) as u128
-        * project.budget.target_fill_ppm as u128
-        / 1_000_000) as u64;
+    let capacity_base = planned_capacity_bytes(
+        if capacity.is_blu_ray() {
+            capacity.effective_bytes()
+        } else {
+            nominal
+        },
+        media,
+    );
+    // The disc's structure is counted; the fixed 3 % reserve of earlier
+    // versions hid the error of the size model (F-530).
+    let target_bytes = project
+        .budget
+        .fill_bytes(capacity_base)
+        .saturating_sub(HD_STRUCTURE_BYTES);
+    let header_margin = capacity_base.saturating_sub(target_bytes);
     // The GOP warnings live in the video config; the app shows the plan's.
     let mut warnings: Vec<Diagnostic> = config
         .validate_for_capacity(capacity)
@@ -483,9 +528,8 @@ fn calculate_avchd_plan(
             )
         })
         .collect();
-    // A 60 s menu loop measured 2.4 MB on a 480i disc (QA 1.2.4). The intro
-    // (1.3) is one more menu clip, as long as its video.
-    let menus_bytes = project.menus.len() as u64 * 3_000_000;
+    // The intro (1.3) is one more menu clip, as long as its video.
+    let menus_bytes = estimate_hd_menus_bytes(project, config);
     let intro_bytes = estimate_hd_intro_bytes(project, probes, config, &mut warnings);
     let target_bytes = target_bytes.saturating_sub(menus_bytes.saturating_add(intro_bytes));
 
@@ -674,7 +718,7 @@ fn calculate_avchd_plan(
     }
 
     let fill_ppm = (estimated_total as u128 * 1_000_000)
-        .checked_div((capacity_base - header_margin) as u128)
+        .checked_div(capacity_base as u128)
         .unwrap_or(0) as u32;
     if let Some(warning) = capped_warning.filter(|_| fill_ppm >= 950_000) {
         warnings.push(warning);
@@ -683,9 +727,20 @@ fn calculate_avchd_plan(
         warnings.push(Diagnostic::warning(
             "W_AVCHD_UNDERFILL",
             format!(
-                "El plan llena el {:.1}% de la capacidad efectiva de {}; el contenido es demasiado corto para aprovecharla.",
+                "El plan llena el {:.1}% de {}; el contenido es demasiado corto para aprovecharlo.",
                 fill_ppm as f64 / 10_000.0,
                 capacity.label()
+            ),
+        ));
+    }
+    // The project's minimum video rate: said, not enforced (a long HD disc
+    // below it is still a choice the owner makes; the DVD planner refuses).
+    if video_kbps < project.budget.min_video_kbps {
+        warnings.push(Diagnostic::warning(
+            "W_AVCHD_BELOW_MIN_RATE",
+            format!(
+                "La tasa de vídeo del plan ({video_kbps} kbps) queda por debajo del mínimo del proyecto ({} kbps): la imagen va a perder calidad. Reparte en más discos o usa uno más grande.",
+                project.budget.min_video_kbps
             ),
         ));
     }
@@ -798,6 +853,40 @@ fn episode_audio_kbps(episode: &Episode, project: &Project) -> u32 {
     } else {
         total
     }
+}
+
+/// Bytes of the HD menu clips (see `HD_MENU_STILL_KBPS`).
+pub fn estimate_hd_menus_bytes(project: &Project, config: &AvchdVideoConfig) -> u64 {
+    let (width, height) = config.resolution.dimensions();
+    let area = f64::from(width * height) / (1920.0 * 1080.0);
+    project
+        .menus
+        .iter()
+        .map(|menu| {
+            let video_kbps = if matches!(
+                menu.background,
+                kinodisc_domain::MenuBackground::VideoLoop { .. }
+            ) {
+                HD_MENU_VIDEO_KBPS
+            } else if menu
+                .buttons
+                .iter()
+                .any(|button| button.motion_preview.is_some())
+            {
+                HD_MENU_MOTION_BUTTONS_KBPS
+            } else {
+                HD_MENU_STILL_KBPS
+            };
+            let seconds = if menu.id == project.root_menu {
+                (menu.timing.duration_ms / 1000).clamp(HD_MENU_SECONDS, 600)
+            } else {
+                HD_MENU_SECONDS
+            };
+            let kbps = f64::from(video_kbps) * area + f64::from(HD_MENU_AUDIO_KBPS);
+            // TS packing, and the menu's graphics stream.
+            (kbps * 1000.0 / 8.0 * seconds as f64 * 1.08) as u64 + 500_000
+        })
+        .sum()
 }
 
 fn estimate_menus_bytes(project: &Project) -> u64 {
@@ -951,6 +1040,28 @@ mod tests {
     }
 
     #[test]
+    fn the_blank_in_the_burner_is_used_when_it_is_of_the_project_size() {
+        let dvd5 = DiscCapacity::Dvd5.nominal_bytes();
+        // A DVD-R blank (2,298,496 sectors) is a little larger: used.
+        assert_eq!(
+            planned_capacity_bytes(dvd5, Some(4_707_319_808)),
+            4_707_319_808
+        );
+        // A DVD+R DL in a DVD-5 project, or a disc with 1 GB left: not used.
+        assert_eq!(planned_capacity_bytes(dvd5, Some(8_547_991_552)), dvd5);
+        assert_eq!(planned_capacity_bytes(dvd5, Some(1_000_000_000)), dvd5);
+        assert_eq!(planned_capacity_bytes(dvd5, None), dvd5);
+        let mut project = fixture();
+        set_duration(&mut project, 7_200_000);
+        let standard = calculate_bitrate_plan(&project, &HashMap::new()).expect("plan");
+        let dvd_r =
+            calculate_bitrate_plan_for_media(&project, &HashMap::new(), Some(4_707_319_808))
+                .expect("plan");
+        assert_eq!(dvd_r.capacity_bytes, 4_707_319_808);
+        assert!(dvd_r.target_bytes > standard.target_bytes);
+    }
+
+    #[test]
     fn two_hour_dvd5_plan_is_viable() {
         let mut project = fixture();
         set_duration(&mut project, 7_200_000);
@@ -958,7 +1069,12 @@ mod tests {
         assert!(plan.feasible);
         assert_eq!(plan.profile, DvdProfile::D1);
         assert!(plan.video_kbps > 4_000 && plan.video_kbps < 5_000);
-        assert!(plan.fill_ppm >= 980_000 && plan.fill_ppm <= 995_000);
+        // 99.9 % of the whole disc is the aim; menus and audio come out of it.
+        assert!(
+            plan.fill_ppm >= 990_000 && plan.fill_ppm <= 999_000,
+            "{}",
+            plan.fill_ppm
+        );
         assert!(!plan.warnings.iter().any(|warning| warning.is_error()));
     }
 

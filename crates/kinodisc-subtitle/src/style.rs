@@ -26,6 +26,9 @@ pub struct SubtitleStyle {
     pub alignment: SubtitleAlignment,
     pub safe_area_percent: u8,
     pub max_lines: u8,
+    /// Bottom-aligned lines: distance from the bottom of the picture, in %
+    /// of the height (`None`: the safe margin).
+    pub bottom_percent: Option<f32>,
 }
 
 impl Default for SubtitleStyle {
@@ -44,6 +47,7 @@ impl Default for SubtitleStyle {
             alignment: SubtitleAlignment::BottomCenter,
             safe_area_percent: 5,
             max_lines: 3,
+            bottom_percent: None,
         }
     }
 }

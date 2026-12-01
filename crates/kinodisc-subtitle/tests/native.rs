@@ -23,6 +23,60 @@ fn parses_srt_ass_and_vtt() {
     assert_eq!(parsed.cues.len(), 1);
 }
 
+/// (kind, pts, composition_state or 0xFF, object count) for every segment.
+fn pgs_segments(pgs: &[u8]) -> Vec<(u8, u32, u8, u8)> {
+    let mut segments = Vec::new();
+    let mut at = 0usize;
+    while at + 13 <= pgs.len() {
+        assert_eq!(&pgs[at..at + 2], b"PG");
+        let pts = u32::from_be_bytes([pgs[at + 2], pgs[at + 3], pgs[at + 4], pgs[at + 5]]);
+        let kind = pgs[at + 10];
+        let length = u16::from_be_bytes([pgs[at + 11], pgs[at + 12]]) as usize;
+        let payload = &pgs[at + 13..at + 13 + length];
+        let (state, objects) = if kind == 0x16 {
+            (payload[7], payload[10])
+        } else {
+            (0xFF, 0)
+        };
+        segments.push((kind, pts, state, objects));
+        at += 13 + length;
+    }
+    assert_eq!(at, pgs.len());
+    segments
+}
+
+#[test]
+fn pgs_starts_at_zero_and_every_cue_is_an_epoch_start() {
+    let parsed = parse_text(
+        SubtitleFormat::Srt,
+        "1\n00:01:21,664 --> 00:01:24,000\nUno\n\n2\n00:01:24,959 --> 00:01:26,753\nDos\n\n3\n00:01:38,180 --> 00:01:40,432\nTres\n",
+    )
+    .expect("srt");
+    let style = SubtitleStyle::default();
+    let options = RasterOptions {
+        width: 1280,
+        height: 720,
+        style: &style,
+        display_width: None,
+    };
+    let pgs = render_pgs(&parsed.cues, &options).expect("pgs");
+    let pcs: Vec<_> = pgs_segments(&pgs)
+        .into_iter()
+        .filter(|segment| segment.0 == 0x16)
+        .collect();
+    // Anchor at PTS 0: Epoch Start, nothing on screen.
+    assert_eq!(pcs[0], (0x16, 0, 0x80, 0));
+    let shown: Vec<_> = pcs.iter().filter(|segment| segment.3 > 0).collect();
+    assert_eq!(shown.len(), 3);
+    assert_eq!(shown[0].1, 81_664 * 90);
+    assert!(shown.iter().all(|segment| segment.2 == 0x80));
+    // Clears are Normal display sets with no object.
+    assert!(pcs
+        .iter()
+        .filter(|segment| segment.3 == 0 && segment.1 > 0)
+        .all(|segment| segment.2 == 0x00));
+}
+
 #[test]
 fn renders_pgs_and_spumux_assets() {
     let parsed = parse_text(
@@ -35,6 +89,7 @@ fn renders_pgs_and_spumux_assets() {
         width: 1280,
         height: 720,
         style: &style,
+        display_width: None,
     };
     let pgs = render_pgs(&parsed.cues, &options).expect("pgs");
     assert!(pgs.starts_with(b"PG"));

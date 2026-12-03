@@ -94,7 +94,8 @@ fn a_cue_marked_italic_is_drawn_in_italic() {
         style: &style,
         display_width: None,
     };
-    let rasters = kinodisc_subtitle::raster::rasterize_cues(&parsed.cues, &options).expect("raster");
+    let rasters =
+        kinodisc_subtitle::raster::rasterize_cues(&parsed.cues, &options).expect("raster");
     assert_eq!(rasters.len(), 2);
     let (upright, italic) = (&rasters[0], &rasters[1]);
     // Same text: an italic face gives a different picture (shape or width).

@@ -2009,6 +2009,7 @@ export const ja: Dictionary = {
   "El aspecto del vídeo no es el del disco; se recodifica.": "映像のアスペクト比がディスクと違うため、再エンコードします。",
   "El episodio está recortado; para copiar sin recodificar no puede haber recorte.": "エピソードがトリミングされています。再エンコードせずにコピーするにはトリミングできません。",
   "El bitrate del vídeo es desconocido o no entra en el DVD con el audio; se recodifica.": "映像のビットレートが不明か、音声と合わせてDVDに収まらないため、再エンコードします。",
+  "Este MPEG-2 ya cumple la norma del DVD: elige «Copiar sin recodificar» para ponerlo sin recodificar.": "このMPEG-2はすでにDVD規格に合っています。そのまま入れるには「再エンコードせずにコピー」を選んでください。",
 };
 
 export const DIAGNOSTIC_JA: Record<string, string> = {

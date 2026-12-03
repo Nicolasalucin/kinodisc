@@ -340,23 +340,28 @@ fn calculate_plan_for_format(
 
     // Copied MPEG-2 (only on «Copiar»): its size is fixed; the rest of the
     // video budget is shared by the episodes that are encoded.
-    let split = |copies: &[CopyDecision]| -> u64 {
-        let (copied_bytes, copied_ms) = episodes.iter().zip(copies).fold(
-            (0u64, 0u64),
-            |(bytes, ms), (episode, decision)| match decision.video_kbps.filter(|_| decision.copy) {
-                Some(kbps) => (
-                    bytes.saturating_add(bytes_for(episode.duration_ms, kbps)),
-                    ms.saturating_add(episode.duration_ms),
-                ),
-                None => (bytes, ms),
-            },
-        );
-        let encoded_ms = total_duration_ms.saturating_sub(copied_ms);
-        if encoded_ms == 0 {
-            return u64::from(policy.max_video_kbps.max(1));
-        }
-        (video_budget_bytes.saturating_sub(copied_bytes) as u128 * 8 / encoded_ms as u128) as u64
-    };
+    let split =
+        |copies: &[CopyDecision]| -> u64 {
+            let (copied_bytes, copied_ms) = episodes.iter().zip(copies).fold(
+                (0u64, 0u64),
+                |(bytes, ms), (episode, decision)| match decision
+                    .video_kbps
+                    .filter(|_| decision.copy)
+                {
+                    Some(kbps) => (
+                        bytes.saturating_add(bytes_for(episode.duration_ms, kbps)),
+                        ms.saturating_add(episode.duration_ms),
+                    ),
+                    None => (bytes, ms),
+                },
+            );
+            let encoded_ms = total_duration_ms.saturating_sub(copied_ms);
+            if encoded_ms == 0 {
+                return u64::from(policy.max_video_kbps.max(1));
+            }
+            (video_budget_bytes.saturating_sub(copied_bytes) as u128 * 8 / encoded_ms as u128)
+                as u64
+        };
     let mut raw_video_kbps = split(&copies);
     // A DVD title set has one picture size: when the disc falls to half
     // resolution, full-size copies cannot join it and are encoded.
@@ -467,7 +472,8 @@ fn calculate_plan_for_format(
             stream_copy: copied.is_some(),
             // Notes only where «Copiar» was asked: elsewhere DVD encodes.
             stream_copy_note: (decision.code != "COPY_NOT_ASKED").then(|| decision.note.clone()),
-            stream_copy_code: (decision.code != "COPY_NOT_ASKED").then(|| decision.code.to_string()),
+            stream_copy_code: (decision.code != "COPY_NOT_ASKED")
+                .then(|| decision.code.to_string()),
         });
     }
 

@@ -1944,6 +1944,7 @@ export const pt: Dictionary = {
   "El aspecto del vídeo no es el del disco; se recodifica.": "O aspecto do vídeo não é o do disco; é recodificado.",
   "El episodio está recortado; para copiar sin recodificar no puede haber recorte.": "O episódio está cortado; para copiar sem recodificar não pode haver corte.",
   "El bitrate del vídeo es desconocido o no entra en el DVD con el audio; se recodifica.": "O bitrate do vídeo é desconhecido ou não cabe no DVD com o áudio; é recodificado.",
+  "Este MPEG-2 ya cumple la norma del DVD: elige «Copiar sin recodificar» para ponerlo sin recodificar.": "Este MPEG-2 já cumpre a norma do DVD: escolha «Copiar sem recodificar» para colocá-lo sem recodificar.",
 };
 
 export const DIAGNOSTIC_PT: Record<string, string> = {

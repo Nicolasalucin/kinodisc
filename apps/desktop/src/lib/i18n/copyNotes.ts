@@ -35,6 +35,7 @@ const DVD_COPY_NOTES: Record<string, string> = {
   COPY_ASPECT: "El aspecto del vídeo no es el del disco; se recodifica.",
   COPY_TRIM: "El episodio está recortado; para copiar sin recodificar no puede haber recorte.",
   COPY_BITRATE: "El bitrate del vídeo es desconocido o no entra en el DVD con el audio; se recodifica.",
+  COPY_POSSIBLE: "Este MPEG-2 ya cumple la norma del DVD: elige «Copiar sin recodificar» para ponerlo sin recodificar.",
 };
 
 export function copyNote(code: string | null | undefined, note: string, dvd = false): string {

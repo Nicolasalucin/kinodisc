@@ -226,10 +226,10 @@ mod platform {
     use std::sync::{Arc, Mutex};
     use tokio_util::sync::CancellationToken;
     use windows::core::{implement, Ref, Result as WinResult, BSTR, HRESULT, PCWSTR};
-    use windows::Win32::Storage::FileSystem::{GetDriveTypeW, QueryDosDeviceW};
     use windows::Win32::Foundation::{
         E_ABORT, E_FAIL, E_NOTIMPL, E_POINTER, HANDLE, VARIANT_FALSE, VARIANT_TRUE,
     };
+    use windows::Win32::Storage::FileSystem::{GetDriveTypeW, QueryDosDeviceW};
     use windows::Win32::Storage::Imapi::{
         IDiscFormat2Data, IDiscFormat2Erase, IDiscMaster2, IDiscRecorder2, MsftDiscFormat2Data,
         MsftDiscFormat2Erase, MsftDiscMaster2, MsftDiscRecorder2,
@@ -307,7 +307,8 @@ mod platform {
                 return false;
             }
             let text = String::from_utf16_lossy(&target[..len]);
-            text.split('\0').any(|item| item.eq_ignore_ascii_case(&wanted))
+            text.split('\0')
+                .any(|item| item.eq_ignore_ascii_case(&wanted))
         })
     }
 
@@ -327,14 +328,16 @@ mod platform {
     /// Drive letter of a recorder, from its mount points (`D:\`).
     /// `LegacyDeviceNumber` is the N of `\\.\CdRomN`, not a letter index.
     fn drive_letter(recorder: &IDiscRecorder2) -> Option<char> {
-        let from_paths = unsafe { recorder.VolumePathNames() }.ok().and_then(|paths| {
-            if paths.is_null() {
-                return None;
-            }
-            let letter = unsafe { first_drive_letter(paths) };
-            let _ = unsafe { SafeArrayDestroy(paths) };
-            letter
-        });
+        let from_paths = unsafe { recorder.VolumePathNames() }
+            .ok()
+            .and_then(|paths| {
+                if paths.is_null() {
+                    return None;
+                }
+                let letter = unsafe { first_drive_letter(paths) };
+                let _ = unsafe { SafeArrayDestroy(paths) };
+                letter
+            });
         // Some drives report no mount points through IMAPI2 (no disc, or a
         // driver that leaves the list empty): fall back to \\.\CdRomN.
         from_paths.or_else(|| {
@@ -394,7 +397,9 @@ mod platform {
             )
         } {
             Ok(master) => master,
-            Err(error) if !optical.is_empty() => return Err(with_letters(map_com(error).to_string())),
+            Err(error) if !optical.is_empty() => {
+                return Err(with_letters(map_com(error).to_string()))
+            }
             Err(error) => return Err(map_com(error)),
         };
         let count = unsafe { master.Count() }.map_err(map_com)?;

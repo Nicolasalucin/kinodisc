@@ -6,8 +6,8 @@
 //! "no": a needless re-encode costs time, a wrong copy costs a coaster.
 
 use kinodisc_domain::{
-    AspectRatio, AvchdVideoConfig, DiscCapacity, Episode, FrameRate, HdScan, MediaProbe, TvStandard,
-    VideoEncodeMode,
+    AspectRatio, AvchdVideoConfig, DiscCapacity, Episode, FrameRate, HdScan, MediaProbe,
+    TvStandard, VideoEncodeMode,
 };
 
 /// Outcome of the stream-copy check for one episode.
@@ -232,12 +232,31 @@ pub fn dvd_copy_decision(
     aspect: AspectRatio,
     max_video_kbps: u32,
 ) -> CopyDecision {
-    if episode.video_mode != VideoEncodeMode::Copy {
-        return CopyDecision::no(
+    let check = dvd_copy_check(episode, probe, standard, aspect, max_video_kbps);
+    if episode.video_mode == VideoEncodeMode::Copy {
+        return check;
+    }
+    // Not asked: say it when the file could go as it is (F-873).
+    if check.copy {
+        CopyDecision::no(
+            "COPY_POSSIBLE",
+            "Este MPEG-2 ya cumple la norma del DVD: elige «Copiar sin recodificar» para ponerlo sin recodificar.",
+        )
+    } else {
+        CopyDecision::no(
             "COPY_NOT_ASKED",
             "En DVD el vídeo se copia sin recodificar solo si eliges «Copiar» en el episodio.",
-        );
+        )
     }
+}
+
+fn dvd_copy_check(
+    episode: &Episode,
+    probe: &MediaProbe,
+    standard: TvStandard,
+    aspect: AspectRatio,
+    max_video_kbps: u32,
+) -> CopyDecision {
     if episode.burned_subtitle().is_some() {
         return CopyDecision::no(
             "COPY_BURNED_SUBTITLES",
@@ -268,7 +287,9 @@ pub fn dvd_copy_decision(
                 video.profile.as_deref().unwrap_or("perfil desconocido"),
                 video
                     .level
-                    .map_or("nivel desconocido".to_string(), |level| format!("nivel {level}"))
+                    .map_or("nivel desconocido".to_string(), |level| format!(
+                        "nivel {level}"
+                    ))
             ),
         );
     }
@@ -309,8 +330,16 @@ pub fn dvd_copy_decision(
             format!(
                 "El vídeo va a {:.3} fps y el DVD {} necesita {}.",
                 video.frame_rate.as_f64(),
-                if standard == TvStandard::Pal { "PAL" } else { "NTSC" },
-                if standard == TvStandard::Pal { "25" } else { "29,97" }
+                if standard == TvStandard::Pal {
+                    "PAL"
+                } else {
+                    "NTSC"
+                },
+                if standard == TvStandard::Pal {
+                    "25"
+                } else {
+                    "29,97"
+                }
             ),
         );
     }
@@ -323,18 +352,24 @@ pub fn dvd_copy_decision(
             "COPY_ASPECT",
             format!(
                 "El vídeo es {} y el disco {wanted_aspect}.",
-                video.display_aspect_ratio.as_deref().unwrap_or("de aspecto desconocido")
+                video
+                    .display_aspect_ratio
+                    .as_deref()
+                    .unwrap_or("de aspecto desconocido")
             ),
         );
     }
-    if episode.trim_start_ms.is_some() || episode.trim_end_ms.is_some() || episode.trim.is_some()
-    {
+    if episode.trim_start_ms.is_some() || episode.trim_end_ms.is_some() || episode.trim.is_some() {
         return CopyDecision::no(
             "COPY_TRIM",
             "El episodio está recortado; para copiar sin recodificar no puede haber recorte.",
         );
     }
-    let audio_bps: u64 = probe.audio.iter().filter_map(|audio| audio.bitrate_bps).sum();
+    let audio_bps: u64 = probe
+        .audio
+        .iter()
+        .filter_map(|audio| audio.bitrate_bps)
+        .sum();
     let bitrate_bps = video.bitrate_bps.or_else(|| {
         probe
             .bitrate_bps
@@ -401,7 +436,18 @@ mod tests {
             AspectRatio::SixteenNine,
             9_000,
         );
-        assert_eq!(auto.code, "COPY_NOT_ASKED");
+        assert_eq!(auto.code, "COPY_POSSIBLE");
+        assert!(!auto.copy);
+        let mut h264 = dvd_probe();
+        h264.video.as_mut().unwrap().codec = "h264".into();
+        let auto_h264 = dvd_copy_decision(
+            &episode(),
+            &h264,
+            TvStandard::Ntsc,
+            AspectRatio::SixteenNine,
+            9_000,
+        );
+        assert_eq!(auto_h264.code, "COPY_NOT_ASKED");
     }
 
     #[test]
@@ -412,18 +458,36 @@ mod tests {
             dvd_copy_decision(&asked, source, standard, aspect, max).code
         };
         let ok = dvd_probe();
-        assert_eq!(check(&ok, TvStandard::Pal, AspectRatio::SixteenNine, 9_000), "COPY_RESOLUTION");
-        assert_eq!(check(&ok, TvStandard::Ntsc, AspectRatio::FourThree, 9_000), "COPY_ASPECT");
-        assert_eq!(check(&ok, TvStandard::Ntsc, AspectRatio::SixteenNine, 5_000), "COPY_BITRATE");
+        assert_eq!(
+            check(&ok, TvStandard::Pal, AspectRatio::SixteenNine, 9_000),
+            "COPY_RESOLUTION"
+        );
+        assert_eq!(
+            check(&ok, TvStandard::Ntsc, AspectRatio::FourThree, 9_000),
+            "COPY_ASPECT"
+        );
+        assert_eq!(
+            check(&ok, TvStandard::Ntsc, AspectRatio::SixteenNine, 5_000),
+            "COPY_BITRATE"
+        );
         let mut high = ok.clone();
         high.video.as_mut().unwrap().level = Some(4);
-        assert_eq!(check(&high, TvStandard::Ntsc, AspectRatio::SixteenNine, 9_000), "COPY_PROFILE");
+        assert_eq!(
+            check(&high, TvStandard::Ntsc, AspectRatio::SixteenNine, 9_000),
+            "COPY_PROFILE"
+        );
         let mut h264 = ok.clone();
         h264.video.as_mut().unwrap().codec = "h264".into();
-        assert_eq!(check(&h264, TvStandard::Ntsc, AspectRatio::SixteenNine, 9_000), "COPY_CODEC");
+        assert_eq!(
+            check(&h264, TvStandard::Ntsc, AspectRatio::SixteenNine, 9_000),
+            "COPY_CODEC"
+        );
         let mut small = ok.clone();
         small.video.as_mut().unwrap().width = 352;
-        assert_eq!(check(&small, TvStandard::Ntsc, AspectRatio::SixteenNine, 9_000), "COPY_RESOLUTION");
+        assert_eq!(
+            check(&small, TvStandard::Ntsc, AspectRatio::SixteenNine, 9_000),
+            "COPY_RESOLUTION"
+        );
     }
 
     fn probe(width: u32, height: u32, rate: FrameRate, field: &str) -> MediaProbe {

@@ -1862,6 +1862,7 @@ export const es: Dictionary = {
   "El aspecto del vídeo no es el del disco; se recodifica.": "El aspecto del vídeo no es el del disco; se recodifica.",
   "El episodio está recortado; para copiar sin recodificar no puede haber recorte.": "El episodio está recortado; para copiar sin recodificar no puede haber recorte.",
   "El bitrate del vídeo es desconocido o no entra en el DVD con el audio; se recodifica.": "El bitrate del vídeo es desconocido o no entra en el DVD con el audio; se recodifica.",
+  "Este MPEG-2 ya cumple la norma del DVD: elige «Copiar sin recodificar» para ponerlo sin recodificar.": "Este MPEG-2 ya cumple la norma del DVD: elige «Copiar sin recodificar» para ponerlo sin recodificar.",
 };
 
 export const en: Dictionary = {
@@ -3806,4 +3807,5 @@ export const en: Dictionary = {
   "El aspecto del vídeo no es el del disco; se recodifica.": "The video's aspect is not the disc's; it is re-encoded.",
   "El episodio está recortado; para copiar sin recodificar no puede haber recorte.": "The episode is trimmed; to copy without re-encoding there can be no trim.",
   "El bitrate del vídeo es desconocido o no entra en el DVD con el audio; se recodifica.": "The video's bitrate is unknown or does not fit the DVD with the audio; it is re-encoded.",
+  "Este MPEG-2 ya cumple la norma del DVD: elige «Copiar sin recodificar» para ponerlo sin recodificar.": "This MPEG-2 already meets the DVD standard: choose «Copy without re-encoding» to put it on as it is.",
 };

@@ -5,7 +5,7 @@
 Burning on Windows, the disc in the burner, subtitle looks, and MPEG-2 copied as it is on DVD.
 
 DVD-Video
-- "Copy without re-encoding if it is already DVD MPEG-2" in an episode's Video setting (asked for on Reddit, like TMPGEnc's smart rendering). The MPEG-2 goes on the disc as it is when it is Main Profile @ Main Level, yuv420p, 720 or 704 wide at the DVD's height, at the disc's frame rate (29.97, or 23.976 with repeat flags, in NTSC; 25 in PAL), with the disc's aspect, untrimmed, without picture fixes, and its bitrate fits next to the audio. The GOPs (at most 36 fields in NTSC, 30 in PAL) and the coded frame rate are checked on the copied stream; one that breaks them is encoded with both passes, and the log says why. The disc-wide split counts the copy at its own size and shares the rest. Only on that choice: by default a DVD is still encoded in two passes, since the buffer use of a stream made elsewhere cannot be checked before the disc is made. When the disc falls to half resolution, full-size copies are encoded (a title set has one picture size).
+- "Copy without re-encoding if it is already DVD MPEG-2" in an episode's Video setting (asked for on Reddit, like TMPGEnc's smart rendering). The MPEG-2 goes on the disc as it is when it is Main Profile @ Main Level, yuv420p, 720 or 704 wide at the DVD's height, at the disc's frame rate (29.97, or 23.976 with repeat flags, in NTSC; 25 in PAL), with the disc's aspect, untrimmed, without picture fixes, and its bitrate fits next to the audio. The copied stream is checked before the disc is shared out: video buffer (at most 1,835,008 bits), declared peak rate (9.8 Mb/s), GOP length (at most 36 fields in NTSC, 30 in PAL) and coded frame rate. One that breaks them is encoded with both passes at a rate of its own, and the log says why in plain words. The disc-wide split counts the copy at its real size and shares the rest. With «Automático», the episode says when its MPEG-2 could be copied. Only on that choice: by default a DVD is still encoded in two passes, since the buffer use of a stream made elsewhere cannot be checked before the disc is made. When the disc falls to half resolution, full-size copies are encoded (a title set has one picture size).
 
 Burning
 - The produce window reads the disc in the burner (it never did: the drive list always said "no disc", so it asked for a blank one that was already there). Found by the owner on a Windows PC with a DVD burner.
@@ -21,6 +21,7 @@ Subtitles
 
 Other
 - A new project no longer tries to read its empty starting menu background.
+- verify: a new DVD-VIDEO-VBV rule warns when a title's MPEG-2 asks for a larger video buffer than the DVD allows.
 
 Not tested: the disc in the burner was confirmed by the owner on one Windows PC; the rest has not been through the QA rounds yet.
 

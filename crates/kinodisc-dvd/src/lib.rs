@@ -522,35 +522,79 @@ impl DvdEncoder {
     /// The episode's MPEG-2 video copied as it is, with no encode (owner,
     /// 2026-12-02: «anotalo para la siguiente version», copy without
     /// re-encoding on DVD). The plan only allows it for a compliant source
-    /// (`kinodisc_plan::dvd_copy_decision`); the GOPs are checked here on
-    /// the copied stream, and a stream over the DVD limit is refused with
-    /// `EncodeError::NotCopyable` so the caller encodes it instead.
-    pub async fn copy(
+    /// (`kinodisc_plan::dvd_copy_decision`); the copied stream is checked
+    /// here against the DVD limits (buffer, peak rate, GOP length, coded
+    /// frame rate), and one that breaks them is refused with
+    /// `EncodeError::NotCopyable` so the caller encodes it instead. Run
+    /// before the disc is shared out, so a refused copy is encoded at a rate
+    /// of its own (F-870). `copy_finish` adds the audio and muxes.
+    pub async fn copy_video(
         &self,
         request: &EncodeRequest,
         progress: Option<&EncodeProgressSink>,
-    ) -> Result<EncodeOutputs, EncodeError> {
+    ) -> Result<(), EncodeError> {
         std::fs::create_dir_all(&request.output_dir)?;
         let args = build_copy_args(request);
         run_stage(&self.ffmpeg, self.cpu, &args, "copy", progress).await?;
         let m2v = request.video_m2v();
-        let summary = tokio::task::spawn_blocking(move || pulldown::inspect(&m2v))
-            .await
-            .map_err(|error| EncodeError::Io(std::io::Error::other(error)))??;
-        let limit = match request.video.standard {
-            TvStandard::Pal => PAL_MAX_GOP_FIELDS,
-            _ => pulldown::NTSC_MAX_GOP_FIELDS,
+        let checked = m2v.clone();
+        let (summary, header) = tokio::task::spawn_blocking(move || {
+            Ok::<_, EncodeError>((
+                pulldown::inspect(&checked)?,
+                read_sequence_header(&checked)?,
+            ))
+        })
+        .await
+        .map_err(|error| EncodeError::Io(std::io::Error::other(error)))??;
+        let pal = request.video.standard == TvStandard::Pal;
+        let limit = if pal {
+            PAL_MAX_GOP_FIELDS
+        } else {
+            pulldown::NTSC_MAX_GOP_FIELDS
         };
-        let rate_ok = match request.video.standard {
-            TvStandard::Pal => summary.frame_rate_code == 3,
-            _ => summary.frame_rate_code == 4,
-        };
-        if !rate_ok || summary.max_gop_fields > limit || summary.gops == 0 {
-            return Err(EncodeError::NotCopyable(format!(
-                "GOP de {} campos (máximo {limit}), código de cadencia {}",
-                summary.max_gop_fields, summary.frame_rate_code
-            )));
+        let field_rate = if pal { 50.0 } else { 59.94 };
+        let mut problems = Vec::new();
+        if summary.frame_rate_code != if pal { 3 } else { 4 } {
+            problems.push(format!(
+                "la cadencia guardada no es la del DVD {} (código {})",
+                if pal { "PAL" } else { "NTSC" },
+                summary.frame_rate_code
+            ));
         }
+        if summary.gops == 0 || summary.max_gop_fields > limit {
+            problems.push(format!(
+                "tiene una imagen completa cada {:.1} s y el DVD admite cada {:.1} s como máximo",
+                f64::from(summary.max_gop_fields) / field_rate,
+                f64::from(limit) / field_rate
+            ));
+        }
+        match header {
+            Some(header) if header.vbv_bits > u64::from(DVD_VBV_BITS) => problems.push(format!(
+                "su búfer es de {} KB y el DVD admite {} KB",
+                header.vbv_bits / 8 / 1024,
+                u64::from(DVD_VBV_BITS) / 8 / 1024
+            )),
+            Some(header) if header.bitrate_bps > u64::from(DVD_MAX_VIDEO_KBPS) * 1000 => problems
+                .push(format!(
+                    "declara picos de {} kb/s y el DVD admite {DVD_MAX_VIDEO_KBPS}",
+                    header.bitrate_bps / 1000
+                )),
+            Some(_) => {}
+            None => problems.push("no se pudo leer la cabecera del vídeo".to_string()),
+        }
+        if !problems.is_empty() {
+            let _ = std::fs::remove_file(&m2v);
+            return Err(EncodeError::NotCopyable(problems.join("; ")));
+        }
+        Ok(())
+    }
+
+    /// Audio and mux after `copy_video`.
+    pub async fn copy_finish(
+        &self,
+        request: &EncodeRequest,
+        progress: Option<&EncodeProgressSink>,
+    ) -> Result<EncodeOutputs, EncodeError> {
         self.audio_and_mux(request, progress).await
     }
 
@@ -1116,6 +1160,51 @@ pub fn build_pass2_args(request: &EncodeRequest) -> Vec<String> {
         request.video_m2v().display().to_string(),
     ]);
     args
+}
+
+/// The first MPEG-2 sequence header of an elementary stream.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SequenceHeader {
+    /// `vbv_buffer_size` with its extension, in bits.
+    pub vbv_bits: u64,
+    /// `bit_rate` with its extension, in bits per second.
+    pub bitrate_bps: u64,
+}
+
+/// Reads the first sequence header (0xB3) and its sequence extension
+/// (0xB5, id 1) from the start of `path` (`None` when there is none in the
+/// first 4 MiB).
+pub fn read_sequence_header(path: &Path) -> std::io::Result<Option<SequenceHeader>> {
+    use std::io::Read;
+    let mut bytes = Vec::new();
+    std::fs::File::open(path)?
+        .take(4 * 1024 * 1024)
+        .read_to_end(&mut bytes)?;
+    Ok(parse_sequence_header(&bytes))
+}
+
+fn parse_sequence_header(bytes: &[u8]) -> Option<SequenceHeader> {
+    let at = bytes.windows(4).position(|w| w == [0, 0, 1, 0xB3])? + 4;
+    let h = bytes.get(at..at + 8)?;
+    // 12 width, 12 height, 4 aspect, 4 rate, 18 bit_rate, 1 marker,
+    // 10 vbv_buffer_size.
+    let bit_rate_value = (u64::from(h[4]) << 10) | (u64::from(h[5]) << 2) | (u64::from(h[6]) >> 6);
+    let vbv_value = ((u64::from(h[6]) & 0x1F) << 5) | (u64::from(h[7]) >> 3);
+    let (mut rate_ext, mut vbv_ext) = (0u64, 0u64);
+    let tail = &bytes[at..];
+    if let Some(ext) = tail.windows(4).position(|w| w == [0, 0, 1, 0xB5]) {
+        let e = tail.get(ext + 4..ext + 10)?;
+        if e[0] >> 4 == 1 {
+            // 4 id, 8 profile/level, 1 progressive, 2 chroma, 2 h ext,
+            // 2 v ext, 12 bit_rate_extension, 1 marker, 8 vbv extension.
+            rate_ext = ((u64::from(e[2]) & 0x1F) << 7) | (u64::from(e[3]) >> 1);
+            vbv_ext = u64::from(e[4]);
+        }
+    }
+    Some(SequenceHeader {
+        vbv_bits: ((vbv_ext << 10) | vbv_value) * 16 * 1024,
+        bitrate_bps: ((rate_ext << 18) | bit_rate_value) * 400,
+    })
 }
 
 /// The source's video stream into `video_m2v`, untouched (`copy`).
@@ -1862,6 +1951,68 @@ pub fn max_video_kbps_for_audio(total_audio_kbps: u32) -> u32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A sequence header and sequence extension, bit by bit.
+    fn sequence(bit_rate: u64, vbv: u64) -> Vec<u8> {
+        let mut bits: Vec<(u64, u32)> = vec![
+            (720, 12),
+            (480, 12),
+            (3, 4),
+            (4, 4),
+            (bit_rate & 0x3FFFF, 18),
+            (1, 1),
+            (vbv & 0x3FF, 10),
+            (0, 1),
+            (0, 1),
+            (0, 1),
+        ];
+        let mut out = vec![0, 0, 1, 0xB3];
+        let pack = |bits: &mut Vec<(u64, u32)>, out: &mut Vec<u8>| {
+            let (mut acc, mut n) = (0u64, 0u32);
+            for (value, width) in bits.drain(..) {
+                acc = (acc << width) | value;
+                n += width;
+                while n >= 8 {
+                    out.push((acc >> (n - 8)) as u8);
+                    n -= 8;
+                }
+            }
+            if n > 0 {
+                out.push((acc << (8 - n)) as u8);
+            }
+        };
+        pack(&mut bits, &mut out);
+        out.extend([0, 0, 1, 0xB5]);
+        let mut ext: Vec<(u64, u32)> = vec![
+            (1, 4),
+            (0x48, 8),
+            (0, 1),
+            (1, 2),
+            (0, 2),
+            (0, 2),
+            (bit_rate >> 18, 12),
+            (1, 1),
+            (vbv >> 10, 8),
+            (0, 1),
+            (0, 2),
+            (0, 5),
+        ];
+        pack(&mut ext, &mut out);
+        out
+    }
+
+    #[test]
+    fn the_sequence_header_gives_buffer_and_peak_rate() {
+        // A DVD stream: 9.8 Mb/s, 112 units of buffer.
+        let dvd = parse_sequence_header(&sequence(24_500, 112)).expect("header");
+        assert_eq!(dvd.vbv_bits, u64::from(DVD_VBV_BITS));
+        assert_eq!(dvd.bitrate_bps, 9_800_000);
+        // The 8 Mbit buffer seen in QA (header value 489): over the DVD limit.
+        let big = parse_sequence_header(&sequence(22_500, 489)).expect("header");
+        assert_eq!(big.vbv_bits, 8_011_776);
+        assert!(big.vbv_bits > u64::from(DVD_VBV_BITS));
+        assert!(parse_sequence_header(&[0, 0, 1, 0xB8, 0, 0]).is_none());
+    }
 
     fn video(profile: DvdProfile, standard: TvStandard, aspect: AspectRatio) -> VideoEncodeConfig {
         VideoEncodeConfig {

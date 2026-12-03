@@ -38,6 +38,8 @@ pub(crate) struct VideoSummary {
     pub repeated: u64,
     pub max_gop_fields: u32,
     pub parity_breaks: u64,
+    /// Largest video buffer a sequence header asks for, in bits (F-872).
+    pub max_vbv_bits: u64,
 }
 
 /// Follows an MPEG-2 elementary stream handed over in pieces.
@@ -49,6 +51,8 @@ pub(crate) struct VideoScanner {
     last_time_code: Option<u32>,
     next_top: Option<bool>,
     progressive_sequence: bool,
+    /// `vbv_buffer_size_value` of the last sequence header.
+    vbv_value: u64,
     pub summary: VideoSummary,
 }
 
@@ -71,8 +75,9 @@ impl VideoScanner {
                 index += 3;
                 continue;
             }
-            // The longest header read here is 9 bytes from its start code.
-            if index + 9 > self.pending.len() {
+            // The longest header read here is 12 bytes from its start code
+            // (the sequence header's buffer size, F-872).
+            if index + 12 > self.pending.len() {
                 keep_from = Some(index);
                 break;
             }
@@ -105,6 +110,11 @@ impl VideoScanner {
                 // encode (the next title): the pictures read so far are
                 // judged with the sequence they were coded in.
                 let code = data[at + 7] & 0x0F;
+                if let (Some(high), Some(low)) = (data.get(at + 10), data.get(at + 11)) {
+                    self.vbv_value = ((u64::from(*high) & 0x1F) << 5) | (u64::from(*low) >> 3);
+                    self.summary.max_vbv_bits =
+                        self.summary.max_vbv_bits.max(self.vbv_value * 16 * 1024);
+                }
                 self.close_gop();
                 if self.summary.frame_rate_code.is_none() {
                     self.summary.frame_rate_code = Some(code);
@@ -136,6 +146,10 @@ impl VideoScanner {
             }
             0xB5 => match data[at + 4] >> 4 {
                 1 => {
+                    if let Some(extension) = data.get(at + 8) {
+                        let bits = ((u64::from(*extension) << 10) | self.vbv_value) * 16 * 1024;
+                        self.summary.max_vbv_bits = self.summary.max_vbv_bits.max(bits);
+                    }
                     let progressive = data[at + 5] & 0x08 != 0;
                     if self.summary.pictures == 0 && self.gop.is_empty() {
                         self.summary.progressive_sequence = progressive;
@@ -300,6 +314,9 @@ fn rate_text(code: u8) -> &'static str {
     }
 }
 
+/// MP@ML video buffer, in bits (112 units of 16 Kibit).
+const DVD_VBV_BITS: u64 = 1_835_008;
+
 pub(crate) fn check(reader: &UdfReader<'_>, deep: bool, checks: &mut CheckList) {
     let limit = (!deep).then_some(QUICK_BYTES);
     let scope = if deep {
@@ -313,6 +330,7 @@ pub(crate) fn check(reader: &UdfReader<'_>, deep: bool, checks: &mut CheckList) 
     let mut repeated = 0u64;
     let mut breaks = 0u64;
     let mut long_gop = false;
+    let mut big_buffer = false;
     for (set, files) in title_sets(reader) {
         let summary = scan_title_set(reader, &files, limit);
         let Some(code) = summary.frame_rate_code else {
@@ -362,6 +380,19 @@ pub(crate) fn check(reader: &UdfReader<'_>, deep: bool, checks: &mut CheckList) 
                 None,
             );
         }
+        if summary.max_vbv_bits > DVD_VBV_BITS {
+            warn_with(
+                checks,
+                "DVD-VIDEO-VBV",
+                format!(
+                    "El vídeo pide un búfer de {} bits; la norma del DVD admite {DVD_VBV_BITS}.",
+                    summary.max_vbv_bits
+                ),
+                &file,
+                None,
+            );
+            big_buffer = true;
+        }
         longest = longest.max(summary.max_gop_fields);
         pictures += summary.pictures;
         repeated += summary.repeated;
@@ -384,6 +415,12 @@ pub(crate) fn check(reader: &UdfReader<'_>, deep: bool, checks: &mut CheckList) 
         checks.pass(
             "DVD-VIDEO-GOP",
             format!("GOP más largo de los títulos: {longest} campos ({scope})."),
+        );
+    }
+    if !big_buffer {
+        checks.pass(
+            "DVD-VIDEO-VBV",
+            "El búfer de vídeo de los títulos está dentro de la norma del DVD.".to_string(),
         );
     }
     if repeated > 0 && breaks == 0 {
@@ -495,10 +532,30 @@ mod tests {
             repeated: 14,
             max_gop_fields: 35,
             parity_breaks: 0,
+            max_vbv_bits: scan(&stream, 4096).max_vbv_bits,
         };
         for piece in [1, 2, 3, 7, 64, 4096] {
             assert_eq!(scan(&stream, piece), expected, "piece {piece}");
         }
+    }
+
+    #[test]
+    fn the_largest_video_buffer_is_read() {
+        // QA fix-138m: a copied MPEG-2 asked for 8,011,776 bits (value 489).
+        let mut stream = sequence(RATE_NTSC, false);
+        let value: u16 = 489;
+        stream[10] = (stream[10] & 0xE0) | (value >> 5) as u8;
+        stream[11] = ((value & 0x1F) << 3) as u8 | (stream[11] & 0x07);
+        stream.extend(group(0));
+        stream.extend(film_gop(0, 14));
+        for piece in [1, 5, 4096] {
+            assert_eq!(
+                scan(&stream, piece).max_vbv_bits,
+                8_011_776,
+                "piece {piece}"
+            );
+        }
+        assert!(scan(&sequence(RATE_NTSC, false), 4096).max_vbv_bits <= DVD_VBV_BITS);
     }
 
     #[test]

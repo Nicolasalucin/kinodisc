@@ -191,7 +191,7 @@
           </select>
         </div>
         {#if project?.disc.mode === "avchd"}
-          <div class="m-row">
+          <div class="m-row stack">
             <label for="ep-video">{t("Vídeo")}</label>
             <select
               id="ep-video"
@@ -208,7 +208,7 @@
             <p class={`m-note ${planEntry.streamCopy ? "m-note-ok" : ""} inrow`}>{copyNote(planEntry.streamCopyCode, planEntry.streamCopyNote)}</p>
           {/if}
         {:else if project?.disc.mode === "dvdVideo"}
-          <div class="m-row">
+          <div class="m-row stack">
             <label for="ep-video">{t("Vídeo")}</label>
             <select
               id="ep-video"
@@ -352,6 +352,12 @@
     color: var(--m-muted);
     font-size: 12px;
     font-weight: 600;
+  }
+  /* The «Vídeo» choice is long: label above, select across the column
+     (F-885: «Copiar sin recodific…» was cut at 1280 px). */
+  .m-row.stack {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
   }
   .wide {
     --m-label: 170px;

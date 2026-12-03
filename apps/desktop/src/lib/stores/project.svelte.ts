@@ -1570,7 +1570,8 @@ class ProjectStore {
     if (!project) return;
     void this.loadFrameThumbnails();
     for (const asset of project.assets) {
-      if (asset.kind === "image") {
+      // The empty starting background has no file: never read it (F-847).
+      if (asset.kind === "image" && !isPlaceholderAsset(asset)) {
         const path = this.assetPath(asset);
         if (!path || this.previewUrls[asset.id]) continue;
         try {

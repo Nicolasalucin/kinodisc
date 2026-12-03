@@ -1985,6 +1985,21 @@ export const fr: Dictionary = {
   "Añade al menos un vídeo antes de guardar el proyecto.": "Ajoutez au moins une vidéo avant d’enregistrer le projet.",
   "No se pudo buscar la grabadora: {error}": "Impossible de rechercher le graveur : {error}",
   "{percent}, disco lleno": "{percent}, disque plein",
+  "Sin serifa (la del sistema)": "Sans empattement (celle du système)",
+  "Cursiva": "Italique",
+  "Color de la letra": "Couleur du texte",
+  "Color del contorno": "Couleur du contour",
+  "Grosor del contorno": "Épaisseur du contour",
+  "Otro color de letra": "Autre couleur de texte",
+  "Otro color de contorno": "Autre couleur de contour",
+  "Blanco": "Blanc",
+  "Amarillo": "Jaune",
+  "Celeste": "Bleu clair",
+  "Verde claro": "Vert clair",
+  "Negro": "Noir",
+  "Gris oscuro": "Gris foncé",
+  "Azul oscuro": "Bleu foncé",
+  "La letra tiene que estar instalada en la PC que hace el disco; si no está, se usa una sin serifa. En un DVD los subtítulos llevan solo 4 colores: letra, contorno, la mezcla de los dos y transparente.": "La police doit être installée sur le PC qui crée le disque ; sinon, une police sans empattement est utilisée. Sur un DVD, les sous-titres n'ont que 4 couleurs : texte, contour, leur mélange et transparent.",
 };
 
 export const DIAGNOSTIC_FR: Record<string, string> = {

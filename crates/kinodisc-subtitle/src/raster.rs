@@ -39,6 +39,28 @@ pub fn rasterize_cues(
 ) -> Result<Vec<RasterCue>, SubtitleError> {
     let provider = FontProvider::new();
     let resolved = provider.resolve(options.style)?;
+    // A cue marked <i> or <b> in the file gets its own face (F-859); when
+    // the system has no such face, the track's face is used.
+    let mut faces: std::collections::HashMap<(bool, bool), ResolvedFont> =
+        std::collections::HashMap::new();
+    let mut face_for = |cue: &SubtitleCue| -> Option<ResolvedFont> {
+        let italic = cue.style.italic && !options.style.italic;
+        let bold = cue.style.bold && options.style.font_weight < 600;
+        if !italic && !bold {
+            return None;
+        }
+        if let Some(face) = faces.get(&(italic, bold)) {
+            return Some(face.clone());
+        }
+        let mut variant = options.style.clone();
+        variant.italic |= italic;
+        if bold {
+            variant.font_weight = 700;
+        }
+        let face = provider.resolve(&variant).ok()?;
+        faces.insert((italic, bold), face.clone());
+        Some(face)
+    };
     // Drawn at the shown width, then squeezed to the stored width.
     let shown = options
         .display_width
@@ -51,7 +73,9 @@ pub fn rasterize_cues(
         });
     let mut output = Vec::new();
     for cue in cues {
-        if let Some(raster) = rasterize_cue(cue, shown.as_ref().unwrap_or(options), &resolved)? {
+        let variant = face_for(cue);
+        let face = variant.as_ref().unwrap_or(&resolved);
+        if let Some(raster) = rasterize_cue(cue, shown.as_ref().unwrap_or(options), face)? {
             output.push(match &shown {
                 Some(wide) => squeeze_cue(raster, wide.width, options.width),
                 None => raster,

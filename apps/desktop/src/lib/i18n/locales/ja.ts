@@ -1984,6 +1984,21 @@ export const ja: Dictionary = {
   "Añade al menos un vídeo antes de guardar el proyecto.": "プロジェクトを保存する前に、動画を 1 本以上追加してください。",
   "No se pudo buscar la grabadora: {error}": "書き込みドライブを検索できませんでした: {error}",
   "{percent}, disco lleno": "{percent}、ディスクいっぱい",
+  "Sin serifa (la del sistema)": "サンセリフ（システム）",
+  "Cursiva": "斜体",
+  "Color de la letra": "文字の色",
+  "Color del contorno": "縁取りの色",
+  "Grosor del contorno": "縁取りの太さ",
+  "Otro color de letra": "ほかの文字の色",
+  "Otro color de contorno": "ほかの縁取りの色",
+  "Blanco": "白",
+  "Amarillo": "黄",
+  "Celeste": "水色",
+  "Verde claro": "薄緑",
+  "Negro": "黒",
+  "Gris oscuro": "濃い灰色",
+  "Azul oscuro": "紺",
+  "La letra tiene que estar instalada en la PC que hace el disco; si no está, se usa una sin serifa. En un DVD los subtítulos llevan solo 4 colores: letra, contorno, la mezcla de los dos y transparente.": "書体はディスクを作るPCにインストールされている必要があります。ない場合はサンセリフ体が使われます。DVDの字幕は4色だけです：文字、縁取り、その中間、透明。",
 };
 
 export const DIAGNOSTIC_JA: Record<string, string> = {

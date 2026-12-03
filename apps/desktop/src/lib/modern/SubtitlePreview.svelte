@@ -58,6 +58,31 @@
   function setBottom(value: number) {
     if (current) projectStore.setSubtitleStyle(current.index, { bottomPercent: value });
   }
+
+  // Letter, outline and shadow (owner, 2026-11-30: «anotalo para la
+  // siguiente version»). The engine already draws them (raster.rs, PGS and
+  // DVD); a DVD subtitle has 4 colours: letter, outline, their blend and
+  // transparent.
+  const FONTS = ["sans-serif", "Arial", "Verdana", "Tahoma", "Trebuchet MS", "Segoe UI", "Georgia", "Times New Roman"];
+  const LETTER_COLORS = [
+    { value: "#FFFFFF", label: "Blanco" },
+    { value: "#FFE14D", label: "Amarillo" },
+    { value: "#BFE6FF", label: "Celeste" },
+    { value: "#C8F7C5", label: "Verde claro" },
+  ];
+  const EDGE_COLORS = [
+    { value: "#000000", label: "Negro" },
+    { value: "#333333", label: "Gris oscuro" },
+    { value: "#1E3A8A", label: "Azul oscuro" },
+  ];
+  const fill = $derived((style?.fillColor ?? "#FFFFFF").slice(0, 7).toUpperCase());
+  const edge = $derived((style?.outlineColor ?? "#000000").slice(0, 7).toUpperCase());
+  const bold = $derived((style?.fontWeight ?? 400) >= 600);
+  const hasShadow = $derived(shadow > 0);
+
+  function setStyle(patch: Partial<NonNullable<typeof style>>) {
+    if (current) projectStore.setSubtitleStyle(current.index, patch);
+  }
 </script>
 
 {#if current && style}
@@ -124,6 +149,47 @@
             <span>{t("{value} % de la altura", { value: bottomPercent.toLocaleString(i18n.locale, { maximumFractionDigits: 1 }) })}</span>
           </div>
         {/if}
+        <label class="m-label" for="sub-font">{t("Tipo de letra")}</label>
+        <select id="sub-font" class="m-field" value={style.fontFamily} onchange={(event) => setStyle({ fontFamily: event.currentTarget.value })}>
+          {#each FONTS.includes(style.fontFamily) ? FONTS : [style.fontFamily, ...FONTS] as name (name)}
+            <option value={name}>{name === "sans-serif" ? t("Sin serifa (la del sistema)") : name}</option>
+          {/each}
+        </select>
+        <span class="m-label">{t("Estilo")}</span>
+        <div class="m-seg" role="group" aria-label={t("Estilo")}>
+          <button type="button" aria-pressed={bold} onclick={() => setStyle({ fontWeight: bold ? 400 : 700 })}>{t("Negrita")}</button>
+          <button type="button" aria-pressed={style.italic} onclick={() => setStyle({ italic: !style.italic })}>{t("Cursiva")}</button>
+          <button type="button" aria-pressed={hasShadow} onclick={() => setStyle({ shadowOffsetPercent: hasShadow ? 0 : 0.12 })}>{t("Sombra")}</button>
+        </div>
+        <span class="m-label">{t("Color de la letra")}</span>
+        <div class="swatches" role="group" aria-label={t("Color de la letra")}>
+          {#each LETTER_COLORS as color (color.value)}
+            <button type="button" class="swatch" style={`--c:${color.value}`} aria-pressed={fill === color.value} aria-label={t(color.label)} title={t(color.label)} onclick={() => setStyle({ fillColor: color.value })}></button>
+          {/each}
+          <input class="pickc" type="color" value={fill.toLowerCase()} aria-label={t("Otro color de letra")} onchange={(event) => setStyle({ fillColor: event.currentTarget.value.toUpperCase() })} />
+        </div>
+        <span class="m-label">{t("Color del contorno")}</span>
+        <div class="swatches" role="group" aria-label={t("Color del contorno")}>
+          {#each EDGE_COLORS as color (color.value)}
+            <button type="button" class="swatch" style={`--c:${color.value}`} aria-pressed={edge === color.value} aria-label={t(color.label)} title={t(color.label)} onclick={() => setStyle({ outlineColor: color.value })}></button>
+          {/each}
+          <input class="pickc" type="color" value={edge.toLowerCase()} aria-label={t("Otro color de contorno")} onchange={(event) => setStyle({ outlineColor: event.currentTarget.value.toUpperCase() })} />
+        </div>
+        <label class="m-label" for="sub-outline">{t("Grosor del contorno")}</label>
+        <div class="size">
+          <input
+            id="sub-outline"
+            class="m-range"
+            type="range"
+            min="0"
+            max="0.5"
+            step="0.02"
+            value={outline}
+            oninput={(event) => setStyle({ outlinePercent: Number(event.currentTarget.value) })}
+          />
+          <span>{t("{value} % de la altura", { value: outline.toLocaleString(i18n.locale, { maximumFractionDigits: 2 }) })}</span>
+        </div>
+        <p class="m-say small">{t("La letra tiene que estar instalada en la PC que hace el disco; si no está, se usa una sin serifa. En un DVD los subtítulos llevan solo 4 colores: letra, contorno, la mezcla de los dos y transparente.")}</p>
         <p class="m-say small">{t("La línea punteada es el margen seguro: la tele no corta nada de lo que queda adentro. Vale para esta pista en todos los episodios. Las letras de la vista previa son las del sistema: en el disco la forma puede variar un poco; el tamaño y el lugar son los mismos.")}</p>
       </div>
     </div>
@@ -216,5 +282,37 @@
     .body {
       grid-template-columns: minmax(0, 1fr);
     }
+  }
+  .swatches {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .swatch {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    background: var(--c);
+    border: 1px solid var(--m-line, #475569);
+    cursor: pointer;
+  }
+  .swatch[aria-pressed="true"] {
+    outline: 2px solid var(--m-blue);
+    outline-offset: 2px;
+  }
+  .swatch:focus-visible,
+  .pickc:focus-visible {
+    outline: 2px solid var(--m-blue);
+    outline-offset: 2px;
+  }
+  .pickc {
+    width: 34px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid var(--m-line, #475569);
+    border-radius: 6px;
+    background: transparent;
+    cursor: pointer;
   }
 </style>

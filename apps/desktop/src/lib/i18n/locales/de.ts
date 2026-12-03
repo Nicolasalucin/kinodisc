@@ -1984,6 +1984,21 @@ export const de: Dictionary = {
   "Añade al menos un vídeo antes de guardar el proyecto.": "Füge mindestens ein Video hinzu, bevor du das Projekt speicherst.",
   "No se pudo buscar la grabadora: {error}": "Der Brenner konnte nicht gesucht werden: {error}",
   "{percent}, disco lleno": "{percent}, Disc voll",
+  "Sin serifa (la del sistema)": "Serifenlos (die des Systems)",
+  "Cursiva": "Kursiv",
+  "Color de la letra": "Schriftfarbe",
+  "Color del contorno": "Konturfarbe",
+  "Grosor del contorno": "Konturstärke",
+  "Otro color de letra": "Andere Schriftfarbe",
+  "Otro color de contorno": "Andere Konturfarbe",
+  "Blanco": "Weiß",
+  "Amarillo": "Gelb",
+  "Celeste": "Hellblau",
+  "Verde claro": "Hellgrün",
+  "Negro": "Schwarz",
+  "Gris oscuro": "Dunkelgrau",
+  "Azul oscuro": "Dunkelblau",
+  "La letra tiene que estar instalada en la PC que hace el disco; si no está, se usa una sin serifa. En un DVD los subtítulos llevan solo 4 colores: letra, contorno, la mezcla de los dos y transparente.": "Die Schrift muss auf dem PC installiert sein, der die Disc erstellt; sonst wird eine serifenlose verwendet. Auf einer DVD haben Untertitel nur 4 Farben: Schrift, Kontur, die Mischung aus beiden und transparent.",
 };
 
 export const DIAGNOSTIC_DE: Record<string, string> = {

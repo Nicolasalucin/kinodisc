@@ -78,6 +78,33 @@ fn pgs_starts_at_zero_and_every_cue_is_an_epoch_start() {
 }
 
 #[test]
+fn a_cue_marked_italic_is_drawn_in_italic() {
+    // F-859: <i> on one cue used to be parsed and then drawn upright.
+    let parsed = parse_text(
+        SubtitleFormat::Srt,
+        "1\n00:00:01,000 --> 00:00:03,000\nKinodisc lluvia\n\n2\n00:00:04,000 --> 00:00:06,000\n<i>Kinodisc lluvia</i>\n",
+    )
+    .expect("srt");
+    assert!(!parsed.cues[0].style.italic);
+    assert!(parsed.cues[1].style.italic);
+    let style = SubtitleStyle::default();
+    let options = RasterOptions {
+        width: 1280,
+        height: 720,
+        style: &style,
+        display_width: None,
+    };
+    let rasters = kinodisc_subtitle::raster::rasterize_cues(&parsed.cues, &options).expect("raster");
+    assert_eq!(rasters.len(), 2);
+    let (upright, italic) = (&rasters[0], &rasters[1]);
+    // Same text: an italic face gives a different picture (shape or width).
+    assert!(
+        upright.width != italic.width || upright.fill != italic.fill,
+        "the italic cue was drawn exactly like the upright one"
+    );
+}
+
+#[test]
 fn renders_pgs_and_spumux_assets() {
     let parsed = parse_text(
         SubtitleFormat::Srt,

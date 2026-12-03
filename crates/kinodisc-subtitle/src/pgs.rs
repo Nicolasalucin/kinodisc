@@ -13,8 +13,9 @@ const END: u8 = 0x80;
 /// with an older writer are not reused from the cache. 2: PTS-0 anchor and one
 /// Epoch Start per cue (2026-11-29). 3: cues cut at the end of the episode
 /// (the cut is made by the render; 2026-11-30). 4: SD subtitles drawn at
-/// the shown width, DVD images without dither (2026-11-30).
-pub const PGS_WRITER_REV: u32 = 4;
+/// the shown width, DVD images without dither (2026-11-30). 5: cues marked
+/// italic or bold in the file are drawn with that face (F-859, 2026-12-03).
+pub const PGS_WRITER_REV: u32 = 5;
 
 /// Renders cues into a raw PGS `.sup` stream (13-byte PG segment headers).
 ///

@@ -1984,6 +1984,21 @@ export const it: Dictionary = {
   "Añade al menos un vídeo antes de guardar el proyecto.": "Aggiungi almeno un video prima di salvare il progetto.",
   "No se pudo buscar la grabadora: {error}": "Impossibile cercare il masterizzatore: {error}",
   "{percent}, disco lleno": "{percent}, disco pieno",
+  "Sin serifa (la del sistema)": "Senza grazie (quello del sistema)",
+  "Cursiva": "Corsivo",
+  "Color de la letra": "Colore del testo",
+  "Color del contorno": "Colore del contorno",
+  "Grosor del contorno": "Spessore del contorno",
+  "Otro color de letra": "Altro colore del testo",
+  "Otro color de contorno": "Altro colore del contorno",
+  "Blanco": "Bianco",
+  "Amarillo": "Giallo",
+  "Celeste": "Azzurro",
+  "Verde claro": "Verde chiaro",
+  "Negro": "Nero",
+  "Gris oscuro": "Grigio scuro",
+  "Azul oscuro": "Blu scuro",
+  "La letra tiene que estar instalada en la PC que hace el disco; si no está, se usa una sin serifa. En un DVD los subtítulos llevan solo 4 colores: letra, contorno, la mezcla de los dos y transparente.": "Il carattere deve essere installato sul PC che crea il disco; altrimenti se ne usa uno senza grazie. Su un DVD i sottotitoli hanno solo 4 colori: testo, contorno, la loro miscela e trasparente.",
 };
 
 export const DIAGNOSTIC_IT: Record<string, string> = {

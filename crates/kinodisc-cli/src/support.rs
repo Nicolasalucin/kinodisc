@@ -82,6 +82,8 @@ pub async fn collect_probes(
             }
         }
     }
+    // MPEG-2 header facts, as the render reads them (F-900).
+    kinodisc_render::complete_project_mpeg2_facts(project, project_dir, &mut probes).await;
 
     (probes, warnings)
 }
@@ -109,7 +111,7 @@ pub fn print_plan_summary(plan: &BitratePlan, project: &kinodisc_domain::Project
     println!("  Modo: {:?}", plan.mode);
     println!("  Capacidad nominal: {} bytes", plan.capacity_bytes);
     println!(
-        "  Duración de episodios: {}",
+        "  Duración total de los episodios: {}",
         format_duration(plan.total_duration_ms)
     );
     match &plan.avchd {

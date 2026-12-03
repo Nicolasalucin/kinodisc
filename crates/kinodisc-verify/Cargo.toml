@@ -16,6 +16,7 @@ specta.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]
+serde_json.workspace = true
 # Tests only: real IG segments to parse. The verifier itself never uses
 # writer code.
 kinodisc-hdmv = { path = "../kinodisc-hdmv" }

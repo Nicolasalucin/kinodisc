@@ -32,15 +32,64 @@ pub struct InspectedStream {
     pub channels: u8,
 }
 
+/// Byte counts and milliseconds are kept as `f64` for the app's bindings but
+/// written as integers when they are whole («69394432», not «69394432.0»;
+/// F-902).
+fn whole_number<S: serde::Serializer>(value: &f64, serializer: S) -> Result<S::Ok, S::Error> {
+    if value.is_finite() && value.fract() == 0.0 && (0.0..9.0e15).contains(value) {
+        serializer.serialize_u64(*value as u64)
+    } else {
+        serializer.serialize_f64(*value)
+    }
+}
+
+fn whole_numbers<S: serde::Serializer>(values: &[f64], serializer: S) -> Result<S::Ok, S::Error> {
+    use serde::ser::SerializeSeq;
+    let mut seq = serializer.serialize_seq(Some(values.len()))?;
+    for value in values {
+        if value.is_finite() && value.fract() == 0.0 && (0.0..9.0e15).contains(value) {
+            seq.serialize_element(&(*value as u64))?;
+        } else {
+            seq.serialize_element(value)?;
+        }
+    }
+    seq.end()
+}
+
+#[cfg(test)]
+mod whole_number_tests {
+    #[test]
+    fn whole_values_are_written_without_a_decimal() {
+        let title = super::InspectedTitle {
+            number: 1,
+            duration_ms: 59968.0,
+            chapters: 2,
+            chapter_starts_ms: vec![0.0, 1500.5],
+            bytes: 69394432.0,
+            audio: Vec::new(),
+            subtitles: Vec::new(),
+            group: 1,
+            duplicate: false,
+        };
+        let json = serde_json::to_string(&title).unwrap();
+        assert!(json.contains("\"durationMs\":59968,"), "{json}");
+        assert!(json.contains("\"bytes\":69394432,"), "{json}");
+        assert!(json.contains("[0,1500.5]"), "{json}");
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct InspectedTitle {
     /// 1-based title (DVD) or playlist number (BDMV).
     pub number: u32,
+    #[serde(serialize_with = "whole_number")]
     pub duration_ms: f64,
     pub chapters: u32,
     /// Chapter start times relative to the title, in ms (first is 0).
+    #[serde(serialize_with = "whole_numbers")]
     pub chapter_starts_ms: Vec<f64>,
+    #[serde(serialize_with = "whole_number")]
     pub bytes: f64,
     pub audio: Vec<InspectedStream>,
     pub subtitles: Vec<InspectedStream>,
@@ -55,6 +104,7 @@ pub struct InspectedTitle {
 pub struct DiscInspection {
     pub kind: InspectedKind,
     pub volume_label: String,
+    #[serde(serialize_with = "whole_number")]
     pub total_bytes: f64,
     pub file_count: u32,
     pub encrypted: bool,

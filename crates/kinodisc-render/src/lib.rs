@@ -17,12 +17,38 @@ pub async fn probe_for_project(
 ) -> Result<kinodisc_domain::MediaProbe, kinodisc_media::MediaError> {
     let path = path.as_ref();
     let mut probe = kinodisc_media::probe(path).await?;
+    complete_mpeg2_facts(&mut probe, path).await;
+    Ok(probe)
+}
+
+/// Adds the MPEG-2 header facts to a probe that lacks them (a fresh FFprobe
+/// result, or a file added before 1.3.8), so the plan, `plan --probe` and
+/// the render take the same copy decision (F-900).
+pub async fn complete_mpeg2_facts(probe: &mut kinodisc_domain::MediaProbe, path: &std::path::Path) {
     if let Some(video) = probe.video.as_mut() {
-        if video.codec.eq_ignore_ascii_case("mpeg2video") {
+        if video.mpeg2.is_none() && video.codec.eq_ignore_ascii_case("mpeg2video") && path.is_file()
+        {
             video.mpeg2 = kinodisc_dvd::measure_mpeg2(path).await;
         }
     }
-    Ok(probe)
+}
+
+/// `complete_mpeg2_facts` for every video asset of a project.
+pub async fn complete_project_mpeg2_facts(
+    project: &kinodisc_domain::Project,
+    project_dir: &std::path::Path,
+    probes: &mut std::collections::HashMap<kinodisc_domain::AssetId, kinodisc_domain::MediaProbe>,
+) {
+    for asset in &project.assets {
+        if asset.kind != kinodisc_domain::MediaKind::Video {
+            continue;
+        }
+        let (Some(path), Some(probe)) = (asset_path(project_dir, asset), probes.get_mut(&asset.id))
+        else {
+            continue;
+        };
+        complete_mpeg2_facts(probe, &path).await;
+    }
 }
 
 use kinodisc_avchd::native::{
@@ -555,6 +581,17 @@ struct ProbeReport {
 }
 
 async fn collect_probes(
+    project: &Project,
+    project_dir: &Path,
+    refresh: bool,
+    usage: CpuUsage,
+) -> ProbeReport {
+    let mut report = collect_ffprobes(project, project_dir, refresh, usage).await;
+    complete_project_mpeg2_facts(project, project_dir, &mut report.probes).await;
+    report
+}
+
+async fn collect_ffprobes(
     project: &Project,
     project_dir: &Path,
     refresh: bool,
@@ -4493,7 +4530,7 @@ async fn encode_episodes(
                     )
                 } else {
                     format!(
-                        "Codificando episodio {}/{}: {} ({} kbps de vídeo)",
+                        "Codificando episodio {}/{}: {} (hasta {} kbps de vídeo)",
                         index + 1,
                         total,
                         title,

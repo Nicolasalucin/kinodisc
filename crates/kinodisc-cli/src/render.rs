@@ -239,7 +239,7 @@ pub(crate) async fn render(args: &RenderArgs) -> Result<PathBuf, String> {
         .unwrap_or(0);
     let usage = outcome.usage;
     println!(
-        "Ocupación real: {} GB de {} GB ({} %); el reparto calculaba unos {} GB",
+        "Ocupación real: {} GB de {} GB ({} %); el plan preveía hasta {} GB",
         kinodisc_domain::decimal(usage.image_bytes as f64 / 1e9, 2),
         kinodisc_domain::decimal(usage.capacity_bytes as f64 / 1e9, 2),
         kinodisc_domain::decimal(

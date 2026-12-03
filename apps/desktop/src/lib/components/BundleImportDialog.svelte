@@ -28,11 +28,15 @@
     return Math.max(0, ((job.total - job.done) * elapsed) / job.done);
   });
 
+  /** The whole phrase, so «menos de un minuto» needs no «unos» (F-898). */
   function timeLeft(seconds: number): string {
-    if (seconds < 60) return t("menos de un minuto");
+    if (seconds < 60) return t("Queda menos de un minuto");
     const minutes = Math.round(seconds / 60);
-    if (minutes < 60) return t("{count} min", { count: minutes });
-    return t("{hours} h {minutes} min", { hours: Math.floor(minutes / 60), minutes: minutes % 60 });
+    const time =
+      minutes < 60
+        ? t("{count} min", { count: minutes })
+        : t("{hours} h {minutes} min", { hours: Math.floor(minutes / 60), minutes: minutes % 60 });
+    return t("quedan unos {time}", { time });
   }
 
   async function cancel(): Promise<void> {
@@ -66,7 +70,7 @@
           {t("{done} de {total}", { done: formatBytes(job.done), total: formatBytes(job.total) })}
           · {Math.floor(percent)} %
           {#if secondsLeft !== null}
-            · {t("quedan unos {time}", { time: timeLeft(secondsLeft) })}
+            · {timeLeft(secondsLeft)}
           {/if}
         </p>
         {#if job.filesTotal > 0}

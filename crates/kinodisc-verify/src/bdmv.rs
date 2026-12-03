@@ -111,7 +111,10 @@ fn check_movie_object(reader: &UdfReader<'_>, checks: &mut CheckList) {
             fail_with(
                 checks,
                 "BDMV-MOBJ",
-                format!("El objeto {object} declara {commands} comandos fuera de rango."),
+                format!(
+                    "El objeto {object} declara {} fuera de rango.",
+                    kinodisc_domain::count(commands, "comando", "comandos")
+                ),
                 path,
                 Some(cursor as u64),
             );

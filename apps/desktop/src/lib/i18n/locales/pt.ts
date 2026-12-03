@@ -1961,6 +1961,7 @@ export const pt: Dictionary = {
   "Archivo {number} de {count}: {name}": "Arquivo {number} de {count}: {name}",
   "Se canceló la apertura del paquete; no quedó nada en la carpeta.": "A abertura do pacote foi cancelada; nada ficou na pasta.",
   "Automático: copia si es compatible": "Automático: copia se compatível",
+  "Queda menos de un minuto": "Falta menos de um minuto",
 };
 
 export const DIAGNOSTIC_PT: Record<string, string> = {

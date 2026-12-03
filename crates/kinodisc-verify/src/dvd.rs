@@ -156,7 +156,10 @@ fn check_pgc(reader: &UdfReader<'_>, size: u64, checks: &mut CheckList) -> Vec<C
                 } else {
                     checks.pass(
                         "DVD-PGC",
-                        format!("{path}: {} celdas dentro de la imagen.", cells.len()),
+                        format!(
+                            "{path}: {} dentro de la imagen.",
+                            kinodisc_domain::count(cells.len(), "celda", "celdas")
+                        ),
                     );
                 }
                 all_cells.extend(cells);
@@ -327,7 +330,7 @@ fn check_audio_packets(reader: &UdfReader<'_>, checks: &mut CheckList) {
             if (0x80..=0x8F).contains(&substream) || (0xA0..=0xA7).contains(&substream) {
                 checks.pass(
                     "DVD-AUDIO-STREAM",
-                    "El VOB contiene un substream de audio DVD (AC-3/DTS/LPCM).".to_string(),
+                    "El VOB contiene un flujo de audio de DVD (AC-3/DTS/LPCM).".to_string(),
                 );
                 return;
             }

@@ -373,8 +373,8 @@ pub(crate) fn check(reader: &UdfReader<'_>, deep: bool, checks: &mut CheckList) 
                 checks,
                 "DVD-VIDEO-CADENCE",
                 format!(
-                    "La paridad de campos se corta {} veces: una imagen empieza por el mismo campo con que terminó la anterior.",
-                    summary.parity_breaks
+                    "La paridad de campos se corta {}: una imagen empieza por el mismo campo con que terminó la anterior.",
+                    if summary.parity_breaks == 1 { "1 vez".to_string() } else { format!("{} veces", summary.parity_breaks) }
                 ),
                 &file,
                 None,

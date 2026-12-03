@@ -134,8 +134,8 @@ pub(crate) fn check_entries(reader: &UdfReader<'_>, size: u64, checks: &mut Chec
         checks.pass(
             "UDF-EXTENT",
             format!(
-                "{} entradas, {} bytes lógicos, archivo mayor {} bytes; allocations dentro de la imagen.",
-                reader.entries().len(),
+                "{}, {} bytes lógicos, archivo mayor {} bytes; todas las extensiones dentro de la imagen.",
+                kinodisc_domain::count(reader.entries().len(), "entrada", "entradas"),
                 total,
                 largest
             ),

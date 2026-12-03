@@ -1983,6 +1983,7 @@ export const de: Dictionary = {
   "3 s (experimental)": "3 s (experimentell)",
   "Añade al menos un vídeo antes de guardar el proyecto.": "Füge mindestens ein Video hinzu, bevor du das Projekt speicherst.",
   "No se pudo buscar la grabadora: {error}": "Der Brenner konnte nicht gesucht werden: {error}",
+  "{percent}, disco lleno": "{percent}, Disc voll",
 };
 
 export const DIAGNOSTIC_DE: Record<string, string> = {

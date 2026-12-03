@@ -769,7 +769,9 @@ fn calculate_avchd_plan(
             level: config.level,
             ts_overhead_bytes,
         }),
-        capacity_bytes: nominal,
+        // The disc in the burner when it was read (owner, 2026-12-03: the
+        // disc was full and the app said 98.5 % of a standard DVD-5).
+        capacity_bytes: planned_capacity_bytes(nominal, media),
         header_margin_bytes: header_margin,
         target_bytes,
         intro_bytes,
@@ -1170,6 +1172,21 @@ mod tests {
         assert_eq!(avchd.height, 720);
         assert_eq!(avchd.frame_rate, FrameRate::FPS_23_976);
         assert!(!avchd.interlaced);
+    }
+
+    #[test]
+    fn avchd_plan_reports_the_blank_it_fills() {
+        // A blank a little smaller than a DVD-5: the plan fills it, and the
+        // disc use is counted against it, not against 4.7 GB.
+        let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../fixtures/projects/avchd-dvd5.json");
+        let project = load_project(path).expect("avchd fixture must load");
+        let blank = 4_630_000_000;
+        let plan = calculate_bitrate_plan_for_media(&project, &HashMap::new(), Some(blank))
+            .expect("avchd plan");
+        assert_eq!(plan.capacity_bytes, blank);
+        let standard = calculate_bitrate_plan(&project, &HashMap::new()).expect("avchd plan");
+        assert_eq!(standard.capacity_bytes, DiscCapacity::Dvd5.nominal_bytes());
     }
 
     #[test]

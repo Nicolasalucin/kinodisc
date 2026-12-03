@@ -889,6 +889,12 @@
       localError = messageOf(cause);
     }
   }
+
+  /** Share of the disc used; «disco lleno» when it is full (owner, 2026-12-03). */
+  function usePercent(usage: { imageBytes: number; capacityBytes: number }): string {
+    const share = (usage.imageBytes * 100) / Math.max(1, usage.capacityBytes);
+    return share >= 99.5 ? t("{percent}, disco lleno", { percent: formatPercent(share) }) : formatPercent(share);
+  }
 </script>
 
 <!-- Escape belongs to a dialog opened on top (erase disc), if any. -->
@@ -1291,11 +1297,11 @@
                   size: formatBytes(usage.folderBytes),
                   disc: formatBytes(usage.imageBytes),
                   capacity: formatBytes(usage.capacityBytes),
-                  percent: formatPercent((usage.imageBytes * 100) / Math.max(1, usage.capacityBytes)),
+                  percent: usePercent(usage),
                 })}{:else}{t("El disco ocupa {size} de {capacity} ({percent}).", {
                   size: formatBytes(usage.imageBytes),
                   capacity: formatBytes(usage.capacityBytes),
-                  percent: formatPercent((usage.imageBytes * 100) / Math.max(1, usage.capacityBytes)),
+                  percent: usePercent(usage),
                 })}{/if}
                 {#if usage.imageBytes < usage.plannedBytes * 0.95}
                   <span class="text-slate-400">{t("El plan preveía hasta {planned}: el codificador no usó todo el bitrate.", { planned: formatBytes(usage.plannedBytes) })}</span>

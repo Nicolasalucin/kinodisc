@@ -11,7 +11,7 @@ export const commands = {
 	autosaveDiscard: (projectId: string) => typedError<null, string>(__TAURI_INVOKE("autosave_discard", { projectId })),
 	projectOpen: (path: string) => typedError<Project_Serialize, string>(__TAURI_INVOKE("project_open", { path })),
 	/**
-	 *  Packs the project and every file it uses into one `.kinodisc-bundle`.
+	 *  Packs the project and every file it uses into one `.kinodisc`.
 	 *  Relative paths are resolved against the folder of the current project.
 	 */
 	bundleExport: (project: Project_Deserialize, path: string) => typedError<BundleReport_Serialize, string>(__TAURI_INVOKE("bundle_export", { project, path })),

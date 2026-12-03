@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.3.8 — 2026-12-03 (nightly)
+
+A quick fix for burning on Windows.
+
+- Windows: when the search for a burner fails, the produce window (and Erase disc) now shows why, instead of "No optical drives were detected". If Windows sees an optical drive but its burning service (IMAPI2) does not offer it as a burner, the message says so and names the drive and the service to check.
+- Windows: a burner whose mount point IMAPI2 does not report is now found through its `\\.\CdRomN` device instead of being left out; the drive search also works on a worker thread that already uses COM in the other mode.
+- Produce disc: an "Update" button next to "No burner" in "Disc to fill", to search again after connecting the burner.
+- Command line: the help named project bundles `.kinodisc-bundle`; the files are `.kinodisc`, the extension the app opens.
+
+Not tested: no burner on the test machine. The drive search was run here with no drive and with a mounted ISO (a virtual DVD drive): both behave as before.
+
 ## 1.3.7 — 2026-12-01
 
 The first normal (not nightly) release since 1.2.6. It gathers everything of the 1.3 versions published as nightlies (listed below) with a new interface on top.

@@ -875,15 +875,15 @@ fn help_text() -> String {
     );
     let _ = writeln!(
         out,
-        "  kinodisc-cli bundle export <project.json> [-o <archivo.kinodisc-bundle>]"
+        "  kinodisc-cli bundle export <project.json> [-o <archivo.kinodisc>]"
     );
     let _ = writeln!(
         out,
-        "  kinodisc-cli bundle import <archivo.kinodisc-bundle> -o <carpeta>"
+        "  kinodisc-cli bundle import <archivo.kinodisc> -o <carpeta>"
     );
     let _ = writeln!(
         out,
-        "  kinodisc-cli bundle info <archivo.kinodisc-bundle> [--json]"
+        "  kinodisc-cli bundle info <archivo.kinodisc> [--json]"
     );
     let _ = writeln!(out, "  kinodisc-cli version");
     let _ = writeln!(out, "  kinodisc-cli help");

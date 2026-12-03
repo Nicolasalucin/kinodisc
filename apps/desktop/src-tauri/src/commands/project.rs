@@ -57,7 +57,7 @@ pub fn project_save(path: String, project: Project) -> Result<(), String> {
     Ok(())
 }
 
-/// Packs the project and every file it uses into one `.kinodisc-bundle`.
+/// Packs the project and every file it uses into one `.kinodisc`.
 /// Relative paths are resolved against the folder of the current project.
 #[tauri::command(async)]
 #[specta::specta]

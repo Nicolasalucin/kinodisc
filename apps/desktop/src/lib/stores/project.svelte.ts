@@ -654,6 +654,8 @@ class ProjectStore {
   planError = $state<string | null>(null);
   planBusy = $state(false);
   devices = $state<OpticalDevice[]>([]);
+  /** Why the last drive search failed (shown instead of «no drives»). */
+  deviceError = $state<string | null>(null);
   busy = $state(false);
   error = $state<string | null>(null);
   templateDiagnostics = $state<string[]>([]);
@@ -3759,8 +3761,10 @@ class ProjectStore {
     try {
       this.devices = await unwrap(commands.burnListDevices());
       this.error = null;
+      this.deviceError = null;
     } catch (cause) {
       this.error = messageOf(cause);
+      this.deviceError = messageOf(cause);
       this.devices = [];
     } finally {
       this.busy = false;

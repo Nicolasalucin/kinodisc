@@ -1,4 +1,4 @@
-//! Self-contained project bundles (`.kinodisc-bundle`).
+//! Self-contained project bundles (`.kinodisc`).
 //!
 //! A bundle is a deterministic tar stream compressed with zstd:
 //!

@@ -1380,7 +1380,7 @@
               </div>
               {#if devices.length === 0}
                 <p class="mt-2 rounded-md bg-amber-500/10 px-2.5 py-1.5 text-[12px] leading-5 text-amber-200">
-                  {t("No se detectaron unidades ópticas. Puedes generar el ISO y grabarlo después.")}
+                  {projectStore.deviceError ? t("No se pudo buscar la grabadora: {error}", { error: projectStore.deviceError }) : t("No se detectaron unidades ópticas. Puedes generar el ISO y grabarlo después.")}
                 </p>
               {:else}
                 <select

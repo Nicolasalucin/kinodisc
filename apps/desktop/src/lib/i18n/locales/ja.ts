@@ -1982,6 +1982,7 @@ export const ja: Dictionary = {
   "2 s": "2 秒",
   "3 s (experimental)": "3 秒（試験的）",
   "Añade al menos un vídeo antes de guardar el proyecto.": "プロジェクトを保存する前に、動画を 1 本以上追加してください。",
+  "No se pudo buscar la grabadora: {error}": "書き込みドライブを検索できませんでした: {error}",
 };
 
 export const DIAGNOSTIC_JA: Record<string, string> = {

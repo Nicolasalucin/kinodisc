@@ -1835,6 +1835,7 @@ export const es: Dictionary = {
   "2 s": "2 s",
   "3 s (experimental)": "3 s (experimental)",
   "Añade al menos un vídeo antes de guardar el proyecto.": "Añade al menos un vídeo antes de guardar el proyecto.",
+  "No se pudo buscar la grabadora: {error}": "No se pudo buscar la grabadora: {error}",
 };
 
 export const en: Dictionary = {
@@ -3752,4 +3753,5 @@ export const en: Dictionary = {
   "2 s": "2 s",
   "3 s (experimental)": "3 s (experimental)",
   "Añade al menos un vídeo antes de guardar el proyecto.": "Add at least one video before saving the project.",
+  "No se pudo buscar la grabadora: {error}": "Could not look for the burner: {error}",
 };

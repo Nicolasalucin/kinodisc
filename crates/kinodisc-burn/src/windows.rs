@@ -225,7 +225,8 @@ mod platform {
     use std::sync::atomic::{AtomicU64, Ordering};
     use std::sync::{Arc, Mutex};
     use tokio_util::sync::CancellationToken;
-    use windows::core::{implement, Ref, Result as WinResult, BSTR, HRESULT};
+    use windows::core::{implement, Ref, Result as WinResult, BSTR, HRESULT, PCWSTR};
+    use windows::Win32::Storage::FileSystem::{GetDriveTypeW, QueryDosDeviceW};
     use windows::Win32::Foundation::{
         E_ABORT, E_FAIL, E_NOTIMPL, E_POINTER, HANDLE, VARIANT_FALSE, VARIANT_TRUE,
     };
@@ -254,23 +255,60 @@ mod platform {
         }
     }
 
-    struct ComApartment;
+    /// COM on the current thread. A pooled thread may already carry COM in
+    /// the multithreaded mode (`RPC_E_CHANGED_MODE`): IMAPI2 objects work in
+    /// either apartment, so the thread is used as it is and not uninitialised.
+    struct ComApartment {
+        owned: bool,
+    }
+
+    /// `GetDriveTypeW` value for CD/DVD/BD drives (WinBase.h).
+    const DRIVE_CDROM: u32 = 5;
+    const RPC_E_CHANGED_MODE: i32 = 0x8001_0106_u32 as i32;
 
     impl ComApartment {
         fn new() -> Result<Self, BurnError> {
-            unsafe {
-                CoInitializeEx(None, COINIT_APARTMENTTHREADED)
-                    .ok()
-                    .map_err(map_com)?;
+            let hr = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) };
+            if hr.0 == RPC_E_CHANGED_MODE {
+                return Ok(Self { owned: false });
             }
-            Ok(Self)
+            hr.ok().map_err(map_com)?;
+            Ok(Self { owned: true })
         }
     }
 
     impl Drop for ComApartment {
         fn drop(&mut self) {
-            unsafe { CoUninitialize() };
+            if self.owned {
+                unsafe { CoUninitialize() };
+            }
         }
+    }
+
+    /// Letters Windows itself reports as optical drives (`GetDriveTypeW`).
+    fn optical_letters() -> Vec<char> {
+        (b'A'..=b'Z')
+            .map(char::from)
+            .filter(|letter| {
+                let root: Vec<u16> = format!("{letter}:\\").encode_utf16().chain([0]).collect();
+                unsafe { GetDriveTypeW(PCWSTR(root.as_ptr())) == DRIVE_CDROM }
+            })
+            .collect()
+    }
+
+    /// The letter whose DOS device is `\Device\CdRom<number>`.
+    fn letter_for_cdrom(number: i32) -> Option<char> {
+        let wanted = format!("\\Device\\CdRom{number}");
+        optical_letters().into_iter().find(|letter| {
+            let name: Vec<u16> = format!("{letter}:").encode_utf16().chain([0]).collect();
+            let mut target = [0u16; 512];
+            let len = unsafe { QueryDosDeviceW(PCWSTR(name.as_ptr()), Some(&mut target)) } as usize;
+            if len == 0 {
+                return false;
+            }
+            let text = String::from_utf16_lossy(&target[..len]);
+            text.split('\0').any(|item| item.eq_ignore_ascii_case(&wanted))
+        })
     }
 
     /// Keeps the IMAPI code (the frontend explains it) and a reason in words.
@@ -289,13 +327,21 @@ mod platform {
     /// Drive letter of a recorder, from its mount points (`D:\`).
     /// `LegacyDeviceNumber` is the N of `\\.\CdRomN`, not a letter index.
     fn drive_letter(recorder: &IDiscRecorder2) -> Option<char> {
-        let paths = unsafe { recorder.VolumePathNames() }.ok()?;
-        if paths.is_null() {
-            return None;
-        }
-        let letter = unsafe { first_drive_letter(paths) };
-        let _ = unsafe { SafeArrayDestroy(paths) };
-        letter
+        let from_paths = unsafe { recorder.VolumePathNames() }.ok().and_then(|paths| {
+            if paths.is_null() {
+                return None;
+            }
+            let letter = unsafe { first_drive_letter(paths) };
+            let _ = unsafe { SafeArrayDestroy(paths) };
+            letter
+        });
+        // Some drives report no mount points through IMAPI2 (no disc, or a
+        // driver that leaves the list empty): fall back to \\.\CdRomN.
+        from_paths.or_else(|| {
+            unsafe { recorder.LegacyDeviceNumber() }
+                .ok()
+                .and_then(letter_for_cdrom)
+        })
     }
 
     /// Scans a SAFEARRAY of `VT_BSTR` VARIANTs for the first `X:` mount point.
@@ -331,17 +377,29 @@ mod platform {
     }
 
     fn com_list_devices() -> Result<Vec<OpticalDevice>, BurnError> {
+        let optical = optical_letters();
+        let with_letters = |cause: String| {
+            let letters: Vec<String> = optical.iter().map(|letter| format!("{letter}:")).collect();
+            BurnError::Imapi(format!(
+                "Windows ve la unidad óptica {} pero su servicio de grabación (IMAPI2) no la da como grabadora: {cause}. Revisa en «Servicios» que «Servicio COM de grabación de CD de IMAPI» no esté deshabilitado, y cierra otros programas de grabación",
+                letters.join(", ")
+            ))
+        };
         let _com = ComApartment::new()?;
-        let master: IDiscMaster2 = unsafe {
+        let master: IDiscMaster2 = match unsafe {
             CoCreateInstance(
                 &MsftDiscMaster2,
                 None::<&windows::core::IUnknown>,
                 CLSCTX_INPROC_SERVER,
             )
-        }
-        .map_err(map_com)?;
+        } {
+            Ok(master) => master,
+            Err(error) if !optical.is_empty() => return Err(with_letters(map_com(error).to_string())),
+            Err(error) => return Err(map_com(error)),
+        };
         let count = unsafe { master.Count() }.map_err(map_com)?;
         let mut devices = Vec::new();
+        let mut skipped = Vec::new();
         for index in 0..count {
             let unique_id = unsafe { master.get_Item(index) }.map_err(map_com)?;
             let recorder: IDiscRecorder2 = unsafe {
@@ -352,10 +410,12 @@ mod platform {
                 )
             }
             .map_err(map_com)?;
-            if unsafe { recorder.InitializeDiscRecorder(&unique_id) }.is_err() {
+            if let Err(error) = unsafe { recorder.InitializeDiscRecorder(&unique_id) } {
+                skipped.push(format!("no se pudo abrir ({})", map_com(error)));
                 continue;
             }
             let Some(letter) = drive_letter(&recorder) else {
+                skipped.push("sin letra de unidad".to_string());
                 continue;
             };
             let vendor = unsafe { recorder.VendorId() }
@@ -372,6 +432,14 @@ mod platform {
                 writable: true,
                 media_present: false,
             });
+        }
+        if devices.is_empty() && !optical.is_empty() {
+            let cause = if skipped.is_empty() {
+                format!("IMAPI2 encontró {count} grabadoras")
+            } else {
+                format!("IMAPI2 encontró {count}: {}", skipped.join("; "))
+            };
+            return Err(with_letters(cause));
         }
         devices.sort_by(|a, b| a.id.0.cmp(&b.id.0));
         Ok(devices)

@@ -1146,6 +1146,7 @@
               <div class="m-rows">
                 {#if devices.length === 0}
                   <p class="m-say small">{t("No hay grabadora: el disco se llena al tamaño estándar de su tipo.")}</p>
+                  <button type="button" class="m-btn m-btn-sm" onclick={refreshDevices} disabled={refreshing || busy}>{refreshing ? "…" : t("Actualizar")}</button>
                 {:else}
                   <p class="m-say small">{t("Inserta en la grabadora el disco vacío que vas a usar y pulsa «Actualizar»: Kinodisc lee su tamaño real y lo llena por completo.")}</p>
                   <div class="m-row">
@@ -1191,7 +1192,7 @@
                   <label for="pr-dev">{t("Unidad")}</label>
                   <div class="pick">
                     {#if devices.length === 0}
-                      <span class="warn">{t("No se detectaron unidades ópticas. Puedes generar el ISO y grabarlo después.")}</span>
+                      <span class="warn">{projectStore.deviceError ? t("No se pudo buscar la grabadora: {error}", { error: projectStore.deviceError }) : t("No se detectaron unidades ópticas. Puedes generar el ISO y grabarlo después.")}</span>
                     {:else}
                       <select id="pr-dev" class="m-field" value={effectiveDevice} onchange={(event) => (selectedDevice = event.currentTarget.value)} disabled={busy}>
                         {#each devices as device (device.id)}

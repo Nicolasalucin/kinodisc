@@ -1863,6 +1863,7 @@ export const es: Dictionary = {
   "El episodio está recortado; para copiar sin recodificar no puede haber recorte.": "El episodio está recortado; para copiar sin recodificar no puede haber recorte.",
   "El bitrate del vídeo es desconocido o no entra en el DVD con el audio; se recodifica.": "El bitrate del vídeo es desconocido o no entra en el DVD con el audio; se recodifica.",
   "Este MPEG-2 ya cumple la norma del DVD: elige «Copiar sin recodificar» para ponerlo sin recodificar.": "Este MPEG-2 ya cumple la norma del DVD: elige «Copiar sin recodificar» para ponerlo sin recodificar.",
+  "Compatible por lo que se ve del archivo: se copia sin recodificar si al empezar el búfer, los picos y el GOP también están dentro de la norma del DVD; si no, se codifica.": "Compatible por lo que se ve del archivo: se copia sin recodificar si al empezar el búfer, los picos y el GOP también están dentro de la norma del DVD; si no, se codifica.",
 };
 
 export const en: Dictionary = {
@@ -3808,4 +3809,5 @@ export const en: Dictionary = {
   "El episodio está recortado; para copiar sin recodificar no puede haber recorte.": "The episode is trimmed; to copy without re-encoding there can be no trim.",
   "El bitrate del vídeo es desconocido o no entra en el DVD con el audio; se recodifica.": "The video's bitrate is unknown or does not fit the DVD with the audio; it is re-encoded.",
   "Este MPEG-2 ya cumple la norma del DVD: elige «Copiar sin recodificar» para ponerlo sin recodificar.": "This MPEG-2 already meets the DVD standard: choose «Copy without re-encoding» to put it on as it is.",
+  "Compatible por lo que se ve del archivo: se copia sin recodificar si al empezar el búfer, los picos y el GOP también están dentro de la norma del DVD; si no, se codifica.": "Compatible as far as the file shows: it is copied without re-encoding if, when the disc is made, its buffer, peaks and GOP are also within the DVD standard; if not, it is encoded.",
 };

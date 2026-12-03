@@ -1945,6 +1945,7 @@ export const pt: Dictionary = {
   "El episodio está recortado; para copiar sin recodificar no puede haber recorte.": "O episódio está cortado; para copiar sem recodificar não pode haver corte.",
   "El bitrate del vídeo es desconocido o no entra en el DVD con el audio; se recodifica.": "O bitrate do vídeo é desconhecido ou não cabe no DVD com o áudio; é recodificado.",
   "Este MPEG-2 ya cumple la norma del DVD: elige «Copiar sin recodificar» para ponerlo sin recodificar.": "Este MPEG-2 já cumpre a norma do DVD: escolha «Copiar sem recodificar» para colocá-lo sem recodificar.",
+  "Compatible por lo que se ve del archivo: se copia sin recodificar si al empezar el búfer, los picos y el GOP también están dentro de la norma del DVD; si no, se codifica.": "Compatível pelo que se vê do arquivo: é copiado sem recodificar se, ao começar, o buffer, os picos e o GOP também estiverem dentro da norma do DVD; se não, é codificado.",
 };
 
 export const DIAGNOSTIC_PT: Record<string, string> = {

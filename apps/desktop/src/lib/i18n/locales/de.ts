@@ -2010,6 +2010,7 @@ export const de: Dictionary = {
   "El episodio está recortado; para copiar sin recodificar no puede haber recorte.": "Die Episode ist gekürzt; zum Kopieren ohne Neukodierung darf nichts gekürzt sein.",
   "El bitrate del vídeo es desconocido o no entra en el DVD con el audio; se recodifica.": "Die Bitrate des Videos ist unbekannt oder passt mit dem Ton nicht auf die DVD; es wird neu kodiert.",
   "Este MPEG-2 ya cumple la norma del DVD: elige «Copiar sin recodificar» para ponerlo sin recodificar.": "Dieses MPEG-2 erfüllt bereits die DVD-Norm: Wähle «Ohne Neukodierung kopieren», um es unverändert zu übernehmen.",
+  "Compatible por lo que se ve del archivo: se copia sin recodificar si al empezar el búfer, los picos y el GOP también están dentro de la norma del DVD; si no, se codifica.": "Kompatibel, soweit die Datei es zeigt: Sie wird ohne Neukodierung kopiert, wenn beim Erstellen auch Puffer, Spitzen und GOP der DVD-Norm entsprechen; sonst wird sie kodiert.",
 };
 
 export const DIAGNOSTIC_DE: Record<string, string> = {

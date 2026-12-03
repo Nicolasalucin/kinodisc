@@ -562,15 +562,18 @@ impl DvdEncoder {
             ));
         }
         if summary.gops == 0 || summary.max_gop_fields > limit {
-            problems.push(format!(
-                "tiene una imagen completa cada {:.1} s y el DVD admite cada {:.1} s como máximo",
-                f64::from(summary.max_gop_fields) / field_rate,
-                f64::from(limit) / field_rate
-            ));
+            problems.push(
+                format!(
+                    "tiene una imagen completa cada {:.1} s y el DVD admite cada {:.1} s como máximo",
+                    f64::from(summary.max_gop_fields) / field_rate,
+                    f64::from(limit) / field_rate
+                )
+                .replace('.', ","),
+            );
         }
         match header {
             Some(header) if header.vbv_bits > u64::from(DVD_VBV_BITS) => problems.push(format!(
-                "su búfer es de {} KB y el DVD admite {} KB",
+                "su memoria de lectura (búfer) es de {} KB y el DVD admite {} KB",
                 header.vbv_bits / 8 / 1024,
                 u64::from(DVD_VBV_BITS) / 8 / 1024
             )),

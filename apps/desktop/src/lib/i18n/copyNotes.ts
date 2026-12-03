@@ -27,7 +27,7 @@ const COPY_NOTES: Record<string, string> = {
 
 // DVD-Video: an MPEG-2 copied as it is, only on «Copiar» (1.3.8).
 const DVD_COPY_NOTES: Record<string, string> = {
-  COPY_OK: "Compatible: el MPEG-2 se copia sin recodificar (más rápido y sin pérdida).",
+  COPY_OK: "Compatible por lo que se ve del archivo: se copia sin recodificar si al empezar el búfer, los picos y el GOP también están dentro de la norma del DVD; si no, se codifica.",
   COPY_CODEC: "El vídeo no es MPEG-2; se recodifica.",
   COPY_PROFILE: "El MPEG-2 no es Main Profile @ Main Level; se recodifica.",
   COPY_RESOLUTION: "El vídeo no tiene 720 o 704 de ancho y la altura del DVD, o el disco queda en media resolución; se recodifica.",

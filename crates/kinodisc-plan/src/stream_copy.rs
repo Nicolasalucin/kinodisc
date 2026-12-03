@@ -395,7 +395,9 @@ fn dvd_copy_check(
         copy: true,
         video_kbps: Some(video_kbps.max(1)),
         code: "COPY_OK",
-        note: "Compatible: el MPEG-2 se copia sin recodificar (más rápido y sin pérdida)."
+        // The plan reads only the probe: the buffer, the peak rate and the
+        // GOPs are checked when the disc is made (F-882).
+        note: "Compatible por lo que se ve del archivo: se copia sin recodificar si al empezar el búfer, los picos y el GOP también están dentro de la norma del DVD; si no, se codifica."
             .to_string(),
     }
 }

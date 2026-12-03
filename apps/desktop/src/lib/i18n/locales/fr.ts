@@ -2011,6 +2011,7 @@ export const fr: Dictionary = {
   "El episodio está recortado; para copiar sin recodificar no puede haber recorte.": "L'épisode est coupé ; pour copier sans réencoder, il ne peut pas y avoir de coupe.",
   "El bitrate del vídeo es desconocido o no entra en el DVD con el audio; se recodifica.": "Le débit de la vidéo est inconnu ou ne tient pas sur le DVD avec l'audio ; elle est réencodée.",
   "Este MPEG-2 ya cumple la norma del DVD: elige «Copiar sin recodificar» para ponerlo sin recodificar.": "Ce MPEG-2 respecte déjà la norme DVD : choisissez «Copier sans réencoder» pour le mettre tel quel.",
+  "Compatible por lo que se ve del archivo: se copia sin recodificar si al empezar el búfer, los picos y el GOP también están dentro de la norma del DVD; si no, se codifica.": "Compatible d'après ce que montre le fichier : il est copié sans réencodage si, au début, son tampon, ses pics et son GOP respectent aussi la norme DVD ; sinon, il est encodé.",
 };
 
 export const DIAGNOSTIC_FR: Record<string, string> = {

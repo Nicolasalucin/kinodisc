@@ -2010,6 +2010,7 @@ export const ja: Dictionary = {
   "El episodio está recortado; para copiar sin recodificar no puede haber recorte.": "エピソードがトリミングされています。再エンコードせずにコピーするにはトリミングできません。",
   "El bitrate del vídeo es desconocido o no entra en el DVD con el audio; se recodifica.": "映像のビットレートが不明か、音声と合わせてDVDに収まらないため、再エンコードします。",
   "Este MPEG-2 ya cumple la norma del DVD: elige «Copiar sin recodificar» para ponerlo sin recodificar.": "このMPEG-2はすでにDVD規格に合っています。そのまま入れるには「再エンコードせずにコピー」を選んでください。",
+  "Compatible por lo que se ve del archivo: se copia sin recodificar si al empezar el búfer, los picos y el GOP también están dentro de la norma del DVD; si no, se codifica.": "ファイルから見える範囲では対応しています。作成開始時にバッファ・ピーク・GOPもDVD規格内なら再エンコードせずにコピーし、そうでなければエンコードします。",
 };
 
 export const DIAGNOSTIC_JA: Record<string, string> = {

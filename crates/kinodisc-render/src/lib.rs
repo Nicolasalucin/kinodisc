@@ -873,7 +873,7 @@ async fn build_avchd_subtitle_configs(
                 kinodisc_subtitle::cues::parse_text(kinodisc_subtitle::SubtitleFormat::Srt, &text)
                     .map_err(|error| {
                     RenderError::Menu(format!(
-                        "Subtítulo embebido inválido (stream {}): {error}",
+                        "Subtítulo incluido inválido (flujo {}): {error}",
                         track.source_stream
                     ))
                 })?
@@ -973,7 +973,7 @@ async fn extract_embedded_subtitle(
         .map_err(|error| RenderError::Menu(error.to_string()))?;
     if !output.status.success() {
         return Err(RenderError::Menu(format!(
-            "No se pudo extraer el subtítulo embebido {stream}: {}",
+            "No se pudo extraer el subtítulo incluido {stream}: {}",
             String::from_utf8_lossy(&output.stderr).trim()
         )));
     }
@@ -2823,7 +2823,7 @@ async fn render_avchd_project(
                         log(
                             &events,
                             format!(
-                                "Menú HDMV IG «{}» adjuntado: playlist {} (clip {}, objeto {}, {} paquetes IG)",
+                                "Menú HDMV IG «{}» adjuntado: lista de reproducción {} (clip {}, objeto {}, {} paquetes IG)",
                                 menu_name,
                                 report.playlist,
                                 report.clip,
@@ -3173,7 +3173,7 @@ async fn validate_h264_output(path: &Path) -> Result<(), String> {
     let stream = value
         .get("streams")
         .and_then(|streams| streams.get(0))
-        .ok_or_else(|| "ffprobe no devolvió un stream de vídeo".to_string())?;
+        .ok_or_else(|| "ffprobe no devolvió un flujo de vídeo".to_string())?;
     let codec = stream
         .get("codec_name")
         .and_then(serde_json::Value::as_str)
@@ -3403,7 +3403,7 @@ fn reconcile_episode_audio(
                 warnings.push(Diagnostic::warning(
                     "W_AUDIO_STREAM_REMAPPED",
                     format!(
-                        "«{}»: la pista de audio «{}» apuntaba al stream {}, que no existe en el archivo; se usa el stream {index}.",
+                        "«{}»: la pista de audio «{}» apuntaba al flujo {}, que no existe en el archivo; se usa el flujo {index}.",
                         episode.title, audio.label, audio.source_stream
                     ),
                 ));
@@ -7446,7 +7446,7 @@ fn next_bdmv_number(directory: &Path, extension: &str) -> Result<u16, RenderErro
     let next = max.map_or(0, |value| value.saturating_add(1));
     if next == u16::MAX {
         return Err(RenderError::Menu(
-            "se agotaron los números de playlist/clip BDMV".to_string(),
+            "se agotaron los números de lista de reproducción o clip BDMV".to_string(),
         ));
     }
     Ok(next)

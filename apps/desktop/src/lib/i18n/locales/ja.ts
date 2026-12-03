@@ -609,7 +609,7 @@ export const ja: Dictionary = {
   "títulos": "タイトル",
   "subtítulo": "字幕",
   "El episodio {episode} tiene {count} pistas de audio y el primero tiene {first}. dvdauthor usa el layout del primer título.": "エピソード {episode} の音声トラックは {count} 本で、最初のエピソードは {first} 本です。dvdauthor は最初のタイトルのレイアウトを使用します。",
-  "El episodio {episode} referencia audio externo; el encoder usa el stream embebido del vídeo.": "エピソード {episode} は外部音声を参照しています。エンコーダーは動画に埋め込まれたストリームを使用します。",
+  "El episodio {episode} usa un audio externo; el codificador usa el audio que trae el vídeo.": "エピソード {episode} は外部音声を参照しています。エンコーダーは動画に埋め込まれたストリームを使用します。",
   "El episodio {episode} tiene subtítulos internos; se extraerán del vídeo con FFmpeg antes de multiplexarlos.": "エピソード {episode} には内部字幕があります。多重化の前に FFmpeg で動画から抽出されます。",
   "Se activó Half-D1 automáticamente: con {bitrate} kbps de vídeo, media resolución se ve mejor que la completa (por debajo de {threshold} kbps).": "Half-D1 が自動的に有効になりました: 映像 {bitrate} kbps では、フル解像度より半分の解像度のほうがきれいに見えます（{threshold} kbps 未満）。",
   "El bitrate calculado {bitrate} kbps supera el máximo {max} kbps; el disco quedará por debajo del objetivo de llenado.": "計算ビットレート {bitrate} kbps が最大 {max} kbps を超えています。ディスクは目標の充填率を下回ります。",

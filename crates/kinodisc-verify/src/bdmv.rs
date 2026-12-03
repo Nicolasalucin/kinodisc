@@ -140,6 +140,7 @@ fn check_movie_object(reader: &UdfReader<'_>, checks: &mut CheckList) {
 /// A malformed table silently breaks chapter skipping on players.
 fn check_playlist_marks(reader: &UdfReader<'_>, checks: &mut CheckList) {
     let mut marks = 0usize;
+    let mut playlists = 0usize;
     for path in paths_with_prefix(reader, "BDMV/PLAYLIST/") {
         if !path.ends_with(".mpls") {
             continue;
@@ -148,7 +149,10 @@ fn check_playlist_marks(reader: &UdfReader<'_>, checks: &mut CheckList) {
             continue;
         };
         match playlist_mark_problem(&bytes) {
-            Ok(count) => marks += count,
+            Ok(count) => {
+                marks += count;
+                playlists += 1;
+            }
             Err(problem) => {
                 fail_with(checks, "BDMV-MARKS", problem, &path, None);
                 return;
@@ -157,7 +161,14 @@ fn check_playlist_marks(reader: &UdfReader<'_>, checks: &mut CheckList) {
     }
     checks.pass(
         "BDMV-MARKS",
-        format!("{marks} marcas de capítulo con estructura válida y dentro de su PlayItem."),
+        // Counted over every playlist (the movie and the menu or play-all
+        // ones each carry marks), so it is not the disc's chapter count
+        // (F-892).
+        format!(
+            "{} en {}, con estructura válida y dentro de su tramo.",
+            kinodisc_domain::count(marks, "marca de capítulo", "marcas de capítulo"),
+            kinodisc_domain::count(playlists, "lista de reproducción", "listas de reproducción")
+        ),
     );
 }
 
@@ -198,7 +209,7 @@ pub(crate) fn playlist_mark_problem(bytes: &[u8]) -> Result<usize, String> {
         if let Some((in_time, out_time)) = range {
             if kind == 1 && !(in_time..=out_time).contains(&time) {
                 return Err(format!(
-                    "La marca {index} ({time}) queda fuera del PlayItem ({in_time}–{out_time})."
+                    "La marca {index} ({time}) queda fuera de su tramo ({in_time}–{out_time})."
                 ));
             }
         }
@@ -284,7 +295,7 @@ fn check_playlists(reader: &UdfReader<'_>, checks: &mut CheckList) {
                 fail_with(
                     checks,
                     "BDMV-MPLS",
-                    format!("La playlist referencia el clip inexistente {clip}."),
+                    format!("La lista de reproducción nombra el clip inexistente {clip}."),
                     path,
                     Some(cursor as u64),
                 );
@@ -380,7 +391,8 @@ fn check_streams(reader: &UdfReader<'_>, checks: &mut CheckList) {
             fail_with(
                 checks,
                 "BDMV-M2TS",
-                "El stream no empieza con un paquete M2TS (sync 0x47 en offset 4).".to_string(),
+                "El flujo no empieza con un paquete M2TS (sincronía 0x47 en la posición 4)."
+                    .to_string(),
                 path,
                 Some(4),
             );
@@ -453,7 +465,7 @@ fn check_streams(reader: &UdfReader<'_>, checks: &mut CheckList) {
         fail_with(
             checks,
             "BDMV-M2TS",
-            "No hay streams M2TS.".to_string(),
+            "No hay flujos M2TS.".to_string(),
             "BDMV/STREAM",
             None,
         );
@@ -461,7 +473,10 @@ fn check_streams(reader: &UdfReader<'_>, checks: &mut CheckList) {
     }
     checks.pass(
         "BDMV-M2TS",
-        format!("{checked} streams con sync 0x47 cada 192 bytes."),
+        format!(
+            "{} con sincronía 0x47 cada 192 bytes.",
+            kinodisc_domain::count(checked, "flujo", "flujos")
+        ),
     );
 
     let has_video = pmt_streams
@@ -477,7 +492,7 @@ fn check_streams(reader: &UdfReader<'_>, checks: &mut CheckList) {
             checks,
             "BDMV-PID",
             format!(
-                "No se pudieron confirmar video+audio en el PMT (stream types: {pmt_streams:?})."
+                "No se pudieron confirmar vídeo y audio en el PMT (tipos de flujo: {pmt_streams:?})."
             ),
             "BDMV/STREAM",
             None,
@@ -487,13 +502,13 @@ fn check_streams(reader: &UdfReader<'_>, checks: &mut CheckList) {
     if has_audio {
         checks.pass(
             "BDMV-AUDIO-STREAM",
-            "El PMT declara al menos un stream de audio (AC-3/DTS/LPCM/DTS-HD).".to_string(),
+            "El PMT declara al menos un flujo de audio (AC-3/DTS/LPCM/DTS-HD).".to_string(),
         );
     } else {
         warn_with(
             checks,
             "BDMV-AUDIO-STREAM",
-            "No se encontró un stream de audio en el PMT inspeccionado.".to_string(),
+            "No se encontró un flujo de audio en el PMT inspeccionado.".to_string(),
             "BDMV/STREAM",
             None,
         );
@@ -503,14 +518,14 @@ fn check_streams(reader: &UdfReader<'_>, checks: &mut CheckList) {
     if has_ig {
         checks.pass(
             "BDMV-IG",
-            "El PMT declara un stream Interactive Graphics (0x91).",
+            "El PMT declara un flujo de gráficos interactivos (IG, 0x91).",
         );
     } else {
         // A disc made without a menu has no IG stream: that is not a fault
         // (it warned on every menu-less disc, F-575).
         checks.skip(
             "BDMV-IG",
-            "Sin stream Interactive Graphics (0x91): el disco no tiene menú interactivo."
+            "Sin flujo de gráficos interactivos (IG, 0x91): el disco no tiene menú interactivo."
                 .to_string(),
         );
     }
@@ -520,7 +535,7 @@ fn check_streams(reader: &UdfReader<'_>, checks: &mut CheckList) {
     if has_pgs {
         checks.pass(
             "BDMV-PGS",
-            "El PMT declara un stream de subtítulos PGS (0x90).",
+            "El PMT declara un flujo de subtítulos PGS (0x90).",
         );
     } else {
         checks.skip(
@@ -639,14 +654,18 @@ fn check_pgs_display_sets(reader: &UdfReader<'_>, checks: &mut CheckList) {
     if inspected == 0 {
         checks.skip(
             "BDMV-PGS-DS",
-            "Sin datos PGS en los primeros 128 MiB de cada stream; no se puede validar el display set.".to_string(),
+            "Sin datos PGS en los primeros 128 MiB de cada flujo; no se puede validar ningún grupo de subtítulos.".to_string(),
         );
         return;
     }
     if display_sets > 0 {
         checks.pass(
             "BDMV-PGS-DS",
-            format!("{display_sets} display sets PGS con PCS/ODS/END en los primeros 128 MiB de {inspected} streams."),
+            format!(
+                "{} PGS con PCS/ODS/END en los primeros 128 MiB de {}.",
+                kinodisc_domain::count(display_sets, "grupo de subtítulos", "grupos de subtítulos"),
+                kinodisc_domain::count(inspected, "flujo", "flujos")
+            ),
         );
     } else {
         checks.skip(

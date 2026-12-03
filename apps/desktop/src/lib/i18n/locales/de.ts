@@ -609,7 +609,7 @@ export const de: Dictionary = {
   "títulos": "Titel",
   "subtítulo": "Untertitel",
   "El episodio {episode} tiene {count} pistas de audio y el primero tiene {first}. dvdauthor usa el layout del primer título.": "Episode {episode} hat {count} Audiospuren und die erste hat {first}. dvdauthor verwendet das Layout des ersten Titels.",
-  "El episodio {episode} referencia audio externo; el encoder usa el stream embebido del vídeo.": "Episode {episode} verweist auf externes Audio; der Encoder verwendet den eingebetteten Stream des Videos.",
+  "El episodio {episode} usa un audio externo; el codificador usa el audio que trae el vídeo.": "Episode {episode} verweist auf externes Audio; der Encoder verwendet den eingebetteten Stream des Videos.",
   "El episodio {episode} tiene subtítulos internos; se extraerán del vídeo con FFmpeg antes de multiplexarlos.": "Episode {episode} hat interne Untertitel; sie werden vor dem Multiplexen mit FFmpeg aus dem Video extrahiert.",
   "Se activó Half-D1 automáticamente: con {bitrate} kbps de vídeo, media resolución se ve mejor que la completa (por debajo de {threshold} kbps).": "Half-D1 wurde automatisch aktiviert: Bei {bitrate} kbps Video sieht die halbe Auflösung besser aus als die volle (unter {threshold} kbps).",
   "El bitrate calculado {bitrate} kbps supera el máximo {max} kbps; el disco quedará por debajo del objetivo de llenado.": "Die berechnete Bitrate {bitrate} kbps überschreitet das Maximum von {max} kbps; die Disc bleibt unter dem Füllziel.",

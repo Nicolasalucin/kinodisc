@@ -40,9 +40,9 @@ pub enum MediaError {
     NotAFile(String),
     #[error("salida JSON de ffprobe inválida: {0}")]
     Json(#[from] serde_json::Error),
-    #[error("el stream de video {0} no tiene framerate válido")]
+    #[error("el flujo de vídeo {0} no tiene una cadencia válida")]
     InvalidFrameRate(u32),
-    #[error("el stream de video {0} no tiene dimensiones")]
+    #[error("el flujo de vídeo {0} no tiene dimensiones")]
     MissingVideoDimensions(u32),
 }
 

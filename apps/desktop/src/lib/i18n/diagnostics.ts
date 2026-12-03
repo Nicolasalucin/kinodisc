@@ -37,8 +37,8 @@ const PATTERNS: PatternRule[] = [
     values: (match) => ({ episode: match[1], count: match[2], first: match[3] }),
   },
   {
-    key: "El episodio {episode} referencia audio externo; el encoder usa el stream embebido del vídeo.",
-    pattern: /El episodio (\d+) referencia audio externo/,
+    key: "El episodio {episode} usa un audio externo; el codificador usa el audio que trae el vídeo.",
+    pattern: /El episodio (\d+) usa un audio externo/,
     values: (match) => ({ episode: match[1] }),
   },
   {

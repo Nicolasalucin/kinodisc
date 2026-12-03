@@ -98,7 +98,7 @@ pub fn derive_range_mpls(mpls: &[u8], in_time: u32, out_time: u32) -> Result<Vec
     let original = read_mpls_timeline(mpls)?;
     if out_time <= in_time || in_time < original.in_time || out_time > original.out_time {
         return Err(BdmvError::InvalidMpls(
-            "rango del episodio fuera del playlist",
+            "rango del episodio fuera de la lista de reproducción",
         ));
     }
     let mut output = mpls[..layout.mark_pos].to_vec();

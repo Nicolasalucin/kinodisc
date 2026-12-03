@@ -238,7 +238,7 @@ fn calculate_plan_for_format(
             warnings.push(Diagnostic::warning(
                 "W_EXTERNAL_AUDIO",
                 format!(
-                    "El episodio {} referencia audio externo; el encoder usa el stream embebido del vídeo.",
+                    "El episodio {} usa un audio externo; el codificador usa el audio que trae el vídeo.",
                     episode.number
                 ),
             ));

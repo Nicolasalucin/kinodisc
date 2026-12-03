@@ -51,10 +51,13 @@
     // Read again when the drive, the disc or «Actualizar» changes.
     void refreshKey;
     const target = device;
-    const present = mediaPresent;
+    // No burner backend fills `mediaPresent` (it is always false in the
+    // drive list), so the drive is always asked: it says itself when there
+    // is no disc (BurnError::NoMedia, «no hay medio insertado»).
+    void mediaPresent;
     media = null;
     readError = null;
-    if (!target || !present) return;
+    if (!target) return;
     const ticket = ++asked;
     reading = true;
     unwrap(commands.burnProbeMedia(target))
@@ -69,6 +72,8 @@
       });
   });
 
+  /** The drive answered that it has no disc in it. */
+  const noDisc = $derived(Boolean(readError && /no hay medio insertado/i.test(readError)));
   const space = $derived(media ? mediaSpace(media) : 0);
   const closed = $derived(Boolean(media && (!media.writable || media.status === "complete" || media.status === "closed")));
   const tooBig = $derived(Boolean(media && !closed && space > 0 && plannedBytes > space));
@@ -93,10 +98,10 @@
 <div class={modern ? "drive-disc modern" : "drive-disc mt-2 text-[12px] leading-5"} aria-live="polite">
   {#if !device}
     <!-- nothing: the window already says there is no burner -->
-  {:else if !mediaPresent}
-    <p>{t("No hay ningún disco en la grabadora: pon un disco vacío y pulsa «Actualizar».")}</p>
   {:else if reading}
     <p>{t("Leyendo el disco de la grabadora…")}</p>
+  {:else if noDisc}
+    <p>{t("No hay ningún disco en la grabadora: pon un disco vacío y pulsa «Actualizar».")}</p>
   {:else if readError}
     <p>{t("No se pudo leer el disco de la grabadora ({error}). Puedes seguir: antes de grabar se vuelve a comprobar el disco.", { error: readError })}</p>
   {:else if media}

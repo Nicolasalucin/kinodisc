@@ -17,7 +17,7 @@ pub const NO_BUTTON: u16 = 0xFFFF;
 #[derive(Debug, Error, Clone, PartialEq, Eq)]
 pub enum SegmentError {
     #[error(
-        "el payload del segmento {kind:#04x} ocupa {length} bytes y no cabe en el campo de 16 bits"
+        "el contenido del segmento {kind:#04x} ocupa {length} bytes y no cabe en el campo de 16 bits"
     )]
     PayloadTooLarge { kind: u8, length: usize },
     #[error("el campo {field} no admite {value} elementos")]

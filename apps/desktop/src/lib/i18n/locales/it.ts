@@ -608,7 +608,7 @@ export const it: Dictionary = {
   "Blu-ray/AVCHD HD": "Blu-ray/AVCHD HD",
   "títulos": "titoli",
   "subtítulo": "sottotitolo",
-  "El episodio {episode} tiene {count} pistas de audio y el primero tiene {first}. dvdauthor usa el layout del primer título.": "L’episodio {episode} ha {count} tracce audio e il primo ne ha {first}. dvdauthor usa il layout del primo titolo.",
+  "El episodio {episode} tiene {count} pistas de audio y el primero tiene {first}. El disco usa el orden de pistas del primer episodio.": "L’episodio {episode} ha {count} tracce audio e il primo ne ha {first}. dvdauthor usa il layout del primo titolo.",
   "El episodio {episode} usa un audio externo; el codificador usa el audio que trae el vídeo.": "L’episodio {episode} fa riferimento ad audio esterno; l’encoder usa lo stream incorporato nel video.",
   "El episodio {episode} tiene subtítulos internos; se extraerán del vídeo con FFmpeg antes de multiplexarlos.": "L’episodio {episode} ha sottotitoli interni; saranno estratti dal video con FFmpeg prima del multiplexing.",
   "Se activó Half-D1 automáticamente: con {bitrate} kbps de vídeo, media resolución se ve mejor que la completa (por debajo de {threshold} kbps).": "Half-D1 è stato attivato automaticamente: con {bitrate} kbps di video, la mezza risoluzione rende meglio di quella piena (sotto {threshold} kbps).",

@@ -501,7 +501,7 @@ pub fn patch_menu_mpls(
         read_u16(mpls, list_pos + 6).ok_or(BdmvError::InvalidMpls("num_playitems"))?;
     if num_playitems != 1 {
         return Err(BdmvError::InvalidMpls(
-            "el menú debe tener exactamente un playitem",
+            "el menú debe tener exactamente un tramo",
         ));
     }
     let offset = list_pos + 10;
@@ -1382,7 +1382,7 @@ mod tests {
         assert_eq!(pts[24], 24 * 90);
         assert!(
             pts[24] - pts[0] < 90_000,
-            "los display sets deben caber en un segundo"
+            "los grupos de subtítulos deben caber en un segundo"
         );
     }
 

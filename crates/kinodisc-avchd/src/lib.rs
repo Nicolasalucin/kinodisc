@@ -319,7 +319,7 @@ impl AvchdEncodeRequest {
             }
             if !self.fps.is_valid() {
                 return Err(AvchdError::InvalidConfig(
-                    "el framerate del recorte no es válido".to_string(),
+                    "la cadencia del recorte no es válida".to_string(),
                 ));
             }
         }
@@ -1181,7 +1181,7 @@ pub async fn concat_mkv(
 ) -> Result<(), AvchdError> {
     if inputs.is_empty() {
         return Err(AvchdError::InvalidConfig(
-            "no hay streams para concatenar".to_string(),
+            "no hay flujos para unir".to_string(),
         ));
     }
     if let Some(parent) = output.parent() {

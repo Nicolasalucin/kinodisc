@@ -366,7 +366,7 @@ impl AvchdVideoConfig {
         if !self.frame_rate.is_valid() {
             diagnostics.push(Diagnostic::error(
                 "E_AVCHD_FRAME_RATE",
-                "El framerate de alta definición no es válido.",
+                "La cadencia de alta definición no es válida.",
             ));
             return diagnostics;
         }

@@ -608,7 +608,7 @@ export const ja: Dictionary = {
   "Blu-ray/AVCHD HD": "Blu-ray/AVCHD HD",
   "títulos": "タイトル",
   "subtítulo": "字幕",
-  "El episodio {episode} tiene {count} pistas de audio y el primero tiene {first}. dvdauthor usa el layout del primer título.": "エピソード {episode} の音声トラックは {count} 本で、最初のエピソードは {first} 本です。dvdauthor は最初のタイトルのレイアウトを使用します。",
+  "El episodio {episode} tiene {count} pistas de audio y el primero tiene {first}. El disco usa el orden de pistas del primer episodio.": "エピソード {episode} の音声トラックは {count} 本で、最初のエピソードは {first} 本です。dvdauthor は最初のタイトルのレイアウトを使用します。",
   "El episodio {episode} usa un audio externo; el codificador usa el audio que trae el vídeo.": "エピソード {episode} は外部音声を参照しています。エンコーダーは動画に埋め込まれたストリームを使用します。",
   "El episodio {episode} tiene subtítulos internos; se extraerán del vídeo con FFmpeg antes de multiplexarlos.": "エピソード {episode} には内部字幕があります。多重化の前に FFmpeg で動画から抽出されます。",
   "Se activó Half-D1 automáticamente: con {bitrate} kbps de vídeo, media resolución se ve mejor que la completa (por debajo de {threshold} kbps).": "Half-D1 が自動的に有効になりました: 映像 {bitrate} kbps では、フル解像度より半分の解像度のほうがきれいに見えます（{threshold} kbps 未満）。",

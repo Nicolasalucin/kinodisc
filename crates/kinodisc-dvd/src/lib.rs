@@ -351,7 +351,7 @@ impl EncodeRequest {
             }
             if !self.fps.is_valid() {
                 return Err(EncodeError::InvalidConfig(
-                    "el framerate del recorte no es válido".to_string(),
+                    "la cadencia del recorte no es válida".to_string(),
                 ));
             }
         }
@@ -631,7 +631,7 @@ impl DvdEncoder {
     ) -> Result<PathBuf, EncodeError> {
         if request.duration_ms == 0 || !request.fps.is_valid() {
             return Err(EncodeError::InvalidConfig(
-                "duración o framerate de menú inválidos".to_string(),
+                "duración o cadencia del menú inválidas".to_string(),
             ));
         }
         if request.video_kbps == 0
@@ -658,7 +658,7 @@ impl DvdEncoder {
     ) -> Result<PathBuf, EncodeError> {
         if request.duration_ms == 0 || !request.fps.is_valid() {
             return Err(EncodeError::InvalidConfig(
-                "duración o framerate de menú animado inválidos".to_string(),
+                "duración o cadencia del menú animado inválidas".to_string(),
             ));
         }
         if request.video_kbps == 0

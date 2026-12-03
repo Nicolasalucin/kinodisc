@@ -3129,7 +3129,7 @@ async fn encode_avchd_episode_with_progress(
             warn(
                 events,
                 "W_HW_ENCODER_FALLBACK",
-                format!("El encoder hardware falló; se reintenta en CPU/libx264: {error}"),
+                format!("El codificador por hardware falló; se reintenta con el procesador (libx264): {error}"),
             )
             .await;
             let mut fallback = request.clone();

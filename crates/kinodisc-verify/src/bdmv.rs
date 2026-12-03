@@ -307,7 +307,7 @@ fn check_playlists(reader: &UdfReader<'_>, checks: &mut CheckList) {
                 fail_with(
                     checks,
                     "BDMV-MPLS",
-                    format!("Playitem con OUT_time ({out_time}) <= IN_time ({in_time})."),
+                    format!("Un tramo termina ({out_time}) antes de empezar ({in_time})."),
                     path,
                     Some(cursor as u64),
                 );
@@ -319,7 +319,10 @@ fn check_playlists(reader: &UdfReader<'_>, checks: &mut CheckList) {
         if valid {
             checks.pass(
                 "BDMV-MPLS",
-                format!("{path}: {count} playitems con CLPI existente."),
+                format!(
+                    "{path}: {} con su CLPI.",
+                    kinodisc_domain::count(count, "tramo", "tramos")
+                ),
             );
         }
     }
@@ -327,7 +330,7 @@ fn check_playlists(reader: &UdfReader<'_>, checks: &mut CheckList) {
         fail_with(
             checks,
             "BDMV-MPLS",
-            "Las playlists no contienen playitems.".to_string(),
+            "Las listas de reproducción no tienen tramos.".to_string(),
             "BDMV/PLAYLIST",
             None,
         );
@@ -670,7 +673,7 @@ fn check_pgs_display_sets(reader: &UdfReader<'_>, checks: &mut CheckList) {
     } else {
         checks.skip(
             "BDMV-PGS-DS",
-            "El PID PGS no contiene display sets completos en el prefijo inspeccionado."
+            "El PID PGS no tiene grupos de subtítulos completos en la parte inspeccionada."
                 .to_string(),
         );
         return;

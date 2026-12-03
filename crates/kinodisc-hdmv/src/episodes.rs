@@ -50,9 +50,7 @@ fn layout(mpls: &[u8]) -> Result<Layout, BdmvError> {
     let list_pos = read_u32(mpls, 8)? as usize;
     let mark_pos = read_u32(mpls, 12)? as usize;
     if read_u16(mpls, list_pos + 6)? != 1 {
-        return Err(BdmvError::InvalidMpls(
-            "se esperaba exactamente un playitem",
-        ));
+        return Err(BdmvError::InvalidMpls("se esperaba exactamente un tramo"));
     }
     let playitem_len = read_u16(mpls, list_pos + 10)? as usize;
     if playitem_len < 34 || list_pos + 12 + playitem_len > mpls.len() {

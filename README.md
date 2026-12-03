@@ -259,7 +259,7 @@ download, and opens only the files you choose.
 
 Thanks to these community members for finding bugs and suggesting improvements:
 **OhItsStefan**, **Infinite_Silver483**, **Narrow-Chard4152**,
-**Mirandopacuenca67** and **Carllito7**.
+**Mirandopacuenca67**, **Carllito7** and **SpaceAce242**.
 
 ## License
 

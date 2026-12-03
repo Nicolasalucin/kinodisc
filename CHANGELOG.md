@@ -29,6 +29,8 @@ Other
 - A new project no longer tries to read its empty starting menu background.
 - verify: a new DVD-VIDEO-VBV rule warns when a title's MPEG-2 asks for a larger video buffer than the DVD allows.
 
+Thanks to SpaceAce242 for sharing their FFmpeg batch script for DVD MPEG-2 (704×480, film at 23.976 with 3:2 pulldown flags, colour matrix and range conversion); added to the credits in About and the README.
+
 Not tested: the disc in the burner was confirmed by the owner on one Windows PC; the rest has not been through the QA rounds yet.
 
 ## 1.3.7 — 2026-12-01

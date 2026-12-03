@@ -266,7 +266,7 @@ eliges.
 
 Gracias a estas personas de la comunidad por encontrar errores y proponer
 mejoras: **OhItsStefan**, **Infinite_Silver483**, **Narrow-Chard4152**,
-**Mirandopacuenca67** y **Carllito7**.
+**Mirandopacuenca67**, **Carllito7** y **SpaceAce242**.
 
 ## Licencia
 

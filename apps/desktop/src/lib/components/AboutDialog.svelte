@@ -8,7 +8,7 @@
   let version = $state("");
 
   /** People who found bugs and suggested improvements (no @: no pings). */
-  const testers = ["OhItsStefan", "Infinite_Silver483", "Narrow-Chard4152", "Mirandopacuenca67", "Carllito7", "XfheDev"];
+  const testers = ["OhItsStefan", "Infinite_Silver483", "Narrow-Chard4152", "Mirandopacuenca67", "Carllito7", "XfheDev", "SpaceAce242"];
 
   onMount(() => {
     void getVersion()

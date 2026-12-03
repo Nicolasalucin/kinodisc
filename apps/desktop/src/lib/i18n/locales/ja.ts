@@ -2025,6 +2025,7 @@ export const ja: Dictionary = {
   "{hours} h {minutes} min": "{hours}時間{minutes}分",
   "Archivo {number} de {count}: {name}": "ファイル {number}/{count}：{name}",
   "Se canceló la apertura del paquete; no quedó nada en la carpeta.": "パッケージを開く操作をキャンセルしました。フォルダーには何も残っていません。",
+  "Automático: copia si es compatible": "自動: 対応ならコピー",
 };
 
 export const DIAGNOSTIC_JA: Record<string, string> = {

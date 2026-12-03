@@ -2025,6 +2025,7 @@ export const de: Dictionary = {
   "{hours} h {minutes} min": "{hours} Std. {minutes} Min.",
   "Archivo {number} de {count}: {name}": "Datei {number} von {count}: {name}",
   "Se canceló la apertura del paquete; no quedó nada en la carpeta.": "Das Öffnen des Pakets wurde abgebrochen; im Ordner ist nichts zurückgeblieben.",
+  "Automático: copia si es compatible": "Auto: kopieren, falls kompatibel",
 };
 
 export const DIAGNOSTIC_DE: Record<string, string> = {

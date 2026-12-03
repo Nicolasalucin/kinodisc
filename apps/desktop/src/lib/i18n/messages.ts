@@ -1878,6 +1878,7 @@ export const es: Dictionary = {
   "{hours} h {minutes} min": "{hours} h {minutes} min",
   "Archivo {number} de {count}: {name}": "Archivo {number} de {count}: {name}",
   "Se canceló la apertura del paquete; no quedó nada en la carpeta.": "Se canceló la apertura del paquete; no quedó nada en la carpeta.",
+  "Automático: copia si es compatible": "Automático: copia si es compatible",
 };
 
 export const en: Dictionary = {
@@ -3838,4 +3839,5 @@ export const en: Dictionary = {
   "{hours} h {minutes} min": "{hours} h {minutes} min",
   "Archivo {number} de {count}: {name}": "File {number} of {count}: {name}",
   "Se canceló la apertura del paquete; no quedó nada en la carpeta.": "Opening the package was cancelled; nothing was left in the folder.",
+  "Automático: copia si es compatible": "Automatic: copy if compatible",
 };

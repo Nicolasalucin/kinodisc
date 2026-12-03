@@ -910,7 +910,7 @@
                     videoMode: event.currentTarget.value as Episode_Serialize["videoMode"],
                   })}
               >
-                <option value="auto">{t("Automático: copiar si ya es compatible")}</option>
+                <option value="auto">{t("Automático: copia si es compatible")}</option>
                 <option value="copy">{t("Copiar sin recodificar")}</option>
                 <option value="reencode">{t("Recodificar siempre")}</option>
               </select>

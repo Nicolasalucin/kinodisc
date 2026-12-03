@@ -1504,7 +1504,7 @@ export const de: Dictionary = {
   "Menú animado {index}/{total}: {name} ({count} botones de vídeo)": "Animiertes Menü {index}/{total}: {name} ({count} Videotasten)",
   "Menú «{name}»: falta labels-<id>.png; se renderiza estático.": "Menü „{name}“: labels-<id>.png fehlt; es wird statisch gerendert.",
   "Menú HDMV IG compilado: {name} ({bytes} bytes, {pes} PES, objeto {object})": "HDMV-IG-Menü erstellt: {name} ({bytes} Bytes, {pes} PES, Objekt {object})",
-  "Menú HDMV IG «{name}» adjuntado: playlist {playlist} (clip {clip}, objeto {object}, {packets} paquetes IG)": "HDMV-IG-Menü „{name}“ angehängt: Playlist {playlist} (Clip {clip}, Objekt {object}, {packets} IG-Pakete)",
+  "Menú HDMV IG «{name}» adjuntado: lista de reproducción {playlist} (clip {clip}, objeto {object}, {packets} paquetes IG)": "HDMV-IG-Menü „{name}“ angehängt: Playlist {playlist} (Clip {clip}, Objekt {object}, {packets} IG-Pakete)",
   "correcta": "bestanden",
   "con avisos": "mit Warnungen",
   "con errores": "mit Fehlern",
@@ -2027,6 +2027,10 @@ export const de: Dictionary = {
   "Se canceló la apertura del paquete; no quedó nada en la carpeta.": "Das Öffnen des Pakets wurde abgebrochen; im Ordner ist nichts zurückgeblieben.",
   "Automático: copia si es compatible": "Auto: kopieren, falls kompatibel",
   "Queda menos de un minuto": "Noch weniger als eine Minute",
+  "Codificando episodio AVCHD {index}/{total}: {title} (hasta {kbps} kbps de vídeo)": "AVCHD-Folge {index}/{total} wird kodiert: {title} (bis zu {kbps} kbps Video)",
+  "Menú animado {index}/{total}: {name} (1 botón de vídeo)": "Animiertes Menü {index}/{total}: {name} (1 Videoschaltfläche)",
+  "First Play/Top Menu apuntan al objeto raíz {object} (1 menú)": "First Play/Top Menu verweisen auf Wurzelobjekt {object} (1 Menü)",
+  "Codificando episodio {index}/{total}: {title} (hasta {kbps} kbps de vídeo)": "Folge {index}/{total} wird kodiert: {title} (bis zu {kbps} kbps Video)",
 };
 
 export const DIAGNOSTIC_DE: Record<string, string> = {

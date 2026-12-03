@@ -1438,7 +1438,7 @@ export const pt: Dictionary = {
   "Menú animado {index}/{total}: {name} ({count} botones de vídeo)": "Menu animado {index}/{total}: {name} ({count} botões de vídeo)",
   "Menú «{name}»: falta labels-<id>.png; se renderiza estático.": "Menu “{name}”: falta labels-<id>.png; é renderizado estático.",
   "Menú HDMV IG compilado: {name} ({bytes} bytes, {pes} PES, objeto {object})": "Menu HDMV IG criado: {name} ({bytes} bytes, {pes} PES, objeto {object})",
-  "Menú HDMV IG «{name}» adjuntado: playlist {playlist} (clip {clip}, objeto {object}, {packets} paquetes IG)": "Menu HDMV IG “{name}” anexado: playlist {playlist} (clip {clip}, objeto {object}, {packets} pacotes IG)",
+  "Menú HDMV IG «{name}» adjuntado: lista de reproducción {playlist} (clip {clip}, objeto {object}, {packets} paquetes IG)": "Menu HDMV IG “{name}” anexado: playlist {playlist} (clip {clip}, objeto {object}, {packets} pacotes IG)",
   "correcta": "aprovada",
   "con avisos": "com avisos",
   "con errores": "com erros",
@@ -1962,6 +1962,10 @@ export const pt: Dictionary = {
   "Se canceló la apertura del paquete; no quedó nada en la carpeta.": "A abertura do pacote foi cancelada; nada ficou na pasta.",
   "Automático: copia si es compatible": "Automático: copia se compatível",
   "Queda menos de un minuto": "Falta menos de um minuto",
+  "Codificando episodio AVCHD {index}/{total}: {title} (hasta {kbps} kbps de vídeo)": "Codificando episódio AVCHD {index}/{total}: {title} (até {kbps} kbps de vídeo)",
+  "Menú animado {index}/{total}: {name} (1 botón de vídeo)": "Menu animado {index}/{total}: {name} (1 botão de vídeo)",
+  "First Play/Top Menu apuntan al objeto raíz {object} (1 menú)": "First Play/Top Menu apontam para o objeto raiz {object} (1 menu)",
+  "Codificando episodio {index}/{total}: {title} (hasta {kbps} kbps de vídeo)": "Codificando episódio {index}/{total}: {title} (até {kbps} kbps de vídeo)",
 };
 
 export const DIAGNOSTIC_PT: Record<string, string> = {

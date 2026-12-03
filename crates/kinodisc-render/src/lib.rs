@@ -2462,7 +2462,7 @@ async fn render_avchd_project(
                 log(
                     &events,
                     format!(
-                        "Codificando episodio AVCHD {}/{}: {} ({} kbps)",
+                        "Codificando episodio AVCHD {}/{}: {} (hasta {} kbps de vídeo)",
                         index + 1,
                         total,
                         title,

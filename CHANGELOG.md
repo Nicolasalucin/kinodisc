@@ -29,7 +29,7 @@ Other
 - A new project no longer tries to read its empty starting menu background.
 - verify: a new DVD-VIDEO-VBV rule warns when a title's MPEG-2 asks for a larger video buffer than the DVD allows.
 
-Thanks to SpaceAce242 for sharing their FFmpeg batch script for DVD MPEG-2 (704×480, film at 23.976 with 3:2 pulldown flags, colour matrix and range conversion); added to the credits in About and the README.
+Thanks to SpaceAce242 for sharing their FFmpeg batch script for DVD MPEG-2; added to the credits in About and the README. Its 29.97 output (704×480, one pass, 8 Mb/s peak, DVD buffer, AC-3 224) is accepted by «Copy without re-encoding» and copied byte for byte (two 60 s clips, verified); its film path (23.976 with DGPulldown) was not tested.
 
 Not tested: the disc in the burner and the burner messages were confirmed by the owner on one Windows PC only; the QA rounds had no burner and no disc player (discs are checked with the built-in verifier).
 

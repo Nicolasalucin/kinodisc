@@ -1505,7 +1505,7 @@ export const ja: Dictionary = {
   "Menú animado {index}/{total}: {name} ({count} botones de vídeo)": "アニメーションメニュー {index}/{total}: {name}（動画ボタン {count} 個）",
   "Menú «{name}»: falta labels-<id>.png; se renderiza estático.": "メニュー「{name}」: labels-<id>.png がないため静止画で作成します。",
   "Menú HDMV IG compilado: {name} ({bytes} bytes, {pes} PES, objeto {object})": "HDMV IG メニューを作成: {name}（{bytes} バイト、{pes} PES、オブジェクト {object}）",
-  "Menú HDMV IG «{name}» adjuntado: playlist {playlist} (clip {clip}, objeto {object}, {packets} paquetes IG)": "HDMV IG メニュー「{name}」を追加: プレイリスト {playlist}（クリップ {clip}、オブジェクト {object}、IG パケット {packets} 個）",
+  "Menú HDMV IG «{name}» adjuntado: lista de reproducción {playlist} (clip {clip}, objeto {object}, {packets} paquetes IG)": "HDMV IG メニュー「{name}」を追加: プレイリスト {playlist}（クリップ {clip}、オブジェクト {object}、IG パケット {packets} 個）",
   "correcta": "合格",
   "con avisos": "警告あり",
   "con errores": "エラーあり",
@@ -2027,6 +2027,10 @@ export const ja: Dictionary = {
   "Se canceló la apertura del paquete; no quedó nada en la carpeta.": "パッケージを開く操作をキャンセルしました。フォルダーには何も残っていません。",
   "Automático: copia si es compatible": "自動: 対応ならコピー",
   "Queda menos de un minuto": "残り1分未満",
+  "Codificando episodio AVCHD {index}/{total}: {title} (hasta {kbps} kbps de vídeo)": "AVCHD エピソード {index}/{total} をエンコード中: {title}（映像 最大 {kbps} kbps）",
+  "Menú animado {index}/{total}: {name} (1 botón de vídeo)": "アニメーションメニュー {index}/{total}: {name}（動画ボタン 1 個）",
+  "First Play/Top Menu apuntan al objeto raíz {object} (1 menú)": "First Play/Top Menu はルートオブジェクト {object} を指します（メニュー 1 個）",
+  "Codificando episodio {index}/{total}: {title} (hasta {kbps} kbps de vídeo)": "エピソード {index}/{total} をエンコード中: {title}（映像 最大 {kbps} kbps）",
 };
 
 export const DIAGNOSTIC_JA: Record<string, string> = {

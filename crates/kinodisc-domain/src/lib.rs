@@ -52,8 +52,21 @@ pub fn decimal(value: f64, places: usize) -> String {
     format!("{value:.places$}").replace('.', ",")
 }
 
+/// «1 capítulo», «2 capítulos»: a count with the word in singular or plural
+/// (F-889).
+pub fn count(number: usize, one: &str, many: &str) -> String {
+    format!("{number} {}", if number == 1 { one } else { many })
+}
+
 #[cfg(test)]
 mod decimal_tests {
+    #[test]
+    fn a_count_of_one_is_singular() {
+        assert_eq!(super::count(1, "capítulo", "capítulos"), "1 capítulo");
+        assert_eq!(super::count(0, "capítulo", "capítulos"), "0 capítulos");
+        assert_eq!(super::count(3, "botón", "botones"), "3 botones");
+    }
+
     #[test]
     fn spanish_messages_use_a_decimal_comma() {
         assert_eq!(super::decimal(2.14, 1), "2,1");

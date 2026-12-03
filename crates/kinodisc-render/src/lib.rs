@@ -2861,8 +2861,9 @@ async fn render_avchd_project(
                     log(
                         &events,
                         format!(
-                            "Episodios: {connected_episodes} siguen con el próximo (título 1: «siguiente capítulo» pasa de episodio), {} vuelven al menú al terminar",
-                            episode_objects.len()
+                            "Episodios: {} con el próximo (título 1: «siguiente capítulo» pasa de episodio), {} al menú al terminar",
+                            kinodisc_domain::count(connected_episodes, "sigue", "siguen"),
+                            kinodisc_domain::count(episode_objects.len(), "vuelve", "vuelven")
                         ),
                     )
                     .await;
@@ -2884,8 +2885,8 @@ async fn render_avchd_project(
                 log(
                     &events,
                     format!(
-                        "First Play/Top Menu apuntan al objeto raíz {root_object} ({} menús)",
-                        compiled_menus.len()
+                        "First Play/Top Menu apuntan al objeto raíz {root_object} ({})",
+                        kinodisc_domain::count(compiled_menus.len(), "menú", "menús")
                     ),
                 )
                 .await;
@@ -2998,11 +2999,11 @@ async fn render_avchd_project(
     let _ = events
         .send(JobEventKind::Completed {
             summary: format!(
-                "ISO AVCHD/Blu-ray generado: {} ({} bytes, UDF {}, {} capítulos)",
+                "ISO AVCHD/Blu-ray generado: {} ({} bytes, UDF {}, {})",
                 final_iso_path.display(),
                 final_iso_size,
                 kinodisc_avchd::AVCHD_UDF_REVISION,
-                chapters.len()
+                kinodisc_domain::count(chapters.len(), "capítulo", "capítulos")
             ),
         })
         .await;
@@ -4347,7 +4348,7 @@ async fn encode_episodes(
                 log(
                     &events,
                     format!(
-                        "Copiando el vídeo del episodio {}/{} sin recodificar: {}",
+                        "Comprobando si el vídeo del episodio {}/{} se puede copiar sin recodificar: {}",
                         index + 1,
                         total,
                         title
@@ -4365,7 +4366,10 @@ async fn encode_episodes(
                 )
                 .await?
                 {
-                    None => return Ok::<_, RenderError>((position, None)),
+                    None => {
+                        log(&events, format!("«{title}»: copiado sin recodificar.")).await;
+                        return Ok::<_, RenderError>((position, None));
+                    }
                     Some(reason) => {
                         log(
                             &events,
@@ -5393,11 +5397,11 @@ async fn render_menus(
                 log(
                     events,
                     format!(
-                        "Menú animado {}/{}: {} ({} botones de vídeo)",
+                        "Menú animado {}/{}: {} ({} de vídeo)",
                         index + 1,
                         total,
                         menu.name,
-                        motion_buttons.len()
+                        kinodisc_domain::count(motion_buttons.len(), "botón", "botones")
                     ),
                 )
                 .await;

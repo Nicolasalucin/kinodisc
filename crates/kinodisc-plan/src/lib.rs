@@ -223,9 +223,9 @@ fn calculate_plan_for_format(
             warnings.push(Diagnostic::warning(
                 "W_AUDIO_LAYOUT_MISMATCH",
                 format!(
-                    "El episodio {} tiene {} pistas de audio y el primero tiene {}. dvdauthor usa el layout del primer título.",
+                    "El episodio {} tiene {} de audio y el primero tiene {}. dvdauthor usa el layout del primer título.",
                     episode.number,
-                    episode.audio.len(),
+                    kinodisc_domain::count(episode.audio.len(), "pista", "pistas"),
                     audio_layout.unwrap_or(0)
                 ),
             ));

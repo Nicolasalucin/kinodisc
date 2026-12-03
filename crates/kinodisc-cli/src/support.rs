@@ -114,11 +114,11 @@ pub fn print_plan_summary(plan: &BitratePlan, project: &kinodisc_domain::Project
     );
     match &plan.avchd {
         Some(avchd) => println!(
-            "  AVCHD: {} {}x{} @ {:.3} fps (entrelazado: {})",
+            "  AVCHD: {} {}x{} @ {} fps (entrelazado: {})",
             avchd.resolution.label(),
             avchd.width,
             avchd.height,
-            avchd.frame_rate.as_f64(),
+            kinodisc_domain::decimal(avchd.frame_rate.as_f64(), 3),
             avchd.interlaced
         ),
         None => println!(

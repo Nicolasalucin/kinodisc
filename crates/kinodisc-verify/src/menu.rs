@@ -87,8 +87,8 @@ pub(crate) fn check_bdmv_ig(reader: &UdfReader<'_>, checks: &mut CheckList) {
             checks.pass(
                 "BDMV-IG-BUTTONS",
                 format!(
-                    "{} botones IG con geometría y vecinos válidos.",
-                    parsed.len()
+                    "{} IG con geometría y vecinos válidos.",
+                    kinodisc_domain::count(parsed.len(), "botón", "botones")
                 ),
             );
             checks.pass(
@@ -117,7 +117,9 @@ pub(crate) fn check_bdmv_ig(reader: &UdfReader<'_>, checks: &mut CheckList) {
         checks.pass(
             "BDMV-MOTION-THUMB",
             format!(
-                "{checked} menús IG con clip de vídeo e interactive graphics ({buttons} botones)."
+                "{} IG con clip de vídeo y gráficos interactivos ({}).",
+                kinodisc_domain::count(checked, "menú", "menús"),
+                kinodisc_domain::count(buttons, "botón", "botones")
             ),
         );
     }

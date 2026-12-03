@@ -1999,6 +1999,16 @@ export const ja: Dictionary = {
   "Gris oscuro": "濃い灰色",
   "Azul oscuro": "紺",
   "La letra tiene que estar instalada en la PC que hace el disco; si no está, se usa una sin serifa. En un DVD los subtítulos llevan solo 4 colores: letra, contorno, la mezcla de los dos y transparente.": "書体はディスクを作るPCにインストールされている必要があります。ない場合はサンセリフ体が使われます。DVDの字幕は4色だけです：文字、縁取り、その中間、透明。",
+  "Recodificar en dos pasadas": "2パスで再エンコード",
+  "Copiar sin recodificar si ya es MPEG-2 de DVD": "DVD用MPEG-2なら再エンコードせずにコピー",
+  "Compatible: el MPEG-2 se copia sin recodificar (más rápido y sin pérdida).": "対応：MPEG-2を再エンコードせずにコピーします（速く、劣化なし）。",
+  "El vídeo no es MPEG-2; se recodifica.": "映像がMPEG-2ではないため、再エンコードします。",
+  "El MPEG-2 no es Main Profile @ Main Level; se recodifica.": "MPEG-2がMain Profile @ Main Levelではないため、再エンコードします。",
+  "El vídeo no tiene 720 o 704 de ancho y la altura del DVD, o el disco queda en media resolución; se recodifica.": "映像が幅720または704でDVDの高さではないか、ディスクがハーフ解像度になるため、再エンコードします。",
+  "Los fps del vídeo no son los del DVD (29,97 en NTSC, 25 en PAL); se recodifica.": "映像のfpsがDVDのもの（NTSCは29.97、PALは25）ではないため、再エンコードします。",
+  "El aspecto del vídeo no es el del disco; se recodifica.": "映像のアスペクト比がディスクと違うため、再エンコードします。",
+  "El episodio está recortado; para copiar sin recodificar no puede haber recorte.": "エピソードがトリミングされています。再エンコードせずにコピーするにはトリミングできません。",
+  "El bitrate del vídeo es desconocido o no entra en el DVD con el audio; se recodifica.": "映像のビットレートが不明か、音声と合わせてDVDに収まらないため、再エンコードします。",
 };
 
 export const DIAGNOSTIC_JA: Record<string, string> = {

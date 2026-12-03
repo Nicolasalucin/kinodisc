@@ -1852,6 +1852,16 @@ export const es: Dictionary = {
   "Gris oscuro": "Gris oscuro",
   "Azul oscuro": "Azul oscuro",
   "La letra tiene que estar instalada en la PC que hace el disco; si no está, se usa una sin serifa. En un DVD los subtítulos llevan solo 4 colores: letra, contorno, la mezcla de los dos y transparente.": "La letra tiene que estar instalada en la PC que hace el disco; si no está, se usa una sin serifa. En un DVD los subtítulos llevan solo 4 colores: letra, contorno, la mezcla de los dos y transparente.",
+  "Recodificar en dos pasadas": "Recodificar en dos pasadas",
+  "Copiar sin recodificar si ya es MPEG-2 de DVD": "Copiar sin recodificar si ya es MPEG-2 de DVD",
+  "Compatible: el MPEG-2 se copia sin recodificar (más rápido y sin pérdida).": "Compatible: el MPEG-2 se copia sin recodificar (más rápido y sin pérdida).",
+  "El vídeo no es MPEG-2; se recodifica.": "El vídeo no es MPEG-2; se recodifica.",
+  "El MPEG-2 no es Main Profile @ Main Level; se recodifica.": "El MPEG-2 no es Main Profile @ Main Level; se recodifica.",
+  "El vídeo no tiene 720 o 704 de ancho y la altura del DVD, o el disco queda en media resolución; se recodifica.": "El vídeo no tiene 720 o 704 de ancho y la altura del DVD, o el disco queda en media resolución; se recodifica.",
+  "Los fps del vídeo no son los del DVD (29,97 en NTSC, 25 en PAL); se recodifica.": "Los fps del vídeo no son los del DVD (29,97 en NTSC, 25 en PAL); se recodifica.",
+  "El aspecto del vídeo no es el del disco; se recodifica.": "El aspecto del vídeo no es el del disco; se recodifica.",
+  "El episodio está recortado; para copiar sin recodificar no puede haber recorte.": "El episodio está recortado; para copiar sin recodificar no puede haber recorte.",
+  "El bitrate del vídeo es desconocido o no entra en el DVD con el audio; se recodifica.": "El bitrate del vídeo es desconocido o no entra en el DVD con el audio; se recodifica.",
 };
 
 export const en: Dictionary = {
@@ -3786,4 +3796,14 @@ export const en: Dictionary = {
   "Gris oscuro": "Dark grey",
   "Azul oscuro": "Dark blue",
   "La letra tiene que estar instalada en la PC que hace el disco; si no está, se usa una sin serifa. En un DVD los subtítulos llevan solo 4 colores: letra, contorno, la mezcla de los dos y transparente.": "The typeface must be installed on the PC that makes the disc; if it is not, a sans serif one is used. On a DVD, subtitles have only 4 colours: letter, outline, a blend of both and transparent.",
+  "Recodificar en dos pasadas": "Re-encode in two passes",
+  "Copiar sin recodificar si ya es MPEG-2 de DVD": "Copy without re-encoding if it is already DVD MPEG-2",
+  "Compatible: el MPEG-2 se copia sin recodificar (más rápido y sin pérdida).": "Compatible: the MPEG-2 is copied without re-encoding (faster and lossless).",
+  "El vídeo no es MPEG-2; se recodifica.": "The video is not MPEG-2; it is re-encoded.",
+  "El MPEG-2 no es Main Profile @ Main Level; se recodifica.": "The MPEG-2 is not Main Profile @ Main Level; it is re-encoded.",
+  "El vídeo no tiene 720 o 704 de ancho y la altura del DVD, o el disco queda en media resolución; se recodifica.": "The video is not 720 or 704 wide at the DVD's height, or the disc ends up at half resolution; it is re-encoded.",
+  "Los fps del vídeo no son los del DVD (29,97 en NTSC, 25 en PAL); se recodifica.": "The video's fps are not the DVD's (29.97 in NTSC, 25 in PAL); it is re-encoded.",
+  "El aspecto del vídeo no es el del disco; se recodifica.": "The video's aspect is not the disc's; it is re-encoded.",
+  "El episodio está recortado; para copiar sin recodificar no puede haber recorte.": "The episode is trimmed; to copy without re-encoding there can be no trim.",
+  "El bitrate del vídeo es desconocido o no entra en el DVD con el audio; se recodifica.": "The video's bitrate is unknown or does not fit the DVD with the audio; it is re-encoded.",
 };

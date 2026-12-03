@@ -12,7 +12,7 @@ use kinodisc_domain::{
 use std::collections::{HashMap, HashSet};
 
 pub mod stream_copy;
-pub use stream_copy::{avchd_copy_decision, CopyDecision};
+pub use stream_copy::{avchd_copy_decision, dvd_copy_decision, CopyDecision};
 
 pub use kinodisc_domain::budget::{BitratePlan, BudgetPolicy, EpisodeBitrate, PlanFallback};
 pub use kinodisc_domain::TvStandard;
@@ -271,6 +271,7 @@ fn calculate_plan_for_format(
     let episode_es_budget = episode_vob_budget.saturating_mul(1_000_000) / (1_000_000 + mux_ppm);
 
     let mut episodes = Vec::with_capacity(project.episodes.len());
+    let mut copies: Vec<CopyDecision> = Vec::with_capacity(project.episodes.len());
     let mut audio_total = 0u64;
     let mut subtitle_total = 0u64;
     let mut total_duration_ms = 0u64;
@@ -293,6 +294,26 @@ fn calculate_plan_for_format(
         }
         let audio_kbps = episode_audio_kbps(episode, project);
         let subtitle_kbps = episode.subtitles.len() as u32 * SUBTITLE_KBPS_PER_TRACK;
+        let decision = dvd_copy_decision(
+            episode,
+            probe,
+            project.disc.standard,
+            project.disc.aspect,
+            DVD_MAX_TOTAL_KBPS
+                .saturating_sub(audio_kbps)
+                .saturating_sub(100)
+                .min(policy.max_video_kbps.max(1)),
+        );
+        if !decision.copy && episode.video_mode == kinodisc_domain::VideoEncodeMode::Copy {
+            warnings.push(Diagnostic::warning(
+                "W_STREAM_COPY_FALLBACK",
+                format!(
+                    "El episodio {} no se puede copiar sin recodificar: {} Se recodificará.",
+                    episode.number, decision.note
+                ),
+            ));
+        }
+        copies.push(decision);
         audio_total = audio_total.saturating_add(bytes_for(duration_ms, audio_kbps));
         subtitle_total = subtitle_total.saturating_add(bytes_for(duration_ms, subtitle_kbps));
         total_duration_ms = total_duration_ms.saturating_add(duration_ms);
@@ -317,7 +338,51 @@ fn calculate_plan_for_format(
         return Err(PlanError::NoVideoBudget);
     }
 
-    let raw_video_kbps = (video_budget_bytes as u128 * 8 / total_duration_ms as u128) as u64;
+    // Copied MPEG-2 (only on «Copiar»): its size is fixed; the rest of the
+    // video budget is shared by the episodes that are encoded.
+    let split = |copies: &[CopyDecision]| -> u64 {
+        let (copied_bytes, copied_ms) = episodes.iter().zip(copies).fold(
+            (0u64, 0u64),
+            |(bytes, ms), (episode, decision)| match decision.video_kbps.filter(|_| decision.copy) {
+                Some(kbps) => (
+                    bytes.saturating_add(bytes_for(episode.duration_ms, kbps)),
+                    ms.saturating_add(episode.duration_ms),
+                ),
+                None => (bytes, ms),
+            },
+        );
+        let encoded_ms = total_duration_ms.saturating_sub(copied_ms);
+        if encoded_ms == 0 {
+            return u64::from(policy.max_video_kbps.max(1));
+        }
+        (video_budget_bytes.saturating_sub(copied_bytes) as u128 * 8 / encoded_ms as u128) as u64
+    };
+    let mut raw_video_kbps = split(&copies);
+    // A DVD title set has one picture size: when the disc falls to half
+    // resolution, full-size copies cannot join it and are encoded.
+    if requested_profile == DvdProfile::HalfD1
+        || (requested_profile == DvdProfile::Auto
+            && raw_video_kbps < AUTO_HALF_D1_BELOW_KBPS as u64)
+    {
+        for (episode, decision) in project.episodes.iter().zip(copies.iter_mut()) {
+            if decision.copy {
+                *decision = CopyDecision {
+                    copy: false,
+                    video_kbps: None,
+                    code: "COPY_RESOLUTION",
+                    note: "El disco queda en media resolución y el vídeo es de resolución completa; se recodifica.".to_string(),
+                };
+                warnings.push(Diagnostic::warning(
+                    "W_STREAM_COPY_FALLBACK",
+                    format!(
+                        "El episodio {} no se puede copiar sin recodificar: {} Se recodificará.",
+                        episode.number, decision.note
+                    ),
+                ));
+            }
+        }
+        raw_video_kbps = split(&copies);
+    }
     let auto_half_d1 =
         requested_profile == DvdProfile::Auto && raw_video_kbps < AUTO_HALF_D1_BELOW_KBPS as u64;
     let profile = match requested_profile {
@@ -366,10 +431,12 @@ fn calculate_plan_for_format(
     let allocated = priority_video_kbps(&episodes, video_kbps, max_video_kbps);
     let mut per_episode = Vec::with_capacity(episodes.len());
     let mut estimated_total = fixed_bytes;
-    for (episode, allocated_kbps) in episodes.iter().zip(allocated) {
+    for ((episode, allocated_kbps), decision) in episodes.iter().zip(allocated).zip(&copies) {
         let max_for_audio = DVD_MAX_TOTAL_KBPS
             .saturating_sub(episode.audio_kbps)
             .saturating_sub(100);
+        let copied = decision.video_kbps.filter(|_| decision.copy);
+        let allocated_kbps = copied.unwrap_or(allocated_kbps);
         let episode_video_kbps = allocated_kbps.min(max_for_audio).max(1);
         if episode_video_kbps < allocated_kbps {
             // The DVD mux limit is applied by design; this is a note, not a
@@ -397,9 +464,10 @@ fn calculate_plan_for_format(
             audio_kbps: episode.audio_kbps,
             priority: episode.priority,
             estimated_bytes: vob_bytes,
-            stream_copy: false,
-            stream_copy_note: None,
-            stream_copy_code: None,
+            stream_copy: copied.is_some(),
+            // Notes only where «Copiar» was asked: elsewhere DVD encodes.
+            stream_copy_note: (decision.code != "COPY_NOT_ASKED").then(|| decision.note.clone()),
+            stream_copy_code: (decision.code != "COPY_NOT_ASKED").then(|| decision.code.to_string()),
         });
     }
 

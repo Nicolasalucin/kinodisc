@@ -2000,6 +2000,16 @@ export const fr: Dictionary = {
   "Gris oscuro": "Gris foncé",
   "Azul oscuro": "Bleu foncé",
   "La letra tiene que estar instalada en la PC que hace el disco; si no está, se usa una sin serifa. En un DVD los subtítulos llevan solo 4 colores: letra, contorno, la mezcla de los dos y transparente.": "La police doit être installée sur le PC qui crée le disque ; sinon, une police sans empattement est utilisée. Sur un DVD, les sous-titres n'ont que 4 couleurs : texte, contour, leur mélange et transparent.",
+  "Recodificar en dos pasadas": "Réencoder en deux passes",
+  "Copiar sin recodificar si ya es MPEG-2 de DVD": "Copier sans réencoder si c'est déjà du MPEG-2 de DVD",
+  "Compatible: el MPEG-2 se copia sin recodificar (más rápido y sin pérdida).": "Compatible : le MPEG-2 est copié sans réencodage (plus rapide et sans perte).",
+  "El vídeo no es MPEG-2; se recodifica.": "La vidéo n'est pas en MPEG-2 ; elle est réencodée.",
+  "El MPEG-2 no es Main Profile @ Main Level; se recodifica.": "Le MPEG-2 n'est pas en Main Profile @ Main Level ; il est réencodé.",
+  "El vídeo no tiene 720 o 704 de ancho y la altura del DVD, o el disco queda en media resolución; se recodifica.": "La vidéo ne fait pas 720 ou 704 de large à la hauteur du DVD, ou le disque passe en demi-résolution ; elle est réencodée.",
+  "Los fps del vídeo no son los del DVD (29,97 en NTSC, 25 en PAL); se recodifica.": "Les i/s de la vidéo ne sont pas ceux du DVD (29,97 en NTSC, 25 en PAL) ; elle est réencodée.",
+  "El aspecto del vídeo no es el del disco; se recodifica.": "Le format d'image de la vidéo n'est pas celui du disque ; elle est réencodée.",
+  "El episodio está recortado; para copiar sin recodificar no puede haber recorte.": "L'épisode est coupé ; pour copier sans réencoder, il ne peut pas y avoir de coupe.",
+  "El bitrate del vídeo es desconocido o no entra en el DVD con el audio; se recodifica.": "Le débit de la vidéo est inconnu ou ne tient pas sur le DVD avec l'audio ; elle est réencodée.",
 };
 
 export const DIAGNOSTIC_FR: Record<string, string> = {

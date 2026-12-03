@@ -25,7 +25,20 @@ const COPY_NOTES: Record<string, string> = {
   COPY_BITRATE: "El bitrate del vídeo es desconocido o supera el máximo del disco; se recodifica.",
 };
 
-export function copyNote(code: string | null | undefined, note: string): string {
-  if (i18n.locale === "es" || !code || !COPY_NOTES[code]) return t(note);
-  return t(COPY_NOTES[code]);
+// DVD-Video: an MPEG-2 copied as it is, only on «Copiar» (1.3.8).
+const DVD_COPY_NOTES: Record<string, string> = {
+  COPY_OK: "Compatible: el MPEG-2 se copia sin recodificar (más rápido y sin pérdida).",
+  COPY_CODEC: "El vídeo no es MPEG-2; se recodifica.",
+  COPY_PROFILE: "El MPEG-2 no es Main Profile @ Main Level; se recodifica.",
+  COPY_RESOLUTION: "El vídeo no tiene 720 o 704 de ancho y la altura del DVD, o el disco queda en media resolución; se recodifica.",
+  COPY_FRAME_RATE: "Los fps del vídeo no son los del DVD (29,97 en NTSC, 25 en PAL); se recodifica.",
+  COPY_ASPECT: "El aspecto del vídeo no es el del disco; se recodifica.",
+  COPY_TRIM: "El episodio está recortado; para copiar sin recodificar no puede haber recorte.",
+  COPY_BITRATE: "El bitrate del vídeo es desconocido o no entra en el DVD con el audio; se recodifica.",
+};
+
+export function copyNote(code: string | null | undefined, note: string, dvd = false): string {
+  if (i18n.locale === "es" || !code) return t(note);
+  const text = (dvd ? DVD_COPY_NOTES[code] : undefined) ?? COPY_NOTES[code];
+  return text ? t(text) : t(note);
 }

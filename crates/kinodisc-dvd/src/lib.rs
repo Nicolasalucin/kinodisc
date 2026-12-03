@@ -384,7 +384,13 @@ pub enum EncodeError {
     Stalled(&'static str),
     #[error("no se pudieron escribir las marcas de repetición: {0}")]
     Pulldown(#[from] pulldown::PulldownError),
+    /// The source's MPEG-2 cannot go on the DVD as it is (`DvdEncoder::copy`).
+    #[error("el vídeo no se puede copiar sin recodificar: {0}")]
+    NotCopyable(String),
 }
+
+/// Longest PAL GOP the DVD allows, in fields (15 pictures).
+pub const PAL_MAX_GOP_FIELDS: u32 = 30;
 
 /// A stage in words, for error messages.
 fn stage_label(stage: &str) -> &str {
@@ -393,6 +399,7 @@ fn stage_label(stage: &str) -> &str {
         "pass2" => "la segunda pasada",
         "audio" => "el audio",
         "mux" => "la unión de audio y vídeo",
+        "copy" => "la copia del vídeo",
         "menu" => "un menú",
         "motion-menu" => "un menú animado",
         other => other,
@@ -509,15 +516,58 @@ impl DvdEncoder {
             flag_film_pictures(request.video_m2v()).await?;
         }
 
+        self.audio_and_mux(request, progress.as_ref()).await
+    }
+
+    /// The episode's MPEG-2 video copied as it is, with no encode (owner,
+    /// 2026-12-02: «anotalo para la siguiente version», copy without
+    /// re-encoding on DVD). The plan only allows it for a compliant source
+    /// (`kinodisc_plan::dvd_copy_decision`); the GOPs are checked here on
+    /// the copied stream, and a stream over the DVD limit is refused with
+    /// `EncodeError::NotCopyable` so the caller encodes it instead.
+    pub async fn copy(
+        &self,
+        request: &EncodeRequest,
+        progress: Option<&EncodeProgressSink>,
+    ) -> Result<EncodeOutputs, EncodeError> {
+        std::fs::create_dir_all(&request.output_dir)?;
+        let args = build_copy_args(request);
+        run_stage(&self.ffmpeg, self.cpu, &args, "copy", progress).await?;
+        let m2v = request.video_m2v();
+        let summary = tokio::task::spawn_blocking(move || pulldown::inspect(&m2v))
+            .await
+            .map_err(|error| EncodeError::Io(std::io::Error::other(error)))??;
+        let limit = match request.video.standard {
+            TvStandard::Pal => PAL_MAX_GOP_FIELDS,
+            _ => pulldown::NTSC_MAX_GOP_FIELDS,
+        };
+        let rate_ok = match request.video.standard {
+            TvStandard::Pal => summary.frame_rate_code == 3,
+            _ => summary.frame_rate_code == 4,
+        };
+        if !rate_ok || summary.max_gop_fields > limit || summary.gops == 0 {
+            return Err(EncodeError::NotCopyable(format!(
+                "GOP de {} campos (máximo {limit}), código de cadencia {}",
+                summary.max_gop_fields, summary.frame_rate_code
+            )));
+        }
+        self.audio_and_mux(request, progress).await
+    }
+
+    async fn audio_and_mux(
+        &self,
+        request: &EncodeRequest,
+        progress: Option<&EncodeProgressSink>,
+    ) -> Result<EncodeOutputs, EncodeError> {
         let mut audio_ac3 = Vec::with_capacity(request.audio_tracks.len());
         for index in 0..request.audio_tracks.len() {
             let audio = build_audio_args(request, index);
-            run_stage(&self.ffmpeg, self.cpu, &audio, "audio", progress.as_ref()).await?;
+            run_stage(&self.ffmpeg, self.cpu, &audio, "audio", progress).await?;
             audio_ac3.push(request.audio_ac3(index));
         }
 
         let mux = build_mux_args(request);
-        run_stage(&self.ffmpeg, self.cpu, &mux, "mux", progress.as_ref()).await?;
+        run_stage(&self.ffmpeg, self.cpu, &mux, "mux", progress).await?;
 
         Ok(EncodeOutputs {
             video_m2v: request.video_m2v(),
@@ -1055,6 +1105,28 @@ pub fn build_pass2_args(request: &EncodeRequest) -> Vec<String> {
         "2".to_string(),
         "-passlogfile".to_string(),
         request.passlog().display().to_string(),
+        "-an".to_string(),
+        "-sn".to_string(),
+        "-dn".to_string(),
+        "-progress".to_string(),
+        "pipe:1".to_string(),
+        "-nostats".to_string(),
+        "-f".to_string(),
+        "mpeg2video".to_string(),
+        request.video_m2v().display().to_string(),
+    ]);
+    args
+}
+
+/// The source's video stream into `video_m2v`, untouched (`copy`).
+pub fn build_copy_args(request: &EncodeRequest) -> Vec<String> {
+    let mut args = vec!["-hide_banner".to_string(), "-y".to_string()];
+    push_file_input(&mut args, &request.input);
+    args.extend([
+        "-map".to_string(),
+        "0:v:0".to_string(),
+        "-c:v".to_string(),
+        "copy".to_string(),
         "-an".to_string(),
         "-sn".to_string(),
         "-dn".to_string(),

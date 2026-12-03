@@ -1999,6 +1999,16 @@ export const it: Dictionary = {
   "Gris oscuro": "Grigio scuro",
   "Azul oscuro": "Blu scuro",
   "La letra tiene que estar instalada en la PC que hace el disco; si no está, se usa una sin serifa. En un DVD los subtítulos llevan solo 4 colores: letra, contorno, la mezcla de los dos y transparente.": "Il carattere deve essere installato sul PC che crea il disco; altrimenti se ne usa uno senza grazie. Su un DVD i sottotitoli hanno solo 4 colori: testo, contorno, la loro miscela e trasparente.",
+  "Recodificar en dos pasadas": "Ricodificare in due passate",
+  "Copiar sin recodificar si ya es MPEG-2 de DVD": "Copiare senza ricodificare se è già MPEG-2 da DVD",
+  "Compatible: el MPEG-2 se copia sin recodificar (más rápido y sin pérdida).": "Compatibile: l'MPEG-2 viene copiato senza ricodifica (più veloce e senza perdita).",
+  "El vídeo no es MPEG-2; se recodifica.": "Il video non è MPEG-2; viene ricodificato.",
+  "El MPEG-2 no es Main Profile @ Main Level; se recodifica.": "L'MPEG-2 non è Main Profile @ Main Level; viene ricodificato.",
+  "El vídeo no tiene 720 o 704 de ancho y la altura del DVD, o el disco queda en media resolución; se recodifica.": "Il video non è largo 720 o 704 all'altezza del DVD, oppure il disco finisce a mezza risoluzione; viene ricodificato.",
+  "Los fps del vídeo no son los del DVD (29,97 en NTSC, 25 en PAL); se recodifica.": "Gli fps del video non sono quelli del DVD (29,97 in NTSC, 25 in PAL); viene ricodificato.",
+  "El aspecto del vídeo no es el del disco; se recodifica.": "L'aspetto del video non è quello del disco; viene ricodificato.",
+  "El episodio está recortado; para copiar sin recodificar no puede haber recorte.": "L'episodio è tagliato; per copiare senza ricodificare non ci può essere taglio.",
+  "El bitrate del vídeo es desconocido o no entra en el DVD con el audio; se recodifica.": "Il bitrate del video è sconosciuto o non entra nel DVD con l'audio; viene ricodificato.",
 };
 
 export const DIAGNOSTIC_IT: Record<string, string> = {

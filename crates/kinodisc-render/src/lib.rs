@@ -4051,6 +4051,12 @@ async fn encode_episodes(
             .map(|entry| entry.video_kbps)
             .unwrap_or(plan.video_kbps);
         let video_kbps = planned.min(cap).max(1);
+        // «Copiar» on a DVD-ready MPEG-2: the plan's decision (the encoder
+        // checks the GOPs and falls back to encoding).
+        let copy = plan
+            .per_episode
+            .iter()
+            .any(|entry| entry.episode == episode.id && entry.stream_copy);
         // Peaks of at least 8 Mb/s when the audio leaves room (the DVD limit
         // is `cap`): with video + 3 Mb/s the encoder stayed 3.7 % under a
         // 3,000 kb/s target and lost quality on hard scenes (QA 1.3.2, `m-132`).
@@ -4090,7 +4096,13 @@ async fn encode_episodes(
                 String::new()
             },
             first_pass_profile(project),
-            if film { ":film24" } else { "" }
+            if copy {
+                ":copy"
+            } else if film {
+                ":film24"
+            } else {
+                ""
+            }
         );
         let key_parts = if cache.is_some() {
             let source_fingerprint = source_fingerprint_for_asset(&input, asset).await?;
@@ -4159,6 +4171,7 @@ async fn encode_episodes(
             planned: video_kbps,
             cap,
             audio_kbps,
+            copy,
         });
     }
 
@@ -4229,15 +4242,28 @@ async fn encode_episodes(
         .iter()
         .map(|item| {
             let duration = item.duration as f64;
+            // A copied video has its own size: a fixed entry at its rate.
+            let (min_kbps, max_kbps, video_fixed, bytes_per_kbps) = if item.copy {
+                let video = f64::from(item.planned) * duration / 8.0 * mux_factor;
+                (item.planned, item.planned, video, 0.0)
+            } else {
+                (
+                    (item.planned / 2).clamp(1, item.cap),
+                    item.cap,
+                    0.0,
+                    duration / 8.0 * mux_factor,
+                )
+            };
             FillEntry {
                 duration_ms: item.duration,
                 weight: item.episode.encoding_priority.weight(),
                 complexity: None,
-                min_kbps: (item.planned / 2).clamp(1, item.cap),
-                max_kbps: item.cap,
+                min_kbps,
+                max_kbps,
                 fixed_bytes: f64::from(item.audio_kbps) * duration / 8.0 * mux_factor
-                    + subtitle_bytes(item),
-                bytes_per_kbps: duration / 8.0 * mux_factor,
+                    + subtitle_bytes(item)
+                    + video_fixed,
+                bytes_per_kbps,
                 state: match &item.cached {
                     Some(path) => FillState::Done {
                         bytes: file_len(path) + subtitle_bytes(item) as u64,
@@ -4282,10 +4308,10 @@ async fn encode_episodes(
         .await;
     }
 
-    // First passes, side by side.
+    // First passes, side by side (a copied video has none).
     let permits = Arc::new(tokio::sync::Semaphore::new(jobs));
     let mut set = tokio::task::JoinSet::new();
-    for position in pending.iter().copied() {
+    for position in pending.iter().copied().filter(|position| !prepared[*position].copy) {
         let item = &prepared[position];
         let encoder = encoder.clone();
         let request = item.request.clone();
@@ -4358,9 +4384,13 @@ async fn encode_episodes(
             let Some(position) = queue.next() else {
                 break;
             };
-            let kbps = controller.allocation()[position].max(1);
-            controller.start(position, kbps);
             let item = &mut prepared[position];
+            let kbps = if item.copy {
+                item.planned
+            } else {
+                controller.allocation()[position].max(1)
+            };
+            controller.start(position, kbps);
             set_dvd_rate(&mut item.request, kbps, item.cap);
             item.cache_key = item
                 .key_parts
@@ -4371,34 +4401,54 @@ async fn encode_episodes(
             let request = item.request.clone();
             let events = events.clone();
             let shared = Arc::clone(&shared);
-            let report = reports
-                .get(&position)
-                .copied()
-                .ok_or_else(|| RenderError::Encode("episodio sin primera pasada".to_string()))?;
+            let copy = item.copy;
+            let report = reports.get(&position).copied();
+            if report.is_none() && !copy {
+                return Err(RenderError::Encode("episodio sin primera pasada".to_string()));
+            }
             let (index, duration, title) = (item.index, item.duration, item.episode.title.clone());
             log(
                 &events,
-                format!(
-                    "Codificando episodio {}/{}: {} ({} kbps de vídeo)",
-                    index + 1,
-                    total,
-                    title,
-                    kbps
-                ),
+                if copy {
+                    format!(
+                        "Copiando el vídeo del episodio {}/{} sin recodificar: {}",
+                        index + 1,
+                        total,
+                        title
+                    )
+                } else {
+                    format!(
+                        "Codificando episodio {}/{}: {} ({} kbps de vídeo)",
+                        index + 1,
+                        total,
+                        title,
+                        kbps
+                    )
+                },
             )
             .await;
             set.spawn(async move {
-                let encoded = dvd_finish_with_progress(
-                    &encoder,
-                    &request,
-                    &report,
-                    duration,
-                    &events,
-                    index,
-                    total,
-                    Some(shared),
-                )
-                .await?;
+                let encoded = match report {
+                    Some(report) => {
+                        dvd_finish_with_progress(
+                            &encoder,
+                            &request,
+                            &report,
+                            duration,
+                            &events,
+                            index,
+                            total,
+                            Some(shared),
+                        )
+                        .await?
+                    }
+                    None => {
+                        dvd_copy_with_progress(
+                            &encoder, &request, duration, &events, index, total, shared, &title,
+                        )
+                        .await?
+                    }
+                };
                 Ok::<_, RenderError>((position, encoded))
             });
             running += 1;
@@ -4661,6 +4711,8 @@ struct PreparedEpisode<'a> {
     /// Most video kb/s the DVD allows next to this episode's audio.
     cap: u32,
     audio_kbps: u32,
+    /// The MPEG-2 goes on the disc as it is («Copiar», plan `stream_copy`).
+    copy: bool,
 }
 
 /// Subtitle packs of a track whose cues cannot be counted (embedded text):
@@ -5490,6 +5542,59 @@ async fn dvd_first_pass_with_progress(
     drop(sender);
     let _ = forward.await;
     result
+}
+
+/// «Copiar» on DVD: the video copied as it is; when the copied stream breaks
+/// the DVD rules (GOP, coded rate) the episode is encoded instead, at the
+/// rate it was given, with both passes.
+#[allow(clippy::too_many_arguments)]
+async fn dvd_copy_with_progress(
+    encoder: &DvdEncoder,
+    request: &EncodeRequest,
+    duration_ms: u64,
+    events: &EventSink,
+    index: usize,
+    total: usize,
+    shared: Arc<std::sync::Mutex<Vec<f64>>>,
+    title: &str,
+) -> Result<EncodeOutputs, RenderError> {
+    let (sender, forward) =
+        dvd_progress_forwarder(events, duration_ms, index, total, Some(Arc::clone(&shared)));
+    let copied = encoder.copy(request, Some(&sender)).await;
+    drop(sender);
+    let _ = forward.await;
+    match copied {
+        Ok(outputs) => Ok(outputs),
+        Err(kinodisc_dvd::EncodeError::NotCopyable(reason)) => {
+            log(
+                events,
+                format!("«{title}»: no se puede copiar sin recodificar ({reason}); se codifica."),
+            )
+            .await;
+            let first = dvd_first_pass_with_progress(
+                encoder,
+                request,
+                duration_ms,
+                events,
+                index,
+                total,
+                Some(Arc::clone(&shared)),
+            )
+            .await?;
+            dvd_finish_with_progress(
+                encoder,
+                request,
+                &first,
+                duration_ms,
+                events,
+                index,
+                total,
+                Some(shared),
+            )
+            .await
+        }
+        Err(error) => Err(RenderError::Encode(error.to_string())),
+    }
 }
 
 #[allow(clippy::too_many_arguments)]

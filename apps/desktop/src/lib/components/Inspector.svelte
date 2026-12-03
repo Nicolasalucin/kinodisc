@@ -926,6 +926,33 @@
                 </p>
               {/if}
             </label>
+          {:else if project?.disc.mode === "dvdVideo"}
+            {@const planEntry = projectStore.plan?.perEpisode.find((entry) => entry.episode === episode.id)}
+            <label class="ui-label">
+              <span class="ui-label">{t("Vídeo")}</span>
+              <select
+                class="ui-input ui-input-sm w-full"
+                value={episode.videoMode === "copy" ? "copy" : "auto"}
+                onchange={(event) =>
+                  projectStore.updateEpisode(episode.id, {
+                    videoMode: event.currentTarget.value as Episode_Serialize["videoMode"],
+                  })}
+              >
+                <option value="auto">{t("Recodificar en dos pasadas")}</option>
+                <option value="copy">{t("Copiar sin recodificar si ya es MPEG-2 de DVD")}</option>
+              </select>
+              {#if planEntry?.streamCopyNote}
+                <p
+                  class={`mt-1 rounded-md px-2 py-1 text-[12px] leading-5 ${
+                    planEntry.streamCopy
+                      ? "border border-emerald-500/25 bg-emerald-500/10 text-emerald-200"
+                      : "border border-slate-800 bg-slate-900/60 text-slate-400"
+                  }`}
+                >
+                  {planEntry.streamCopy ? "⚡ " : "↻ "}{copyNote(planEntry.streamCopyCode, planEntry.streamCopyNote, true)}
+                </p>
+              {/if}
+            </label>
           {/if}
 
           <label class="ui-label">

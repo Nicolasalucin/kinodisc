@@ -207,6 +207,22 @@
           {#if planEntry?.streamCopyNote}
             <p class={`m-note ${planEntry.streamCopy ? "m-note-ok" : ""} inrow`}>{copyNote(planEntry.streamCopyCode, planEntry.streamCopyNote)}</p>
           {/if}
+        {:else if project?.disc.mode === "dvdVideo"}
+          <div class="m-row">
+            <label for="ep-video">{t("Vídeo")}</label>
+            <select
+              id="ep-video"
+              class="m-field"
+              value={episode.videoMode === "copy" ? "copy" : "auto"}
+              onchange={(event) => projectStore.updateEpisode(episode.id, { videoMode: event.currentTarget.value as Episode_Serialize["videoMode"] })}
+            >
+              <option value="auto">{t("Recodificar en dos pasadas")}</option>
+              <option value="copy">{t("Copiar sin recodificar si ya es MPEG-2 de DVD")}</option>
+            </select>
+          </div>
+          {#if planEntry?.streamCopyNote}
+            <p class={`m-note ${planEntry.streamCopy ? "m-note-ok" : ""} inrow`}>{copyNote(planEntry.streamCopyCode, planEntry.streamCopyNote, true)}</p>
+          {/if}
         {/if}
         {#if planEntry}
           <div class="m-row">

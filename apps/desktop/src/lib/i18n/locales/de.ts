@@ -1999,6 +1999,16 @@ export const de: Dictionary = {
   "Gris oscuro": "Dunkelgrau",
   "Azul oscuro": "Dunkelblau",
   "La letra tiene que estar instalada en la PC que hace el disco; si no está, se usa una sin serifa. En un DVD los subtítulos llevan solo 4 colores: letra, contorno, la mezcla de los dos y transparente.": "Die Schrift muss auf dem PC installiert sein, der die Disc erstellt; sonst wird eine serifenlose verwendet. Auf einer DVD haben Untertitel nur 4 Farben: Schrift, Kontur, die Mischung aus beiden und transparent.",
+  "Recodificar en dos pasadas": "In zwei Durchgängen neu kodieren",
+  "Copiar sin recodificar si ya es MPEG-2 de DVD": "Ohne Neukodierung kopieren, wenn es schon DVD-MPEG-2 ist",
+  "Compatible: el MPEG-2 se copia sin recodificar (más rápido y sin pérdida).": "Kompatibel: Das MPEG-2 wird ohne Neukodierung kopiert (schneller und verlustfrei).",
+  "El vídeo no es MPEG-2; se recodifica.": "Das Video ist kein MPEG-2; es wird neu kodiert.",
+  "El MPEG-2 no es Main Profile @ Main Level; se recodifica.": "Das MPEG-2 ist nicht Main Profile @ Main Level; es wird neu kodiert.",
+  "El vídeo no tiene 720 o 704 de ancho y la altura del DVD, o el disco queda en media resolución; se recodifica.": "Das Video ist nicht 720 oder 704 breit in der DVD-Höhe, oder die Disc landet bei halber Auflösung; es wird neu kodiert.",
+  "Los fps del vídeo no son los del DVD (29,97 en NTSC, 25 en PAL); se recodifica.": "Die fps des Videos sind nicht die der DVD (29,97 in NTSC, 25 in PAL); es wird neu kodiert.",
+  "El aspecto del vídeo no es el del disco; se recodifica.": "Das Seitenverhältnis des Videos ist nicht das der Disc; es wird neu kodiert.",
+  "El episodio está recortado; para copiar sin recodificar no puede haber recorte.": "Die Episode ist gekürzt; zum Kopieren ohne Neukodierung darf nichts gekürzt sein.",
+  "El bitrate del vídeo es desconocido o no entra en el DVD con el audio; se recodifica.": "Die Bitrate des Videos ist unbekannt oder passt mit dem Ton nicht auf die DVD; es wird neu kodiert.",
 };
 
 export const DIAGNOSTIC_DE: Record<string, string> = {

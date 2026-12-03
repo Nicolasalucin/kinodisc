@@ -1,15 +1,28 @@
 # Changelog
 
-## 1.3.8 — 2026-12-03 (nightly)
+## 1.3.8 — not published yet
 
-A quick fix for burning on Windows.
+Burning on Windows, the disc in the burner, subtitle looks, and MPEG-2 copied as it is on DVD.
 
+DVD-Video
+- "Copy without re-encoding if it is already DVD MPEG-2" in an episode's Video setting (asked for on Reddit, like TMPGEnc's smart rendering). The MPEG-2 goes on the disc as it is when it is Main Profile @ Main Level, yuv420p, 720 or 704 wide at the DVD's height, at the disc's frame rate (29.97, or 23.976 with repeat flags, in NTSC; 25 in PAL), with the disc's aspect, untrimmed, without picture fixes, and its bitrate fits next to the audio. The GOPs (at most 36 fields in NTSC, 30 in PAL) and the coded frame rate are checked on the copied stream; one that breaks them is encoded with both passes, and the log says why. The disc-wide split counts the copy at its own size and shares the rest. Only on that choice: by default a DVD is still encoded in two passes, since the buffer use of a stream made elsewhere cannot be checked before the disc is made. When the disc falls to half resolution, full-size copies are encoded (a title set has one picture size).
+
+Burning
+- The produce window reads the disc in the burner (it never did: the drive list always said "no disc", so it asked for a blank one that was already there). Found by the owner on a Windows PC with a DVD burner.
+- AVCHD and Blu-ray: the disc use is counted against the blank that was read, not against the standard size (a full, slightly smaller DVD-R showed 98.5 %); from 99.5 % the window says "disc full".
 - Windows: when the search for a burner fails, the produce window (and Erase disc) now shows why, instead of "No optical drives were detected". If Windows sees an optical drive but its burning service (IMAPI2) does not offer it as a burner, the message says so and names the drive and the service to check.
 - Windows: a burner whose mount point IMAPI2 does not report is now found through its `\\.\CdRomN` device instead of being left out; the drive search also works on a worker thread that already uses COM in the other mode.
 - Produce disc: an "Update" button next to "No burner" in "Disc to fill", to search again after connecting the burner.
 - Command line: the help named project bundles `.kinodisc-bundle`; the files are `.kinodisc`, the extension the app opens.
 
-Not tested: no burner on the test machine. The drive search was run here with no drive and with a mounted ISO (a virtual DVD drive): both behave as before.
+Subtitles
+- "How the subtitles look" sets the typeface, bold, italic, shadow, the letter and outline colours and the outline thickness (the engine already drew them; until now only size and position could be set). A DVD subtitle has 4 colours: letter, outline, their blend and transparent.
+- Lines marked italic or bold in the subtitle file are drawn so (they came out upright).
+
+Other
+- A new project no longer tries to read its empty starting menu background.
+
+Not tested: the disc in the burner was confirmed by the owner on one Windows PC; the rest has not been through the QA rounds yet.
 
 ## 1.3.7 — 2026-12-01
 

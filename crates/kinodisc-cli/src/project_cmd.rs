@@ -453,7 +453,7 @@ fn natural_key(path: &Path) -> Vec<Chunk> {
 }
 
 async fn probe_kind(path: &Path, kind: MediaKind) -> Result<kinodisc_domain::MediaProbe, String> {
-    let probe = kinodisc_media::probe(path)
+    let probe = kinodisc_render::probe_for_project(path)
         .await
         .map_err(|error| format!("No se pudo analizar {}: {error}", path.display()))?;
     match kind {
@@ -729,9 +729,9 @@ fn trim(args: &[String]) -> Result<(), String> {
     if let (Some(end), Some(duration)) = (end_ms, duration) {
         if end > duration {
             return Err(format!(
-                "El fin ({:.1} s) pasa del final del vídeo ({:.1} s).",
-                end as f64 / 1000.0,
-                duration as f64 / 1000.0
+                "El fin ({} s) pasa del final del vídeo ({} s).",
+                kinodisc_domain::decimal(end as f64 / 1000.0, 1),
+                kinodisc_domain::decimal(duration as f64 / 1000.0, 1)
             ));
         }
     }
@@ -747,12 +747,12 @@ fn trim(args: &[String]) -> Result<(), String> {
     println!(
         "Episodio {number}: de {} a {}.",
         start_ms.map_or("el principio".to_string(), |value| format!(
-            "{:.3} s",
-            value as f64 / 1000.0
+            "{} s",
+            kinodisc_domain::decimal(value as f64 / 1000.0, 3)
         )),
         end_ms.map_or("el final".to_string(), |value| format!(
-            "{:.3} s",
-            value as f64 / 1000.0
+            "{} s",
+            kinodisc_domain::decimal(value as f64 / 1000.0, 3)
         ))
     );
     Ok(())

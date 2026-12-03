@@ -47,6 +47,21 @@
   const bottomPercent = $derived(style?.bottomPercent ?? safe);
   const bottomPx = $derived((height * bottomPercent) / 100);
 
+  // The outline as eight shadows, not -webkit-text-stroke: axe read the
+  // stroke colour as the letter colour (F-876); the look is the same.
+  const textShadow = $derived.by(() => {
+    if (!style) return "none";
+    const edge = Math.max(0, outlinePx);
+    const parts: string[] = [];
+    if (edge > 0) {
+      for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]]) {
+        parts.push(`${(x * edge).toFixed(2)}px ${(y * edge).toFixed(2)}px 0 ${style.outlineColor}`);
+      }
+    }
+    if (shadowPx > 0) parts.push(`${(shadowPx + edge).toFixed(2)}px ${(shadowPx + edge).toFixed(2)}px 0 ${style.shadowColor}`);
+    return parts.length ? parts.join(", ") : "none";
+  });
+
   const sample = $derived(t("Así se verán los subtítulos en la tele"));
 
   function setSize(value: number) {
@@ -107,7 +122,7 @@
           class:middle={alignment === "center"}
           class:left={alignment === "bottomLeft"}
           class:right={alignment === "bottomRight"}
-          style={`--m:${marginPx}px; --b:${bottomPx}px; font-family:${style.fontFamily}, sans-serif; font-weight:${style.fontWeight}; font-style:${style.italic ? "italic" : "normal"}; font-size:${fontPx}px; color:${style.fillColor}; -webkit-text-stroke:${outlinePx * 2}px ${style.outlineColor}; text-shadow:${shadowPx}px ${shadowPx}px 0 ${style.shadowColor};`}
+          style={`--m:${marginPx}px; --b:${bottomPx}px; font-family:${style.fontFamily}, sans-serif; font-weight:${style.fontWeight}; font-style:${style.italic ? "italic" : "normal"}; font-size:${fontPx}px; color:${style.fillColor}; text-shadow:${textShadow};`}
         >
           {sample}
         </p>

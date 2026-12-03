@@ -491,8 +491,8 @@ fn calculate_plan_for_format(
         warnings.push(Diagnostic::warning(
             "W_UNDERFILL",
             format!(
-                "El plan solo llena el {:.1}% del disco; el contenido es demasiado corto para llenarlo sin superar el bitrate máximo.",
-                fill_ppm as f64 / 10_000.0
+                "El plan solo llena el {} % del disco; el contenido es demasiado corto para llenarlo sin superar el bitrate máximo.",
+                kinodisc_domain::decimal(fill_ppm as f64 / 10_000.0, 1)
             ),
         ));
     }
@@ -801,8 +801,8 @@ fn calculate_avchd_plan(
         warnings.push(Diagnostic::warning(
             "W_AVCHD_UNDERFILL",
             format!(
-                "El plan llena el {:.1}% de {}; el contenido es demasiado corto para aprovecharlo.",
-                fill_ppm as f64 / 10_000.0,
+                "El plan llena el {} % de {}; el contenido es demasiado corto para aprovecharlo.",
+                kinodisc_domain::decimal(fill_ppm as f64 / 10_000.0, 1),
                 capacity.label()
             ),
         ));
@@ -1427,6 +1427,7 @@ mod tests {
                 profile: None,
                 level: None,
                 bitrate_bps: None,
+                mpeg2: None,
                 bit_depth: None,
             }),
             audio: vec![],

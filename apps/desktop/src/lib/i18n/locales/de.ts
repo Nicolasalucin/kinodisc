@@ -2011,6 +2011,20 @@ export const de: Dictionary = {
   "El bitrate del vídeo es desconocido o no entra en el DVD con el audio; se recodifica.": "Die Bitrate des Videos ist unbekannt oder passt mit dem Ton nicht auf die DVD; es wird neu kodiert.",
   "Este MPEG-2 ya cumple la norma del DVD: elige «Copiar sin recodificar» para ponerlo sin recodificar.": "Dieses MPEG-2 erfüllt bereits die DVD-Norm: Wähle «Ohne Neukodierung kopieren», um es unverändert zu übernehmen.",
   "Compatible por lo que se ve del archivo: se copia sin recodificar si al empezar el búfer, los picos y el GOP también están dentro de la norma del DVD; si no, se codifica.": "Kompatibel, soweit die Datei es zeigt: Sie wird ohne Neukodierung kopiert, wenn beim Erstellen auch Puffer, Spitzen und GOP der DVD-Norm entsprechen; sonst wird sie kodiert.",
+  "Cumple la norma del DVD (búfer, picos y GOP leídos del archivo): se copia sin recodificar. Si al hacer el disco algo no cumple, se codifica.": "Entspricht der DVD-Norm (Puffer, Spitzen und GOP aus der Datei gelesen): wird ohne Neukodierung kopiert. Passt beim Erstellen der Disc etwas nicht, wird kodiert.",
+  "El vídeo tiene sus imágenes completas demasiado separadas para el DVD (GOP largo); se recodifica.": "Die Vollbilder des Videos liegen für DVD zu weit auseinander (lange GOP); es wird neu kodiert.",
+  "El vídeo pide una memoria de lectura (búfer) mayor que la del DVD; se recodifica.": "Das Video verlangt einen größeren Lesepuffer, als DVD erlaubt; es wird neu kodiert.",
+  "El vídeo declara picos de bitrate mayores que los del DVD; se recodifica.": "Das Video gibt höhere Bitraten-Spitzen an, als DVD erlaubt; es wird neu kodiert.",
+  "Abriendo «{name}»": "„{name}“ wird geöffnet",
+  "Descomprimiendo y comprobando cada archivo. El proyecto se abre cuando termina.": "Jede Datei wird entpackt und geprüft. Das Projekt öffnet sich danach.",
+  "Descompresión del paquete": "Entpacken des Pakets",
+  "{done} de {total}": "{done} von {total}",
+  "quedan unos {time}": "noch etwa {time}",
+  "menos de un minuto": "weniger als eine Minute",
+  "{count} min": "{count} Min.",
+  "{hours} h {minutes} min": "{hours} Std. {minutes} Min.",
+  "Archivo {number} de {count}: {name}": "Datei {number} von {count}: {name}",
+  "Se canceló la apertura del paquete; no quedó nada en la carpeta.": "Das Öffnen des Pakets wurde abgebrochen; im Ordner ist nichts zurückgeblieben.",
 };
 
 export const DIAGNOSTIC_DE: Record<string, string> = {
@@ -2166,6 +2180,7 @@ export const DIAGNOSTIC_DE: Record<string, string> = {
   W_VOLUME_LABEL: "Der Disc-Name sollte ASCII sein und höchstens 32 Zeichen lang sein.",
   E_BUNDLE_CORRUPT: "Das Paket ist beschädigt oder unvollständig; es wurde nichts wiederhergestellt.",
   E_BUNDLE_DESTINATION: "Wähle zum Entpacken einen leeren Ordner.",
+  E_BUNDLE_CANCELLED: "Das Öffnen des Pakets wurde abgebrochen; im Ordner ist nichts zurückgeblieben.",
   E_BUNDLE_IO: "Das Paket konnte nicht gelesen oder geschrieben werden (Datenträger voll oder keine Berechtigung?).",
   E_BUNDLE_SCHEMA: "Dieses Paket stammt aus einer neueren DVD-Forge-Version; aktualisiere die App, um es zu öffnen.",
   W_BUNDLE_EXTERNAL_ASSET: "Eine vom Projekt verwendete Datei fehlt und wurde nicht ins Paket aufgenommen.",

@@ -72,17 +72,38 @@ pub fn bundle_export(
         .map_err(|error| error.to_string())
 }
 
+static BUNDLE_IMPORT_CANCEL: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(false);
+
 /// Restores a bundle into `destination` (empty or new folder), verifying
-/// every file, and opens the restored project.
+/// every file; `channel` hears how far it is. The app opens the project
+/// only when this returns (owner, 2026-12-03).
 #[tauri::command(async)]
 #[specta::specta]
-pub fn bundle_import(bundle: String, destination: String) -> Result<String, String> {
-    let imported = kinodisc_project::bundle::import_bundle(
+pub fn bundle_import(
+    bundle: String,
+    destination: String,
+    channel: tauri::ipc::Channel<kinodisc_project::bundle::ImportProgress>,
+) -> Result<String, String> {
+    use std::sync::atomic::Ordering;
+    BUNDLE_IMPORT_CANCEL.store(false, Ordering::SeqCst);
+    let imported = kinodisc_project::bundle::import_bundle_with_progress(
         std::path::Path::new(&bundle),
         std::path::Path::new(&destination),
+        &mut |progress| {
+            let _ = channel.send(progress.clone());
+            !BUNDLE_IMPORT_CANCEL.load(Ordering::SeqCst)
+        },
     )
     .map_err(|error| error.to_string())?;
     Ok(imported.project_path)
+}
+
+/// Stops a running `bundle_import`; it removes what it had written.
+#[tauri::command]
+#[specta::specta]
+pub fn bundle_import_cancel() {
+    BUNDLE_IMPORT_CANCEL.store(true, std::sync::atomic::Ordering::SeqCst);
 }
 
 #[tauri::command(async)]

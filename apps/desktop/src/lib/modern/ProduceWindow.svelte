@@ -1151,6 +1151,9 @@
               <header class="m-head">{t("Disco a llenar")}</header>
               <div class="m-rows">
                 {#if devices.length === 0}
+                  {#if projectStore.deviceError}
+                    <p class="m-say small warn">{t("No se pudo buscar la grabadora: {error}", { error: projectStore.deviceError })}</p>
+                  {/if}
                   <p class="m-say small">{t("No hay grabadora: el disco se llena al tamaño estándar de su tipo.")}</p>
                   <button type="button" class="m-btn m-btn-sm" onclick={refreshDevices} disabled={refreshing || busy}>{refreshing ? "…" : t("Actualizar")}</button>
                 {:else}
@@ -1229,7 +1232,7 @@
                   <label for="pr-speed">{t("Velocidad")}</label>
                   <select id="pr-speed" class="m-field" value={effectiveSpeed} onchange={(event) => (speed = Number(event.currentTarget.value))} disabled={busy}>
                     {#each speedOptions as option (option)}
-                      <option value={option}>{option}x{isBluRay ? ` · ${(option * 4.495).toFixed(1)} MB/s` : ""}</option>
+                      <option value={option}>{option}x{isBluRay ? ` · ${formatDecimal(option * 4.495, 1)} MB/s` : ""}</option>
                     {/each}
                   </select>
                 </div>

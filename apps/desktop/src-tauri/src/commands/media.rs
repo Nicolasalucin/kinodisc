@@ -707,7 +707,7 @@ fn last_cropdetect(stderr: &str) -> Option<(u32, u32, u32, u32)> {
 #[tauri::command]
 #[specta::specta]
 pub async fn media_probe_file(path: String) -> Result<MediaProbe, String> {
-    kinodisc_media::probe(path)
+    kinodisc_render::probe_for_project(path)
         .await
         .map_err(|error| error.to_string())
 }

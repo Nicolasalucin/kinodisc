@@ -239,11 +239,14 @@ pub(crate) async fn render(args: &RenderArgs) -> Result<PathBuf, String> {
         .unwrap_or(0);
     let usage = outcome.usage;
     println!(
-        "Ocupación real: {:.2} GB de {:.2} GB ({:.1}%); el plan preveía hasta {:.2} GB",
-        usage.image_bytes as f64 / 1e9,
-        usage.capacity_bytes as f64 / 1e9,
-        usage.image_bytes as f64 * 100.0 / usage.capacity_bytes.max(1) as f64,
-        usage.planned_bytes as f64 / 1e9
+        "Ocupación real: {} GB de {} GB ({} %); el plan preveía hasta {} GB",
+        kinodisc_domain::decimal(usage.image_bytes as f64 / 1e9, 2),
+        kinodisc_domain::decimal(usage.capacity_bytes as f64 / 1e9, 2),
+        kinodisc_domain::decimal(
+            usage.image_bytes as f64 * 100.0 / usage.capacity_bytes.max(1) as f64,
+            1
+        ),
+        kinodisc_domain::decimal(usage.planned_bytes as f64 / 1e9, 2)
     );
     // Folder output is extracted from the final image, so it is
     // byte-identical to the disc (menus, IG streams and all).

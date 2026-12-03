@@ -44,6 +44,8 @@ pub enum BundleError {
     Schema(String),
     #[error("E_BUNDLE_DESTINATION: {0}")]
     Destination(String),
+    #[error("E_BUNDLE_CANCELLED: se canceló la descompresión del paquete")]
+    Cancelled,
 }
 
 impl BundleError {
@@ -54,6 +56,7 @@ impl BundleError {
             Self::Corrupt(_) => "E_BUNDLE_CORRUPT",
             Self::Schema(_) => "E_BUNDLE_SCHEMA",
             Self::Destination(_) => "E_BUNDLE_DESTINATION",
+            Self::Cancelled => "E_BUNDLE_CANCELLED",
         }
     }
 }
@@ -97,6 +100,24 @@ pub struct BundleImport {
     pub project_path: String,
     pub manifest: BundleManifest,
 }
+
+/// How far the unpacking of a bundle is (owner, 2026-12-03: «una barra de
+/// progreso de cuanto se esta descomprimiendo todo»).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
+#[serde(rename_all = "camelCase")]
+pub struct ImportProgress {
+    /// Bytes written and checked so far.
+    pub done_bytes: u64,
+    /// Bytes of every file, from the manifest (known from the start).
+    pub total_bytes: u64,
+    /// The file being unpacked (path inside the bundle).
+    pub file: String,
+    pub files_done: u32,
+    pub files_total: u32,
+}
+
+/// Bytes between two progress reports while a file is written.
+const PROGRESS_STEP: u64 = 16 * 1024 * 1024;
 
 /// One file referenced by the project, with where it lives today.
 struct Reference {
@@ -416,11 +437,18 @@ pub fn read_bundle_manifest(bundle: &Path) -> Result<BundleManifest, BundleError
 }
 
 /// Writes a reader to `target` while hashing; returns (bytes, sha256).
-fn write_hashed(reader: &mut impl Read, target: &Path) -> io::Result<(u64, String)> {
+/// `on_bytes` hears every `PROGRESS_STEP` bytes and at the end; it
+/// returns `false` to stop (cancel).
+fn write_hashed(
+    reader: &mut impl Read,
+    target: &Path,
+    on_bytes: &mut dyn FnMut(u64) -> bool,
+) -> Result<(u64, String), BundleError> {
     let mut writer = BufWriter::with_capacity(IO_BUFFER, File::create(target)?);
     let mut hasher = Sha256::new();
     let mut buffer = vec![0u8; IO_BUFFER];
     let mut total = 0u64;
+    let mut reported = 0u64;
     loop {
         let read = reader.read(&mut buffer)?;
         if read == 0 {
@@ -429,6 +457,15 @@ fn write_hashed(reader: &mut impl Read, target: &Path) -> io::Result<(u64, Strin
         hasher.update(&buffer[..read]);
         writer.write_all(&buffer[..read])?;
         total += read as u64;
+        if total - reported >= PROGRESS_STEP {
+            reported = total;
+            if !on_bytes(total) {
+                return Err(BundleError::Cancelled);
+            }
+        }
+    }
+    if !on_bytes(total) {
+        return Err(BundleError::Cancelled);
     }
     writer.flush()?;
     Ok((total, hex::encode(hasher.finalize())))
@@ -437,6 +474,16 @@ fn write_hashed(reader: &mut impl Read, target: &Path) -> io::Result<(u64, Strin
 /// Extracts `bundle` into `destination` (which must not exist or be empty)
 /// and returns the path of the restored project.
 pub fn import_bundle(bundle: &Path, destination: &Path) -> Result<BundleImport, BundleError> {
+    import_bundle_with_progress(bundle, destination, &mut |_| true)
+}
+
+/// `import_bundle` that reports its progress; `on_progress` returns `false`
+/// to cancel, and then nothing half-imported is left behind.
+pub fn import_bundle_with_progress(
+    bundle: &Path,
+    destination: &Path,
+    on_progress: &mut dyn FnMut(&ImportProgress) -> bool,
+) -> Result<BundleImport, BundleError> {
     if destination.exists() {
         let occupied = fs::read_dir(destination)?.next().is_some();
         if occupied {
@@ -448,7 +495,7 @@ pub fn import_bundle(bundle: &Path, destination: &Path) -> Result<BundleImport, 
     }
     let created = !destination.exists();
     fs::create_dir_all(destination)?;
-    let result = extract(bundle, destination);
+    let result = extract(bundle, destination, on_progress);
     if result.is_err() {
         // Leave nothing half-imported behind.
         if created {
@@ -462,10 +509,21 @@ pub fn import_bundle(bundle: &Path, destination: &Path) -> Result<BundleImport, 
     result
 }
 
-fn extract(bundle: &Path, destination: &Path) -> Result<BundleImport, BundleError> {
+fn extract(
+    bundle: &Path,
+    destination: &Path,
+    on_progress: &mut dyn FnMut(&ImportProgress) -> bool,
+) -> Result<BundleImport, BundleError> {
     let mut archive = open_archive(bundle)?;
     let mut manifest: Option<BundleManifest> = None;
     let mut expected: BTreeMap<String, BundleFile> = BTreeMap::new();
+    let mut progress = ImportProgress {
+        done_bytes: 0,
+        total_bytes: 0,
+        file: String::new(),
+        files_done: 0,
+        files_total: 0,
+    };
     for entry in archive.entries()? {
         let mut entry = entry?;
         let raw_path = entry.path()?.into_owned();
@@ -486,7 +544,12 @@ fn extract(bundle: &Path, destination: &Path) -> Result<BundleImport, BundleErro
                 safe_relative(Path::new(&file.path))?;
                 expected.insert(file.path.clone(), file.clone());
             }
+            progress.total_bytes = parsed.total_bytes();
+            progress.files_total = u32::try_from(parsed.files.len()).unwrap_or(u32::MAX);
             manifest = Some(parsed);
+            if !on_progress(&progress) {
+                return Err(BundleError::Cancelled);
+            }
             continue;
         }
         if !entry.header().entry_type().is_file() {
@@ -503,7 +566,13 @@ fn extract(bundle: &Path, destination: &Path) -> Result<BundleImport, BundleErro
         if let Some(parent) = target.parent() {
             fs::create_dir_all(parent)?;
         }
-        let (bytes, sha256) = write_hashed(&mut entry, &target)?;
+        let before = progress.done_bytes;
+        progress.file = name.clone();
+        let (bytes, sha256) = write_hashed(&mut entry, &target, &mut |written| {
+            progress.done_bytes = before + written;
+            on_progress(&progress)
+        })?;
+        progress.files_done += 1;
         if bytes != file.bytes || sha256 != file.sha256 {
             return Err(BundleError::Corrupt(format!(
                 "«{name}» está dañado (tamaño o SHA-256 distinto)"
@@ -600,6 +669,43 @@ mod tests {
             fs::read(restored_dir.join(&video)).unwrap(),
             vec![7u8; 300_000]
         );
+        let _ = fs::remove_dir_all(&source);
+        let _ = fs::remove_dir_all(&target);
+    }
+
+    #[test]
+    fn unpacking_reports_its_progress_and_can_be_cancelled() {
+        let source = temp("progress-src");
+        let project = fixture(&source);
+        let bundle = source.join("out/project.kinodisc");
+        let report = export_bundle(&project, &source, &bundle).expect("export");
+        let target = temp("progress-dst");
+
+        let mut seen: Vec<ImportProgress> = Vec::new();
+        import_bundle_with_progress(&bundle, &target.join("all"), &mut |step| {
+            seen.push(step.clone());
+            true
+        })
+        .expect("import");
+        // The total is known from the first report, from the manifest.
+        assert_eq!(seen[0].total_bytes, report.manifest.total_bytes());
+        assert_eq!(seen[0].done_bytes, 0);
+        assert!(seen
+            .windows(2)
+            .all(|pair| pair[0].done_bytes <= pair[1].done_bytes));
+        let last = seen.last().unwrap();
+        assert_eq!(last.done_bytes, last.total_bytes);
+        assert_eq!(last.files_total as usize, report.manifest.files.len());
+
+        // Cancelled after the first file: nothing is left in the folder.
+        let mut steps = 0;
+        let error = import_bundle_with_progress(&bundle, &target.join("cut"), &mut |_| {
+            steps += 1;
+            steps < 3
+        })
+        .unwrap_err();
+        assert!(matches!(error, BundleError::Cancelled), "{error}");
+        assert!(!target.join("cut").exists());
         let _ = fs::remove_dir_all(&source);
         let _ = fs::remove_dir_all(&target);
     }

@@ -2,10 +2,10 @@
 
 ## 1.3.8 — not published yet
 
-Burning on Windows, the disc in the burner, subtitle looks, and MPEG-2 copied as it is on DVD.
+Burning on Windows, the disc in the burner, subtitle looks, MPEG-2 copied as it is on DVD, and a progress window when a `.kinodisc` is opened.
 
 DVD-Video
-- "Copy without re-encoding if it is already DVD MPEG-2" in an episode's Video setting (asked for on Reddit, like TMPGEnc's smart rendering). The MPEG-2 goes on the disc as it is when it is Main Profile @ Main Level, yuv420p, 720 or 704 wide at the DVD's height, at the disc's frame rate (29.97, or 23.976 with repeat flags, in NTSC; 25 in PAL), with the disc's aspect, untrimmed, without picture fixes, and its bitrate fits next to the audio. The copied stream is checked before the disc is shared out: video buffer (at most 1,835,008 bits), declared peak rate (9.8 Mb/s), GOP length (at most 36 fields in NTSC, 30 in PAL) and coded frame rate. One that breaks them is encoded with both passes at a rate of its own, and the log says why in plain words. The disc-wide split counts the copy at its real size and shares the rest. With «Automático», the episode says when its MPEG-2 could be copied. Only on that choice: by default a DVD is still encoded in two passes, since the buffer use of a stream made elsewhere cannot be checked before the disc is made. When the disc falls to half resolution, full-size copies are encoded (a title set has one picture size).
+- "Copy without re-encoding" in an episode's Video setting (asked for on Reddit, like TMPGEnc's smart rendering). The MPEG-2 goes on the disc as it is when it is Main Profile @ Main Level, yuv420p, 720 or 704 wide at the DVD's height, at the disc's frame rate (29.97, or 23.976 with repeat flags, in NTSC; 25 in PAL), with the disc's aspect, untrimmed, without picture fixes, and its bitrate fits next to the audio. The copied stream is checked before the disc is shared out: video buffer (at most 1,835,008 bits), declared peak rate (9.8 Mb/s), GOP length (at most 36 fields in NTSC, 30 in PAL) and coded frame rate. One that breaks them is encoded with both passes at a rate of its own, and the log says why in plain words. The disc-wide split counts the copy at its real size and shares the rest. When an MPEG-2 file is added, the headers of its first minute (buffer, peak rate, GOP length, coded frame rate) are read, so the plan already says when a copy will be refused instead of promising it; files added before 1.3.8 are still checked when the disc is made. With «Automático», the episode says when its MPEG-2 could be copied. Only on that choice: by default a DVD is still encoded in two passes, since the buffer use of a stream made elsewhere cannot be checked before the disc is made. When the disc falls to half resolution, full-size copies are encoded (a title set has one picture size).
 
 Burning
 - The produce window reads the disc in the burner (it never did: the drive list always said "no disc", so it asked for a blank one that was already there). Found by the owner on a Windows PC with a DVD burner.
@@ -13,13 +13,19 @@ Burning
 - Windows: when the search for a burner fails, the produce window (and Erase disc) now shows why, instead of "No optical drives were detected". If Windows sees an optical drive but its burning service (IMAPI2) does not offer it as a burner, the message says so and names the drive and the service to check.
 - Windows: a burner whose mount point IMAPI2 does not report is now found through its `\\.\CdRomN` device instead of being left out; the drive search also works on a worker thread that already uses COM in the other mode.
 - Produce disc: an "Update" button next to "No burner" in "Disc to fill", to search again after connecting the burner.
+- "Solo ISO": when the burner search fails, the window also says why (it only said so in "ISO + burn").
 - Command line: the help named project bundles `.kinodisc-bundle`; the files are `.kinodisc`, the extension the app opens.
 
 Subtitles
 - "How the subtitles look" sets the typeface, bold, italic, shadow, the letter and outline colours and the outline thickness (the engine already drew them; until now only size and position could be set). A DVD subtitle has 4 colours: letter, outline, their blend and transparent.
 - Lines marked italic or bold in the subtitle file are drawn so (they came out upright).
 
+Projects
+- Opening a `.kinodisc` shows a window with a progress bar while it unpacks: gigabytes done and total, the file being unpacked and the time left, with a Cancel button that leaves nothing behind in the folder. The project opens only when every file is written and checked (before, the app looked frozen for minutes with an 11 GB package).
+
 Other
+- Spanish messages write decimals with a comma (2,1 %, 0,07 GB, 29,97 fps); the burn speed, job time and PSNR texts follow the interface language.
+- Accessibility: the disc settings button is named by the text it shows; the subtitle preview draws its outline in a way screen readers' contrast checks read correctly.
 - A new project no longer tries to read its empty starting menu background.
 - verify: a new DVD-VIDEO-VBV rule warns when a title's MPEG-2 asks for a larger video buffer than the DVD allows.
 

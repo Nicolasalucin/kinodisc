@@ -9,6 +9,22 @@ pub mod sample;
 pub mod slideshow;
 pub mod split;
 
+/// Probes a file to add it to a project: FFprobe, and for MPEG-2 the
+/// headers of its first minute (`kinodisc_dvd::measure_mpeg2`), so the plan
+/// knows whether a DVD copy will be accepted (F-882).
+pub async fn probe_for_project(
+    path: impl AsRef<std::path::Path>,
+) -> Result<kinodisc_domain::MediaProbe, kinodisc_media::MediaError> {
+    let path = path.as_ref();
+    let mut probe = kinodisc_media::probe(path).await?;
+    if let Some(video) = probe.video.as_mut() {
+        if video.codec.eq_ignore_ascii_case("mpeg2video") {
+            video.mpeg2 = kinodisc_dvd::measure_mpeg2(path).await;
+        }
+    }
+    Ok(probe)
+}
+
 use kinodisc_avchd::native::{
     finish_avchd_tree, NativeBdmvMuxer, NativeMenuRequest, NativeMovieRequest, NativeMovieSubtitle,
 };
@@ -647,10 +663,10 @@ async fn warn_if_larger_than_disc(
         return;
     }
     let message = format!(
-        "La imagen ocupa {:.2} GB y no entra en un {} ({:.2} GB): no se puede grabar. Baja la calidad o el audio, reparte el contenido en más discos o elige un disco más grande.",
-        size as f64 / 1e9,
+        "La imagen ocupa {} GB y no entra en un {} ({} GB): no se puede grabar. Baja la calidad o el audio, reparte el contenido en más discos o elige un disco más grande.",
+        kinodisc_domain::decimal(size as f64 / 1e9, 2),
         capacity.label(),
-        limit as f64 / 1e9
+        kinodisc_domain::decimal(limit as f64 / 1e9, 2)
     );
     warn(events, "W_IMAGE_LARGER_THAN_DISC", message.clone()).await;
     warnings.push(Diagnostic::warning("W_IMAGE_LARGER_THAN_DISC", message));
@@ -2468,10 +2484,10 @@ async fn render_avchd_project(
         log(
             &events,
             format!(
-                "Reparto del disco: unos {} de {} bytes ({:.2} %).",
+                "Reparto del disco: unos {} de {} bytes ({} %).",
                 expected,
                 base,
-                expected as f64 * 100.0 / base.max(1) as f64
+                kinodisc_domain::decimal(expected as f64 * 100.0 / base.max(1) as f64, 2)
             ),
         )
         .await;
@@ -4532,10 +4548,13 @@ async fn encode_episodes(
         log(
             events,
             format!(
-                "Reparto del disco: {} de {} bytes ({:.2} %).",
+                "Reparto del disco: {} de {} bytes ({} %).",
                 expected,
                 project.disc.capacity.nominal_bytes(),
-                expected as f64 * 100.0 / project.disc.capacity.nominal_bytes().max(1) as f64
+                kinodisc_domain::decimal(
+                    expected as f64 * 100.0 / project.disc.capacity.nominal_bytes().max(1) as f64,
+                    2
+                )
             ),
         )
         .await;

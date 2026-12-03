@@ -22,7 +22,10 @@ fn output_flag(args: &[String]) -> Option<PathBuf> {
 }
 
 fn megabytes(bytes: u64) -> String {
-    format!("{:.1} MB", bytes as f64 / 1_000_000.0)
+    format!(
+        "{} MB",
+        kinodisc_domain::decimal(bytes as f64 / 1_000_000.0, 1)
+    )
 }
 
 pub fn run(args: &[String]) -> ExitCode {

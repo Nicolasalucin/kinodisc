@@ -40,8 +40,24 @@ pub use project::{
     AudioFormat, AudioMastering, AudioStreamInfo, AuthoringMode, AvchdResolution, AvchdVideoConfig,
     BurnPreferences, ChannelMode, Chapter, DiscCapacity, DiscConfig, DvdProfile, DvdVideoConfig,
     EncodeOverride, EncodingPriority, Episode, EpisodeAudio, FirstPlay, H264Level, HdScan,
-    LayerBreakMode, LoudnessTarget, MediaAsset, MediaChapter, MediaKind, MediaProbe, PlayAllConfig,
-    PostAction, Project, ProxyInfo, SubtitleAlignment, SubtitleStreamInfo, SubtitleStyle,
-    SubtitleTrack, VideoConfig, VideoEncodeMode, VideoScaleMode, VideoStreamInfo,
+    LayerBreakMode, LoudnessTarget, MediaAsset, MediaChapter, MediaKind, MediaProbe, Mpeg2Facts,
+    PlayAllConfig, PostAction, Project, ProxyInfo, SubtitleAlignment, SubtitleStreamInfo,
+    SubtitleStyle, SubtitleTrack, VideoConfig, VideoEncodeMode, VideoScaleMode, VideoStreamInfo,
     AC3_BITRATES_KBPS, AC3_MIN_SURROUND_KBPS,
 };
+
+/// A number with `places` decimals and a decimal comma, as Spanish
+/// messages write it («2,1 %», «0,07 GB»; F-881).
+pub fn decimal(value: f64, places: usize) -> String {
+    format!("{value:.places$}").replace('.', ",")
+}
+
+#[cfg(test)]
+mod decimal_tests {
+    #[test]
+    fn spanish_messages_use_a_decimal_comma() {
+        assert_eq!(super::decimal(2.14, 1), "2,1");
+        assert_eq!(super::decimal(29.97, 3), "29,970");
+        assert_eq!(super::decimal(98.0, 0), "98");
+    }
+}

@@ -160,6 +160,7 @@ export const DIAGNOSTIC_EN: Record<string, string> = {
   W_VOLUME_LABEL: "The disc label should be ASCII and at most 32 characters long.",
   E_BUNDLE_CORRUPT: "The bundle is damaged or incomplete; nothing was restored.",
   E_BUNDLE_DESTINATION: "Choose an empty folder to unpack the bundle.",
+  E_BUNDLE_CANCELLED: "Opening the package was cancelled; nothing was left in the folder.",
   E_BUNDLE_IO: "The bundle could not be read or written (disk full or no permission?).",
   E_BUNDLE_SCHEMA: "This bundle was made by a newer Kinodisc; update the app to open it.",
   W_BUNDLE_EXTERNAL_ASSET: "A file used by the project is missing and was not included in the bundle.",

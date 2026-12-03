@@ -17,9 +17,12 @@ export const commands = {
 	bundleExport: (project: Project_Deserialize, path: string) => typedError<BundleReport_Serialize, string>(__TAURI_INVOKE("bundle_export", { project, path })),
 	/**
 	 *  Restores a bundle into `destination` (empty or new folder), verifying
-	 *  every file, and opens the restored project.
+	 *  every file; `channel` hears how far it is. The app opens the project
+	 *  only when this returns (owner, 2026-12-03).
 	 */
-	bundleImport: (bundle: string, destination: string) => typedError<string, string>(__TAURI_INVOKE("bundle_import", { bundle, destination })),
+	bundleImport: (bundle: string, destination: string, channel: Channel<ImportProgress>) => typedError<string, string>(__TAURI_INVOKE("bundle_import", { bundle, destination, channel })),
+	/**  Stops a running `bundle_import`; it removes what it had written. */
+	bundleImportCancel: () => __TAURI_INVOKE<void>("bundle_import_cancel"),
 	/**
 	 *  Creates a blank DVD-Video project shell. Media and episodes are added by the
 	 *  editor once the user imports files.
@@ -1129,6 +1132,21 @@ export type ImageItem_Serialize = {
 	opacity: number | null,
 };
 
+/**
+ *  How far the unpacking of a bundle is (owner, 2026-12-03: «una barra de
+ *  progreso de cuanto se esta descomprimiendo todo»).
+ */
+export type ImportProgress = {
+	/**  Bytes written and checked so far. */
+	doneBytes: number,
+	/**  Bytes of every file, from the manifest (known from the start). */
+	totalBytes: number,
+	/**  The file being unpacked (path inside the bundle). */
+	file: string,
+	filesDone: number,
+	filesTotal: number,
+};
+
 export type ImportedTitle = {
 	path: string,
 	title: string,
@@ -1576,6 +1594,18 @@ export type MotionMenuConfig_Serialize = {
 	fadeInMs: number,
 	fadeOutMs: number,
 	audioVolume: number | null,
+};
+
+/**  What an MPEG-2 stream's headers say about the DVD limits. */
+export type Mpeg2Facts = {
+	/**  `vbv_buffer_size` of the first sequence header, in bits. */
+	vbvBits: number,
+	/**  Declared peak rate (`bit_rate` of the sequence header), bits/s. */
+	peakBps: number,
+	/**  Longest GOP seen, in displayed fields. */
+	maxGopFields: number,
+	/**  `frame_rate_code` stored in the stream (4 = 29,97; 3 = 25). */
+	frameRateCode: number,
 };
 
 export type NavDirection = "up" | "down" | "left" | "right";
@@ -2413,6 +2443,13 @@ export type VideoStreamInfo_Deserialize = {
 	level?: number | null,
 	/**  Video stream bitrate when the container reports it. */
 	bitrateBps?: number | null,
+	/**
+	 *  MPEG-2 only: the stream's own headers, read on its first minute when
+	 *  the file is added, so the plan does not promise a DVD copy that the
+	 *  disc then refuses (F-882). Absent for other codecs and in probes
+	 *  saved before 1.3.8.
+	 */
+	mpeg2?: Mpeg2Facts | null,
 };
 
 export type VideoStreamInfo_Serialize = {
@@ -2434,6 +2471,13 @@ export type VideoStreamInfo_Serialize = {
 	level: number | null,
 	/**  Video stream bitrate when the container reports it. */
 	bitrateBps: number | null,
+	/**
+	 *  MPEG-2 only: the stream's own headers, read on its first minute when
+	 *  the file is added, so the plan does not promise a DVD copy that the
+	 *  disc then refuses (F-882). Absent for other codecs and in probes
+	 *  saved before 1.3.8.
+	 */
+	mpeg2: Mpeg2Facts | null,
 };
 
 export type VideoThumbnailItem = VideoThumbnailItem_Serialize | VideoThumbnailItem_Deserialize;

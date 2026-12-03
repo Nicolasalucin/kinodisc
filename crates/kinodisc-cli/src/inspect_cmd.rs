@@ -58,11 +58,11 @@ pub fn run(args: &[String]) -> ExitCode {
             kinodisc_verify::inspect::InspectedKind::Data => "Disco de datos",
         };
         println!(
-            "{} «{}» · {} archivos · {:.2} GB{}{}",
+            "{} «{}» · {} archivos · {} GB{}{}",
             kind,
             report.volume_label,
             report.file_count,
-            report.total_bytes / 1e9,
+            kinodisc_domain::decimal(report.total_bytes / 1e9, 2),
             video,
             if report.encrypted { " · CIFRADO" } else { "" }
         );

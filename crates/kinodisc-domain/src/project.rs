@@ -619,6 +619,26 @@ pub struct VideoStreamInfo {
     /// Video stream bitrate when the container reports it.
     #[serde(default)]
     pub bitrate_bps: Option<u64>,
+    /// MPEG-2 only: the stream's own headers, read on its first minute when
+    /// the file is added, so the plan does not promise a DVD copy that the
+    /// disc then refuses (F-882). Absent for other codecs and in probes
+    /// saved before 1.3.8.
+    #[serde(default)]
+    pub mpeg2: Option<Mpeg2Facts>,
+}
+
+/// What an MPEG-2 stream's headers say about the DVD limits.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
+#[serde(rename_all = "camelCase")]
+pub struct Mpeg2Facts {
+    /// `vbv_buffer_size` of the first sequence header, in bits.
+    pub vbv_bits: u64,
+    /// Declared peak rate (`bit_rate` of the sequence header), bits/s.
+    pub peak_bps: u64,
+    /// Longest GOP seen, in displayed fields.
+    pub max_gop_fields: u32,
+    /// `frame_rate_code` stored in the stream (4 = 29,97; 3 = 25).
+    pub frame_rate_code: u8,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, specta::Type)]

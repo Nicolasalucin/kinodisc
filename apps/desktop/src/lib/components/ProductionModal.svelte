@@ -1427,7 +1427,7 @@
                 >
                   {#each speedOptions as option}
                     <option value={option}>
-                      {option}x{isBluRay ? ` · ${(option * 4.495).toFixed(1)} MB/s` : ""}
+                      {option}x{isBluRay ? ` · ${formatDecimal(option * 4.495, 1)} MB/s` : ""}
                     </option>
                   {/each}
                 </select>

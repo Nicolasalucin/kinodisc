@@ -2011,6 +2011,20 @@ export const ja: Dictionary = {
   "El bitrate del vídeo es desconocido o no entra en el DVD con el audio; se recodifica.": "映像のビットレートが不明か、音声と合わせてDVDに収まらないため、再エンコードします。",
   "Este MPEG-2 ya cumple la norma del DVD: elige «Copiar sin recodificar» para ponerlo sin recodificar.": "このMPEG-2はすでにDVD規格に合っています。そのまま入れるには「再エンコードせずにコピー」を選んでください。",
   "Compatible por lo que se ve del archivo: se copia sin recodificar si al empezar el búfer, los picos y el GOP también están dentro de la norma del DVD; si no, se codifica.": "ファイルから見える範囲では対応しています。作成開始時にバッファ・ピーク・GOPもDVD規格内なら再エンコードせずにコピーし、そうでなければエンコードします。",
+  "Cumple la norma del DVD (búfer, picos y GOP leídos del archivo): se copia sin recodificar. Si al hacer el disco algo no cumple, se codifica.": "DVD規格内です（バッファ、ピーク、GOPをファイルから読み取り済み）：再エンコードせずにコピーします。ディスク作成時に規格外があればエンコードします。",
+  "El vídeo tiene sus imágenes completas demasiado separadas para el DVD (GOP largo); se recodifica.": "完全な画像の間隔がDVDには長すぎます（長いGOP）。再エンコードします。",
+  "El vídeo pide una memoria de lectura (búfer) mayor que la del DVD; se recodifica.": "動画がDVDより大きい読み込みバッファを必要とします。再エンコードします。",
+  "El vídeo declara picos de bitrate mayores que los del DVD; se recodifica.": "動画がDVDより高いビットレートのピークを宣言しています。再エンコードします。",
+  "Abriendo «{name}»": "「{name}」を開いています",
+  "Descomprimiendo y comprobando cada archivo. El proyecto se abre cuando termina.": "各ファイルを展開して確認しています。完了するとプロジェクトが開きます。",
+  "Descompresión del paquete": "パッケージの展開",
+  "{done} de {total}": "{done} / {total}",
+  "quedan unos {time}": "残り約{time}",
+  "menos de un minuto": "1分未満",
+  "{count} min": "{count}分",
+  "{hours} h {minutes} min": "{hours}時間{minutes}分",
+  "Archivo {number} de {count}: {name}": "ファイル {number}/{count}：{name}",
+  "Se canceló la apertura del paquete; no quedó nada en la carpeta.": "パッケージを開く操作をキャンセルしました。フォルダーには何も残っていません。",
 };
 
 export const DIAGNOSTIC_JA: Record<string, string> = {
@@ -2166,6 +2180,7 @@ export const DIAGNOSTIC_JA: Record<string, string> = {
   W_VOLUME_LABEL: "ディスク名は ASCII で 32 文字以内にしてください。",
   E_BUNDLE_CORRUPT: "パッケージが破損しているか不完全なため、何も復元されませんでした。",
   E_BUNDLE_DESTINATION: "パッケージを展開するには空のフォルダーを選択してください。",
+  E_BUNDLE_CANCELLED: "パッケージを開く操作をキャンセルしました。フォルダーには何も残っていません。",
   E_BUNDLE_IO: "パッケージを読み書きできませんでした（ディスクの空き不足または権限がない可能性があります）。",
   E_BUNDLE_SCHEMA: "このパッケージは新しい Kinodisc で作成されています。開くにはアプリを更新してください。",
   W_BUNDLE_EXTERNAL_ASSET: "プロジェクトで使用しているファイルが見つからないため、パッケージに含めませんでした。",

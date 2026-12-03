@@ -12,7 +12,7 @@
   import { commands, type JobEvent_Deserialize } from "../api/bindings";
   import { messageOf, unwrap } from "../api/client";
   import { localizeRenderError } from "../i18n/diagnostics";
-  import { t } from "../i18n/index.svelte";
+  import { formatDecimal, t } from "../i18n/index.svelte";
   import { compositeProjectMenus } from "../production";
   import { projectStore } from "../stores/project.svelte";
   import { rememberedContent, rememberedFilmPulldown } from "../utils/encoder";
@@ -301,7 +301,7 @@
               <span class="what">
                 <b>{job.projectName}</b>
                 <small>
-                  {job.discKind} · {formatDate(job.createdAt)}{job.durationSeconds !== null ? ` · ${job.durationSeconds.toFixed(1)} s` : ""}{job.isoSizeBytes > 0 ? ` · ${formatBytes(job.isoSizeBytes)}` : ""}
+                  {job.discKind} · {formatDate(job.createdAt)}{job.durationSeconds !== null ? ` · ${formatDecimal(job.durationSeconds, 1)} s` : ""}{job.isoSizeBytes > 0 ? ` · ${formatBytes(job.isoSizeBytes)}` : ""}
                 </small>
                 {#if job.logSummary}<small class="sum">{localizeJobSummary(job.logSummary)}</small>{/if}
               </span>

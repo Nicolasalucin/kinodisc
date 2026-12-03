@@ -253,6 +253,7 @@ fn parse_probe_json(bytes: &[u8]) -> Result<MediaProbe, MediaError> {
                     .as_deref()
                     .and_then(|value| value.trim().parse::<u64>().ok())
                     .filter(|value| *value > 0),
+                mpeg2: None,
             })
         }
         None => None,

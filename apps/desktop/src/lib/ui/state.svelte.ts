@@ -67,6 +67,16 @@ class UiState {
   /** An image to burn, handed to the production dialog (data discs). */
   burnIso = $state<string | null>(null);
   notice = $state<string | null>(null);
+  /** A .kinodisc being unpacked (progress window); null when none. */
+  bundleImport = $state<{
+    name: string;
+    done: number;
+    total: number;
+    file: string;
+    filesDone: number;
+    filesTotal: number;
+    started: number;
+  } | null>(null);
   /** "Shut down when done" for the current production or queue (never kept). */
   shutdownWhenDone = $state(false);
   /** Seconds left before shutting down; null when no countdown is running. */

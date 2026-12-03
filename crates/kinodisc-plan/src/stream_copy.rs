@@ -137,9 +137,9 @@ pub fn avchd_copy_decision(
         return CopyDecision::no(
             "COPY_FRAME_RATE",
             format!(
-                "El vídeo va a {:.3} fps y el proyecto a {:.3} fps.",
-                video.frame_rate.as_f64(),
-                config.frame_rate.as_f64()
+                "El vídeo va a {} fps y el proyecto a {} fps.",
+                kinodisc_domain::decimal(video.frame_rate.as_f64(), 3),
+                kinodisc_domain::decimal(config.frame_rate.as_f64(), 3)
             ),
         );
     }
@@ -328,8 +328,8 @@ fn dvd_copy_check(
         return CopyDecision::no(
             "COPY_FRAME_RATE",
             format!(
-                "El vídeo va a {:.3} fps y el DVD {} necesita {}.",
-                video.frame_rate.as_f64(),
+                "El vídeo va a {} fps y el DVD {} necesita {}.",
+                kinodisc_domain::decimal(video.frame_rate.as_f64(), 3),
                 if standard == TvStandard::Pal {
                     "PAL"
                 } else {
@@ -391,16 +391,79 @@ fn dvd_copy_check(
             ),
         );
     }
+    // The stream's own headers, read when the file was added (F-882): the
+    // same limits the encoder checks on the copied stream.
+    let Some(facts) = video.mpeg2 else {
+        return CopyDecision {
+            copy: true,
+            video_kbps: Some(video_kbps.max(1)),
+            code: "COPY_OK",
+            // Added before 1.3.8: the probe has no header facts, so the
+            // buffer, the peaks and the GOPs are checked when the disc is made.
+            note: "Compatible por lo que se ve del archivo: se copia sin recodificar si al empezar el búfer, los picos y el GOP también están dentro de la norma del DVD; si no, se codifica. Vuelve a añadir el archivo para comprobarlo ya."
+                .to_string(),
+        };
+    };
+    let pal = standard == TvStandard::Pal;
+    let (gop_limit, field_rate) = if pal {
+        (DVD_PAL_MAX_GOP_FIELDS, 50.0)
+    } else {
+        (DVD_NTSC_MAX_GOP_FIELDS, 59.94)
+    };
+    if facts.max_gop_fields == 0 || facts.max_gop_fields > gop_limit {
+        return CopyDecision::no(
+            "COPY_GOP",
+            format!(
+                "Tiene una imagen completa cada {} s y el DVD admite cada {} s como máximo; se recodifica.",
+                kinodisc_domain::decimal(f64::from(facts.max_gop_fields) / field_rate, 1),
+                kinodisc_domain::decimal(f64::from(gop_limit) / field_rate, 1)
+            ),
+        );
+    }
+    if facts.vbv_bits > DVD_VBV_BITS {
+        return CopyDecision::no(
+            "COPY_BUFFER",
+            format!(
+                "Su memoria de lectura (búfer) es de {} KB y el DVD admite {} KB; se recodifica.",
+                facts.vbv_bits / 8 / 1024,
+                DVD_VBV_BITS / 8 / 1024
+            ),
+        );
+    }
+    if facts.peak_bps > DVD_PEAK_BPS {
+        return CopyDecision::no(
+            "COPY_PEAK",
+            format!(
+                "Declara picos de {} kb/s y el DVD admite {}; se recodifica.",
+                facts.peak_bps / 1000,
+                DVD_PEAK_BPS / 1000
+            ),
+        );
+    }
+    if facts.frame_rate_code != if pal { 3 } else { 4 } {
+        return CopyDecision::no(
+            "COPY_FRAME_RATE",
+            format!(
+                "La cadencia guardada en el vídeo no es la del DVD {}; se recodifica.",
+                if pal { "PAL" } else { "NTSC" }
+            ),
+        );
+    }
     CopyDecision {
         copy: true,
         video_kbps: Some(video_kbps.max(1)),
         code: "COPY_OK",
-        // The plan reads only the probe: the buffer, the peak rate and the
-        // GOPs are checked when the disc is made (F-882).
-        note: "Compatible por lo que se ve del archivo: se copia sin recodificar si al empezar el búfer, los picos y el GOP también están dentro de la norma del DVD; si no, se codifica."
+        note: "Cumple la norma del DVD (búfer, picos y GOP leídos del archivo): se copia sin recodificar. Si al hacer el disco algo no cumple, se codifica."
             .to_string(),
     }
 }
+
+/// DVD limits the copied stream must keep (the same as
+/// `kinodisc_dvd`'s checks on the copied stream).
+const DVD_VBV_BITS: u64 = 1_835_008;
+const DVD_PEAK_BPS: u64 = 9_800_000;
+const DVD_NTSC_MAX_GOP_FIELDS: u32 = 36;
+const DVD_PAL_MAX_GOP_FIELDS: u32 = 30;
 
 #[cfg(test)]
 mod tests {
@@ -415,7 +478,59 @@ mod tests {
         video.level = Some(8);
         video.display_aspect_ratio = Some("16:9".into());
         video.bitrate_bps = Some(6_000_000);
+        video.mpeg2 = Some(kinodisc_domain::Mpeg2Facts {
+            vbv_bits: 1_835_008,
+            peak_bps: 9_000_000,
+            max_gop_fields: 30,
+            frame_rate_code: 4,
+        });
         source
+    }
+
+    #[test]
+    fn the_plan_refuses_a_copy_its_headers_already_break() {
+        // F-882: the plan used to say «se copia» and the disc then refused.
+        let mut asked = episode();
+        asked.video_mode = VideoEncodeMode::Copy;
+        let check = |edit: fn(&mut kinodisc_domain::Mpeg2Facts)| {
+            let mut source = dvd_probe();
+            edit(source.video.as_mut().unwrap().mpeg2.as_mut().unwrap());
+            dvd_copy_decision(
+                &asked,
+                &source,
+                TvStandard::Ntsc,
+                AspectRatio::SixteenNine,
+                9_000,
+            )
+        };
+        let ok = check(|_| {});
+        assert!(ok.copy, "{ok:?}");
+        let gop = check(|facts| facts.max_gop_fields = 60);
+        assert_eq!(gop.code, "COPY_GOP");
+        assert!(gop.note.contains("1,0 s"), "{}", gop.note);
+        assert!(!gop.copy);
+        assert_eq!(
+            check(|facts| facts.vbv_bits = 8 * 1024 * 1024).code,
+            "COPY_BUFFER"
+        );
+        assert_eq!(check(|facts| facts.peak_bps = 12_000_000).code, "COPY_PEAK");
+        assert_eq!(
+            check(|facts| facts.frame_rate_code = 1).code,
+            "COPY_FRAME_RATE"
+        );
+        // A probe saved before 1.3.8 has no facts: still copied, checked later.
+        let mut old = dvd_probe();
+        old.video.as_mut().unwrap().mpeg2 = None;
+        assert!(
+            dvd_copy_decision(
+                &asked,
+                &old,
+                TvStandard::Ntsc,
+                AspectRatio::SixteenNine,
+                9_000
+            )
+            .copy
+        );
     }
 
     #[test]
@@ -513,6 +628,7 @@ mod tests {
                 profile: Some("High".into()),
                 level: Some(41),
                 bitrate_bps: Some(18_000_000),
+                mpeg2: None,
             }),
             audio: Vec::new(),
             subtitle_streams: 0,

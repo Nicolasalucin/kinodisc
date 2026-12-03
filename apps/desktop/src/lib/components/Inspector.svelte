@@ -939,7 +939,7 @@
                   })}
               >
                 <option value="auto">{t("Recodificar en dos pasadas")}</option>
-                <option value="copy">{t("Copiar sin recodificar si ya es MPEG-2 de DVD")}</option>
+                <option value="copy">{t("Copiar sin recodificar")}</option>
               </select>
               {#if planEntry?.streamCopyNote}
                 <p

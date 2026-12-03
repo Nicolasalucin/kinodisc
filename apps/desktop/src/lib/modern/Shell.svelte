@@ -184,7 +184,6 @@
         type="button"
         class="badge"
         title={t("Ajustes del disco")}
-        aria-label={`${t("Ajustes del disco")}: ${CAPACITY_NAME[project.disc.capacity]} · ${formatOf(project.disc)}`}
         onclick={() => ui.open("discSettings")}
       >
         <span class="gear" aria-hidden="true"><MIcon name="sliders" size={14} /></span>

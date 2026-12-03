@@ -132,9 +132,9 @@ pub fn print_plan_summary(plan: &BitratePlan, project: &kinodisc_domain::Project
     }
     println!("  Video: {} kbps", plan.video_kbps);
     println!(
-        "  Llenado previsto: hasta {:.1}% del disco (objetivo {:.1}%)",
-        plan.fill_ppm as f64 / 10_000.0,
-        project.budget.disc_fill_ppm() as f64 / 10_000.0
+        "  Llenado previsto: hasta {} % del disco (objetivo {} %)",
+        kinodisc_domain::decimal(plan.fill_ppm as f64 / 10_000.0, 1),
+        kinodisc_domain::decimal(project.budget.disc_fill_ppm() as f64 / 10_000.0, 1)
     );
     println!("  Viable: {}", if plan.feasible { "sí" } else { "no" });
     for warning in &plan.warnings {

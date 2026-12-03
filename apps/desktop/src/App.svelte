@@ -9,6 +9,7 @@
   import Inspector from "./lib/components/Inspector.svelte";
   import MediaPanel from "./lib/components/MediaPanel.svelte";
   import NewProjectModal from "./lib/components/NewProjectModal.svelte";
+  import BundleImportDialog from "./lib/components/BundleImportDialog.svelte";
   import StatusBar from "./lib/components/StatusBar.svelte";
   import StoryboardBar from "./lib/components/StoryboardBar.svelte";
   import StudioHeader from "./lib/components/StudioHeader.svelte";
@@ -323,6 +324,7 @@
       <Lazy loader={screens.guide} props={{ onClose: () => (projectStore.guideOpen = false), onNewProject: () => ui.open("newProject") }} />
     {/if}
   {/if}
+  <BundleImportDialog />
   {#if ui.shutdownCountdown !== null}
     <!-- Above every other dialog (production, queue) that may still be open. -->
     <div class="fixed inset-0 z-[60] flex items-center justify-center p-4">

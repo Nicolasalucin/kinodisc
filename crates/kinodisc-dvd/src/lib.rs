@@ -1165,6 +1165,76 @@ pub fn build_pass2_args(request: &EncodeRequest) -> Vec<String> {
     args
 }
 
+/// The headers of an MPEG-2 file's first minute, read when the file is
+/// added so the plan can tell a DVD copy that will be refused (F-882). The
+/// video is copied (no encode) to a temporary elementary stream and read
+/// with the same functions `DvdEncoder::copy_video` uses. `None` when the
+/// file is not MPEG-2 or cannot be read.
+pub async fn measure_mpeg2(input: &Path) -> Option<kinodisc_domain::Mpeg2Facts> {
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+    let temp = std::env::temp_dir().join(format!(
+        "kinodisc-mpeg2-{}-{}.m2v",
+        std::process::id(),
+        NEXT.fetch_add(1, Ordering::Relaxed)
+    ));
+    let mut args = vec![
+        "-hide_banner".to_string(),
+        "-y".to_string(),
+        "-nostdin".to_string(),
+    ];
+    push_file_input(&mut args, input);
+    args.extend(
+        [
+            "-t",
+            "60",
+            "-map",
+            "0:v:0",
+            "-c:v",
+            "copy",
+            "-an",
+            "-sn",
+            "-dn",
+            "-f",
+            "mpeg2video",
+        ]
+        .map(String::from),
+    );
+    args.push(temp.display().to_string());
+    let run = Command::from(kinodisc_toolchain::background_command(resolve_binary(
+        "ffmpeg",
+    )))
+    .args(&args)
+    .stdin(Stdio::null())
+    .stdout(Stdio::null())
+    .stderr(Stdio::null())
+    .kill_on_drop(true)
+    .status();
+    let ran = matches!(
+        tokio::time::timeout(Duration::from_secs(120), run).await,
+        Ok(Ok(status)) if status.success()
+    );
+    let checked = temp.clone();
+    let facts = if ran {
+        tokio::task::spawn_blocking(move || {
+            let summary = pulldown::inspect(&checked).ok()?;
+            let header = read_sequence_header(&checked).ok()??;
+            Some(kinodisc_domain::Mpeg2Facts {
+                vbv_bits: header.vbv_bits,
+                peak_bps: header.bitrate_bps,
+                max_gop_fields: summary.max_gop_fields,
+                frame_rate_code: summary.frame_rate_code,
+            })
+        })
+        .await
+        .ok()
+        .flatten()
+    } else {
+        None
+    };
+    let _ = std::fs::remove_file(&temp);
+    facts
+}
+
 /// The first MPEG-2 sequence header of an elementary stream.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct SequenceHeader {

@@ -17,7 +17,7 @@
     type VideoFilters_Serialize,
   } from "../api/bindings";
   import { messageOf, unwrap } from "../api/client";
-  import { i18n, t } from "../i18n/index.svelte";
+  import { formatDecimal, i18n, t } from "../i18n/index.svelte";
   import { defaultVideoFilters, projectStore } from "../stores/project.svelte";
   import { encoderPreference, recommendedEncoder, rememberedContent } from "../utils/encoder";
   import MIcon from "./MIcon.svelte";
@@ -194,7 +194,7 @@
       {#if sample}
         <p class={`verdict ${verdict.tone}`}>
           <b>{verdict.label}</b>
-          {#if sample.psnrDb !== null}<span>{t("Según el PSNR: {value} dB", { value: sample.psnrDb.toFixed(1) })}</span>{/if}
+          {#if sample.psnrDb !== null}<span>{t("Según el PSNR: {value} dB", { value: formatDecimal(sample.psnrDb, 1) })}</span>{/if}
         </p>
       {/if}
       {#if error}<p class="m-note m-note-bad" role="alert">{error}</p>{/if}

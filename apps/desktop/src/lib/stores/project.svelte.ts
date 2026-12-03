@@ -3882,8 +3882,10 @@ class ProjectStore {
     }
   }
 
-  async openProject(path: string): Promise<void> {
-    if (!(await this.confirmLoseChanges())) return;
+  /** `confirmed`: the unsaved-changes question was already answered (a
+   * bundle asks it before unpacking). */
+  async openProject(path: string, confirmed = false): Promise<void> {
+    if (!confirmed && !(await this.confirmLoseChanges())) return;
     this.busy = true;
     this.error = null;
     try {

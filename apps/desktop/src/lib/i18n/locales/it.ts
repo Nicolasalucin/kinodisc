@@ -2011,6 +2011,20 @@ export const it: Dictionary = {
   "El bitrate del vídeo es desconocido o no entra en el DVD con el audio; se recodifica.": "Il bitrate del video è sconosciuto o non entra nel DVD con l'audio; viene ricodificato.",
   "Este MPEG-2 ya cumple la norma del DVD: elige «Copiar sin recodificar» para ponerlo sin recodificar.": "Questo MPEG-2 rispetta già lo standard DVD: scegli «Copiare senza ricodificare» per metterlo così com'è.",
   "Compatible por lo que se ve del archivo: se copia sin recodificar si al empezar el búfer, los picos y el GOP también están dentro de la norma del DVD; si no, se codifica.": "Compatibile per quanto mostra il file: viene copiato senza ricodificare se, all'inizio, anche buffer, picchi e GOP rispettano lo standard DVD; altrimenti viene codificato.",
+  "Cumple la norma del DVD (búfer, picos y GOP leídos del archivo): se copia sin recodificar. Si al hacer el disco algo no cumple, se codifica.": "Rispetta lo standard DVD (buffer, picchi e GOP letti dal file): viene copiato senza ricodificare. Se durante la creazione del disco qualcosa non va, viene codificato.",
+  "El vídeo tiene sus imágenes completas demasiado separadas para el DVD (GOP largo); se recodifica.": "Le immagini complete del video sono troppo distanti per il DVD (GOP lungo); viene ricodificato.",
+  "El vídeo pide una memoria de lectura (búfer) mayor que la del DVD; se recodifica.": "Il video richiede una memoria di lettura (buffer) più grande di quella del DVD; viene ricodificato.",
+  "El vídeo declara picos de bitrate mayores que los del DVD; se recodifica.": "Il video dichiara picchi di bitrate superiori a quelli del DVD; viene ricodificato.",
+  "Abriendo «{name}»": "Apertura di «{name}»",
+  "Descomprimiendo y comprobando cada archivo. El proyecto se abre cuando termina.": "Decompressione e verifica di ogni file. Il progetto si apre al termine.",
+  "Descompresión del paquete": "Decompressione del pacchetto",
+  "{done} de {total}": "{done} di {total}",
+  "quedan unos {time}": "mancano circa {time}",
+  "menos de un minuto": "meno di un minuto",
+  "{count} min": "{count} min",
+  "{hours} h {minutes} min": "{hours} h {minutes} min",
+  "Archivo {number} de {count}: {name}": "File {number} di {count}: {name}",
+  "Se canceló la apertura del paquete; no quedó nada en la carpeta.": "L'apertura del pacchetto è stata annullata; nella cartella non è rimasto nulla.",
 };
 
 export const DIAGNOSTIC_IT: Record<string, string> = {
@@ -2166,6 +2180,7 @@ export const DIAGNOSTIC_IT: Record<string, string> = {
   W_VOLUME_LABEL: "Il nome del disco dovrebbe essere ASCII e avere al massimo 32 caratteri.",
   E_BUNDLE_CORRUPT: "Il pacchetto è danneggiato o incompleto; non è stato ripristinato nulla.",
   E_BUNDLE_DESTINATION: "Scegli una cartella vuota per estrarre il pacchetto.",
+  E_BUNDLE_CANCELLED: "L'apertura del pacchetto è stata annullata; nella cartella non è rimasto nulla.",
   E_BUNDLE_IO: "Impossibile leggere o scrivere il pacchetto (disco pieno o permessi mancanti?).",
   E_BUNDLE_SCHEMA: "Questo pacchetto è stato creato con un Kinodisc più recente; aggiorna l'app per aprirlo.",
   W_BUNDLE_EXTERNAL_ASSET: "Un file usato dal progetto non esiste e non è stato incluso nel pacchetto.",

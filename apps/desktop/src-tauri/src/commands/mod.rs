@@ -26,8 +26,8 @@ pub use menu::{
 };
 pub use plan::{plan_calculate, project_split};
 pub use project::{
-    autosave_discard, autosave_list, autosave_write, bundle_export, bundle_import, project_new,
-    project_open, project_save, startup_project_path,
+    autosave_discard, autosave_list, autosave_write, bundle_export, bundle_import,
+    bundle_import_cancel, project_new, project_open, project_save, startup_project_path,
 };
 pub use render::{render_cancel, render_export_folder, render_iso_exists, render_start};
 pub use store::{job_history_list, recent_project_forget, recent_projects_list};

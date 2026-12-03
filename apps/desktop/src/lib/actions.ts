@@ -4,7 +4,8 @@
  */
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { open, save } from "@tauri-apps/plugin-dialog";
-import { commands } from "./api/bindings";
+import { Channel } from "@tauri-apps/api/core";
+import { commands, type ImportProgress } from "./api/bindings";
 import { messageOf, unwrap } from "./api/client";
 import { localizeDiagnostic, localizeError } from "./i18n/diagnostics";
 import { t } from "./i18n/index.svelte";
@@ -52,8 +53,34 @@ export async function openPath(picked: string): Promise<void> {
       // One separator style for the whole path (it is shown and kept in the
       // recent projects).
       const destination = nativePath(`${folder.replace(/[\\/]+$/, "")}/${base}`);
-      const projectPath = await unwrap(commands.bundleImport(picked, destination));
-      await projectStore.openProject(projectPath);
+      // A window shows how far the unpacking is; the project opens only when
+      // every file is written and checked (owner, 2026-12-03).
+      ui.bundleImport = { name: base, done: 0, total: 0, file: "", filesDone: 0, filesTotal: 0, started: Date.now() };
+      const channel = new Channel<ImportProgress>();
+      channel.onmessage = (step) => {
+        if (!ui.bundleImport) return;
+        ui.bundleImport = {
+          ...ui.bundleImport,
+          done: step.doneBytes,
+          total: step.totalBytes,
+          file: step.file,
+          filesDone: step.filesDone,
+          filesTotal: step.filesTotal,
+        };
+      };
+      let projectPath: string;
+      try {
+        projectPath = await unwrap(commands.bundleImport(picked, destination, channel));
+      } catch (cause) {
+        if (messageOf(cause).includes("E_BUNDLE_CANCELLED")) {
+          ui.notice = t("Se canceló la apertura del paquete; no quedó nada en la carpeta.");
+          return;
+        }
+        throw cause;
+      } finally {
+        ui.bundleImport = null;
+      }
+      await projectStore.openProject(projectPath, true);
       ui.notice = t("Paquete descomprimido en {folder}.", { folder: destination });
       return;
     }

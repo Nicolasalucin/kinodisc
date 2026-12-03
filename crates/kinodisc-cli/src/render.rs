@@ -192,7 +192,7 @@ pub(crate) async fn render(args: &RenderArgs) -> Result<PathBuf, String> {
                             || message.starts_with("Episodios: ")
                             || message.starts_with("Analizando episodio")
                             || message.starts_with("Codificando episodio")
-                            || message.starts_with("Reparto del disco")) =>
+                            || message.starts_with("Espacio previsto en el disco")) =>
                 {
                     println!("  {message}");
                 }

@@ -2521,9 +2521,9 @@ async fn render_avchd_project(
         log(
             &events,
             format!(
-                "Reparto del disco: unos {} de {} bytes ({} %).",
-                expected,
-                base,
+                "Espacio previsto en el disco: unos {} GB de {} GB ({} %).",
+                kinodisc_domain::decimal(expected as f64 / 1e9, 2),
+                kinodisc_domain::decimal(base as f64 / 1e9, 2),
                 kinodisc_domain::decimal(expected as f64 * 100.0 / base.max(1) as f64, 2)
             ),
         )
@@ -4589,9 +4589,9 @@ async fn encode_episodes(
         log(
             events,
             format!(
-                "Reparto del disco: {} de {} bytes ({} %).",
-                expected,
-                project.disc.capacity.nominal_bytes(),
+                "Espacio previsto en el disco: unos {} GB de {} GB ({} %).",
+                kinodisc_domain::decimal(expected as f64 / 1e9, 2),
+                kinodisc_domain::decimal(project.disc.capacity.nominal_bytes() as f64 / 1e9, 2),
                 kinodisc_domain::decimal(
                     expected as f64 * 100.0 / project.disc.capacity.nominal_bytes().max(1) as f64,
                     2

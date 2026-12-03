@@ -132,7 +132,7 @@ pub fn print_plan_summary(plan: &BitratePlan, project: &kinodisc_domain::Project
             }
         ),
     }
-    println!("  Video: {} kbps", plan.video_kbps);
+    println!("  Vídeo: hasta {} kbps", plan.video_kbps);
     println!(
         "  Llenado previsto: hasta {} % del disco (objetivo {} %)",
         kinodisc_domain::decimal(plan.fill_ppm as f64 / 10_000.0, 1),

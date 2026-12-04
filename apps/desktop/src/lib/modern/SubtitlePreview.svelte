@@ -103,7 +103,7 @@
 {#if current && style}
   <section class="preview" aria-label={t("Vista previa de los subtítulos")}>
     <div class="head">
-      <h3 class="group">{t("Cómo se ven los subtítulos")}</h3>
+      <h2 class="group">{t("Cómo se ven los subtítulos")}</h2>
       {#if tracks.length > 1}
         <select class="m-field pick" bind:value={chosen} aria-label={t("Pista de subtítulos")}>
           {#each tracks as item (item.index)}

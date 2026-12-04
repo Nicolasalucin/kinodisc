@@ -169,7 +169,7 @@
         </div>
       </div>
 
-      <h3 class="group">{t("Imagen")}</h3>
+      <h2 class="group">{t("Imagen")}</h2>
       <div class="m-rows">
         <div class="m-row">
           <label for="ep-scale">{t("Escalado")}</label>
@@ -233,7 +233,7 @@
       </div>
 
       {#if episode.audio.length > 0}
-        <h3 class="group">{t("Sonido")}</h3>
+        <h2 class="group">{t("Sonido")}</h2>
         <div class="m-rows">
           <div class="m-row">
             <label for="ep-ac3" title={t("Tasa de bits AC-3")}>AC-3</label>

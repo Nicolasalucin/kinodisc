@@ -1043,14 +1043,14 @@
 <div class="m-veil">
   <button type="button" class="m-shade" aria-label={t("Cerrar producción")} onclick={close} tabindex="-1"></button>
   <div bind:this={dialogBox} class="m-win produce" role="dialog" aria-modal="true" aria-labelledby="produce-title">
-    <header class="m-head">
+    <div class="m-head">
       <span id="produce-title">{t("Producir disco")}</span>
       <span class="m-sub">
         {isBluRay ? "Blu-ray" : isAvchd ? "AVCHD" : "DVD-Video"} · {t((project?.episodes.length ?? 0) === 1 ? "{count} vídeo" : "{count} vídeos", { count: project?.episodes.length ?? 0 })}
       </span>
       <span class="m-grow"></span>
       <button type="button" class="m-btn m-btn-flat m-btn-icon" onclick={close} disabled={busy} aria-label={t("Cerrar")}><MIcon name="close" size={16} /></button>
-    </header>
+    </div>
 
     <div class="m-scroll body">
       {#if projectStore.burnError && !localError && !projectStore.renderError}
@@ -1471,11 +1471,11 @@
           </section>
 
           <div class="m-box" bind:this={progressCard}>
-            <header class="m-head">
+            <div class="m-head">
               {t("Progreso")}
               <span class="m-grow"></span>
               <span class="m-sub">{projectStore.burning ? formatPercent(burnPercent) : formatPercent(renderPercent)}{#if busy && elapsedLabel} · {elapsedLabel}{/if}</span>
-            </header>
+            </div>
             <div class="prog">
               <div class="m-prog" class:failed={Boolean(projectStore.renderError || projectStore.burnError)} class:stalled>
                 <i style={`width:${projectStore.burning ? burnPercent : renderPercent}%`}></i>
@@ -1571,7 +1571,7 @@
         </span>
       </div>
     {/if}
-    <footer class="m-foot">
+    <div class="m-foot">
       {#if busy}
         <button type="button" class="m-btn m-btn-red" onclick={cancel}>{t("Cancelar")}</button>
         <span class="m-sub">{projectStore.rendering ? t("Generación en curso") : t("Grabación en curso")}</span>
@@ -1581,7 +1581,7 @@
       <span class="m-grow"></span>
       <button type="button" class="m-btn" onclick={close} disabled={busy}>{t("Cerrar")}</button>
       <button type="button" class="m-btn m-btn-go" onclick={start} disabled={!canStart}>{startLabel}</button>
-    </footer>
+    </div>
   </div>
 </div>
 

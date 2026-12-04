@@ -94,20 +94,20 @@
     aria-modal="true"
     aria-labelledby={`${id}-title`}
   >
-    <header class="m-head">
+    <div class="m-head">
       <h2 id={`${id}-title`}>{title}</h2>
       {#if sub}<span class="m-sub">{sub}</span>{/if}
       <button type="button" class="m-x" onclick={close} disabled={busy} aria-label={t("Cerrar")}>
         <MIcon name="close" size={14} />
       </button>
-    </header>
+    </div>
     <!-- The body scrolls: keyboard users reach it with Tab (axe scrollable-region-focusable). -->
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
     <div class="m-scroll" role="region" aria-labelledby={`${id}-title`} tabindex="0">
       {@render children()}
     </div>
     {#if footer}
-      <footer class="m-foot">{@render footer()}</footer>
+      <div class="m-foot">{@render footer()}</div>
     {/if}
   </div>
 </div>

@@ -12,6 +12,41 @@ use kinodisc_domain::{
 use std::collections::{HashMap, HashSet};
 
 pub mod stream_copy;
+/// «El episodio N no se puede copiar sin recodificar: <motivo>; se
+/// recodifica.», said once: most reasons already end in «se recodifica»
+/// (F-909); the reason follows the colon in lower case.
+fn copy_fallback_message(number: impl std::fmt::Display, note: &str) -> String {
+    let reason = note.trim().trim_end_matches('.');
+    let mut chars = reason.chars();
+    let reason = match chars.next() {
+        Some(first) => first.to_lowercase().chain(chars).collect::<String>(),
+        None => String::new(),
+    };
+    if reason.ends_with("se recodifica") || reason.ends_with("se codifica") {
+        format!("El episodio {number} no se puede copiar sin recodificar: {reason}.")
+    } else {
+        format!("El episodio {number} no se puede copiar sin recodificar: {reason}; se recodifica.")
+    }
+}
+
+#[cfg(test)]
+mod copy_fallback_tests {
+    #[test]
+    fn the_fallback_says_it_once() {
+        assert_eq!(
+            super::copy_fallback_message(
+                1,
+                "Tiene una imagen completa cada 1,0 s y el DVD admite cada 0,6 s como máximo; se recodifica."
+            ),
+            "El episodio 1 no se puede copiar sin recodificar: tiene una imagen completa cada 1,0 s y el DVD admite cada 0,6 s como máximo; se recodifica."
+        );
+        assert_eq!(
+            super::copy_fallback_message(2, "El vídeo es h264 y el DVD necesita MPEG-2."),
+            "El episodio 2 no se puede copiar sin recodificar: el vídeo es h264 y el DVD necesita MPEG-2; se recodifica."
+        );
+    }
+}
+
 pub use stream_copy::{avchd_copy_decision, dvd_copy_decision, CopyDecision};
 
 pub use kinodisc_domain::budget::{BitratePlan, BudgetPolicy, EpisodeBitrate, PlanFallback};
@@ -307,10 +342,7 @@ fn calculate_plan_for_format(
         if !decision.copy && episode.video_mode == kinodisc_domain::VideoEncodeMode::Copy {
             warnings.push(Diagnostic::warning(
                 "W_STREAM_COPY_FALLBACK",
-                format!(
-                    "El episodio {} no se puede copiar sin recodificar: {} Se recodificará.",
-                    episode.number, decision.note
-                ),
+                copy_fallback_message(episode.number, &decision.note),
             ));
         }
         copies.push(decision);
@@ -379,10 +411,7 @@ fn calculate_plan_for_format(
                 };
                 warnings.push(Diagnostic::warning(
                     "W_STREAM_COPY_FALLBACK",
-                    format!(
-                        "El episodio {} no se puede copiar sin recodificar: {} Se recodificará.",
-                        episode.number, decision.note
-                    ),
+                    copy_fallback_message(episode.number, &decision.note),
                 ));
             }
         }
@@ -645,10 +674,7 @@ fn calculate_avchd_plan(
         if !decision.copy && episode.video_mode == kinodisc_domain::VideoEncodeMode::Copy {
             warnings.push(Diagnostic::warning(
                 "W_STREAM_COPY_FALLBACK",
-                format!(
-                    "El episodio {} no se puede copiar sin recodificar: {} Se recodificará.",
-                    episode.number, decision.note
-                ),
+                copy_fallback_message(episode.number, &decision.note),
             ));
         }
         copy_decisions.insert(episode.id, decision);

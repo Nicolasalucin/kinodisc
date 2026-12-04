@@ -321,7 +321,7 @@
 
         <SubtitlePreview {episode} />
 
-        <h3 class="group">{t("Línea de tiempo")} · {formatDuration(duration)}</h3>
+        <h2 class="group">{t("Línea de tiempo")} · {formatDuration(duration)}</h2>
         <div class="lanes">
           <span class="lab">{t("Vídeo")}</span>
           <span class="lane"><i class="v" style="left:0; width:100%"></i><em>{asset ? basename(asset.displayName) : ""}</em></span>

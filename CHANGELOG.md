@@ -5,33 +5,30 @@
 Burning on Windows, the disc in the burner, subtitle looks, MPEG-2 copied as it is on DVD, and a progress window when a `.kinodisc` is opened.
 
 DVD-Video
-- "Copy without re-encoding" in an episode's Video setting. The MPEG-2 goes on the disc as it is when it is Main Profile @ Main Level, yuv420p, 720 or 704 wide at the DVD's height, at the disc's frame rate (29.97, or 23.976 with repeat flags, in NTSC; 25 in PAL), with the disc's aspect, untrimmed, without picture fixes, and its bitrate fits next to the audio. The copied stream is checked before the disc is shared out: video buffer (at most 1,835,008 bits), declared peak rate (9.8 Mb/s), GOP length (at most 36 fields in NTSC, 30 in PAL) and coded frame rate. One that breaks them is encoded with both passes at a rate of its own, and the log says why in plain words. The disc-wide split counts the copy as a fixed size and shares the rest. When an MPEG-2 file is added, the headers of its first minute (buffer, peak rate, GOP length, coded frame rate) are read, so the plan already says when a copy will be refused instead of promising it; files added before 1.3.8 are measured the same way when the plan is refreshed or the disc is made, so the plan and the disc take the same decision. With the default choice («Re-encode in two passes»), the episode says when its MPEG-2 could be copied. Only on that choice: by default a DVD is still encoded in two passes, since the buffer use of a stream made elsewhere cannot be checked before the disc is made. When the disc falls to half resolution, full-size copies are encoded (a title set has one picture size).
-
-Burning
-- The produce window reads the disc in the burner (it never did: the drive list always said "no disc", so it asked for a blank one that was already there). Found by the owner on a Windows PC with a DVD burner.
-- AVCHD and Blu-ray: the disc use is counted against the blank that was read, not against the standard size (a full, slightly smaller DVD-R showed 98.5 %); from 99.5 % the window says "disc full".
-- Windows: when the search for a burner fails, the produce window (and Erase disc) now shows why, instead of "No optical drives were detected". If Windows sees an optical drive but its burning service (IMAPI2) does not offer it as a burner, the message says so and names the drive and the service to check.
-- Windows: a burner whose mount point IMAPI2 does not report is now found through its `\\.\CdRomN` device instead of being left out; the drive search also works on a worker thread that already uses COM in the other mode.
-- Produce disc: a "Refresh" button under "No burner" in "Disc to fill", to search again after connecting the burner.
-- "ISO only": when the burner search fails, the window also says why (it only said so in "ISO + burn").
-- Command line: the help named project bundles `.kinodisc-bundle`; the files are `.kinodisc`, the extension the app opens.
-
-Subtitles
-- "How the subtitles look" sets the typeface, bold, italic, shadow, the letter and outline colours and the outline thickness (the engine already drew them; until now only size and position could be set). A DVD subtitle uses the 4 colours the format allows: letter, outline, their blend and transparent (checked on the subtitle images).
-- Lines marked italic or bold in the subtitle file are drawn so (they came out upright).
-
-Projects
-- Opening a `.kinodisc` shows a window with a progress bar while it unpacks: gigabytes done and total, the file being unpacked and the time left, with a Cancel button that leaves nothing behind in the folder. The project opens only when every file is written and checked (before, the app looked frozen for minutes with an 11 GB package, as the owner reported).
-
-Other
-- Spanish messages write decimals with a comma (2,1 %, 0,07 GB, 29,97 fps); the burn speed, job time and PSNR texts follow the interface language.
-- Accessibility: the disc settings button is named by the text it shows; the subtitle preview draws its outline in a way screen readers' contrast checks read correctly.
-- A new project no longer tries to read its empty starting menu background.
+- "Copy without re-encoding" in an episode's Video setting. A DVD-ready MPEG-2 (Main Profile @ Main Level, yuv420p, 720 or 704 wide at the DVD's height, the disc's frame rate and aspect) goes on the disc as it is, byte for byte. Its headers are read when the file is added, so the plan already says when a copy will be refused; when the disc is made, the copied stream is checked again (video buffer at most 1,835,008 bits, declared peak 9.8 Mb/s, GOP at most 36 fields in NTSC and 30 in PAL, coded frame rate). A stream that breaks them is encoded in two passes, and the log says why. Measured: copies of 720- and 704-wide NTSC files, and refusals for a long GOP, a large buffer and a high peak.
+- With the default choice («Re-encode in two passes»), the plan notes when an MPEG-2 could be copied; by default a DVD is still encoded in two passes.
 - verify: a new DVD-VIDEO-VBV rule warns when a title's MPEG-2 asks for a larger video buffer than the DVD allows.
 
-Thanks to SpaceAce242 for sharing their FFmpeg batch script for DVD MPEG-2; added to the credits in About and the README. Its 29.97 output (one pass as the script is written; 704×480, 8 Mb/s declared peak, DVD buffer, AC-3 224, as measured) is accepted by «Copy without re-encoding» and copied byte for byte (two 60 s clips, verified); its film path (23.976 with DGPulldown) was not tested.
+Burning
+- The produce window reads the disc in the burner (the drive list always said "no disc", so it asked for a blank that was already there). Found and confirmed by the owner on a Windows PC with a DVD burner.
+- AVCHD and Blu-ray: the fill is counted against the blank that was read (the owner's slightly smaller DVD-R was full at 98.5 %); from 99.5 % the window says "disc full".
+- Windows: when the burner search fails, the produce window says why instead of "No optical drives were detected", also in "ISO only"; a "Refresh" button under it searches again. A burner whose drive letter IMAPI2 does not report is looked up through its `\\.\CdRomN` device.
+- Command line: the help names bundles `.kinodisc`, the extension the app opens.
 
-Not tested: the QA rounds had no burner, no blank disc and no disc player (discs are checked with the built-in verifier). The disc in the burner was confirmed by the owner on one Windows PC; the IMAPI2 and `\\.\CdRomN` messages, «disc full» from 99.5 % and Erase disc were not tested. In the MPEG-2 copy, the GOP, buffer and peak refusals were measured (and the copy itself, byte for byte); the coded frame-rate refusal, the half-resolution case, PAL, 23.976 and 4:3 copies were not, nor a file whose buffer or peak breaks the rules only after its first minute (the plan reads the first minute; when the disc is made, the GOPs of the whole copied stream are checked, and the buffer and peak its first header declares). The note under an episode's Video choice was checked in the plan output, not on screen. The progress window was tested in the app with a package of 1,133,658,770 bytes: once to the end (the project opened) and once cancelled at 40.6 %, which left the destination folder empty. The split with a copy inside a full disc was not tested. Bold subtitle lines, the burn speed, job time and PSNR texts, and the new project's empty menu background were not tested.
+Subtitles
+- "How the subtitles look" sets the typeface, bold, italic, shadow, letter and outline colours and outline thickness (until now only size and position). Lines marked italic in the subtitle file are drawn in italic.
+
+Projects
+- Opening a `.kinodisc` shows a progress window while it unpacks (size done and total, the file, the time left, Cancel), and the project opens only when every file is written and checked. The owner had reported the app looking frozen for minutes with an 11 GB package.
+
+Other
+- Spanish messages write decimals with a comma (2,1 %, 0,07 GB, 29,97 imágenes por segundo), and singular forms with one.
+- Accessibility: the disc settings button is named by the text it shows; window title bars and headings no longer repeat page landmarks.
+- The app's log lines are translated in every language, and the HD log lines no longer name AVCHD on a Blu-ray.
+
+Thanks to SpaceAce242 for sharing their FFmpeg batch script for DVD MPEG-2; added to the credits in About and the README. Its 29.97 output (704×480, 8 Mb/s declared peak, DVD buffer, AC-3 224, measured on two 60 s clips) is accepted by «Copy without re-encoding» and copied byte for byte. Its film path (23.976 with DGPulldown) was not tested.
+
+Not tested: no burner, blank disc or disc player was used in QA (discs were checked with the built-in verifier). Not tested at all: the IMAPI2 and `\\.\CdRomN` messages, Refresh after connecting a burner, «disc full» from 99.5 %, Erase disc; copies in PAL, at 23.976, in 4:3, with a trim or picture fixes, on a half-resolution disc or inside a full disc; the coded frame-rate refusal, and a file that breaks the buffer or peak only after its first minute; the effect on the disc of the typeface, bold, shadow, colours and outline thickness; the copy note on screen (checked in the plan output); the burn speed, job time and PSNR texts. The progress window was tested in the app on an earlier 1.3.8 build (a 1,133,658,770-byte package, once to the end and once cancelled at 40.6 %, which left the folder empty); its text changed after that test.
 
 ## 1.3.7 — 2026-12-01
 

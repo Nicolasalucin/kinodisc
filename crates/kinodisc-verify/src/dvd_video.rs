@@ -385,8 +385,9 @@ pub(crate) fn check(reader: &UdfReader<'_>, deep: bool, checks: &mut CheckList) 
                 checks,
                 "DVD-VIDEO-VBV",
                 format!(
-                    "El vídeo pide un búfer de {} bits; la norma del DVD admite {DVD_VBV_BITS}.",
-                    summary.max_vbv_bits
+                    "El vídeo pide un búfer de {} KB; la norma del DVD admite {} KB.",
+                    summary.max_vbv_bits / 8 / 1000,
+                    DVD_VBV_BITS / 8 / 1000
                 ),
                 &file,
                 None,

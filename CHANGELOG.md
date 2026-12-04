@@ -26,8 +26,6 @@ Other
 - Accessibility: the disc settings button is named by the text it shows; window title bars and headings no longer repeat page landmarks.
 - On six test discs in Spanish, 24 engine log lines matched a translation template in the app (0 unmatched; stage labels and warnings are not counted here), and each of those templates has an English value; lines printed by dvdauthor and spumux are not translated. The HD first-pass and encode lines no longer name AVCHD on a Blu-ray.
 
-Thanks to SpaceAce242 for sharing their FFmpeg batch script for DVD MPEG-2; added to the credits in About and the README. Its 29.97 output (704×480, 8 Mb/s declared peak, DVD buffer, AC-3 224, measured on two 60 s clips) is accepted by «Copy without re-encoding» and copied byte for byte. Its film path (23.976 with DGPulldown) was not tested.
-
 Not tested: no burner, blank disc or disc player was used in QA (discs were checked with the built-in verifier). Not tested at all: the IMAPI2 and `\\.\CdRomN` messages, Refresh after connecting a burner, «disc full» from 99.5 %, Erase disc; copies in PAL, at 23.976, in 4:3, with a trim or picture fixes, on a half-resolution disc or inside a full disc; the coded frame-rate refusal, and a file that breaks the buffer or peak only after its first minute; the effect on the disc of the typeface, bold, shadow, colours and outline thickness; the copy note on screen (checked in the plan output); the burn speed, job time and PSNR texts. The progress window was tested in the app on an earlier 1.3.8 build (a 1,133,658,770-byte package, once to the end and once cancelled at 40.6 %, which left the folder empty); its text changed after that test.
 
 ## 1.3.7 — 2026-12-01

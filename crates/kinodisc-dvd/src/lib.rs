@@ -574,8 +574,8 @@ impl DvdEncoder {
         match header {
             Some(header) if header.vbv_bits > u64::from(DVD_VBV_BITS) => problems.push(format!(
                 "su memoria de lectura (búfer) es de {} KB y el DVD admite {} KB",
-                header.vbv_bits / 8 / 1024,
-                u64::from(DVD_VBV_BITS) / 8 / 1024
+                header.vbv_bits / 8 / 1000,
+                u64::from(DVD_VBV_BITS) / 8 / 1000
             )),
             Some(header) if header.bitrate_bps > u64::from(DVD_MAX_VIDEO_KBPS) * 1000 => problems
                 .push(format!(

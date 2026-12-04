@@ -425,8 +425,8 @@ fn dvd_copy_check(
             "COPY_BUFFER",
             format!(
                 "Su memoria de lectura (búfer) es de {} KB y el DVD admite {} KB; se recodifica.",
-                facts.vbv_bits / 8 / 1024,
-                DVD_VBV_BITS / 8 / 1024
+                facts.vbv_bits / 8 / 1000,
+                DVD_VBV_BITS / 8 / 1000
             ),
         );
     }

@@ -2031,6 +2031,16 @@ export const ja: Dictionary = {
   "Menú animado {index}/{total}: {name} (1 botón de vídeo)": "アニメーションメニュー {index}/{total}: {name}（動画ボタン 1 個）",
   "First Play/Top Menu apuntan al objeto raíz {object} (1 menú)": "First Play/Top Menu はルートオブジェクト {object} を指します（メニュー 1 個）",
   "Codificando episodio {index}/{total}: {title} (hasta {kbps} kbps de vídeo)": "エピソード {index}/{total} をエンコード中: {title}（映像 最大 {kbps} kbps）",
+  "Analizando episodio {index}/{total} (primera pasada): {title}": "エピソード {index}/{total} を解析中（1 パス目）: {title}",
+  "Comprobando si el vídeo del episodio {index}/{total} se puede copiar sin recodificar: {title}": "エピソード {index}/{total} の映像を再エンコードせずにコピーできるか確認中: {title}",
+  "«{title}»: copiado sin recodificar.": "「{title}」: 再エンコードせずにコピーしました。",
+  "«{title}»: no se puede copiar sin recodificar porque {reason}; se codifica.": "「{title}」: {reason} ため再エンコードせずにコピーできません。エンコードします。",
+  "Espacio previsto en el disco: unos {used} GB de {total} GB ({percent} %).": "ディスクの予定使用量: 約 {used} GB / {total} GB（{percent} %）",
+  "Episodios que siguen con el próximo: {next}; que vuelven al menú al terminar: {menu} (título 1: «siguiente capítulo» pasa de episodio)": "次へ続くエピソード: {next}、終了時にメニューへ戻るエピソード: {menu}（タイトル 1:「次のチャプター」でエピソードを移動）",
+  "Intro HD en el objeto {object}: una vez al poner el disco y vuelta al menú raíz": "HD イントロ（オブジェクト {object}）: ディスク挿入時に 1 回、その後ルートメニューへ",
+  "Intro HD en el objeto {object}: solo si nadie elige nada y vuelta al menú raíz": "HD イントロ（オブジェクト {object}）: 何も選ばれない場合のみ、その後ルートメニューへ",
+  "Menú raíz sin elección durante {seconds} s: intro": "ルートメニューで {seconds} 秒選択なし: イントロ",
+  "Menú raíz sin elección durante {seconds} s: reproducir todo": "ルートメニューで {seconds} 秒選択なし: すべて再生",
 };
 
 export const DIAGNOSTIC_JA: Record<string, string> = {

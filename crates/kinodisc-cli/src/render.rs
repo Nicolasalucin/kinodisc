@@ -189,7 +189,7 @@ pub(crate) async fn render(args: &RenderArgs) -> Result<PathBuf, String> {
                             || message.starts_with("Menú animado:")
                             || message.starts_with("Intro HD")
                             || message.starts_with("Menú raíz sin elección")
-                            || message.starts_with("Episodios: ")
+                            || message.starts_with("Episodios que siguen")
                             || message.starts_with("Analizando episodio")
                             || message.starts_with("Codificando episodio")
                             || message.starts_with("Espacio previsto en el disco")) =>

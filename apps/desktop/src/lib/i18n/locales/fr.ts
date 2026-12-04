@@ -2032,6 +2032,16 @@ export const fr: Dictionary = {
   "Menú animado {index}/{total}: {name} (1 botón de vídeo)": "Menu animé {index}/{total} : {name} (1 bouton vidéo)",
   "First Play/Top Menu apuntan al objeto raíz {object} (1 menú)": "First Play/Top Menu pointent vers l’objet racine {object} (1 menu)",
   "Codificando episodio {index}/{total}: {title} (hasta {kbps} kbps de vídeo)": "Encodage de l’épisode {index}/{total} : {title} (jusqu’à {kbps} kbps de vidéo)",
+  "Analizando episodio {index}/{total} (primera pasada): {title}": "Analyse de l’épisode {index}/{total} (première passe) : {title}",
+  "Comprobando si el vídeo del episodio {index}/{total} se puede copiar sin recodificar: {title}": "Vérification de la copie sans réencodage de la vidéo de l’épisode {index}/{total} : {title}",
+  "«{title}»: copiado sin recodificar.": "« {title} » : copié sans réencodage.",
+  "«{title}»: no se puede copiar sin recodificar porque {reason}; se codifica.": "« {title} » : ne peut pas être copié sans réencodage car {reason} ; il est encodé.",
+  "Espacio previsto en el disco: unos {used} GB de {total} GB ({percent} %).": "Espace prévu sur le disque : environ {used} Go sur {total} Go ({percent} %).",
+  "Episodios que siguen con el próximo: {next}; que vuelven al menú al terminar: {menu} (título 1: «siguiente capítulo» pasa de episodio)": "Épisodes qui enchaînent sur le suivant : {next} ; qui reviennent au menu à la fin : {menu} (titre 1 : « chapitre suivant » passe d’épisode)",
+  "Intro HD en el objeto {object}: una vez al poner el disco y vuelta al menú raíz": "Intro HD dans l’objet {object} : une fois à l’insertion du disque, puis retour au menu racine",
+  "Intro HD en el objeto {object}: solo si nadie elige nada y vuelta al menú raíz": "Intro HD dans l’objet {object} : seulement si personne ne choisit rien, puis retour au menu racine",
+  "Menú raíz sin elección durante {seconds} s: intro": "Menu racine sans choix pendant {seconds} s : intro",
+  "Menú raíz sin elección durante {seconds} s: reproducir todo": "Menu racine sans choix pendant {seconds} s : tout lire",
 };
 
 export const DIAGNOSTIC_FR: Record<string, string> = {

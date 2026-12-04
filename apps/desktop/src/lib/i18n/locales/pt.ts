@@ -1966,6 +1966,16 @@ export const pt: Dictionary = {
   "Menú animado {index}/{total}: {name} (1 botón de vídeo)": "Menu animado {index}/{total}: {name} (1 botão de vídeo)",
   "First Play/Top Menu apuntan al objeto raíz {object} (1 menú)": "First Play/Top Menu apontam para o objeto raiz {object} (1 menu)",
   "Codificando episodio {index}/{total}: {title} (hasta {kbps} kbps de vídeo)": "Codificando episódio {index}/{total}: {title} (até {kbps} kbps de vídeo)",
+  "Analizando episodio {index}/{total} (primera pasada): {title}": "Analisando episódio {index}/{total} (primeira passagem): {title}",
+  "Comprobando si el vídeo del episodio {index}/{total} se puede copiar sin recodificar: {title}": "Verificando se o vídeo do episódio {index}/{total} pode ser copiado sem recodificar: {title}",
+  "«{title}»: copiado sin recodificar.": "«{title}»: copiado sem recodificar.",
+  "«{title}»: no se puede copiar sin recodificar porque {reason}; se codifica.": "«{title}»: não pode ser copiado sem recodificar porque {reason}; é codificado.",
+  "Espacio previsto en el disco: unos {used} GB de {total} GB ({percent} %).": "Espaço previsto no disco: cerca de {used} GB de {total} GB ({percent} %).",
+  "Episodios que siguen con el próximo: {next}; que vuelven al menú al terminar: {menu} (título 1: «siguiente capítulo» pasa de episodio)": "Episódios que seguem para o próximo: {next}; que voltam ao menu ao terminar: {menu} (título 1: «próximo capítulo» passa de episódio)",
+  "Intro HD en el objeto {object}: una vez al poner el disco y vuelta al menú raíz": "Intro HD no objeto {object}: uma vez ao inserir o disco e volta ao menu raiz",
+  "Intro HD en el objeto {object}: solo si nadie elige nada y vuelta al menú raíz": "Intro HD no objeto {object}: só se ninguém escolher nada e volta ao menu raiz",
+  "Menú raíz sin elección durante {seconds} s: intro": "Menu raiz sem escolha durante {seconds} s: intro",
+  "Menú raíz sin elección durante {seconds} s: reproducir todo": "Menu raiz sem escolha durante {seconds} s: reproduzir tudo",
 };
 
 export const DIAGNOSTIC_PT: Record<string, string> = {

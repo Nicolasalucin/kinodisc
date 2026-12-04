@@ -2031,6 +2031,16 @@ export const it: Dictionary = {
   "Menú animado {index}/{total}: {name} (1 botón de vídeo)": "Menu animato {index}/{total}: {name} (1 pulsante video)",
   "First Play/Top Menu apuntan al objeto raíz {object} (1 menú)": "First Play/Top Menu puntano all’oggetto radice {object} (1 menu)",
   "Codificando episodio {index}/{total}: {title} (hasta {kbps} kbps de vídeo)": "Codifica dell’episodio {index}/{total}: {title} (fino a {kbps} kbps di video)",
+  "Analizando episodio {index}/{total} (primera pasada): {title}": "Analisi dell’episodio {index}/{total} (prima passata): {title}",
+  "Comprobando si el vídeo del episodio {index}/{total} se puede copiar sin recodificar: {title}": "Verifica se il video dell’episodio {index}/{total} si può copiare senza ricodificare: {title}",
+  "«{title}»: copiado sin recodificar.": "«{title}»: copiato senza ricodificare.",
+  "«{title}»: no se puede copiar sin recodificar porque {reason}; se codifica.": "«{title}»: non si può copiare senza ricodificare perché {reason}; viene codificato.",
+  "Espacio previsto en el disco: unos {used} GB de {total} GB ({percent} %).": "Spazio previsto sul disco: circa {used} GB di {total} GB ({percent} %).",
+  "Episodios que siguen con el próximo: {next}; que vuelven al menú al terminar: {menu} (título 1: «siguiente capítulo» pasa de episodio)": "Episodi che proseguono con il successivo: {next}; che tornano al menu alla fine: {menu} (titolo 1: «capitolo successivo» passa di episodio)",
+  "Intro HD en el objeto {object}: una vez al poner el disco y vuelta al menú raíz": "Intro HD nell’oggetto {object}: una volta all’inserimento del disco e ritorno al menu principale",
+  "Intro HD en el objeto {object}: solo si nadie elige nada y vuelta al menú raíz": "Intro HD nell’oggetto {object}: solo se nessuno sceglie nulla e ritorno al menu principale",
+  "Menú raíz sin elección durante {seconds} s: intro": "Menu principale senza scelta per {seconds} s: intro",
+  "Menú raíz sin elección durante {seconds} s: reproducir todo": "Menu principale senza scelta per {seconds} s: riproduci tutto",
 };
 
 export const DIAGNOSTIC_IT: Record<string, string> = {

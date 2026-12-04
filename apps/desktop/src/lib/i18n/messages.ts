@@ -1884,6 +1884,16 @@ export const es: Dictionary = {
   "Menú animado {index}/{total}: {name} (1 botón de vídeo)": "Menú animado {index}/{total}: {name} (1 botón de vídeo)",
   "First Play/Top Menu apuntan al objeto raíz {object} (1 menú)": "First Play/Top Menu apuntan al objeto raíz {object} (1 menú)",
   "Codificando episodio {index}/{total}: {title} (hasta {kbps} kbps de vídeo)": "Codificando episodio {index}/{total}: {title} (hasta {kbps} kbps de vídeo)",
+  "Analizando episodio {index}/{total} (primera pasada): {title}": "Analizando episodio {index}/{total} (primera pasada): {title}",
+  "Comprobando si el vídeo del episodio {index}/{total} se puede copiar sin recodificar: {title}": "Comprobando si el vídeo del episodio {index}/{total} se puede copiar sin recodificar: {title}",
+  "«{title}»: copiado sin recodificar.": "«{title}»: copiado sin recodificar.",
+  "«{title}»: no se puede copiar sin recodificar porque {reason}; se codifica.": "«{title}»: no se puede copiar sin recodificar porque {reason}; se codifica.",
+  "Espacio previsto en el disco: unos {used} GB de {total} GB ({percent} %).": "Espacio previsto en el disco: unos {used} GB de {total} GB ({percent} %).",
+  "Episodios que siguen con el próximo: {next}; que vuelven al menú al terminar: {menu} (título 1: «siguiente capítulo» pasa de episodio)": "Episodios que siguen con el próximo: {next}; que vuelven al menú al terminar: {menu} (título 1: «siguiente capítulo» pasa de episodio)",
+  "Intro HD en el objeto {object}: una vez al poner el disco y vuelta al menú raíz": "Intro HD en el objeto {object}: una vez al poner el disco y vuelta al menú raíz",
+  "Intro HD en el objeto {object}: solo si nadie elige nada y vuelta al menú raíz": "Intro HD en el objeto {object}: solo si nadie elige nada y vuelta al menú raíz",
+  "Menú raíz sin elección durante {seconds} s: intro": "Menú raíz sin elección durante {seconds} s: intro",
+  "Menú raíz sin elección durante {seconds} s: reproducir todo": "Menú raíz sin elección durante {seconds} s: reproducir todo",
 };
 
 export const en: Dictionary = {
@@ -3850,4 +3860,14 @@ export const en: Dictionary = {
   "Menú animado {index}/{total}: {name} (1 botón de vídeo)": "Animated menu {index}/{total}: {name} (1 video button)",
   "First Play/Top Menu apuntan al objeto raíz {object} (1 menú)": "First Play/Top Menu point to root object {object} (1 menu)",
   "Codificando episodio {index}/{total}: {title} (hasta {kbps} kbps de vídeo)": "Encoding episode {index}/{total}: {title} (up to {kbps} kbps of video)",
+  "Analizando episodio {index}/{total} (primera pasada): {title}": "Analysing episode {index}/{total} (first pass): {title}",
+  "Comprobando si el vídeo del episodio {index}/{total} se puede copiar sin recodificar: {title}": "Checking whether the video of episode {index}/{total} can be copied without re-encoding: {title}",
+  "«{title}»: copiado sin recodificar.": "“{title}”: copied without re-encoding.",
+  "«{title}»: no se puede copiar sin recodificar porque {reason}; se codifica.": "“{title}”: cannot be copied without re-encoding because {reason}; it is encoded.",
+  "Espacio previsto en el disco: unos {used} GB de {total} GB ({percent} %).": "Expected space on the disc: about {used} GB of {total} GB ({percent} %).",
+  "Episodios que siguen con el próximo: {next}; que vuelven al menú al terminar: {menu} (título 1: «siguiente capítulo» pasa de episodio)": "Episodes that go on to the next one: {next}; that return to the menu when done: {menu} (title 1: “next chapter” moves to the next episode)",
+  "Intro HD en el objeto {object}: una vez al poner el disco y vuelta al menú raíz": "HD intro in object {object}: once when the disc is inserted, then back to the root menu",
+  "Intro HD en el objeto {object}: solo si nadie elige nada y vuelta al menú raíz": "HD intro in object {object}: only if nobody chooses anything, then back to the root menu",
+  "Menú raíz sin elección durante {seconds} s: intro": "Root menu with no choice for {seconds} s: intro",
+  "Menú raíz sin elección durante {seconds} s: reproducir todo": "Root menu with no choice for {seconds} s: play all",
 };

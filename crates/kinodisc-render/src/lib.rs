@@ -2397,7 +2397,7 @@ async fn render_avchd_project(
             log(
                 &events,
                 format!(
-                    "Analizando episodio AVCHD {}/{} (primera pasada): {}",
+                    "Analizando episodio {}/{} (primera pasada): {}",
                     index + 1,
                     total,
                     title
@@ -2462,7 +2462,7 @@ async fn render_avchd_project(
                 log(
                     &events,
                     format!(
-                        "Codificando episodio AVCHD {}/{}: {} (hasta {} kbps de vídeo)",
+                        "Codificando episodio {}/{}: {} (hasta {} kbps de vídeo)",
                         index + 1,
                         total,
                         title,
@@ -2898,9 +2898,9 @@ async fn render_avchd_project(
                     log(
                         &events,
                         format!(
-                            "Episodios: {} con el próximo (título 1: «siguiente capítulo» pasa de episodio), {} al menú al terminar",
-                            kinodisc_domain::count(connected_episodes, "sigue", "siguen"),
-                            kinodisc_domain::count(episode_objects.len(), "vuelve", "vuelven")
+                            "Episodios que siguen con el próximo: {}; que vuelven al menú al terminar: {} (título 1: «siguiente capítulo» pasa de episodio)",
+                            connected_episodes,
+                            episode_objects.len()
                         ),
                     )
                     .await;
@@ -2930,29 +2930,28 @@ async fn render_avchd_project(
                 if let Some(intro) = intro_object {
                     log(
                         &events,
-                        format!(
-                            "Intro HD en el objeto {intro}: {} y vuelta al menú raíz",
-                            if intro_at_start {
-                                "una vez al poner el disco"
-                            } else {
-                                "solo si nadie elige nada"
-                            }
-                        ),
+                        if intro_at_start {
+                            format!("Intro HD en el objeto {intro}: una vez al poner el disco y vuelta al menú raíz")
+                        } else {
+                            format!("Intro HD en el objeto {intro}: solo si nadie elige nada y vuelta al menú raíz")
+                        },
                     )
                     .await;
                 }
                 if idle != IdleAction::Wait {
                     log(
                         &events,
-                        format!(
-                            "Menú raíz sin elección durante {} s: {}",
-                            menu_clip_duration_ms(&project, root) / 1000,
-                            if idle == IdleAction::Intro {
-                                "intro"
-                            } else {
-                                "reproducir todo"
-                            }
-                        ),
+                        if idle == IdleAction::Intro {
+                            format!(
+                                "Menú raíz sin elección durante {} s: intro",
+                                menu_clip_duration_ms(&project, root) / 1000
+                            )
+                        } else {
+                            format!(
+                                "Menú raíz sin elección durante {} s: reproducir todo",
+                                menu_clip_duration_ms(&project, root) / 1000
+                            )
+                        },
                     )
                     .await;
                 }

@@ -2031,6 +2031,16 @@ export const de: Dictionary = {
   "Menú animado {index}/{total}: {name} (1 botón de vídeo)": "Animiertes Menü {index}/{total}: {name} (1 Videoschaltfläche)",
   "First Play/Top Menu apuntan al objeto raíz {object} (1 menú)": "First Play/Top Menu verweisen auf Wurzelobjekt {object} (1 Menü)",
   "Codificando episodio {index}/{total}: {title} (hasta {kbps} kbps de vídeo)": "Folge {index}/{total} wird kodiert: {title} (bis zu {kbps} kbps Video)",
+  "Analizando episodio {index}/{total} (primera pasada): {title}": "Folge {index}/{total} wird analysiert (erster Durchgang): {title}",
+  "Comprobando si el vídeo del episodio {index}/{total} se puede copiar sin recodificar: {title}": "Prüfen, ob das Video von Folge {index}/{total} ohne Neukodierung kopiert werden kann: {title}",
+  "«{title}»: copiado sin recodificar.": "„{title}“: ohne Neukodierung kopiert.",
+  "«{title}»: no se puede copiar sin recodificar porque {reason}; se codifica.": "„{title}“: kann nicht ohne Neukodierung kopiert werden, weil {reason}; es wird kodiert.",
+  "Espacio previsto en el disco: unos {used} GB de {total} GB ({percent} %).": "Voraussichtlicher Platz auf der Disc: etwa {used} GB von {total} GB ({percent} %).",
+  "Episodios que siguen con el próximo: {next}; que vuelven al menú al terminar: {menu} (título 1: «siguiente capítulo» pasa de episodio)": "Folgen, die mit der nächsten weitergehen: {next}; die am Ende zum Menü zurückkehren: {menu} (Titel 1: „nächstes Kapitel“ wechselt die Folge)",
+  "Intro HD en el objeto {object}: una vez al poner el disco y vuelta al menú raíz": "HD-Intro in Objekt {object}: einmal beim Einlegen der Disc, dann zurück zum Hauptmenü",
+  "Intro HD en el objeto {object}: solo si nadie elige nada y vuelta al menú raíz": "HD-Intro in Objekt {object}: nur wenn niemand etwas wählt, dann zurück zum Hauptmenü",
+  "Menú raíz sin elección durante {seconds} s: intro": "Hauptmenü ohne Auswahl für {seconds} s: Intro",
+  "Menú raíz sin elección durante {seconds} s: reproducir todo": "Hauptmenü ohne Auswahl für {seconds} s: alles abspielen",
 };
 
 export const DIAGNOSTIC_DE: Record<string, string> = {

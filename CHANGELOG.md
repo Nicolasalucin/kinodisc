@@ -12,7 +12,7 @@ Burning
 - AVCHD and Blu-ray: the disc use is counted against the blank that was read, not against the standard size (a full, slightly smaller DVD-R showed 98.5 %); from 99.5 % the window says "disc full".
 - Windows: when the search for a burner fails, the produce window (and Erase disc) now shows why, instead of "No optical drives were detected". If Windows sees an optical drive but its burning service (IMAPI2) does not offer it as a burner, the message says so and names the drive and the service to check.
 - Windows: a burner whose mount point IMAPI2 does not report is now found through its `\\.\CdRomN` device instead of being left out; the drive search also works on a worker thread that already uses COM in the other mode.
-- Produce disc: an "Update" button under "No burner" in "Disc to fill", to search again after connecting the burner.
+- Produce disc: a "Refresh" button under "No burner" in "Disc to fill", to search again after connecting the burner.
 - "Solo ISO": when the burner search fails, the window also says why (it only said so in "ISO + burn").
 - Command line: the help named project bundles `.kinodisc-bundle`; the files are `.kinodisc`, the extension the app opens.
 
@@ -31,7 +31,7 @@ Other
 
 Thanks to SpaceAce242 for sharing their FFmpeg batch script for DVD MPEG-2; added to the credits in About and the README. Its 29.97 output (704×480, one pass, 8 Mb/s peak, DVD buffer, AC-3 224) is accepted by «Copy without re-encoding» and copied byte for byte (two 60 s clips, verified); its film path (23.976 with DGPulldown) was not tested.
 
-Not tested: the disc in the burner and the burner messages were confirmed by the owner on one Windows PC only; the QA rounds had no burner and no disc player (discs are checked with the built-in verifier).
+Not tested: the QA rounds had no burner, no blank disc and no disc player (discs are checked with the built-in verifier). The disc in the burner was confirmed by the owner on one Windows PC; the IMAPI2 and `\\.\CdRomN` messages, «disc full» from 99.5 % and Erase disc were not tested. In the MPEG-2 copy, the GOP, buffer and peak refusals were measured (and the copy itself, byte for byte); the coded frame-rate refusal, the half-resolution case and PAL or 23.976 copies were not. The note under an episode's Video choice was checked in the plan output, not on screen. The progress window and its Cancel were tested once in the app with a 1.06 GB package. Bold subtitle lines and the burn speed, job time and PSNR texts were not tested.
 
 ## 1.3.7 — 2026-12-01
 

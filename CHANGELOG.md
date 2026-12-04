@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.3.8 — not published yet
+## 1.3.8 nightly — 2026-12-04
 
 Burning on Windows, the disc in the burner, subtitle looks, MPEG-2 copied as it is on DVD, and a progress window when a `.kinodisc` is opened.
 

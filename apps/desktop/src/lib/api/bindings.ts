@@ -90,7 +90,7 @@ export const commands = {
 	 *  escribe en el directorio temporal de Kinodisc y se devuelve su ruta.
 	 *  What is on a DVD/Blu-ray image or folder (read-only).
 	 */
-	discInspect: (path: string) => typedError<DiscInspection, string>(__TAURI_INVOKE("disc_inspect", { path })),
+	discInspect: (path: string) => typedError<DiscInspection_Serialize, string>(__TAURI_INVOKE("disc_inspect", { path })),
 	/**
 	 *  Copies the titles of an unencrypted disc into `destination` as video
 	 *  files (DVD: one .vob per title; Blu-ray: one .m2ts per playlist).
@@ -765,7 +765,9 @@ export type DiscConfig_Serialize = {
 	playerPreset: PlayerPreset,
 };
 
-export type DiscInspection = {
+export type DiscInspection = DiscInspection_Serialize | DiscInspection_Deserialize;
+
+export type DiscInspection_Deserialize = {
 	kind: InspectedKind,
 	volumeLabel: string,
 	totalBytes: number | null,
@@ -773,7 +775,19 @@ export type DiscInspection = {
 	encrypted: boolean,
 	/**  "NTSC 16:9", "PAL 4:3", "1080p 23.976"... when known. */
 	video: string,
-	titles: InspectedTitle[],
+	titles: InspectedTitle_Deserialize[],
+	notes: string[],
+};
+
+export type DiscInspection_Serialize = {
+	kind: InspectedKind,
+	volumeLabel: string,
+	totalBytes: number | null,
+	fileCount: number,
+	encrypted: boolean,
+	/**  "NTSC 16:9", "PAL 4:3", "1080p 23.976"... when known. */
+	video: string,
+	titles: InspectedTitle_Serialize[],
 	notes: string[],
 };
 
@@ -1162,7 +1176,25 @@ export type InspectedStream = {
 	channels: number,
 };
 
-export type InspectedTitle = {
+export type InspectedTitle = InspectedTitle_Serialize | InspectedTitle_Deserialize;
+
+export type InspectedTitle_Deserialize = {
+	/**  1-based title (DVD) or playlist number (BDMV). */
+	number: number,
+	durationMs: number | null,
+	chapters: number,
+	/**  Chapter start times relative to the title, in ms (first is 0). */
+	chapterStartsMs: (number | null)[],
+	bytes: number | null,
+	audio: InspectedStream[],
+	subtitles: InspectedStream[],
+	/**  DVD: title set number; BDMV: main clip number. */
+	group: number,
+	/**  BDMV: same clip and duration as an earlier playlist. */
+	duplicate: boolean,
+};
+
+export type InspectedTitle_Serialize = {
 	/**  1-based title (DVD) or playlist number (BDMV). */
 	number: number,
 	durationMs: number | null,

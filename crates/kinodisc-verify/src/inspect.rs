@@ -84,12 +84,15 @@ pub struct InspectedTitle {
     /// 1-based title (DVD) or playlist number (BDMV).
     pub number: u32,
     #[serde(serialize_with = "whole_number")]
+    #[specta(type = f64)]
     pub duration_ms: f64,
     pub chapters: u32,
     /// Chapter start times relative to the title, in ms (first is 0).
     #[serde(serialize_with = "whole_numbers")]
+    #[specta(type = Vec<f64>)]
     pub chapter_starts_ms: Vec<f64>,
     #[serde(serialize_with = "whole_number")]
+    #[specta(type = f64)]
     pub bytes: f64,
     pub audio: Vec<InspectedStream>,
     pub subtitles: Vec<InspectedStream>,
@@ -105,6 +108,7 @@ pub struct DiscInspection {
     pub kind: InspectedKind,
     pub volume_label: String,
     #[serde(serialize_with = "whole_number")]
+    #[specta(type = f64)]
     pub total_bytes: f64,
     pub file_count: u32,
     pub encrypted: bool,

@@ -48,6 +48,12 @@ jobs:
         working-directory: apps/desktop
         run: npm ci
 
+      # The release workflow regenerates the bindings before building; run the
+      # same step here so a type specta cannot export fails in CI, not at release.
+      - name: Generate bindings
+        working-directory: apps/desktop
+        run: npm run bindings
+
       - name: Svelte/TypeScript check
         working-directory: apps/desktop
         run: npm run check

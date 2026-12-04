@@ -108,20 +108,35 @@ pub fn format_duration(duration_ms: u64) -> String {
 
 pub fn print_plan_summary(plan: &BitratePlan, project: &kinodisc_domain::Project) {
     println!("Plan de bitrate");
-    println!("  Modo: {:?}", plan.mode);
-    println!("  Capacidad nominal: {} bytes", plan.capacity_bytes);
+    // The disc the project makes, by name (F-916: a Blu-ray said «Avchd»).
+    let disc_name = if plan.avchd.is_none() {
+        "DVD-Video"
+    } else if project.disc.capacity.is_blu_ray() {
+        "Blu-ray"
+    } else {
+        "AVCHD"
+    };
+    println!("  Disco: {disc_name}");
+    println!(
+        "  Capacidad: {} GB",
+        kinodisc_domain::decimal(plan.capacity_bytes as f64 / 1e9, 2)
+    );
     println!(
         "  Duración total de los episodios: {}",
         format_duration(plan.total_duration_ms)
     );
     match &plan.avchd {
         Some(avchd) => println!(
-            "  AVCHD: {} {}x{} @ {} fps (entrelazado: {})",
+            "  Imagen: {} {}x{} a {} fps, {}",
             avchd.resolution.label(),
             avchd.width,
             avchd.height,
             kinodisc_domain::decimal(avchd.frame_rate.as_f64(), 3),
-            avchd.interlaced
+            if avchd.interlaced {
+                "entrelazada"
+            } else {
+                "progresiva"
+            }
         ),
         None => println!(
             "  Perfil: {}",

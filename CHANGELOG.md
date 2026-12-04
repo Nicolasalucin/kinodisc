@@ -12,7 +12,7 @@ Burning
 - AVCHD and Blu-ray: the disc use is counted against the blank that was read, not against the standard size (a full, slightly smaller DVD-R showed 98.5 %); from 99.5 % the window says "disc full".
 - Windows: when the search for a burner fails, the produce window (and Erase disc) now shows why, instead of "No optical drives were detected". If Windows sees an optical drive but its burning service (IMAPI2) does not offer it as a burner, the message says so and names the drive and the service to check.
 - Windows: a burner whose mount point IMAPI2 does not report is now found through its `\\.\CdRomN` device instead of being left out; the drive search also works on a worker thread that already uses COM in the other mode.
-- Produce disc: an "Update" button next to "No burner" in "Disc to fill", to search again after connecting the burner.
+- Produce disc: an "Update" button under "No burner" in "Disc to fill", to search again after connecting the burner.
 - "Solo ISO": when the burner search fails, the window also says why (it only said so in "ISO + burn").
 - Command line: the help named project bundles `.kinodisc-bundle`; the files are `.kinodisc`, the extension the app opens.
 

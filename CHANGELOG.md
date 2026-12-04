@@ -11,7 +11,7 @@ DVD-Video
 
 Burning
 - The produce window reads the disc in the burner (the drive list always said "no disc", so it asked for a blank that was already there). Found and confirmed by the owner on a Windows PC with a DVD burner.
-- AVCHD and Blu-ray: the plan counts the fill against the blank that was read, and from 99.5 % the window says "disc full" (the owner's slightly smaller DVD-R was full while the window said 98.5 %; the window part was not tested, see below).
+- AVCHD and Blu-ray: the plan counts the fill against the blank that was read. Not tested: the window saying "disc full" from 99.5 % (added because the owner's slightly smaller DVD-R was full while the window said 98.5 %).
 - Windows: when the burner search fails, the produce window says why instead of "No optical drives were detected", also in "ISO only"; a "Refresh" button under it searches again. A burner whose drive letter IMAPI2 does not report is looked up through its `\\.\CdRomN` device.
 - Command line: the help names bundles `.kinodisc`, the extension the app opens.
 
@@ -24,7 +24,7 @@ Projects
 Other
 - Spanish messages write decimals with a comma (2,1 %, 0,07 GB, 29,97 imágenes por segundo), and singular forms with one.
 - Accessibility: the disc settings button is named by the text it shows; window title bars and headings no longer repeat page landmarks.
-- Every line of the render log has a translation template in the app (checked in Spanish and English), and the HD first-pass and encode lines no longer name AVCHD on a Blu-ray.
+- On six test discs in Spanish, the 24 render log lines that Kinodisc writes from its engine each matched a translation template in the app, and each of those templates has an English value; lines printed by dvdauthor and spumux are not translated. The HD first-pass and encode lines no longer name AVCHD on a Blu-ray.
 
 Thanks to SpaceAce242 for sharing their FFmpeg batch script for DVD MPEG-2; added to the credits in About and the README. Its 29.97 output (704×480, 8 Mb/s declared peak, DVD buffer, AC-3 224, measured on two 60 s clips) is accepted by «Copy without re-encoding» and copied byte for byte. Its film path (23.976 with DGPulldown) was not tested.
 

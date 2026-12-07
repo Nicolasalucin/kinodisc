@@ -787,7 +787,6 @@ export const ja: Dictionary = {
   "Curva": "カーブ",
   "Detalle técnico:": "技術的な詳細:",
   "Duración (ms)": "長さ（ms）",
-  "El archivo no contiene capítulos dentro del rango activo.": "ファイルの有効範囲内にチャプターがありません。",
   "El episodio seleccionado no tiene capítulos.": "選択したエピソードにはチャプターがありません。",
   "Eliminar pantalla de menú": "メニュー画面を削除",
   "Episodio {number}": "エピソード {number}",
@@ -798,7 +797,6 @@ export const ja: Dictionary = {
   "Hardware si está disponible": "可能ならハードウェア",
   "Huella de rutas D-Pad": "十字キー経路のフィンガープリント",
   "Ideal para TV y video casero. Se graba como PsF (imagen progresiva en señal 1080i), compatible con todos los reproductores Blu-ray.": "テレビ番組や家庭用ビデオに最適。PsF（1080i 信号内のプログレッシブ映像）で記録され、すべての Blu-ray プレーヤーで再生できます。",
-  "Importar del archivo": "ファイルから読み込む",
   "Instala o añade al PATH: {tools}.": "次をインストールするか PATH に追加してください: {tools}。",
   "La producción del disco falló.": "ディスクの作成に失敗しました。",
   "Los botones {a} y {b} se solapan o no tienen 4 px de separación.": "ボタン {a} と {b} が重なっているか、間隔が 4 px 未満です。",
@@ -2178,6 +2176,9 @@ export const ja: Dictionary = {
   "Codificación H.264 por CPU en lugar de la placa de video: en un Blu-ray, 1080p a 25 o 29,97 cuadros se graba con marcas de entrelazado (PsF), y la placa no las escribe.": "グラフィックカードではなく CPU で H.264 をエンコードします。Blu-ray では 25 または 29.97 フレームの 1080p はインターレースの印 (PsF) 付きで記録され、カードはこの印を書けません。",
   "Solo letras sin acento, números y «_»: los espacios y los demás signos pasan a «_», como piden los discos.": "使えるのはアクセントのない英字、数字、「_」だけです。ディスクの決まりにより、空白やほかの記号は「_」になります。",
   "El vídeo se arma en alta definición (1080 líneas); al producir el DVD se convierte a su formato.": "動画はハイビジョン (1080 ライン) で作られ、DVD を作るときに DVD の形式に変換されます。",
+  "Importar del vídeo": "動画から読み込む",
+  "Usa los capítulos que ya trae el archivo de vídeo (por ejemplo, un MKV o un MP4 con capítulos).": "動画ファイルにもともと入っているチャプターを使います (チャプター付きの MKV や MP4 など)。",
+  "Este vídeo no trae capítulos propios dentro del tramo elegido.": "この動画には、選んだ範囲の中に独自のチャプターがありません。",
 };
 
 export const DIAGNOSTIC_JA: Record<string, string> = {

@@ -720,7 +720,6 @@ export const pt: Dictionary = {
   "Curva": "Curva",
   "Detalle técnico:": "Detalhe técnico:",
   "Duración (ms)": "Duração (ms)",
-  "El archivo no contiene capítulos dentro del rango activo.": "O arquivo não tem capítulos dentro do intervalo ativo.",
   "El episodio seleccionado no tiene capítulos.": "O episódio selecionado não tem capítulos.",
   "Eliminar pantalla de menú": "Excluir tela de menu",
   "Episodio {number}": "Episódio {number}",
@@ -731,7 +730,6 @@ export const pt: Dictionary = {
   "Hardware si está disponible": "Hardware se disponível",
   "Huella de rutas D-Pad": "Impressão das rotas do D-Pad",
   "Ideal para TV y video casero. Se graba como PsF (imagen progresiva en señal 1080i), compatible con todos los reproductores Blu-ray.": "Ideal para TV e vídeo caseiro. Gravado como PsF (imagem progressiva em sinal 1080i), compatível com todos os leitores Blu-ray.",
-  "Importar del archivo": "Importar do arquivo",
   "Instala o añade al PATH: {tools}.": "Instale ou adicione ao PATH: {tools}.",
   "La producción del disco falló.": "A produção do disco falhou.",
   "Los botones {a} y {b} se solapan o no tienen 4 px de separación.": "Os botões {a} e {b} se sobrepõem ou estão a menos de 4 px.",
@@ -2113,6 +2111,9 @@ export const pt: Dictionary = {
   "Codificación H.264 por CPU en lugar de la placa de video: en un Blu-ray, 1080p a 25 o 29,97 cuadros se graba con marcas de entrelazado (PsF), y la placa no las escribe.": "H.264 pela CPU em vez da placa de vídeo: num Blu-ray, 1080p a 25 ou 29,97 quadros é gravado com marcas de entrelaçado (PsF), e a placa não as escreve.",
   "Solo letras sin acento, números y «_»: los espacios y los demás signos pasan a «_», como piden los discos.": "Só letras sem acento, números e «_»: os espaços e os outros sinais viram «_», como os discos exigem.",
   "El vídeo se arma en alta definición (1080 líneas); al producir el DVD se convierte a su formato.": "O vídeo é montado em alta definição (1080 linhas); ao produzir o DVD, é convertido para o formato dele.",
+  "Importar del vídeo": "Importar do vídeo",
+  "Usa los capítulos que ya trae el archivo de vídeo (por ejemplo, un MKV o un MP4 con capítulos).": "Usa os capítulos que o arquivo de vídeo já tem (por exemplo, um MKV ou MP4 com capítulos).",
+  "Este vídeo no trae capítulos propios dentro del tramo elegido.": "Este vídeo não tem capítulos próprios dentro do trecho escolhido.",
 };
 
 export const DIAGNOSTIC_PT: Record<string, string> = {

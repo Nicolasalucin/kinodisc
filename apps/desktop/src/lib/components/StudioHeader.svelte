@@ -69,8 +69,16 @@
   $effect(() => {
     if (!discOpen) return;
     const close = () => (discOpen = false);
+    // F-1156: Escape closes it too, like every other popover.
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") discOpen = false;
+    };
     window.addEventListener("pointerdown", close);
-    return () => window.removeEventListener("pointerdown", close);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("pointerdown", close);
+      window.removeEventListener("keydown", onKey);
+    };
   });
   const discSummary = $derived(
     project

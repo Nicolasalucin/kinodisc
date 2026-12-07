@@ -787,7 +787,6 @@ export const de: Dictionary = {
   "Curva": "Kurve",
   "Detalle técnico:": "Technische Details:",
   "Duración (ms)": "Dauer (ms)",
-  "El archivo no contiene capítulos dentro del rango activo.": "Die Datei enthält keine Kapitel im aktiven Bereich.",
   "El episodio seleccionado no tiene capítulos.": "Die ausgewählte Episode hat keine Kapitel.",
   "Eliminar pantalla de menú": "Menübildschirm löschen",
   "Episodio {number}": "Episode {number}",
@@ -798,7 +797,6 @@ export const de: Dictionary = {
   "Hardware si está disponible": "Hardware, falls verfügbar",
   "Huella de rutas D-Pad": "D-Pad-Routen-Fingerabdruck",
   "Ideal para TV y video casero. Se graba como PsF (imagen progresiva en señal 1080i), compatible con todos los reproductores Blu-ray.": "Ideal für TV- und Heimvideos. Wird als PsF gespeichert (progressives Bild im 1080i-Signal) und läuft auf allen Blu-ray-Playern.",
-  "Importar del archivo": "Aus Datei importieren",
   "Instala o añade al PATH: {tools}.": "Installieren oder zum PATH hinzufügen: {tools}.",
   "La producción del disco falló.": "Die Disc-Erstellung ist fehlgeschlagen.",
   "Los botones {a} y {b} se solapan o no tienen 4 px de separación.": "Die Schaltflächen {a} und {b} überlappen oder sind weniger als 4 px voneinander entfernt.",
@@ -2178,6 +2176,9 @@ export const de: Dictionary = {
   "Codificación H.264 por CPU en lugar de la placa de video: en un Blu-ray, 1080p a 25 o 29,97 cuadros se graba con marcas de entrelazado (PsF), y la placa no las escribe.": "H.264 auf der CPU statt auf der Grafikkarte: Auf einer Blu-ray wird 1080p mit 25 oder 29,97 Bildern mit Zeilensprung-Kennzeichnung (PsF) aufgezeichnet, und die Karte schreibt diese nicht.",
   "Solo letras sin acento, números y «_»: los espacios y los demás signos pasan a «_», como piden los discos.": "Nur Buchstaben ohne Akzent, Ziffern und «_»: Leerzeichen und andere Zeichen werden zu «_», wie es Discs verlangen.",
   "El vídeo se arma en alta definición (1080 líneas); al producir el DVD se convierte a su formato.": "Das Video entsteht in HD (1080 Zeilen); beim Erstellen der DVD wird es in deren Format umgewandelt.",
+  "Importar del vídeo": "Aus dem Video übernehmen",
+  "Usa los capítulos que ya trae el archivo de vídeo (por ejemplo, un MKV o un MP4 con capítulos).": "Übernimmt die Kapitel, die die Videodatei schon hat (zum Beispiel eine MKV- oder MP4-Datei mit Kapiteln).",
+  "Este vídeo no trae capítulos propios dentro del tramo elegido.": "Dieses Video hat im gewählten Abschnitt keine eigenen Kapitel.",
 };
 
 export const DIAGNOSTIC_DE: Record<string, string> = {

@@ -2031,6 +2031,9 @@ export const es: Dictionary = {
   "Codificación H.264 por CPU en lugar de la placa de video: en un Blu-ray, 1080p a 25 o 29,97 cuadros se graba con marcas de entrelazado (PsF), y la placa no las escribe.": "Codificación H.264 por CPU en lugar de la placa de video: en un Blu-ray, 1080p a 25 o 29,97 cuadros se graba con marcas de entrelazado (PsF), y la placa no las escribe.",
   "Solo letras sin acento, números y «_»: los espacios y los demás signos pasan a «_», como piden los discos.": "Solo letras sin acento, números y «_»: los espacios y los demás signos pasan a «_», como piden los discos.",
   "El vídeo se arma en alta definición (1080 líneas); al producir el DVD se convierte a su formato.": "El vídeo se arma en alta definición (1080 líneas); al producir el DVD se convierte a su formato.",
+  "Importar del vídeo": "Importar del vídeo",
+  "Usa los capítulos que ya trae el archivo de vídeo (por ejemplo, un MKV o un MP4 con capítulos).": "Usa los capítulos que ya trae el archivo de vídeo (por ejemplo, un MKV o un MP4 con capítulos).",
+  "Este vídeo no trae capítulos propios dentro del tramo elegido.": "Este vídeo no trae capítulos propios dentro del tramo elegido.",
 };
 
 export const en: Dictionary = {
@@ -2762,7 +2765,6 @@ export const en: Dictionary = {
   "DVD-Video": "DVD-Video",
   "Detalle técnico:": "Technical details:",
   "Duración (ms)": "Duration (ms)",
-  "El archivo no contiene capítulos dentro del rango activo.": "The file has no chapters inside the active range.",
   "El episodio seleccionado no tiene capítulos.": "The selected episode has no chapters.",
   "Eliminar pantalla de menú": "Delete menu screen",
   "Episodio {number}": "Episode {number}",
@@ -2774,7 +2776,6 @@ export const en: Dictionary = {
   "Hardware si está disponible": "Hardware if available",
   "Huella de rutas D-Pad": "D-Pad route fingerprint",
   "Ideal para TV y video casero. Se graba como PsF (imagen progresiva en señal 1080i), compatible con todos los reproductores Blu-ray.": "Ideal for TV and home video. Written as PsF (progressive picture in a 1080i signal), which every Blu-ray player accepts.",
-  "Importar del archivo": "Import from file",
   "Instala o añade al PATH: {tools}.": "Install or add to PATH: {tools}.",
   "La producción del disco falló.": "Disc production failed.",
   "Los botones {a} y {b} se solapan o no tienen 4 px de separación.": "Buttons {a} and {b} overlap or are less than 4 px apart.",
@@ -4144,4 +4145,7 @@ export const en: Dictionary = {
   "Codificación H.264 por CPU en lugar de la placa de video: en un Blu-ray, 1080p a 25 o 29,97 cuadros se graba con marcas de entrelazado (PsF), y la placa no las escribe.": "H.264 on the CPU instead of the graphics card: on a Blu-ray, 1080p at 25 or 29.97 frames is recorded with interlaced flags (PsF), and the card does not write them.",
   "Solo letras sin acento, números y «_»: los espacios y los demás signos pasan a «_», como piden los discos.": "Only letters without accents, digits and «_»: spaces and other signs become «_», as discs require.",
   "El vídeo se arma en alta definición (1080 líneas); al producir el DVD se convierte a su formato.": "The video is made in high definition (1080 lines); producing the DVD converts it to the DVD's format.",
+  "Importar del vídeo": "Import from the video",
+  "Usa los capítulos que ya trae el archivo de vídeo (por ejemplo, un MKV o un MP4 con capítulos).": "Uses the chapters the video file already has (for example, an MKV or MP4 with chapters).",
+  "Este vídeo no trae capítulos propios dentro del tramo elegido.": "This video has no chapters of its own within the chosen part.",
 };

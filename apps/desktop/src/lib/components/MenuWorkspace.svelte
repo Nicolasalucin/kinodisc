@@ -43,8 +43,16 @@
   $effect(() => {
     if (!templatesOpen) return;
     const close = () => (templatesOpen = false);
+    // F-1155: Escape closes the drop-down too.
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") templatesOpen = false;
+    };
     window.addEventListener("pointerdown", close);
-    return () => window.removeEventListener("pointerdown", close);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("pointerdown", close);
+      window.removeEventListener("keydown", onKey);
+    };
   });
   import { projectStore } from "../stores/project.svelte";
 
@@ -419,7 +427,7 @@
         class="templates-pop absolute left-2 top-9 z-30 mt-1 w-[min(720px,calc(100%-1rem))] max-h-[70vh] overflow-hidden rounded-md border border-slate-700 bg-slate-900 shadow-xl"
         onpointerdown={(event) => event.stopPropagation()}
       >
-        <TemplateGallery onapplied={() => (templatesOpen = false)} />
+        <TemplateGallery onapplied={() => (templatesOpen = false)} onclose={() => (templatesOpen = false)} />
       </div>
     {/if}
 

@@ -26,6 +26,8 @@ Fixes
 - The queue named a project saved as `name.kinodisc` `name.kinodisc.iso`; it is `name.iso` now, as for `.json` projects.
 - «Join videos» says that added videos are sorted by name and that the arrows change the order; on a DVD project, «Join videos» and «Photo slideshow» say the video is made in HD and converted when the disc is produced.
 - «Data disc» says why spaces in the label turn into «_».
+- «Import from file» (chapters) is now «Import from the video»: it never opened a file, it takes the chapters the video already has; the message when there are none says so.
+- Classic interface: the disc settings pop-up and the menu templates drop-down close with Escape, and the templates drop-down has a close button.
 - «No free space left with the 4 px minimum gap» (adding or duplicating a menu button) now reads «There is no room on this menu for another button without touching the others».
 
 Not tested yet (this entry is completed after the QA rounds): the new and redrawn templates on a real player and a TV; the templates drawn by the app compared pixel by pixel with the command line's; intro detection on real series.

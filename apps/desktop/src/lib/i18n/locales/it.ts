@@ -787,7 +787,6 @@ export const it: Dictionary = {
   "Curva": "Curva",
   "Detalle técnico:": "Dettaglio tecnico:",
   "Duración (ms)": "Durata (ms)",
-  "El archivo no contiene capítulos dentro del rango activo.": "Il file non contiene capitoli nell'intervallo attivo.",
   "El episodio seleccionado no tiene capítulos.": "L'episodio selezionato non ha capitoli.",
   "Eliminar pantalla de menú": "Elimina schermata di menu",
   "Episodio {number}": "Episodio {number}",
@@ -798,7 +797,6 @@ export const it: Dictionary = {
   "Hardware si está disponible": "Hardware se disponibile",
   "Huella de rutas D-Pad": "Impronta dei percorsi D-Pad",
   "Ideal para TV y video casero. Se graba como PsF (imagen progresiva en señal 1080i), compatible con todos los reproductores Blu-ray.": "Ideale per TV e video di famiglia. Registrato come PsF (immagine progressiva in segnale 1080i), compatibile con tutti i lettori Blu-ray.",
-  "Importar del archivo": "Importa dal file",
   "Instala o añade al PATH: {tools}.": "Installa o aggiungi al PATH: {tools}.",
   "La producción del disco falló.": "La produzione del disco non è riuscita.",
   "Los botones {a} y {b} se solapan o no tienen 4 px de separación.": "I pulsanti {a} e {b} si sovrappongono o distano meno di 4 px.",
@@ -2178,6 +2176,9 @@ export const it: Dictionary = {
   "Codificación H.264 por CPU en lugar de la placa de video: en un Blu-ray, 1080p a 25 o 29,97 cuadros se graba con marcas de entrelazado (PsF), y la placa no las escribe.": "H.264 sulla CPU invece che sulla scheda video: su un Blu-ray, il 1080p a 25 o 29,97 fotogrammi si registra con i contrassegni di interlacciamento (PsF), che la scheda non scrive.",
   "Solo letras sin acento, números y «_»: los espacios y los demás signos pasan a «_», como piden los discos.": "Solo lettere senza accento, numeri e «_»: gli spazi e gli altri segni diventano «_», come richiedono i dischi.",
   "El vídeo se arma en alta definición (1080 líneas); al producir el DVD se convierte a su formato.": "Il video viene creato in alta definizione (1080 righe); producendo il DVD viene convertito nel suo formato.",
+  "Importar del vídeo": "Importa dal video",
+  "Usa los capítulos que ya trae el archivo de vídeo (por ejemplo, un MKV o un MP4 con capítulos).": "Usa i capitoli che il file video ha già (per esempio, un MKV o un MP4 con capitoli).",
+  "Este vídeo no trae capítulos propios dentro del tramo elegido.": "Questo video non ha capitoli propri nel tratto scelto.",
 };
 
 export const DIAGNOSTIC_IT: Record<string, string> = {

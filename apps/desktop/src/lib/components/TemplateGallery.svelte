@@ -6,7 +6,7 @@
   import { t } from "../i18n/index.svelte";
   import Icon from "../ui/Icon.svelte";
 
-  let { onapplied }: { onapplied?: () => void } = $props();
+  let { onapplied, onclose }: { onapplied?: () => void; onclose?: () => void } = $props();
 
   let templates = $state<MenuTemplateInfo[]>([]);
   let loading = $state(true);
@@ -102,6 +102,16 @@
         disabled={applying !== null || !projectStore.project}
         title={t("Crea una página donde se eligen el idioma del audio y los subtítulos con el control remoto")}
       ><Icon name="tracks" size={14} />{t("Audio y subtítulos")}</button>
+    {/if}
+    {#if onclose}
+      <!-- F-1155: the drop-down had no visible way to close it. -->
+      <button
+        type="button"
+        class="ui-btn ui-btn-sm ui-btn-ghost ui-btn-icon"
+        aria-label={t("Cerrar")}
+        title={t("Cerrar")}
+        onclick={onclose}
+      ><Icon name="close" size={14} /></button>
     {/if}
   </div>
   {#if error}<p class="mx-3 mb-2 rounded-md bg-rose-500/10 px-2.5 py-1.5 text-[12px] text-rose-200" role="alert">{error}</p>{/if}

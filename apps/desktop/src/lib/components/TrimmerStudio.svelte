@@ -366,7 +366,7 @@
       notice = t("Se importaron {count} capítulo(s) del archivo.", { count });
       localError = null;
     } else {
-      localError = t("El archivo no contiene capítulos dentro del rango activo.");
+      localError = t("Este vídeo no trae capítulos propios dentro del tramo elegido.");
     }
   }
 
@@ -880,8 +880,9 @@
               type="button"
               onclick={importChapters}
               class="ui-btn ui-btn-sm"
+              title={t("Usa los capítulos que ya trae el archivo de vídeo (por ejemplo, un MKV o un MP4 con capítulos).")}
             >
-              {t("Importar del archivo")}
+              {t("Importar del vídeo")}
             </button>
           </div>
           <ul class="mt-2 min-h-0 flex-1 space-y-1 overflow-y-auto pr-0.5">

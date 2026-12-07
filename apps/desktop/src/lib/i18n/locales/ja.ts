@@ -2086,6 +2086,7 @@ export const ja: Dictionary = {
   "Episodio {number}: se quitó la tasa fija de {rate} kb/s; vuelve al reparto.": "エピソード {number}: {rate} kb/s の固定レートを解除しました。配分に戻ります。",
   "Tasa fija: {rate} kb/s. Elegir una prioridad la quita y el episodio vuelve al reparto.": "固定レート: {rate} kb/s。優先度を選ぶと解除され、エピソードは配分に戻ります。",
   "Este disco admite hasta {max} kb/s para este episodio": "このディスクでは、このエピソードは最大 {max} kb/s です",
+  "No se pudo poner la vista previa en pantalla completa; prueba de nuevo con un clic.": "プレビューを全画面にできませんでした。もう一度クリックしてください。",
 };
 
 export const DIAGNOSTIC_JA: Record<string, string> = {

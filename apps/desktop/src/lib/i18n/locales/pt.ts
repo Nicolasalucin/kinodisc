@@ -2021,6 +2021,7 @@ export const pt: Dictionary = {
   "Episodio {number}: se quitó la tasa fija de {rate} kb/s; vuelve al reparto.": "Episódio {number}: a taxa fixa de {rate} kb/s foi removida; volta à divisão.",
   "Tasa fija: {rate} kb/s. Elegir una prioridad la quita y el episodio vuelve al reparto.": "Taxa fixa: {rate} kb/s. Escolher uma prioridade a remove e o episódio volta à divisão.",
   "Este disco admite hasta {max} kb/s para este episodio": "Este disco aceita até {max} kb/s para este episódio",
+  "No se pudo poner la vista previa en pantalla completa; prueba de nuevo con un clic.": "Não foi possível pôr a pré-visualização em tela cheia; tente de novo com um clique.",
 };
 
 export const DIAGNOSTIC_PT: Record<string, string> = {

@@ -1939,6 +1939,7 @@ export const es: Dictionary = {
   "Episodio {number}: se quitó la tasa fija de {rate} kb/s; vuelve al reparto.": "Episodio {number}: se quitó la tasa fija de {rate} kb/s; vuelve al reparto.",
   "Tasa fija: {rate} kb/s. Elegir una prioridad la quita y el episodio vuelve al reparto.": "Tasa fija: {rate} kb/s. Elegir una prioridad la quita y el episodio vuelve al reparto.",
   "Este disco admite hasta {max} kb/s para este episodio": "Este disco admite hasta {max} kb/s para este episodio",
+  "No se pudo poner la vista previa en pantalla completa; prueba de nuevo con un clic.": "No se pudo poner la vista previa en pantalla completa; prueba de nuevo con un clic.",
 };
 
 export const en: Dictionary = {
@@ -3960,4 +3961,5 @@ export const en: Dictionary = {
   "Episodio {number}: se quitó la tasa fija de {rate} kb/s; vuelve al reparto.": "Episode {number}: the fixed rate of {rate} kb/s was removed; it is back in the shared budget.",
   "Tasa fija: {rate} kb/s. Elegir una prioridad la quita y el episodio vuelve al reparto.": "Fixed rate: {rate} kb/s. Choosing a priority removes it and puts the episode back in the shared budget.",
   "Este disco admite hasta {max} kb/s para este episodio": "This disc takes up to {max} kb/s for this episode",
+  "No se pudo poner la vista previa en pantalla completa; prueba de nuevo con un clic.": "The preview could not go full screen; try again with a click.",
 };

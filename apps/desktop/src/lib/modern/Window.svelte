@@ -41,7 +41,9 @@
     // The first control of the body; the close button when there is none.
     const items = focusable();
     const control = (item: HTMLElement) => !item.classList.contains("m-x") && !item.classList.contains("m-scroll");
-    (items.find(control) ?? items[0])?.focus();
+    // Without scrolling: the first control may be far down the body, and
+    // the window has to open at its top (F-1015).
+    (items.find(control) ?? items[0])?.focus({ preventScroll: true });
     const keepTabInside = (event: KeyboardEvent) => {
       if (event.key !== "Tab" || !win) return;
       const list = focusable();

@@ -2086,6 +2086,7 @@ export const de: Dictionary = {
   "Episodio {number}: se quitó la tasa fija de {rate} kb/s; vuelve al reparto.": "Folge {number}: Die feste Rate von {rate} kb/s wurde entfernt; sie ist wieder in der Aufteilung.",
   "Tasa fija: {rate} kb/s. Elegir una prioridad la quita y el episodio vuelve al reparto.": "Feste Rate: {rate} kb/s. Eine Priorität zu wählen entfernt sie, und die Folge kommt wieder in die Aufteilung.",
   "Este disco admite hasta {max} kb/s para este episodio": "Diese Disc nimmt für diese Folge bis zu {max} kb/s auf",
+  "No se pudo poner la vista previa en pantalla completa; prueba de nuevo con un clic.": "Die Vorschau konnte nicht in den Vollbildmodus wechseln; versuchen Sie es erneut mit einem Klick.",
 };
 
 export const DIAGNOSTIC_DE: Record<string, string> = {

@@ -530,8 +530,10 @@
       } else {
         await element.requestFullscreen();
       }
-    } catch (cause) {
-      notice = messageOf(cause);
+    } catch {
+      // The browser's own text («Permissions check failed») says nothing
+      // to the person (F-1016).
+      notice = t("No se pudo poner la vista previa en pantalla completa; prueba de nuevo con un clic.");
     }
   }
 

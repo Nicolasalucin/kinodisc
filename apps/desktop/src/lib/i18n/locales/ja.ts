@@ -2074,6 +2074,9 @@ export const ja: Dictionary = {
   "Usar 2 s": "2 秒にする",
   "Sugerencia: este disco limita la calidad. Con una imagen completa cada 2 o 3 s en lugar de cada 1 s, la misma calidad necesita menos bits (en las pruebas: 2 s, ~5 % en película y ~15 % en animación; 3 s, ~7 % y ~20 %). Las dos salen de la norma Blu-ray (1 s); 3 s es experimental y se vio bien en una PS4.": "提案: このディスクでは画質が制限されます。完全な画像を 1 秒ごとではなく 2 秒または 3 秒ごとにすると、同じ画質に必要なビットが減ります (テストでは 2 秒で映画約 5 %、アニメ約 15 %、3 秒で約 7 % と約 20 %)。どちらも Blu-ray 規格 (1 秒) の外です。3 秒は実験的で、PS4 では問題なく再生されました。",
   "Usar 3 s": "3 秒にする",
+  "Codificación H.264 por CPU en lugar de la placa de video: el disco usa {kbps} kbps de vídeo, y por debajo de {min} kbps el codificador de la placa no respeta la tasa pedida.": "グラフィックカードではなく CPU で H.264 をエンコードします。ディスクの映像は {kbps} kb/s で、{min} kb/s 未満ではカードのエンコーダーが指定のビットレートを守りません。",
+  "Sugerencia: con tan poca tasa de vídeo, 720p se ve mejor que la resolución que elegiste (en las pruebas, a 1000 kb/s 720p sacó 0,8 y 2,8 puntos VMAF más; a 2000 kb/s ya no).": "提案: 映像のビットレートがこれほど低いと、選んだ解像度より 720p のほうがきれいに見えます (テストでは 1000 kb/s で 720p が VMAF で 0.8 と 2.8 ポイント上回り、2000 kb/s では上回りませんでした)。",
+  "Cambiar a 720p (elegiste {resolution})": "720p に変更 ({resolution} を選択中)",
 };
 
 export const DIAGNOSTIC_JA: Record<string, string> = {
@@ -2186,6 +2189,7 @@ export const DIAGNOSTIC_JA: Record<string, string> = {
   W_DEFAULT_FOCUS_INVALID: "最初に選択されるボタンがないか無効のため、最初のボタンを使います。",
   I_EPISODE_BITRATE_CAP: "エピソードは音声トラックを含めて DVD の最大ビットレートに制限されます。",
   I_SUGGEST_GOP_2: "提案: GOP を 2 秒にすると、少ないビットで同じ画質になります (テストでは映画で約 5 %、アニメで約 15 %)。",
+  I_SUGGEST_720P: "提案: この低い映像ビットレートでは、1080 ラインより 720p のほうがきれいに見えます (x264、60 秒のクリップ 2 本で測定)。",
   W_EXTERNAL_AUDIO: "エピソードが外部音声を参照しています。動画内の音声を使います。",
   W_GRID_ZERO: "グリッドのサイズが 0 です。",
   W_HALF_D1_AUTO: "長時間のため Half-D1 が自動で有効になりました。",

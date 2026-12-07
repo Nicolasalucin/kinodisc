@@ -1334,6 +1334,12 @@
                         <option value="3">{t("3 s (experimental)")}</option>
                       </select>
                     </div>
+                    {#if project.disc.video.resolution !== "720p" && projectStore.plan?.warnings.some((warning) => warning.code === "I_SUGGEST_720P")}
+                      <p class="m-note suggest" role="status">
+                        <span>{t("Sugerencia: con tan poca tasa de vídeo, 720p se ve mejor que la resolución que elegiste (en las pruebas, a 1000 kb/s 720p sacó 0,8 y 2,8 puntos VMAF más; a 2000 kb/s ya no).")}</span>
+                        <button type="button" class="m-btn m-btn-sm" disabled={busy} onclick={() => projectStore.setAvchdResolution("720p")}>{t("Cambiar a 720p (elegiste {resolution})", { resolution: project.disc.video.resolution })}</button>
+                      </p>
+                    {/if}
                     {#if (project.disc.video.gopSeconds ?? 1) === 1 && projectStore.plan?.warnings.some((warning) => warning.code === "I_SUGGEST_GOP_2")}
                       <p class="m-note suggest" role="status">
                         <span>{t("Sugerencia: este disco limita la calidad. Con una imagen completa cada 2 o 3 s en lugar de cada 1 s, la misma calidad necesita menos bits (en las pruebas: 2 s, ~5 % en película y ~15 % en animación; 3 s, ~7 % y ~20 %). Las dos salen de la norma Blu-ray (1 s); 3 s es experimental y se vio bien en una PS4.")}</span>

@@ -1890,6 +1890,33 @@ async fn render_avchd_project(
     let hardware_encoder =
         resolve_hardware_encoder(options.hardware_encoding, &hardware_capabilities)
             .filter(|_| !config.resolution.interlaced() && config.scan() != HdScan::Psf);
+    // «Automático» keeps a low-rate disc on x264 (F-966): the graphics card's
+    // encoder missed the asked rate by up to +66 % at 1000-2000 kb/s, while
+    // x264 in two passes stayed within 1 % (QA m-139c, AMD). A card chosen
+    // by name is still used.
+    let lowest_encoded_kbps = plan
+        .per_episode
+        .iter()
+        .filter(|entry| !entry.stream_copy)
+        .map(|entry| entry.video_kbps)
+        .min();
+    let hardware_encoder = match (
+        options.hardware_encoding,
+        hardware_encoder,
+        lowest_encoded_kbps,
+    ) {
+        (EncoderPreference::Auto, Some(_), Some(kbps)) if kbps < HARDWARE_MIN_KBPS => {
+            log(
+                &events,
+                format!(
+                    "Codificación H.264 por CPU en lugar de la placa de video: el disco usa {kbps} kbps de vídeo, y por debajo de {HARDWARE_MIN_KBPS} kbps el codificador de la placa no respeta la tasa pedida."
+                ),
+            )
+            .await;
+            None
+        }
+        (_, chosen, _) => chosen,
+    };
     if let Some(encoder) = hardware_encoder {
         log(
             &events,
@@ -4951,6 +4978,12 @@ fn dvd_subtitle_reserve_bytes(episode: &Episode, duration_ms: u64, project_dir: 
 /// disc (QA `iso-137e`); reserved with room.
 const DVD_STRUCTURE_BYTES: u64 = 2 * 1024 * 1024;
 const DVD_STRUCTURE_BYTES_PER_TITLE: u64 = 64 * 1024;
+
+/// Below this video rate «Automático» encodes HD on x264 instead of the
+/// graphics card (F-966): in QA m-139c the card's encoder (AMD) landed
+/// -8.6 % to +66.5 % off the asked rate at 1000-2000 kb/s and about -6 % at
+/// 3500 kb/s and above; x264 in two passes stayed within -0.6 %/+0.3 %.
+const HARDWARE_MIN_KBPS: u32 = 3_500;
 
 #[derive(Debug, Clone)]
 struct DvdKeyParts {

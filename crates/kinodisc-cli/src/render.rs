@@ -192,6 +192,8 @@ pub(crate) async fn render(args: &RenderArgs) -> Result<PathBuf, String> {
                             || message.starts_with("Episodios que siguen")
                             || message.starts_with("Analizando episodio")
                             || message.starts_with("Codificando episodio")
+                            // Which H.264 encoder made the disc (F-967).
+                            || message.starts_with("Codificación H.264")
                             || message.starts_with("Espacio previsto en el disco")) =>
                 {
                     println!("  {message}");

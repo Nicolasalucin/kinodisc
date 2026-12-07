@@ -117,6 +117,7 @@ export const DIAGNOSTIC_EN: Record<string, string> = {
   W_DEFAULT_FOCUS_INVALID: "The initially selected button is missing or disabled; the first button is used.",
   I_EPISODE_BITRATE_CAP: "An episode is limited to the maximum DVD bitrate together with its audio tracks.",
   I_SUGGEST_GOP_2: "Suggestion: a 2-second GOP gives the same quality with fewer bits (about 5 % on film and 15 % on animation in the tests).",
+  I_SUGGEST_720P: "Suggestion: at this low video rate, 720p looks better than 1080 lines (measured with x264 on two 60 s clips).",
   W_EXTERNAL_AUDIO: "An episode references external audio; the audio inside the video is used.",
   W_GRID_ZERO: "The grid size is zero.",
   W_HALF_D1_AUTO: "Half-D1 was enabled automatically: at this video bitrate half resolution looks better than full resolution.",

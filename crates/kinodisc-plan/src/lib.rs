@@ -92,6 +92,10 @@ const HALF_D1_MIN_KBPS: u32 = 1_200;
 /// made now, and none that was made is refused.
 const AUTO_D1_MIN_KBPS: u32 = HALF_D1_MIN_KBPS;
 const DVD_MAX_TOTAL_KBPS: u32 = 10_080;
+/// Below this HD video rate the plan suggests 720p over 1080 lines (QA
+/// m-139c: with x264 at matched rates 720p won at 1000 kb/s on both clips
+/// and crossed at about 1350 kb/s (anime) and 2000 kb/s (CG)).
+const SUGGEST_720P_BELOW_KBPS: u32 = 1_300;
 
 #[derive(Debug, thiserror::Error)]
 pub enum PlanError {
@@ -812,6 +816,21 @@ fn calculate_avchd_plan(
         ));
     }
 
+    // 1080 lines at a very low rate: 720p looked better (QA m-139c, x264,
+    // matched rates: anime crossed at about 1350 kb/s, CG at about 2000).
+    // A suggestion with a button; the resolution is the user's choice.
+    if matches!(
+        config.resolution,
+        kinodisc_domain::AvchdResolution::R1080p | kinodisc_domain::AvchdResolution::R1080i
+    ) && encoded_duration_ms > 0
+        && video_kbps < SUGGEST_720P_BELOW_KBPS
+    {
+        warnings.push(Diagnostic::info(
+            "I_SUGGEST_720P",
+            "Con tan poca tasa de vídeo, 720p se ve mejor que 1080p: en las pruebas (dos clips de 60 s, x264), a 1000 kb/s 720p sacó 0,8 y 2,8 puntos VMAF más; a 2000 kb/s ya no. Cambiar la resolución es opcional.",
+        ));
+    }
+
     let (width, height) = config.resolution.dimensions();
     let encoded: Vec<EpisodeInput> = episodes
         .iter()
@@ -1301,6 +1320,41 @@ mod tests {
         .expect("plan");
         assert_eq!(fixed.per_episode[0].video_kbps, fixed_kbps);
         assert!(fixed.per_episode[1].video_kbps >= shared.per_episode[1].video_kbps);
+    }
+
+    #[test]
+    fn a_very_low_rate_on_1080_lines_suggests_720p() {
+        let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../fixtures/projects/avchd-dvd5.json");
+        let mut project = load_project(path).expect("avchd fixture must load");
+        let kinodisc_domain::VideoConfig::Avchd(config) = &mut project.disc.video else {
+            panic!("HD fixture");
+        };
+        config.resolution = kinodisc_domain::AvchdResolution::R1080p;
+        let suggests = |project: &Project| {
+            let plan = calculate_bitrate_plan(project, &HashMap::new()).expect("plan");
+            (
+                plan.video_kbps,
+                plan.warnings
+                    .iter()
+                    .any(|warning| warning.code == "I_SUGGEST_720P"),
+            )
+        };
+        // Twelve hours on a DVD-5: well under 1300 kb/s.
+        set_duration(&mut project, 12 * 3_600_000);
+        let (kbps, yes) = suggests(&project);
+        assert!(kbps < SUGGEST_720P_BELOW_KBPS && yes, "{kbps}");
+        // Two hours: plenty of rate, no suggestion.
+        set_duration(&mut project, 2 * 3_600_000);
+        let (kbps, yes) = suggests(&project);
+        assert!(kbps >= SUGGEST_720P_BELOW_KBPS && !yes, "{kbps}");
+        // Already 720p: nothing to suggest.
+        let kinodisc_domain::VideoConfig::Avchd(config) = &mut project.disc.video else {
+            panic!("HD fixture");
+        };
+        config.resolution = kinodisc_domain::AvchdResolution::R720p;
+        set_duration(&mut project, 12 * 3_600_000);
+        assert!(!suggests(&project).1);
     }
 
     #[test]

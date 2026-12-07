@@ -1927,6 +1927,9 @@ export const es: Dictionary = {
   "Usar 2 s": "Usar 2 s",
   "Sugerencia: este disco limita la calidad. Con una imagen completa cada 2 o 3 s en lugar de cada 1 s, la misma calidad necesita menos bits (en las pruebas: 2 s, ~5 % en película y ~15 % en animación; 3 s, ~7 % y ~20 %). Las dos salen de la norma Blu-ray (1 s); 3 s es experimental y se vio bien en una PS4.": "Sugerencia: este disco limita la calidad. Con una imagen completa cada 2 o 3 s en lugar de cada 1 s, la misma calidad necesita menos bits (en las pruebas: 2 s, ~5 % en película y ~15 % en animación; 3 s, ~7 % y ~20 %). Las dos salen de la norma Blu-ray (1 s); 3 s es experimental y se vio bien en una PS4.",
   "Usar 3 s": "Usar 3 s",
+  "Codificación H.264 por CPU en lugar de la placa de video: el disco usa {kbps} kbps de vídeo, y por debajo de {min} kbps el codificador de la placa no respeta la tasa pedida.": "Codificación H.264 por CPU en lugar de la placa de video: el disco usa {kbps} kbps de vídeo, y por debajo de {min} kbps el codificador de la placa no respeta la tasa pedida.",
+  "Sugerencia: con tan poca tasa de vídeo, 720p se ve mejor que la resolución que elegiste (en las pruebas, a 1000 kb/s 720p sacó 0,8 y 2,8 puntos VMAF más; a 2000 kb/s ya no).": "Sugerencia: con tan poca tasa de vídeo, 720p se ve mejor que la resolución que elegiste (en las pruebas, a 1000 kb/s 720p sacó 0,8 y 2,8 puntos VMAF más; a 2000 kb/s ya no).",
+  "Cambiar a 720p (elegiste {resolution})": "Cambiar a 720p (elegiste {resolution})",
 };
 
 export const en: Dictionary = {
@@ -3936,4 +3939,7 @@ export const en: Dictionary = {
   "Usar 2 s": "Use 2 s",
   "Sugerencia: este disco limita la calidad. Con una imagen completa cada 2 o 3 s en lugar de cada 1 s, la misma calidad necesita menos bits (en las pruebas: 2 s, ~5 % en película y ~15 % en animación; 3 s, ~7 % y ~20 %). Las dos salen de la norma Blu-ray (1 s); 3 s es experimental y se vio bien en una PS4.": "Suggestion: this disc limits the quality. With a full picture every 2 or 3 s instead of every 1 s, the same quality needs fewer bits (in the tests: 2 s, ~5 % on film and ~15 % on animation; 3 s, ~7 % and ~20 %). Both are outside the Blu-ray standard (1 s); 3 s is experimental and looked fine on a PS4.",
   "Usar 3 s": "Use 3 s",
+  "Codificación H.264 por CPU en lugar de la placa de video: el disco usa {kbps} kbps de vídeo, y por debajo de {min} kbps el codificador de la placa no respeta la tasa pedida.": "H.264 on the CPU instead of the graphics card: the disc uses {kbps} kb/s of video, and below {min} kb/s the card's encoder does not keep the asked rate.",
+  "Sugerencia: con tan poca tasa de vídeo, 720p se ve mejor que la resolución que elegiste (en las pruebas, a 1000 kb/s 720p sacó 0,8 y 2,8 puntos VMAF más; a 2000 kb/s ya no).": "Suggestion: with this little video rate, 720p looks better than the resolution you chose (in the tests, at 1000 kb/s 720p scored 0.8 and 2.8 VMAF points more; at 2000 kb/s it did not).",
+  "Cambiar a 720p (elegiste {resolution})": "Switch to 720p (you chose {resolution})",
 };

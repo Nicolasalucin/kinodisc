@@ -2074,6 +2074,9 @@ export const it: Dictionary = {
   "Usar 2 s": "Usa 2 s",
   "Sugerencia: este disco limita la calidad. Con una imagen completa cada 2 o 3 s en lugar de cada 1 s, la misma calidad necesita menos bits (en las pruebas: 2 s, ~5 % en película y ~15 % en animación; 3 s, ~7 % y ~20 %). Las dos salen de la norma Blu-ray (1 s); 3 s es experimental y se vio bien en una PS4.": "Suggerimento: questo disco limita la qualità. Con un'immagine completa ogni 2 o 3 s invece di ogni secondo, la stessa qualità richiede meno bit (nei test: 2 s, ~5 % sui film e ~15 % sull'animazione; 3 s, ~7 % e ~20 %). Entrambi escono dallo standard Blu-ray (1 s); 3 s è sperimentale e si è visto bene su una PS4.",
   "Usar 3 s": "Usa 3 s",
+  "Codificación H.264 por CPU en lugar de la placa de video: el disco usa {kbps} kbps de vídeo, y por debajo de {min} kbps el codificador de la placa no respeta la tasa pedida.": "H.264 sulla CPU invece che sulla scheda video: il disco usa {kbps} kb/s di video e sotto {min} kb/s l'encoder della scheda non rispetta il bitrate richiesto.",
+  "Sugerencia: con tan poca tasa de vídeo, 720p se ve mejor que la resolución que elegiste (en las pruebas, a 1000 kb/s 720p sacó 0,8 y 2,8 puntos VMAF más; a 2000 kb/s ya no).": "Suggerimento: con così poco bitrate video, 720p si vede meglio della risoluzione scelta (nei test, a 1000 kb/s 720p ha ottenuto 0,8 e 2,8 punti VMAF in più; a 2000 kb/s no).",
+  "Cambiar a 720p (elegiste {resolution})": "Passa a 720p (hai scelto {resolution})",
 };
 
 export const DIAGNOSTIC_IT: Record<string, string> = {
@@ -2186,6 +2189,7 @@ export const DIAGNOSTIC_IT: Record<string, string> = {
   W_DEFAULT_FOCUS_INVALID: "Il pulsante selezionato all'inizio manca o è disattivato; si usa il primo pulsante.",
   I_EPISODE_BITRATE_CAP: "Un episodio è limitato al bitrate massimo del DVD insieme alle sue tracce audio.",
   I_SUGGEST_GOP_2: "Suggerimento: un GOP di 2 s dà la stessa qualità con meno bit (circa 5 % sui film e 15 % sull'animazione nei test).",
+  I_SUGGEST_720P: "Suggerimento: a questo bitrate video basso, 720p si vede meglio di 1080 righe (misurato con x264 su due clip di 60 s).",
   W_EXTERNAL_AUDIO: "Un episodio usa audio esterno; si usa l'audio del video.",
   W_GRID_ZERO: "La dimensione della griglia è zero.",
   W_HALF_D1_AUTO: "Half-D1 è stato attivato automaticamente per la lunga durata.",

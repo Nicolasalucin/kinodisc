@@ -2075,6 +2075,9 @@ export const fr: Dictionary = {
   "Usar 2 s": "Utiliser 2 s",
   "Sugerencia: este disco limita la calidad. Con una imagen completa cada 2 o 3 s en lugar de cada 1 s, la misma calidad necesita menos bits (en las pruebas: 2 s, ~5 % en película y ~15 % en animación; 3 s, ~7 % y ~20 %). Las dos salen de la norma Blu-ray (1 s); 3 s es experimental y se vio bien en una PS4.": "Suggestion : ce disque limite la qualité. Avec une image complète toutes les 2 ou 3 s au lieu de chaque seconde, la même qualité demande moins de bits (dans les tests : 2 s, ~5 % en film et ~15 % en animation ; 3 s, ~7 % et ~20 %). Les deux sortent de la norme Blu-ray (1 s) ; 3 s est expérimental et s'est bien vu sur une PS4.",
   "Usar 3 s": "Utiliser 3 s",
+  "Codificación H.264 por CPU en lugar de la placa de video: el disco usa {kbps} kbps de vídeo, y por debajo de {min} kbps el codificador de la placa no respeta la tasa pedida.": "H.264 par le processeur au lieu de la carte graphique : le disque utilise {kbps} kb/s de vidéo, et sous {min} kb/s l'encodeur de la carte ne respecte pas le débit demandé.",
+  "Sugerencia: con tan poca tasa de vídeo, 720p se ve mejor que la resolución que elegiste (en las pruebas, a 1000 kb/s 720p sacó 0,8 y 2,8 puntos VMAF más; a 2000 kb/s ya no).": "Suggestion : avec si peu de débit vidéo, 720p rend mieux que la résolution choisie (dans les tests, à 1000 kb/s 720p a obtenu 0,8 et 2,8 points VMAF de plus ; à 2000 kb/s, non).",
+  "Cambiar a 720p (elegiste {resolution})": "Passer en 720p (vous aviez choisi {resolution})",
 };
 
 export const DIAGNOSTIC_FR: Record<string, string> = {
@@ -2187,6 +2190,7 @@ export const DIAGNOSTIC_FR: Record<string, string> = {
   W_DEFAULT_FOCUS_INVALID: "Le bouton sélectionné au départ est absent ou désactivé ; le premier bouton est utilisé.",
   I_EPISODE_BITRATE_CAP: "Un épisode est limité au débit DVD maximal avec ses pistes audio.",
   I_SUGGEST_GOP_2: "Suggestion : un GOP de 2 s donne la même qualité avec moins de bits (environ 5 % en film et 15 % en animation dans les tests).",
+  I_SUGGEST_720P: "Suggestion : à ce débit vidéo faible, 720p rend mieux que 1080 lignes (mesuré avec x264 sur deux extraits de 60 s).",
   W_EXTERNAL_AUDIO: "Un épisode utilise un audio externe ; l'audio de la vidéo est utilisé.",
   W_GRID_ZERO: "La taille de la grille est nulle.",
   W_HALF_D1_AUTO: "Le Half-D1 a été activé automatiquement en raison de la longue durée.",

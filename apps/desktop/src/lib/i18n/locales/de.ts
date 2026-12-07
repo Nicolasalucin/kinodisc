@@ -2074,6 +2074,9 @@ export const de: Dictionary = {
   "Usar 2 s": "2 s verwenden",
   "Sugerencia: este disco limita la calidad. Con una imagen completa cada 2 o 3 s en lugar de cada 1 s, la misma calidad necesita menos bits (en las pruebas: 2 s, ~5 % en película y ~15 % en animación; 3 s, ~7 % y ~20 %). Las dos salen de la norma Blu-ray (1 s); 3 s es experimental y se vio bien en una PS4.": "Vorschlag: Diese Disc begrenzt die Qualität. Mit einem vollständigen Bild alle 2 oder 3 s statt jede Sekunde braucht dieselbe Qualität weniger Bits (in den Tests: 2 s ~5 % bei Film und ~15 % bei Animation; 3 s ~7 % und ~20 %). Beide liegen außerhalb der Blu-ray-Norm (1 s); 3 s ist experimentell und sah auf einer PS4 gut aus.",
   "Usar 3 s": "3 s verwenden",
+  "Codificación H.264 por CPU en lugar de la placa de video: el disco usa {kbps} kbps de vídeo, y por debajo de {min} kbps el codificador de la placa no respeta la tasa pedida.": "H.264 auf der CPU statt der Grafikkarte: Die Disc nutzt {kbps} kb/s Video, und unter {min} kb/s hält der Encoder der Karte die gewünschte Rate nicht ein.",
+  "Sugerencia: con tan poca tasa de vídeo, 720p se ve mejor que la resolución que elegiste (en las pruebas, a 1000 kb/s 720p sacó 0,8 y 2,8 puntos VMAF más; a 2000 kb/s ya no).": "Vorschlag: Bei so wenig Videorate sieht 720p besser aus als die gewählte Auflösung (in den Tests erreichte 720p bei 1000 kb/s 0,8 und 2,8 VMAF-Punkte mehr; bei 2000 kb/s nicht).",
+  "Cambiar a 720p (elegiste {resolution})": "Auf 720p wechseln (gewählt: {resolution})",
 };
 
 export const DIAGNOSTIC_DE: Record<string, string> = {
@@ -2186,6 +2189,7 @@ export const DIAGNOSTIC_DE: Record<string, string> = {
   W_DEFAULT_FOCUS_INVALID: "Die anfangs ausgewählte Schaltfläche fehlt oder ist deaktiviert; die erste Schaltfläche wird verwendet.",
   I_EPISODE_BITRATE_CAP: "Eine Episode wird samt Tonspuren auf die maximale DVD-Bitrate begrenzt.",
   I_SUGGEST_GOP_2: "Vorschlag: Eine GOP von 2 s ergibt dieselbe Qualität mit weniger Bits (in den Tests etwa 5 % bei Film und 15 % bei Animation).",
+  I_SUGGEST_720P: "Vorschlag: Bei dieser niedrigen Videorate sieht 720p besser aus als 1080 Zeilen (mit x264 an zwei 60-s-Clips gemessen).",
   W_EXTERNAL_AUDIO: "Eine Episode verweist auf externen Ton; der Ton im Video wird verwendet.",
   W_GRID_ZERO: "Die Rastergröße ist null.",
   W_HALF_D1_AUTO: "Half-D1 wurde wegen der langen Dauer automatisch aktiviert.",

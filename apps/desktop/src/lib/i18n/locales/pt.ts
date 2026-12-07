@@ -2009,6 +2009,9 @@ export const pt: Dictionary = {
   "Usar 2 s": "Usar 2 s",
   "Sugerencia: este disco limita la calidad. Con una imagen completa cada 2 o 3 s en lugar de cada 1 s, la misma calidad necesita menos bits (en las pruebas: 2 s, ~5 % en película y ~15 % en animación; 3 s, ~7 % y ~20 %). Las dos salen de la norma Blu-ray (1 s); 3 s es experimental y se vio bien en una PS4.": "Sugestão: este disco limita a qualidade. Com uma imagem completa a cada 2 ou 3 s em vez de a cada 1 s, a mesma qualidade precisa de menos bits (nos testes: 2 s, ~5 % em filmes e ~15 % em animação; 3 s, ~7 % e ~20 %). Os dois ficam fora da norma Blu-ray (1 s); 3 s é experimental e ficou bem num PS4.",
   "Usar 3 s": "Usar 3 s",
+  "Codificación H.264 por CPU en lugar de la placa de video: el disco usa {kbps} kbps de vídeo, y por debajo de {min} kbps el codificador de la placa no respeta la tasa pedida.": "H.264 pela CPU em vez da placa de vídeo: o disco usa {kbps} kb/s de vídeo, e abaixo de {min} kb/s o codificador da placa não respeita a taxa pedida.",
+  "Sugerencia: con tan poca tasa de vídeo, 720p se ve mejor que la resolución que elegiste (en las pruebas, a 1000 kb/s 720p sacó 0,8 y 2,8 puntos VMAF más; a 2000 kb/s ya no).": "Sugestão: com tão pouca taxa de vídeo, 720p fica melhor que a resolução que você escolheu (nos testes, a 1000 kb/s 720p teve 0,8 e 2,8 pontos VMAF a mais; a 2000 kb/s não).",
+  "Cambiar a 720p (elegiste {resolution})": "Mudar para 720p (você escolheu {resolution})",
 };
 
 export const DIAGNOSTIC_PT: Record<string, string> = {
@@ -2121,6 +2124,7 @@ export const DIAGNOSTIC_PT: Record<string, string> = {
   W_DEFAULT_FOCUS_INVALID: "O botão selecionado inicialmente não existe ou está desativado; é usado o primeiro botão.",
   I_EPISODE_BITRATE_CAP: "Um episódio é limitado ao bitrate máximo do DVD junto com suas faixas de áudio.",
   I_SUGGEST_GOP_2: "Sugestão: um GOP de 2 s dá a mesma qualidade com menos bits (cerca de 5 % em filmes e 15 % em animação nos testes).",
+  I_SUGGEST_720P: "Sugestão: com esta taxa de vídeo baixa, 720p fica melhor que 1080 linhas (medido com x264 em dois clipes de 60 s).",
   W_EXTERNAL_AUDIO: "Um episódio usa áudio externo; é usado o áudio do próprio vídeo.",
   W_GRID_ZERO: "O tamanho da grade é zero.",
   W_HALF_D1_AUTO: "Half-D1 foi ativado automaticamente por causa da duração longa.",

@@ -314,7 +314,7 @@
                         label: event.currentTarget.value,
                       })}
                   />
-                  <div class="w-40">
+                  <div class="w-48 shrink-0">
                     <LanguageSelect
                       value={track.language}
                       onchange={(language: string) => setLanguage("audio", index, language)}
@@ -450,7 +450,7 @@
                         label: event.currentTarget.value,
                       })}
                   />
-                  <div class="w-40">
+                  <div class="w-48 shrink-0">
                     <LanguageSelect
                       value={track.language}
                       onchange={(language: string) => setLanguage("subtitle", index, language)}
@@ -579,7 +579,9 @@
         <div class="rounded-lg border border-slate-800 p-3">
           <h2 class="ui-section-title">{t("Compatibilidad")}</h2>
           <p class="mt-1.5 text-[12px] leading-5 text-slate-500">
-            {t("DVD-Video admite hasta 8 pistas de audio y 32 subimágenes; AVCHD y Blu-ray priorizan la primera pista AC-3. Mantén una pista como predeterminada y usa desfases de ±10 s para corregir desincronizaciones.")}
+            {projectStore.project?.disc.mode === "avchd"
+              ? t("{format} prioriza la primera pista AC-3. Mantén una pista como predeterminada y usa desfases de ±10 s para corregir desincronizaciones.", { format: projectStore.project?.disc.capacity === "bd25" || projectStore.project?.disc.capacity === "bd50" ? "Blu-ray" : "AVCHD" })
+              : t("DVD-Video admite hasta 8 pistas de audio y 32 subimágenes. Mantén una pista como predeterminada y usa desfases de ±10 s para corregir desincronizaciones.")}
           </p>
         </div>
 

@@ -2078,6 +2078,10 @@ export const ja: Dictionary = {
   "Sugerencia: con tan poca tasa de vídeo, 720p se ve mejor que la resolución que elegiste (en las pruebas, a 1000 kb/s 720p sacó 0,8 y 2,8 puntos VMAF más; a 2000 kb/s ya no).": "提案: 映像のビットレートがこれほど低いと、選んだ解像度より 720p のほうがきれいに見えます (テストでは 1000 kb/s で 720p が VMAF で 0.8 と 2.8 ポイント上回り、2000 kb/s では上回りませんでした)。",
   "Cambiar a 720p (elegiste {resolution})": "720p に変更 ({resolution} を選択中)",
   "Codificación H.264 por CPU en lugar de la placa de video: el codificador de la placa se pasa de la tasa pedida hasta un 7,5 %, y este disco va lleno o tiene episodios con tasa fija.": "グラフィックカードではなく CPU で H.264 をエンコードします。カードのエンコーダーは指定のビットレートを最大 7.5 % 超えることがあり、このディスクは満杯か、固定ビットレートのエピソードがあります。",
+  "DVD-Video admite hasta 8 pistas de audio y 32 subimágenes. Mantén una pista como predeterminada y usa desfases de ±10 s para corregir desincronizaciones.": "DVD-Video は最大 8 本の音声トラックと 32 枚のサブピクチャに対応します。1 本をデフォルトにし、ずれは ±10 秒の遅延で直してください。",
+  "{format} prioriza la primera pista AC-3. Mantén una pista como predeterminada y usa desfases de ±10 s para corregir desincronizaciones.": "{format} は最初の AC-3 トラックを優先します。1 本をデフォルトにし、ずれは ±10 秒の遅延で直してください。",
+  "En alta definición se codifica un episodio a la vez en este modo; varios a la vez solo en definición estándar.": "HD ではこのモードは 1 話ずつエンコードします。複数同時は SD のときだけです。",
+  "{typed} pasa del máximo: queda en {max} kb/s": "{typed} は上限を超えています: {max} kb/s にしました",
 };
 
 export const DIAGNOSTIC_JA: Record<string, string> = {

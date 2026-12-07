@@ -2079,6 +2079,10 @@ export const fr: Dictionary = {
   "Sugerencia: con tan poca tasa de vídeo, 720p se ve mejor que la resolución que elegiste (en las pruebas, a 1000 kb/s 720p sacó 0,8 y 2,8 puntos VMAF más; a 2000 kb/s ya no).": "Suggestion : avec si peu de débit vidéo, 720p rend mieux que la résolution choisie (dans les tests, à 1000 kb/s 720p a obtenu 0,8 et 2,8 points VMAF de plus ; à 2000 kb/s, non).",
   "Cambiar a 720p (elegiste {resolution})": "Passer en 720p (vous aviez choisi {resolution})",
   "Codificación H.264 por CPU en lugar de la placa de video: el codificador de la placa se pasa de la tasa pedida hasta un 7,5 %, y este disco va lleno o tiene episodios con tasa fija.": "H.264 par le processeur au lieu de la carte graphique : l'encodeur de la carte dépasse le débit demandé jusqu'à 7,5 %, et ce disque est plein ou a des épisodes à débit fixe.",
+  "DVD-Video admite hasta 8 pistas de audio y 32 subimágenes. Mantén una pista como predeterminada y usa desfases de ±10 s para corregir desincronizaciones.": "DVD-Video prend en charge jusqu’à 8 pistes audio et 32 sous-images. Gardez une piste par défaut et utilisez des décalages de ±10 s pour corriger les désynchronisations.",
+  "{format} prioriza la primera pista AC-3. Mantén una pista como predeterminada y usa desfases de ±10 s para corregir desincronizaciones.": "{format} privilégie la première piste AC-3. Gardez une piste par défaut et utilisez des décalages de ±10 s pour corriger les désynchronisations.",
+  "En alta definición se codifica un episodio a la vez en este modo; varios a la vez solo en definición estándar.": "En haute définition, ce mode encode un épisode à la fois ; plusieurs à la fois seulement en définition standard.",
+  "{typed} pasa del máximo: queda en {max} kb/s": "{typed} dépasse le maximum : réglé à {max} kb/s",
 };
 
 export const DIAGNOSTIC_FR: Record<string, string> = {

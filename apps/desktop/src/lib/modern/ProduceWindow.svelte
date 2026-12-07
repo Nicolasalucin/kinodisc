@@ -1406,7 +1406,7 @@
                   {:else if cpuUsage === "full"}
                     {t("Codifica varios episodios a la vez para ocupar todo el procesador; la computadora puede ir lenta mientras tanto.")}
                   {:else}
-                    {t("Codifica más de un episodio a la vez cuando un solo codificador no llena el procesador (DVD y AVCHD en definición estándar).")}
+                    {project?.disc.video.kind === "avchd" && project.disc.video.resolution !== "480i" && project.disc.video.resolution !== "576i" ? t("En alta definición se codifica un episodio a la vez en este modo; varios a la vez solo en definición estándar.") : t("Codifica más de un episodio a la vez cuando un solo codificador no llena el procesador (DVD y AVCHD en definición estándar).")}
                   {/if}
                   {#if hardwareEncoder && cpuUsage !== "background"}{t("Con la GPU se codifica un episodio a la vez.")}{/if}
                   {t("La calidad y el tamaño del disco son los mismos con cualquier opción.")}

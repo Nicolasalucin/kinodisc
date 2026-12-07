@@ -98,6 +98,9 @@
     projectStore.setEpisodeFixedRate(episode.id, plannedKbps ?? plan?.videoKbps ?? (isAvchd ? 8_000 : 5_000));
   }
 
+  // A rate typed above the most Kinodisc accepts, kept to say so (F-980).
+  let tooHigh = $state<Record<string, number>>({});
+
   function rateFrom(input: HTMLInputElement): number | null {
     const value = Number(input.value);
     return Number.isFinite(value) && input.value.trim() !== "" ? value : null;
@@ -140,7 +143,7 @@
               <th>{t("Episodio")}</th>
               <th class="r">{t("Duración")}</th>
               <th title={t("El promedio global se mantiene; los bits se redistribuyen.")}>{t("Prioridad")}</th>
-              <th class="r">{t("Tasa de vídeo")}</th>
+              <th class="r rate">{t("Tasa de vídeo")}</th>
               <th class="r">{t("Audio")}</th>
               <th class="r">{t("Tamaño")}</th>
               <th>{t("Vídeo")}</th>
@@ -170,22 +173,31 @@
                       onclick={() => fixRate(episode, planned?.videoKbps)}>{t("Fija")}</button>
                   </div>
                 </td>
-                <td class="r num">
+                <td class="r num rate">
                   {#if fixedKbps(episode) !== null}
+                    <div class="fixed-cell">
                     <span class="fixed">
                       <input class="m-field m-num" type="number" step="100" min={FIXED_RATE_MIN_KBPS} max={FIXED_RATE_MAX_KBPS}
                         value={fixedKbps(episode)}
                         aria-label={t("Tasa de vídeo fija del episodio {number} en kb/s", { number: episode.number })}
                         onchange={(event) => {
                           const value = rateFrom(event.currentTarget);
-                          if (value !== null) projectStore.setEpisodeFixedRate(episode.id, value);
-                          else event.currentTarget.value = String(fixedKbps(episode));
+                          if (value !== null) {
+                            const { [episode.id]: _, ...rest } = tooHigh;
+                            tooHigh = value > FIXED_RATE_MAX_KBPS ? { ...rest, [episode.id]: value } : rest;
+                            projectStore.setEpisodeFixedRate(episode.id, value);
+                            event.currentTarget.value = String(fixedKbps(episode));
+                          } else event.currentTarget.value = String(fixedKbps(episode));
                         }} />
                       <small>kb/s</small>
                     </span>
+                    {#if tooHigh[episode.id] && fixedKbps(episode) === FIXED_RATE_MAX_KBPS}
+                      <small class="capped">{t("{typed} pasa del máximo: queda en {max} kb/s", { typed: tooHigh[episode.id].toLocaleString(i18n.locale), max: FIXED_RATE_MAX_KBPS.toLocaleString(i18n.locale) })}</small>
+                    {/if}
                     {#if planned && planned.videoKbps !== fixedKbps(episode)}
                       <small class="capped">{t("en el disco: {rate}", { rate: `${planned.videoKbps.toLocaleString(i18n.locale)} kb/s` })}</small>
                     {/if}
+                    </div>
                   {:else}
                     {planned ? `${planned.videoKbps.toLocaleString(i18n.locale)} kb/s` : t("sin plan")}
                   {/if}
@@ -337,6 +349,17 @@
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
+  /* The fixed-rate field stays in its own column (F-979): the field on top,
+     what the disc gets under it. */
+  .eps .rate {
+    min-width: 170px;
+  }
+  .fixed-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+  }
   .fixed {
     display: inline-flex;
     align-items: center;
@@ -344,9 +367,12 @@
   }
   .fixed input {
     width: 84px;
+    flex: none;
   }
   .capped {
     display: block;
+    white-space: normal;
+    text-align: right;
     color: var(--m-muted);
     font-size: 11px;
   }

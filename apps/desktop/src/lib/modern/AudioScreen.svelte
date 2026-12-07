@@ -33,6 +33,10 @@
   const defaultSubtitle = $derived(episode?.subtitles.find((track) => track.isDefault) ?? null);
   const hasAudioTracks = $derived(projectStore.episodes.some((item) => item.audio.length > 0));
   const isAvchd = $derived(projectStore.project?.disc.mode === "avchd");
+  const isBluRay = $derived(
+    projectStore.project?.disc.capacity === "bd25" || projectStore.project?.disc.capacity === "bd50",
+  );
+  const formatName = $derived(isAvchd ? (isBluRay ? "Blu-ray" : "AVCHD") : "DVD-Video");
   // AVCHD and Blu-ray: one more column, «En la imagen».
   const columns = $derived(isAvchd ? 9 : 8);
   const anyBurned = $derived(isAvchd && projectStore.episodes.some((item) => item.subtitles.some((track) => track.burnIn)));
@@ -171,7 +175,7 @@
                   {#if track.commentary}<span class="m-chip">{t("Comentario")}</span>{/if}
                 </td>
                 <td>
-                  <select class="m-field" value={track.language} aria-label={t("Idioma de la pista de audio {number}", { number: index + 1 })}
+                  <select class="m-field lang" value={track.language} aria-label={t("Idioma de la pista de audio {number}", { number: index + 1 })}
                     onchange={(event) => projectStore.updateEpisodeAudioTrack(episode.id, index, { language: normalizeLanguageCode(event.currentTarget.value) })}>
                     {#each languageOptions(track.language) as language (language.code)}
                       <option value={language.code}>{language.label}</option>
@@ -229,7 +233,7 @@
                     oninput={(event) => projectStore.updateEpisodeSubtitleTrack(episode.id, index, { label: event.currentTarget.value })} />
                 </td>
                 <td>
-                  <select class="m-field" value={track.language} aria-label={t("Idioma del subtítulo {number}", { number: index + 1 })}
+                  <select class="m-field lang" value={track.language} aria-label={t("Idioma del subtítulo {number}", { number: index + 1 })}
                     onchange={(event) => projectStore.updateEpisodeSubtitleTrack(episode.id, index, { language: normalizeLanguageCode(event.currentTarget.value) })}>
                     {#each languageOptions(track.language) as language (language.code)}
                       <option value={language.code}>{language.label}</option>
@@ -366,8 +370,8 @@
         </span>
       </label>
       <details class="m-acc">
-        <summary>{t("Compatibilidad")}<span>{isAvchd ? "Blu-ray / AVCHD" : "DVD-Video"}</span></summary>
-        <p class="m-say small">{t("DVD-Video admite hasta 8 pistas de audio y 32 subimágenes; AVCHD y Blu-ray priorizan la primera pista AC-3. Mantén una pista como predeterminada y usa desfases de ±10 s para corregir desincronizaciones.")}</p>
+        <summary>{t("Compatibilidad")}<span>{formatName}</span></summary>
+        <p class="m-say small">{isAvchd ? t("{format} prioriza la primera pista AC-3. Mantén una pista como predeterminada y usa desfases de ±10 s para corregir desincronizaciones.", { format: formatName }) : t("DVD-Video admite hasta 8 pistas de audio y 32 subimágenes. Mantén una pista como predeterminada y usa desfases de ±10 s para corregir desincronizaciones.")}</p>
       </details>
       {#if episode}
         <details class="m-acc">
@@ -454,6 +458,13 @@
   .tracks select {
     min-width: 0;
     width: 100%;
+  }
+  /* Wide enough for «Indeterminado (und)» and «192 kb/s» (F-983). */
+  .tracks select.lang {
+    min-width: 170px;
+  }
+  .tracks select.rate {
+    min-width: 104px;
   }
   .tracks td:nth-child(2) {
     min-width: 136px;

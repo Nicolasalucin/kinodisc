@@ -3561,6 +3561,43 @@ class ProjectStore {
   }
 
   /** AVCHD/Blu-ray: seconds between key frames (1, 2 or 3). */
+  /**
+   * Changes the HD resolution of a project that already exists (1.3.9: the
+   * plan's «720p looks better at this rate» suggestion). The frame rate stays
+   * when the new resolution has it; otherwise the one of the same TV system
+   * (25 ↔ 50, 29.97 ↔ 59.94, 24 → 23.976). Chapters, trims and menus follow.
+   */
+  setAvchdResolution(resolution: "720p" | "1080i" | "1080p"): void {
+    const project = this.project;
+    if (!project || project.disc.video.kind !== "avchd") return;
+    const video = project.disc.video;
+    if (video.resolution === resolution) return;
+    const fromFps = discFps(project);
+    const rate = (num: number, den: number) => ({ num, den });
+    const same = (a: { num: number; den: number }, num: number, den: number) => a.num * den === num * a.den;
+    const allowed: Record<string, Array<{ num: number; den: number }>> = {
+      "1080p": [rate(24_000, 1_001), rate(24, 1), rate(25, 1), rate(30_000, 1_001), rate(50, 1), rate(60_000, 1_001)],
+      "1080i": [rate(30_000, 1_001), rate(25, 1)],
+      "720p": [rate(24_000, 1_001), rate(50, 1), rate(60_000, 1_001)],
+    };
+    const current = video.frameRate;
+    if (!allowed[resolution].some((option) => same(option, current.num, current.den))) {
+      const pal = same(current, 25, 1) || same(current, 50, 1);
+      const film = same(current, 24, 1) || same(current, 24_000, 1_001);
+      video.frameRate =
+        resolution === "1080i"
+          ? pal ? rate(25, 1) : rate(30_000, 1_001)
+          : film ? rate(24_000, 1_001) : pal ? rate(50, 1) : rate(60_000, 1_001);
+    }
+    video.resolution = resolution;
+    retimeDiscFrames(project, fromFps);
+    for (const menu of project.menus) {
+      this.rescaleMenu(menu, canvasForProject(project));
+    }
+    this.plan = null;
+    this.touch();
+  }
+
   setGopSeconds(seconds: number): void {
     const project = this.project;
     if (!project || project.disc.video.kind !== "avchd") return;

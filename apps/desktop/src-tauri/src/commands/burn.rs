@@ -407,6 +407,16 @@ mod tests {
         );
         assert!(report.burn_blockers().is_empty(), "{:?}", report.checks);
         assert!(report.is_data_image());
+        // F-1139: no check of a sound data disc reads «fail» in the JSON.
+        assert!(
+            report
+                .checks
+                .iter()
+                .all(|check| check.status != kinodisc_verify::report::CheckStatus::Fail),
+            "{:?}",
+            report.checks
+        );
+        assert_eq!(report.verdict, kinodisc_verify::report::VerifyVerdict::Pass);
         // A file that is not a disc image at all is still refused.
         let junk = image.join("out/basura.iso");
         std::fs::write(&junk, vec![0u8; 64 * 2048]).unwrap();

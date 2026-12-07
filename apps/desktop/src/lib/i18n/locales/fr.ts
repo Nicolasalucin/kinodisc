@@ -571,7 +571,6 @@ export const fr: Dictionary = {
   "Menú Principal": "Menu principal",
   "No": "Non",
   "No hay proyecto abierto.": "Aucun projet n’est ouvert.",
-  "No queda espacio libre con la separación mínima de 4 px.": "Plus d’espace libre avec l’écart minimum de 4 px.",
   "No se pudieron importar {count} archivo(s): {detail}": "Impossible d’importer {count} fichier(s) : {detail}",
   "Preparando reproducción…": "Préparation de la lecture…",
   "Sin reproducción activa": "Aucune lecture active",
@@ -2175,6 +2174,11 @@ export const fr: Dictionary = {
   "Ficha de cartulina con filete rojo y renglones azules; dieciocho episodios por página en tres columnas.": "Une fiche cartonnée avec filet rouge et lignes bleues ; dix-huit épisodes par page sur trois colonnes.",
   "Tablero de estación": "Tableau des départs",
   "Letras ámbar de un tablero de salidas: una serie larga en pocas páginas, veinticuatro episodios por página.": "Lettres ambre d'un tableau des départs : une longue série en peu de pages, vingt-quatre épisodes par page.",
+  "No queda lugar en este menú para otro botón sin tocar a los demás.": "Il n’y a plus de place dans ce menu pour un autre bouton sans toucher les autres.",
+  "Al añadirlos se ordenan por nombre. Cambia el orden con las flechas.": "Les vidéos ajoutées sont triées par nom. Changez l’ordre avec les flèches.",
+  "Codificación H.264 por CPU en lugar de la placa de video: en un Blu-ray, 1080p a 25 o 29,97 cuadros se graba con marcas de entrelazado (PsF), y la placa no las escribe.": "H.264 par le processeur au lieu de la carte graphique : sur un Blu-ray, le 1080p à 25 ou 29,97 images est enregistré avec des indicateurs d’entrelacement (PsF), que la carte n’écrit pas.",
+  "Solo letras sin acento, números y «_»: los espacios y los demás signos pasan a «_», como piden los discos.": "Uniquement des lettres sans accent, des chiffres et «_» : les espaces et les autres signes deviennent «_», comme l’exigent les disques.",
+  "El vídeo se arma en alta definición (1080 líneas); al producir el DVD se convierte a su formato.": "La vidéo est créée en haute définition (1080 lignes) ; la production du DVD la convertit à son format.",
 };
 
 export const DIAGNOSTIC_FR: Record<string, string> = {

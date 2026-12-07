@@ -1892,7 +1892,13 @@ async fn render_avchd_project(
     let card = resolve_hardware_encoder(options.hardware_encoding, &hardware_capabilities);
     if card.is_some() && progressive_only {
         // Say why the card is not used (F-1099: the log named x264 only).
-        log(&events, "Codificación H.264 por CPU en lugar de la placa de video: la placa solo escribe imágenes progresivas y este disco es entrelazado.".to_string()).await;
+        let reason = if config.resolution.interlaced() {
+            "Codificación H.264 por CPU en lugar de la placa de video: la placa solo escribe imágenes progresivas y este disco es entrelazado."
+        } else {
+            // F-1122: 1080p PsF is progressive video flagged interlaced.
+            "Codificación H.264 por CPU en lugar de la placa de video: en un Blu-ray, 1080p a 25 o 29,97 cuadros se graba con marcas de entrelazado (PsF), y la placa no las escribe."
+        };
+        log(&events, reason.to_string()).await;
     }
     let hardware_encoder = card.filter(|_| !progressive_only);
     // «Automático» keeps a low-rate disc on x264 (F-966): the graphics card's

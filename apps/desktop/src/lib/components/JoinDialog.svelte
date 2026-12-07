@@ -66,6 +66,10 @@
         <p class="ui-hint mt-0.5">
           {t("Varios vídeos se convierten en un solo episodio, con un capítulo al principio de cada uno.")}
         </p>
+        {#if projectStore.project?.disc.video.kind === "dvd"}
+          <!-- F-1130: the joined file is HD even on a DVD project. -->
+          <p class="ui-hint mt-0.5">{t("El vídeo se arma en alta definición (1080 líneas); al producir el DVD se convierte a su formato.")}</p>
+        {/if}
       </div>
     </div>
 
@@ -100,6 +104,10 @@
             </li>
           {/each}
         </ol>
+        {#if clips.length > 1}
+          <!-- F-1126: say why the list is not in the order the files were picked. -->
+          <p class="ui-hint">{t("Al añadirlos se ordenan por nombre. Cambia el orden con las flechas.")}</p>
+        {/if}
       {:else}
         <div class="ui-empty py-6">
           <p class="ui-hint">{t("Por ejemplo, las partes de una filmación o los vídeos del celular de un mismo día.")}</p>

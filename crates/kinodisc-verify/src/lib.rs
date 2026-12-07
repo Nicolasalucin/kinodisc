@@ -127,7 +127,10 @@ pub fn verify_iso(path: &Path, deep: bool) -> Result<VerifyReport, VerifyError> 
         (VerifyProfile::DvdVideo, Some(reader)) => {
             dvd::verify(reader, size_bytes, deep, &mut checks)
         }
-        (VerifyProfile::Auto, _) => checks.fail(
+        // No video profile: the video checks are skipped, not failed. A
+        // sound file system makes it a data disc (F-1139: `--json` said
+        // «error»/«fail» for Kinodisc's own data discs).
+        (VerifyProfile::Auto, _) => checks.skip(
             "PROFILE-UNKNOWN",
             "La imagen no contiene VIDEO_TS/VIDEO_TS.IFO ni BDMV/index.bdmv.",
         ),

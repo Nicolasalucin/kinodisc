@@ -447,7 +447,6 @@ export const es: Dictionary = {
   "No hay un menú activo": "No hay un menú activo",
   "No hay un proyecto abierto.": "No hay un proyecto abierto.",
   "No mask": "No mask",
-  "No queda espacio libre con la separación mínima de 4 px.": "No queda espacio libre con la separación mínima de 4 px.",
   "No queda espacio libre.": "No queda espacio libre.",
   "No se detectaron unidades ópticas. Puedes generar el ISO y grabarlo después.": "No se detectaron unidades ópticas. Puedes generar el ISO y grabarlo después.",
   "No se detectó ninguna unidad grabable. Conecta una unidad y pulsa «Actualizar».": "No se detectó ninguna unidad grabable. Conecta una unidad y pulsa «Actualizar».",
@@ -2027,6 +2026,11 @@ export const es: Dictionary = {
   "Ficha de cartulina con filete rojo y renglones azules; dieciocho episodios por página en tres columnas.": "Ficha de cartulina con filete rojo y renglones azules; dieciocho episodios por página en tres columnas.",
   "Tablero de estación": "Tablero de estación",
   "Letras ámbar de un tablero de salidas: una serie larga en pocas páginas, veinticuatro episodios por página.": "Letras ámbar de un tablero de salidas: una serie larga en pocas páginas, veinticuatro episodios por página.",
+  "No queda lugar en este menú para otro botón sin tocar a los demás.": "No queda lugar en este menú para otro botón sin tocar a los demás.",
+  "Al añadirlos se ordenan por nombre. Cambia el orden con las flechas.": "Al añadirlos se ordenan por nombre. Cambia el orden con las flechas.",
+  "Codificación H.264 por CPU en lugar de la placa de video: en un Blu-ray, 1080p a 25 o 29,97 cuadros se graba con marcas de entrelazado (PsF), y la placa no las escribe.": "Codificación H.264 por CPU en lugar de la placa de video: en un Blu-ray, 1080p a 25 o 29,97 cuadros se graba con marcas de entrelazado (PsF), y la placa no las escribe.",
+  "Solo letras sin acento, números y «_»: los espacios y los demás signos pasan a «_», como piden los discos.": "Solo letras sin acento, números y «_»: los espacios y los demás signos pasan a «_», como piden los discos.",
+  "El vídeo se arma en alta definición (1080 líneas); al producir el DVD se convierte a su formato.": "El vídeo se arma en alta definición (1080 líneas); al producir el DVD se convierte a su formato.",
 };
 
 export const en: Dictionary = {
@@ -2625,7 +2629,6 @@ export const en: Dictionary = {
   "Menú Principal": "Main Menu",
   "No": "No",
   "No hay proyecto abierto.": "No project is open.",
-  "No queda espacio libre con la separación mínima de 4 px.": "No free space left with the 4 px minimum gap.",
   "No se pudieron importar {count} archivo(s): {detail}": "Could not import {count} file(s): {detail}",
   "Preparando reproducción…": "Preparing playback…",
   "Sin reproducción activa": "No active playback",
@@ -4136,4 +4139,9 @@ export const en: Dictionary = {
   "Ficha de cartulina con filete rojo y renglones azules; dieciocho episodios por página en tres columnas.": "A card with a red rule and blue lines; eighteen episodes per page in three columns.",
   "Tablero de estación": "Departures board",
   "Letras ámbar de un tablero de salidas: una serie larga en pocas páginas, veinticuatro episodios por página.": "Amber letters of a departures board: a long series in a few pages, twenty-four episodes per page.",
+  "No queda lugar en este menú para otro botón sin tocar a los demás.": "There is no room on this menu for another button without touching the others.",
+  "Al añadirlos se ordenan por nombre. Cambia el orden con las flechas.": "New videos are sorted by name. Change the order with the arrows.",
+  "Codificación H.264 por CPU en lugar de la placa de video: en un Blu-ray, 1080p a 25 o 29,97 cuadros se graba con marcas de entrelazado (PsF), y la placa no las escribe.": "H.264 on the CPU instead of the graphics card: on a Blu-ray, 1080p at 25 or 29.97 frames is recorded with interlaced flags (PsF), and the card does not write them.",
+  "Solo letras sin acento, números y «_»: los espacios y los demás signos pasan a «_», como piden los discos.": "Only letters without accents, digits and «_»: spaces and other signs become «_», as discs require.",
+  "El vídeo se arma en alta definición (1080 líneas); al producir el DVD se convierte a su formato.": "The video is made in high definition (1080 lines); producing the DVD converts it to the DVD's format.",
 };

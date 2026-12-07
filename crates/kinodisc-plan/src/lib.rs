@@ -900,7 +900,14 @@ fn calculate_avchd_plan(
         });
     }
 
-    let fill_ppm = (estimated_total as u128 * 1_000_000)
+    // The whole disc counts, not only the episodes: menus, intro and the
+    // BDMV/UDF structure (F-1121: a tiny Blu-ray came out at 5.4 MB with
+    // «hasta 3,9 MB» planned).
+    let disc_total = estimated_total
+        .saturating_add(menus_bytes)
+        .saturating_add(intro_bytes)
+        .saturating_add(HD_STRUCTURE_BYTES);
+    let fill_ppm = (disc_total as u128 * 1_000_000)
         .checked_div(capacity_base as u128)
         .unwrap_or(0) as u32;
     if let Some(warning) = capped_warning.filter(|_| fill_ppm >= 950_000) {
@@ -1650,6 +1657,28 @@ mod tests {
         assert_eq!(plan.mode, AuthoringMode::Avchd);
         assert!(plan.video_kbps > 4_000 && plan.video_kbps < 5_500);
         assert!(plan.fill_ppm > 950_000);
+    }
+
+    #[test]
+    fn a_tiny_hd_disc_counts_its_structure_and_menus() {
+        // F-1121: a few seconds of video on a BD-25 came out bigger than the
+        // planned «up to» size, which counted only the episodes.
+        let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../fixtures/projects/avchd-dvd5.json");
+        let mut project = load_project(path).expect("avchd fixture must load");
+        for asset in &mut project.assets {
+            asset.probe.duration_ms = Some(5_000);
+        }
+        let plan = calculate_bitrate_plan(&project, &HashMap::new()).expect("avchd plan");
+        let planned = u128::from(plan.capacity_bytes) * u128::from(plan.fill_ppm) / 1_000_000;
+        let episodes: u64 = plan
+            .per_episode
+            .iter()
+            .map(|episode| episode.estimated_bytes)
+            .sum();
+        let floor = episodes + plan.menus_bytes + plan.intro_bytes + HD_STRUCTURE_BYTES;
+        // ppm rounding loses under one millionth of the disc.
+        assert!(planned + u128::from(plan.capacity_bytes / 1_000_000) >= u128::from(floor));
     }
 
     #[test]

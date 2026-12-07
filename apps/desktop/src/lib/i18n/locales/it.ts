@@ -570,7 +570,6 @@ export const it: Dictionary = {
   "Menú Principal": "Menu principale",
   "No": "No",
   "No hay proyecto abierto.": "Nessun progetto aperto.",
-  "No queda espacio libre con la separación mínima de 4 px.": "Nessuno spazio libero con la distanza minima di 4 px.",
   "No se pudieron importar {count} archivo(s): {detail}": "Impossibile importare {count} file: {detail}",
   "Preparando reproducción…": "Preparazione riproduzione…",
   "Sin reproducción activa": "Nessuna riproduzione attiva",
@@ -2174,6 +2173,11 @@ export const it: Dictionary = {
   "Ficha de cartulina con filete rojo y renglones azules; dieciocho episodios por página en tres columnas.": "Una scheda di cartoncino con filetto rosso e righe blu; diciotto episodi per pagina in tre colonne.",
   "Tablero de estación": "Tabellone delle partenze",
   "Letras ámbar de un tablero de salidas: una serie larga en pocas páginas, veinticuatro episodios por página.": "Lettere ambra di un tabellone delle partenze: una serie lunga in poche pagine, ventiquattro episodi per pagina.",
+  "No queda lugar en este menú para otro botón sin tocar a los demás.": "In questo menu non c’è spazio per un altro pulsante senza toccare gli altri.",
+  "Al añadirlos se ordenan por nombre. Cambia el orden con las flechas.": "I video aggiunti vengono ordinati per nome. Cambia l’ordine con le frecce.",
+  "Codificación H.264 por CPU en lugar de la placa de video: en un Blu-ray, 1080p a 25 o 29,97 cuadros se graba con marcas de entrelazado (PsF), y la placa no las escribe.": "H.264 sulla CPU invece che sulla scheda video: su un Blu-ray, il 1080p a 25 o 29,97 fotogrammi si registra con i contrassegni di interlacciamento (PsF), che la scheda non scrive.",
+  "Solo letras sin acento, números y «_»: los espacios y los demás signos pasan a «_», como piden los discos.": "Solo lettere senza accento, numeri e «_»: gli spazi e gli altri segni diventano «_», come richiedono i dischi.",
+  "El vídeo se arma en alta definición (1080 líneas); al producir el DVD se convierte a su formato.": "Il video viene creato in alta definizione (1080 righe); producendo il DVD viene convertito nel suo formato.",
 };
 
 export const DIAGNOSTIC_IT: Record<string, string> = {

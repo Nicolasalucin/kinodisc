@@ -58,7 +58,7 @@
 
   function add(path: string) {
     if (items.some((item) => item.path === path)) return;
-    items = [...items, { path, name: basename(path).replace(/\.json$/i, ""), status: "pending" }];
+    items = [...items, { path, name: basename(path).replace(/\.(?:json|kinodisc)$/i, ""), status: "pending" }];
   }
 
   function addCurrent() {

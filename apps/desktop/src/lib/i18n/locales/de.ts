@@ -570,7 +570,6 @@ export const de: Dictionary = {
   "Menú Principal": "Hauptmenü",
   "No": "Nein",
   "No hay proyecto abierto.": "Kein Projekt geöffnet.",
-  "No queda espacio libre con la separación mínima de 4 px.": "Kein freier Platz mehr bei mindestens 4 px Abstand.",
   "No se pudieron importar {count} archivo(s): {detail}": "{count} Datei(en) konnten nicht importiert werden: {detail}",
   "Preparando reproducción…": "Wiedergabe wird vorbereitet…",
   "Sin reproducción activa": "Keine aktive Wiedergabe",
@@ -2174,6 +2173,11 @@ export const de: Dictionary = {
   "Ficha de cartulina con filete rojo y renglones azules; dieciocho episodios por página en tres columnas.": "Eine Karteikarte mit roter Linie und blauen Linien; achtzehn Folgen pro Seite in drei Spalten.",
   "Tablero de estación": "Abfahrtstafel",
   "Letras ámbar de un tablero de salidas: una serie larga en pocas páginas, veinticuatro episodios por página.": "Bernsteinfarbene Buchstaben einer Abfahrtstafel: eine lange Serie auf wenigen Seiten, vierundzwanzig Folgen pro Seite.",
+  "No queda lugar en este menú para otro botón sin tocar a los demás.": "In diesem Menü ist kein Platz für eine weitere Schaltfläche, ohne die anderen zu berühren.",
+  "Al añadirlos se ordenan por nombre. Cambia el orden con las flechas.": "Neue Videos werden nach Namen sortiert. Ändere die Reihenfolge mit den Pfeilen.",
+  "Codificación H.264 por CPU en lugar de la placa de video: en un Blu-ray, 1080p a 25 o 29,97 cuadros se graba con marcas de entrelazado (PsF), y la placa no las escribe.": "H.264 auf der CPU statt auf der Grafikkarte: Auf einer Blu-ray wird 1080p mit 25 oder 29,97 Bildern mit Zeilensprung-Kennzeichnung (PsF) aufgezeichnet, und die Karte schreibt diese nicht.",
+  "Solo letras sin acento, números y «_»: los espacios y los demás signos pasan a «_», como piden los discos.": "Nur Buchstaben ohne Akzent, Ziffern und «_»: Leerzeichen und andere Zeichen werden zu «_», wie es Discs verlangen.",
+  "El vídeo se arma en alta definición (1080 líneas); al producir el DVD se convierte a su formato.": "Das Video entsteht in HD (1080 Zeilen); beim Erstellen der DVD wird es in deren Format umgewandelt.",
 };
 
 export const DIAGNOSTIC_DE: Record<string, string> = {

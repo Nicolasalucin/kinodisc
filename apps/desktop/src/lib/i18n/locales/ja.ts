@@ -570,7 +570,6 @@ export const ja: Dictionary = {
   "Menú Principal": "メインメニュー",
   "No": "いいえ",
   "No hay proyecto abierto.": "プロジェクトが開かれていません。",
-  "No queda espacio libre con la separación mínima de 4 px.": "最小4 pxの間隔を確保できる空きスペースがありません。",
   "No se pudieron importar {count} archivo(s): {detail}": "{count} 個のファイルをインポートできませんでした: {detail}",
   "Preparando reproducción…": "再生を準備中…",
   "Sin reproducción activa": "再生中ではありません",
@@ -2174,6 +2173,11 @@ export const ja: Dictionary = {
   "Ficha de cartulina con filete rojo y renglones azules; dieciocho episodios por página en tres columnas.": "赤い罫と青い罫線のカード。1 ページに 18 話、3 列。",
   "Tablero de estación": "駅の発車案内板",
   "Letras ámbar de un tablero de salidas: una serie larga en pocas páginas, veinticuatro episodios por página.": "発車案内板の琥珀色の文字。長いシリーズを少ないページに、1 ページに 24 話。",
+  "No queda lugar en este menú para otro botón sin tocar a los demás.": "このメニューには、ほかのボタンに重ならずに新しいボタンを置く場所がありません。",
+  "Al añadirlos se ordenan por nombre. Cambia el orden con las flechas.": "追加した動画は名前順に並びます。矢印で順番を変えられます。",
+  "Codificación H.264 por CPU en lugar de la placa de video: en un Blu-ray, 1080p a 25 o 29,97 cuadros se graba con marcas de entrelazado (PsF), y la placa no las escribe.": "グラフィックカードではなく CPU で H.264 をエンコードします。Blu-ray では 25 または 29.97 フレームの 1080p はインターレースの印 (PsF) 付きで記録され、カードはこの印を書けません。",
+  "Solo letras sin acento, números y «_»: los espacios y los demás signos pasan a «_», como piden los discos.": "使えるのはアクセントのない英字、数字、「_」だけです。ディスクの決まりにより、空白やほかの記号は「_」になります。",
+  "El vídeo se arma en alta definición (1080 líneas); al producir el DVD se convierte a su formato.": "動画はハイビジョン (1080 ライン) で作られ、DVD を作るときに DVD の形式に変換されます。",
 };
 
 export const DIAGNOSTIC_JA: Record<string, string> = {

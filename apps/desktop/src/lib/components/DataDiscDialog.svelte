@@ -173,8 +173,11 @@
           bind:value={label}
           onchange={labelChanged}
           disabled={working}
+          aria-describedby="data-disc-label-hint"
         />
       </label>
+      <!-- F-1131: say why spaces turn into «_». -->
+      <p id="data-disc-label-hint" class="ui-hint -mt-2">{t("Solo letras sin acento, números y «_»: los espacios y los demás signos pasan a «_», como piden los discos.")}</p>
 
       <div>
         <span class="ui-label">{t("Carpeta de salida")}</span>

@@ -598,7 +598,6 @@ export const pt: Dictionary = {
   "Menú Principal": "Menu Principal",
   "No": "Não",
   "No hay proyecto abierto.": "Nenhum projeto está aberto.",
-  "No queda espacio libre con la separación mínima de 4 px.": "Não resta espaço livre com a separação mínima de 4 px.",
   "No se pudieron importar {count} archivo(s): {detail}": "Não foi possível importar {count} arquivo(s): {detail}",
   "Preparando reproducción…": "Preparando reprodução…",
   "Sin reproducción activa": "Sem reprodução ativa",
@@ -2109,6 +2108,11 @@ export const pt: Dictionary = {
   "Ficha de cartulina con filete rojo y renglones azules; dieciocho episodios por página en tres columnas.": "Ficha de cartolina com fio vermelho e linhas azuis; dezoito episódios por página em três colunas.",
   "Tablero de estación": "Painel de estação",
   "Letras ámbar de un tablero de salidas: una serie larga en pocas páginas, veinticuatro episodios por página.": "Letras âmbar de um painel de partidas: uma série longa em poucas páginas, vinte e quatro episódios por página.",
+  "No queda lugar en este menú para otro botón sin tocar a los demás.": "Não há espaço neste menu para outro botão sem tocar nos outros.",
+  "Al añadirlos se ordenan por nombre. Cambia el orden con las flechas.": "Ao adicioná-los, são ordenados por nome. Mude a ordem com as setas.",
+  "Codificación H.264 por CPU en lugar de la placa de video: en un Blu-ray, 1080p a 25 o 29,97 cuadros se graba con marcas de entrelazado (PsF), y la placa no las escribe.": "H.264 pela CPU em vez da placa de vídeo: num Blu-ray, 1080p a 25 ou 29,97 quadros é gravado com marcas de entrelaçado (PsF), e a placa não as escreve.",
+  "Solo letras sin acento, números y «_»: los espacios y los demás signos pasan a «_», como piden los discos.": "Só letras sem acento, números e «_»: os espaços e os outros sinais viram «_», como os discos exigem.",
+  "El vídeo se arma en alta definición (1080 líneas); al producir el DVD se convierte a su formato.": "O vídeo é montado em alta definição (1080 linhas); ao produzir o DVD, é convertido para o formato dele.",
 };
 
 export const DIAGNOSTIC_PT: Record<string, string> = {

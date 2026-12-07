@@ -73,7 +73,7 @@ impl VerifyReport {
     pub fn is_data_image(&self) -> bool {
         self.checks
             .iter()
-            .any(|check| check.id == "PROFILE-UNKNOWN" && matches!(check.status, CheckStatus::Fail))
+            .any(|check| check.id == "PROFILE-UNKNOWN")
             && self.burn_blockers().is_empty()
     }
 

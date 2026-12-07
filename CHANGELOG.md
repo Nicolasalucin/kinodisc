@@ -19,6 +19,15 @@ Discs
 Episodes
 - **Intro and credits.** «Intro and credits…» (in Videos, and in the classic trim panel) compares the sound of each episode with the next one and lists the passages they share. The intro is offered for cutting when it starts in the first 15 s of the episode, and the credits when they end less than 90 s before its end; anything else is only shown. Nothing is cut until you press «Cut the marked ones», and Undo brings it back. Command line: `project detect-intro <json> [--apply]`. It uses its own sound fingerprint (no Chromaprint). Measured once, on three test clips made of noise with the same 60-second intro and 50-second credits: it found the intro at 4.9 to 65.0 s (it was at 5 to 65 s) and the credits within 0.2 s, in about 7 seconds. Not measured on real episodes yet.
 
+Fixes
+- `verify --json` of a data disc: the «no VIDEO_TS or BDMV» check now reads `skipped` with severity `info` (it read `fail` and `error` while the verdict was `pass`).
+- The planned size of an HD disc («up to N MB») now counts the menus, the intro and the disc's structure, not only the episodes: a BD-25 with a few seconds of video came out at 5.4 MB with 3.9 MB planned.
+- A 1080p Blu-ray at 25 or 29.97 frames (recorded as PsF) said the graphics card was not used because the disc «is interlaced»; the log now says what PsF is.
+- The queue named a project saved as `name.kinodisc` `name.kinodisc.iso`; it is `name.iso` now, as for `.json` projects.
+- «Join videos» says that added videos are sorted by name and that the arrows change the order; on a DVD project, «Join videos» and «Photo slideshow» say the video is made in HD and converted when the disc is produced.
+- «Data disc» says why spaces in the label turn into «_».
+- «No free space left with the 4 px minimum gap» (adding or duplicating a menu button) now reads «There is no room on this menu for another button without touching the others».
+
 Not tested yet (this entry is completed after the QA rounds): the new and redrawn templates on a real player and a TV; the templates drawn by the app compared pixel by pixel with the command line's; intro detection on real series.
 
 ## 1.3.9 nightly.1 — 2026-12-07

@@ -109,6 +109,10 @@
       <p class="mt-1 text-xs text-slate-400">
         {t("Las fotos se convierten en un vídeo con fundidos y se añade como episodio.")}
       </p>
+      {#if projectStore.project?.disc.video.kind === "dvd"}
+        <!-- F-1130: the slideshow file is HD even on a DVD project. -->
+        <p class="mt-1 text-xs text-slate-400">{t("El vídeo se arma en alta definición (1080 líneas); al producir el DVD se convierte a su formato.")}</p>
+      {/if}
     </div>
 
     <div class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 py-4 text-sm text-slate-200">

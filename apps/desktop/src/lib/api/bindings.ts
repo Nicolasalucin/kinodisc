@@ -1484,9 +1484,9 @@ export type MenuButton_Deserialize = {
 	navOverride?: NavOverride_Deserialize,
 	enabled?: boolean,
 	/**
-	 *  A paper card (1.3.9): a thumbnail card drawn square, opaque and
-	 *  without the outline, on the paper the template draws around it.
-	 *  Only thumbnail cards use it.
+	 *  A paper card (1.3.9): a thumbnail card or a framed row drawn square,
+	 *  opaque and without the outline, on the paper the template draws
+	 *  around it. Other styles ignore it.
 	 */
 	paper?: boolean,
 };
@@ -1511,9 +1511,9 @@ export type MenuButton_Serialize = {
 	navOverride: NavOverride_Serialize,
 	enabled: boolean,
 	/**
-	 *  A paper card (1.3.9): a thumbnail card drawn square, opaque and
-	 *  without the outline, on the paper the template draws around it.
-	 *  Only thumbnail cards use it.
+	 *  A paper card (1.3.9): a thumbnail card or a framed row drawn square,
+	 *  opaque and without the outline, on the paper the template draws
+	 *  around it. Other styles ignore it.
 	 */
 	paper: boolean,
 };

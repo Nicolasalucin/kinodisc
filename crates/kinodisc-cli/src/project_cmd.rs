@@ -52,6 +52,10 @@ Uso:
   kinodisc-cli project passes <proyecto.json> fast|full
         (DVD: siempre dos pasadas; full analiza el vídeo con más detalle en
          la primera y tarda bastante más)
+  kinodisc-cli project picture <proyecto.json> <N|all> --preset vhs|none
+        (vhs: cinta VHS o cámara vieja: conserva el entrelazado, ruido suave,
+         recorta 8 líneas abajo y prioridad alta; no está medido que mejore
+         la imagen. none: imagen sin ajustes)
   kinodisc-cli project bitrate <proyecto.json> <N> <kbps>|auto [--peak <kbps>]
         (tasa de vídeo fija para el episodio N; los demás se reparten lo que
          queda del disco; si pasa del máximo del disco, se baja y se avisa;
@@ -76,6 +80,7 @@ pub async fn run(args: &[String]) -> ExitCode {
         Some("gop") => gop(&args[1..]),
         Some("passes") => passes(&args[1..]),
         Some("bitrate") => bitrate(&args[1..]),
+        Some("picture") => picture(&args[1..]),
         Some("show") => show(&args[1..]),
         _ => Err(USAGE.to_string()),
     };
@@ -800,6 +805,60 @@ fn passes(args: &[String]) -> Result<(), String> {
             "completa (más lenta)"
         } else {
             "rápida"
+        }
+    );
+    Ok(())
+}
+
+/// A picture preset for one episode or all: `vhs` (tape capture) or `none`.
+fn picture(args: &[String]) -> Result<(), String> {
+    let (positional, options) = parse(args, &[])?;
+    reject_unknown(&options, &["preset"])?;
+    let [project_path, which] = positional.as_slice() else {
+        return Err(USAGE.to_string());
+    };
+    let preset = option(&options, "preset").ok_or_else(|| USAGE.to_string())?;
+    if preset != "vhs" && preset != "none" {
+        return Err(format!("--preset acepta vhs o none, no «{preset}»."));
+    }
+    let number: Option<u32> = if which == "all" {
+        None
+    } else {
+        Some(
+            which
+                .parse()
+                .map_err(|_| format!("El episodio es un número o all, no «{which}»."))?,
+        )
+    };
+    let mut project = load(project_path)?;
+    if number.is_some_and(|number| {
+        !project
+            .episodes
+            .iter()
+            .any(|episode| u32::from(episode.number) == number)
+    }) {
+        return Err(format!("No hay episodio {}.", number.unwrap_or_default()));
+    }
+    let mut changed = 0usize;
+    for episode in &mut project.episodes {
+        if number.is_some_and(|number| u32::from(episode.number) != number) {
+            continue;
+        }
+        if preset == "vhs" {
+            episode.apply_tape_preset();
+            episode.encode_override = None;
+        } else {
+            episode.filters = kinodisc_domain::VideoFilters::default();
+        }
+        changed += 1;
+    }
+    save(&project, project_path)?;
+    println!(
+        "{changed} episodio(s): {}.",
+        if preset == "vhs" {
+            "ajuste de cinta VHS / cámara vieja"
+        } else {
+            "imagen sin ajustes"
         }
     );
     Ok(())

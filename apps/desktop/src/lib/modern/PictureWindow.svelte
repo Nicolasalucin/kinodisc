@@ -125,6 +125,16 @@
 
   <div class="m-rows">
     <div class="m-row">
+      <span class="m-label" id="pw-tape">{t("Ajuste rápido")}</span>
+      <div class="line">
+        <button type="button" class="m-btn m-btn-sm" aria-describedby="pw-tape-hint" onclick={() => projectStore.applyTapePreset(episode.id)}>
+          {t("Cinta VHS / cámara vieja")}
+        </button>
+      </div>
+    </div>
+    <p class="m-hint" id="pw-tape-hint">{t("Conserva el entrelazado, reduce el ruido (suave), recorta 8 líneas abajo (el ruido del cabezal) y le da prioridad alta en el disco. Son ajustes de esta ventana elegidos juntos: no está medido que mejoren la imagen.")}</p>
+
+    <div class="m-row">
       <span class="m-label" id="pw-turn">{t("Orientación")}</span>
       <div class="line" role="group" aria-labelledby="pw-turn">
         <button type="button" class="m-btn m-btn-sm" onclick={() => rotate(-1)} title={t("Girar a la izquierda")}>

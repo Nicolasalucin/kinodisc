@@ -779,6 +779,16 @@ pub enum VideoEncodeMode {
 }
 
 impl Episode {
+    /// «Cinta VHS / cámara vieja» (1.3.9): the settings a tape capture
+    /// usually needs, all of them ones that already exist: interlacing kept
+    /// where the disc allows it, light noise reduction, the head-switching
+    /// noise at the bottom cropped and a high share of the disc. Not measured
+    /// to improve the picture: it only saves choosing them one by one.
+    pub fn apply_tape_preset(&mut self) {
+        self.filters = self.filters.clone().with_tape_preset();
+        self.encoding_priority = EncodingPriority::High;
+    }
+
     /// The text subtitle track drawn into the picture on AVCHD and Blu-ray,
     /// if any (the first one marked; bitmap tracks cannot be drawn).
     pub fn burned_subtitle(&self) -> Option<&SubtitleTrack> {

@@ -149,6 +149,12 @@
     </div>
 
     <div class="space-y-2.5">
+      <div>
+        <button type="button" class="ui-btn ui-btn-sm" aria-describedby="pf-tape-hint" onclick={() => projectStore.applyTapePreset(episode.id)}>
+          {t("Cinta VHS / cámara vieja")}
+        </button>
+        <p class="ui-hint mt-1" id="pf-tape-hint">{t("Conserva el entrelazado, reduce el ruido (suave), recorta 8 líneas abajo (el ruido del cabezal) y le da prioridad alta en el disco. Son ajustes de esta ventana elegidos juntos: no está medido que mejoren la imagen.")}</p>
+      </div>
       <div class="flex flex-wrap items-center gap-1">
         <span class="ui-label w-full">{t("Orientación")}</span>
         <button type="button" class="ui-btn ui-btn-sm" onclick={() => rotate(-1)} title={t("Girar a la izquierda")}>

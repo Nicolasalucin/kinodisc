@@ -103,6 +103,8 @@ const AVCHD_BUDGET = {
 };
 /** Concurrent ffmpeg frame extractions for UI thumbnails. */
 const THUMBNAIL_CONCURRENCY = 3;
+/** Head-switching lines the tape preset crops (`TAPE_HEAD_SWITCH_LINES` in Rust). */
+export const TAPE_HEAD_SWITCH_LINES = 8;
 /** The range of a fixed episode rate, as `kinodisc-cli project bitrate`. */
 export const FIXED_RATE_MIN_KBPS = 300;
 export const FIXED_RATE_MAX_KBPS = 40_000;
@@ -1500,6 +1502,29 @@ class ProjectStore {
     const episode = this.project?.episodes.find((item) => item.id === episodeId);
     if (!episode) return;
     episode.filters = { ...(episode.filters ?? defaultVideoFilters()), ...patch };
+    this.touch();
+  }
+
+  /**
+   * «Cinta VHS / cámara vieja» (1.3.9), as `Episode::apply_tape_preset` in
+   * Rust: interlacing kept, light noise reduction, the head-switching noise
+   * at the bottom cropped and high priority. Settings that already exist,
+   * chosen together; not measured to improve the picture.
+   */
+  applyTapePreset(episodeId: string): void {
+    const episode = this.project?.episodes.find((item) => item.id === episodeId);
+    if (!episode) return;
+    const filters = episode.filters ?? defaultVideoFilters();
+    const crop = filters.crop ?? { left: 0, top: 0, right: 0, bottom: 0 };
+    episode.filters = {
+      ...filters,
+      deinterlace: "auto",
+      denoise: "light",
+      crop: { ...crop, bottom: Math.max(crop.bottom, TAPE_HEAD_SWITCH_LINES) },
+    };
+    episode.encodingPriority = "high";
+    episode.encodeOverride = null;
+    this.plan = null;
     this.touch();
   }
 

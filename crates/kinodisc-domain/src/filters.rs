@@ -82,7 +82,25 @@ pub enum SideFill {
     Blur,
 }
 
+/// Lines of head-switching noise a VHS capture shows at the bottom of the
+/// picture; the tape preset crops at least this many.
+pub const TAPE_HEAD_SWITCH_LINES: u32 = 8;
+
 impl VideoFilters {
+    /// The picture part of the tape preset (`Episode::apply_tape_preset`):
+    /// rotation, mirror, colour and the other borders stay as they are.
+    #[must_use]
+    pub fn with_tape_preset(mut self) -> Self {
+        self.deinterlace = Deinterlace::Auto;
+        self.denoise = Denoise::Light;
+        let crop = self.crop.unwrap_or_default();
+        self.crop = Some(CropMargins {
+            bottom: crop.bottom.max(TAPE_HEAD_SWITCH_LINES),
+            ..crop
+        });
+        self
+    }
+
     /// True when the filters change nothing (the 1.0 behaviour). `Auto`
     /// deinterlacing counts as neutral: 1.0 already kept interlaced sources
     /// interlaced on interlaced discs.
@@ -102,6 +120,30 @@ impl VideoFilters {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_tape_preset_keeps_the_other_settings() {
+        let mine = VideoFilters {
+            brightness: 10,
+            crop: Some(CropMargins {
+                left: 4,
+                top: 0,
+                right: 4,
+                bottom: 2,
+            }),
+            deinterlace: Deinterlace::On,
+            ..VideoFilters::default()
+        };
+        let tape = mine.with_tape_preset();
+        assert_eq!(tape.brightness, 10);
+        assert_eq!(tape.deinterlace, Deinterlace::Auto);
+        assert_eq!(tape.denoise, Denoise::Light);
+        let crop = tape.crop.expect("crop");
+        assert_eq!(
+            (crop.left, crop.right, crop.bottom),
+            (4, 4, TAPE_HEAD_SWITCH_LINES)
+        );
+    }
 
     #[test]
     fn old_projects_have_neutral_filters() {

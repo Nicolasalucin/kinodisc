@@ -2062,6 +2062,9 @@ export const ja: Dictionary = {
   "Con menú": "メニューあり",
   "Sin menú": "メニューなし",
   "Sin menú, el disco empieza solo y reproduce los episodios seguidos; al terminar el último, se detiene.": "メニューなしでは、ディスクが自動で始まり、エピソードを続けて再生します。最後のエピソードが終わると停止します。",
+  "Ajuste rápido": "クイック設定",
+  "Cinta VHS / cámara vieja": "VHS テープ / 古いビデオカメラ",
+  "Conserva el entrelazado, reduce el ruido (suave), recorta 8 líneas abajo (el ruido del cabezal) y le da prioridad alta en el disco. Son ajustes de esta ventana elegidos juntos: no está medido que mejoren la imagen.": "インターレースを保ち、ノイズを軽く減らし、下の 8 ライン (ヘッド切り替えノイズ) を切り取り、ディスク上で高い優先度にします。このウィンドウの設定をまとめて選ぶだけで、画質が良くなることは測定されていません。",
 };
 
 export const DIAGNOSTIC_JA: Record<string, string> = {

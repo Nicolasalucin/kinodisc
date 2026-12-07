@@ -2062,6 +2062,9 @@ export const de: Dictionary = {
   "Con menú": "Mit Menü",
   "Sin menú": "Ohne Menü",
   "Sin menú, el disco empieza solo y reproduce los episodios seguidos; al terminar el último, se detiene.": "Ohne Menü startet die Disc von selbst und spielt die Episoden nacheinander ab; nach der letzten hält sie an.",
+  "Ajuste rápido": "Schnelleinstellung",
+  "Cinta VHS / cámara vieja": "VHS-Kassette / alte Kamera",
+  "Conserva el entrelazado, reduce el ruido (suave), recorta 8 líneas abajo (el ruido del cabezal) y le da prioridad alta en el disco. Son ajustes de esta ventana elegidos juntos: no está medido que mejoren la imagen.": "Behält das Zeilensprungverfahren bei, reduziert das Rauschen (leicht), schneidet unten 8 Zeilen ab (das Kopfumschaltrauschen) und gibt hohe Priorität auf der Disc. Das sind Einstellungen dieses Fensters, zusammen gewählt: Dass sie das Bild verbessern, ist nicht gemessen.",
 };
 
 export const DIAGNOSTIC_DE: Record<string, string> = {

@@ -1915,6 +1915,9 @@ export const es: Dictionary = {
   "Con menú": "Con menú",
   "Sin menú": "Sin menú",
   "Sin menú, el disco empieza solo y reproduce los episodios seguidos; al terminar el último, se detiene.": "Sin menú, el disco empieza solo y reproduce los episodios seguidos; al terminar el último, se detiene.",
+  "Ajuste rápido": "Ajuste rápido",
+  "Cinta VHS / cámara vieja": "Cinta VHS / cámara vieja",
+  "Conserva el entrelazado, reduce el ruido (suave), recorta 8 líneas abajo (el ruido del cabezal) y le da prioridad alta en el disco. Son ajustes de esta ventana elegidos juntos: no está medido que mejoren la imagen.": "Conserva el entrelazado, reduce el ruido (suave), recorta 8 líneas abajo (el ruido del cabezal) y le da prioridad alta en el disco. Son ajustes de esta ventana elegidos juntos: no está medido que mejoren la imagen.",
 };
 
 export const en: Dictionary = {
@@ -3912,4 +3915,7 @@ export const en: Dictionary = {
   "Con menú": "With a menu",
   "Sin menú": "No menu",
   "Sin menú, el disco empieza solo y reproduce los episodios seguidos; al terminar el último, se detiene.": "With no menu, the disc starts by itself and plays the episodes one after another; it stops after the last one.",
+  "Ajuste rápido": "Quick setting",
+  "Cinta VHS / cámara vieja": "VHS tape / old camcorder",
+  "Conserva el entrelazado, reduce el ruido (suave), recorta 8 líneas abajo (el ruido del cabezal) y le da prioridad alta en el disco. Son ajustes de esta ventana elegidos juntos: no está medido que mejoren la imagen.": "Keeps the interlacing, reduces noise (light), crops 8 lines at the bottom (the head-switching noise) and gives it high priority on the disc. These are settings of this window chosen together: it is not measured that they improve the picture.",
 };

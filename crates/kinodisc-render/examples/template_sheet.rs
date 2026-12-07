@@ -34,6 +34,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         let mut project = base.clone();
         let result = kinodisc_menu::templates::apply_template(&project, info.id)?;
+        project.assets.extend(result.new_assets);
         project.menus = result.menus;
         project.root_menu = result.root_menu;
         let dir = out.join(&slug);

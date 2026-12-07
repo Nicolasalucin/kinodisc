@@ -778,6 +778,35 @@ fn calculate_avchd_plan(
         (encode_budget_bytes as u128 * 8 / encoded_duration_ms as u128) as u64
     };
     let video_kbps = raw_video_kbps.min(max_video_kbps as u64).max(1) as u32;
+    // The rate each encoded episode really gets: its fixed rate, or the
+    // shared one. The suggestions below look at these (F-1060: with every
+    // episode fixed, the shared figure was the disc's maximum and a disc
+    // of 1000 kb/s episodes was never offered 720p or a longer GOP).
+    let encoded_rates: Vec<(u64, u64)> = episodes
+        .iter()
+        .filter(|episode| {
+            !copy_decisions
+                .get(&episode.id)
+                .is_some_and(|decision| decision.copy)
+        })
+        .map(|episode| {
+            let kbps = fixed.get(&episode.id).copied().unwrap_or(video_kbps);
+            (episode.duration_ms, u64::from(kbps))
+        })
+        .collect();
+    let encoded_ms: u64 = encoded_rates.iter().map(|(ms, _)| ms).sum();
+    let encoded_average_kbps = if encoded_ms == 0 {
+        u64::from(video_kbps)
+    } else {
+        (encoded_rates
+            .iter()
+            .map(|(ms, kbps)| u128::from(*ms) * u128::from(*kbps))
+            .sum::<u128>()
+            / u128::from(encoded_ms)) as u64
+    };
+    let any_limited = encoded_rates
+        .iter()
+        .any(|(_, kbps)| *kbps < max_video_kbps as u64);
     // Reported after the fill check, like DVD: on short content
     // W_AVCHD_UNDERFILL explains it and the raw figure only alarms.
     let capped_warning = (raw_video_kbps > max_video_kbps as u64).then(|| {
@@ -809,8 +838,7 @@ fn calculate_avchd_plan(
     // has a key frame: a 2 s GOP gives the same quality with fewer bits
     // (m-133, 60 s clips: about 5 % on film, 15 % on animation). A
     // suggestion with a button, never a change by itself (1.3.9 item C).
-    if config.gop_seconds <= 1 && encoded_duration_ms > 0 && raw_video_kbps < max_video_kbps as u64
-    {
+    if config.gop_seconds <= 1 && encoded_ms > 0 && any_limited {
         warnings.push(Diagnostic::info(
             "I_SUGGEST_GOP_2",
             "Con una imagen completa cada 2 o 3 s en lugar de cada 1 s, la misma calidad necesita menos bits: en las pruebas, alrededor de 5 % y 7 % menos en película, 15 % y 20 % en animación (clips de 60 s). Las dos salen de la norma Blu-ray (1 s); 3 s es experimental.",
@@ -823,8 +851,8 @@ fn calculate_avchd_plan(
     if matches!(
         config.resolution,
         kinodisc_domain::AvchdResolution::R1080p | kinodisc_domain::AvchdResolution::R1080i
-    ) && encoded_duration_ms > 0
-        && video_kbps < SUGGEST_720P_BELOW_KBPS
+    ) && encoded_ms > 0
+        && encoded_average_kbps < u64::from(SUGGEST_720P_BELOW_KBPS)
     {
         warnings.push(Diagnostic::info(
             "I_SUGGEST_720P",
@@ -1373,6 +1401,41 @@ mod tests {
         config.resolution = kinodisc_domain::AvchdResolution::R720p;
         set_duration(&mut project, 12 * 3_600_000);
         assert!(!suggests(&project).1);
+    }
+
+    #[test]
+    fn fixed_low_rates_on_1080_lines_get_the_suggestions() {
+        // F-1060: every episode fixed at 1000 kb/s on a short 1080p disc.
+        let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../fixtures/projects/avchd-dvd5.json");
+        let mut project = load_project(path).expect("avchd fixture must load");
+        let kinodisc_domain::VideoConfig::Avchd(config) = &mut project.disc.video else {
+            panic!("HD fixture");
+        };
+        config.resolution = kinodisc_domain::AvchdResolution::R1080p;
+        config.gop_seconds = 1;
+        for episode in &mut project.episodes {
+            episode.encode_override = Some(kinodisc_domain::EncodeOverride {
+                video_kbps: Some(1_000),
+                maxrate_kbps: None,
+            });
+        }
+        let plan = calculate_bitrate_plan(&project, &HashMap::new()).expect("plan");
+        let has = |code: &str| plan.warnings.iter().any(|warning| warning.code == code);
+        assert!(has("I_SUGGEST_720P"), "{:?}", plan.warnings);
+        assert!(has("I_SUGGEST_GOP_2"), "{:?}", plan.warnings);
+        // At the disc's maximum there is nothing to gain: no GOP suggestion.
+        for episode in &mut project.episodes {
+            episode.encode_override = Some(kinodisc_domain::EncodeOverride {
+                video_kbps: Some(40_000),
+                maxrate_kbps: None,
+            });
+        }
+        let plan = calculate_bitrate_plan(&project, &HashMap::new()).expect("plan");
+        assert!(!plan
+            .warnings
+            .iter()
+            .any(|warning| warning.code == "I_SUGGEST_GOP_2"));
     }
 
     #[test]

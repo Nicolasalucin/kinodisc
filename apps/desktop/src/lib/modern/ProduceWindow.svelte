@@ -221,7 +221,7 @@
   // Interlaced/PsF formats never use the GPU (the engine keeps them on x264).
   const cpuOnly = $derived(cpuOnlyFormat(project));
   const hardwareEncoders = $derived(isAvchd && !cpuOnly ? (projectStore.toolsReport?.hardwareEncoders?.h264 ?? []) : []);
-  const recommended = $derived(recommendedEncoder(project, projectStore.plan?.videoKbps));
+  const recommended = $derived(recommendedEncoder(project, projectStore.plan ? projectStore.planVideoKbps : null));
   /** What the chosen option will actually use, for the header line. */
   const hardwareEncoder = $derived.by(() => {
     if (!isAvchd || cpuOnly) return null;
@@ -1480,7 +1480,7 @@
             <div class="m-rows">
               {#if projectStore.plan}
                 <div class="m-row"><span class="m-label">{t("Ocupación")}</span><span class="read" class:bad={!projectStore.plan.feasible}>{projectStore.planIsCeiling ? t("hasta {size}", { size: formatPercent(projectStore.planPercent) }) : formatPercent(projectStore.planPercent)}</span></div>
-                <div class="m-row" title={t("Es el promedio: cada episodio recibe su propia tasa según lo difícil que sea.")}><span class="m-label">{t("Vídeo (promedio)")}</span><span class="read">{projectStore.plan.videoKbps.toLocaleString(i18n.locale)} kb/s</span></div>
+                <div class="m-row" title={t("Es el promedio: cada episodio recibe su propia tasa según lo difícil que sea.")}><span class="m-label">{t("Vídeo (promedio)")}</span><span class="read">{projectStore.planVideoKbps.toLocaleString(i18n.locale)} kb/s</span></div>
                 <div class="m-row"><span class="m-label">{t("Calidad")}</span><span class="read">{projectStore.qualityLabel}</span></div>
               {:else}
                 <p class="m-say small">{t("El plan se calculará automáticamente al generar el disco.")}</p>

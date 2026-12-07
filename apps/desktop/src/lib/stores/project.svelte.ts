@@ -874,8 +874,25 @@ class ProjectStore {
     return Boolean(this.plan);
   }
 
+  /**
+   * The video rate the episodes really get, averaged by length. The plan's
+   * own `videoKbps` is the shared rate of the episodes without a fixed one,
+   * and the disc's maximum when every episode is fixed or copied (F-1060:
+   * a disc of 1000 kb/s episodes read 38.000 kb/s).
+   */
+  get planVideoKbps(): number {
+    const plan = this.plan;
+    if (!plan) return 0;
+    const total = plan.perEpisode.reduce((sum, entry) => sum + entry.durationMs, 0);
+    if (total <= 0) return plan.videoKbps;
+    return Math.round(
+      plan.perEpisode.reduce((sum, entry) => sum + entry.videoKbps * entry.durationMs, 0) / total,
+    );
+  }
+
   get qualityLabel(): string {
     const plan = this.plan;
+    const videoKbps = this.planVideoKbps;
     if (!plan) return t("Sin plan");
     if (!plan.feasible) return t("No cabe");
     if (plan.mode === "avchd") {
@@ -889,12 +906,12 @@ class ProjectStore {
             ? [8_000, 4_500]
             : [15_000, 9_000];
       const rating =
-        plan.videoKbps >= excellent ? t("Excelente") : plan.videoKbps >= good ? t("Buena") : t("Básica");
+        videoKbps >= excellent ? t("Excelente") : videoKbps >= good ? t("Buena") : t("Básica");
       return `${resolution} · ${rating}`;
     }
     if (plan.profile === "halfD1") return t("Extendida Half-D1");
-    if (plan.videoKbps >= 7_000) return t("Excelente");
-    if (plan.videoKbps >= 4_500) return t("Buena");
+    if (videoKbps >= 7_000) return t("Excelente");
+    if (videoKbps >= 4_500) return t("Buena");
     return t("Básica");
   }
 

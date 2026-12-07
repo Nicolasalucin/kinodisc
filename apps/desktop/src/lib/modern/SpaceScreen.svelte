@@ -316,7 +316,7 @@
       {/each}
 
       <details class="m-acc">
-        <summary>{t("Curva de asignación")}<span>{t("objetivo")} {plan ? `${plan.videoKbps.toLocaleString(i18n.locale)} kb/s` : "—"}</span></summary>
+        <summary>{t("Curva de asignación")}<span>{t("objetivo")} {plan ? `${averageKbps.toLocaleString(i18n.locale)} kb/s` : "—"}</span></summary>
         {#if curve}
           <svg class="curve" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={t("Curva de asignación")}>
             <path d={curve.area} class="area" />

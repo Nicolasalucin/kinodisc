@@ -210,7 +210,7 @@
   // Interlaced/PsF formats never use the GPU (the engine keeps them on x264).
   const cpuOnly = $derived(cpuOnlyFormat(project));
   const hardwareEncoders = $derived(isAvchd && !cpuOnly ? (projectStore.toolsReport?.hardwareEncoders?.h264 ?? []) : []);
-  const recommended = $derived(recommendedEncoder(project, projectStore.plan?.videoKbps));
+  const recommended = $derived(recommendedEncoder(project, projectStore.plan ? projectStore.planVideoKbps : null));
   /** What the chosen option will actually use, for the header line. */
   const hardwareEncoder = $derived.by(() => {
     if (!isAvchd || cpuOnly) return null;
@@ -1481,7 +1481,7 @@
               </div>
               <div class="mt-1 flex items-center justify-between text-[11px]">
                 <span class="text-slate-500">{t("Objetivo de vídeo")}</span>
-                <span class="font-mono text-slate-300">{projectStore.plan.videoKbps.toLocaleString(i18n.locale)} kbps</span>
+                <span class="font-mono text-slate-300">{projectStore.planVideoKbps.toLocaleString(i18n.locale)} kbps</span>
               </div>
               <div class="mt-1 flex items-center justify-between text-[11px]">
                 <span class="text-slate-500">{t("Calidad")}</span>

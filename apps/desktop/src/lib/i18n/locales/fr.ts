@@ -2058,6 +2058,7 @@ export const fr: Dictionary = {
   "Tasa de vídeo fija del episodio {number} en kb/s": "Débit vidéo fixe de l'épisode {number} en kb/s",
   "en el disco: {rate}": "sur le disque : {rate}",
   "«Fija» le da una tasa propia; los demás se reparten lo que queda.": "« Fixe » lui donne son propre débit ; les autres se partagent le reste.",
+  "«{title}»: el vídeo no se puede copiar sin recodificar y se codifica (el motivo está en el aviso del plan).": "« {title} » : la vidéo ne peut pas être copiée sans réencodage, elle est donc encodée (la raison figure dans l'avertissement du plan).",
 };
 
 export const DIAGNOSTIC_FR: Record<string, string> = {

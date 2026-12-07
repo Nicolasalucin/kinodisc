@@ -2057,6 +2057,7 @@ export const de: Dictionary = {
   "Tasa de vídeo fija del episodio {number} en kb/s": "Feste Videorate von Episode {number} in kb/s",
   "en el disco: {rate}": "auf der Disc: {rate}",
   "«Fija» le da una tasa propia; los demás se reparten lo que queda.": "„Fest“ gibt ihr eine eigene Rate; die anderen teilen sich den Rest.",
+  "«{title}»: el vídeo no se puede copiar sin recodificar y se codifica (el motivo está en el aviso del plan).": "„{title}“: Das Video kann nicht ohne Neukodierung kopiert werden und wird kodiert (der Grund steht in der Warnung des Plans).",
 };
 
 export const DIAGNOSTIC_DE: Record<string, string> = {

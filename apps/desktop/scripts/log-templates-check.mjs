@@ -66,12 +66,16 @@ for (const file of renderSources) {
   for (const m of text.matchAll(/\blog\(\s*&?\w+\s*,\s*(?:format!\(\s*)?"((?:[^"\\]|\\.)*)"/g)) {
     engineLines.push(unescape(m[1]));
   }
+  // A char literal such as '"' puts the plain literal scan out of step for
+  // the rest of a file: the strings right after format!( count anyway.
+  for (const m of text.matchAll(/\bformat!\(\s*"((?:[^"\\]|\\.)*)"/g)) engineLiterals.push(unescape(m[1]));
   // stage labels: JobEventKind::Stage { label: "…" } or stage(&events, "…")
   for (const m of text.matchAll(/JobStage::\w+\s*,\s*(?:format!\(\s*)?"((?:[^"\\]|\\.)*)"/g)) stageLines.add(unescape(m[1]));
   for (const m of text.matchAll(/label:\s*(?:format!\(\s*)?"((?:[^"\\]|\\.)*)"/g)) stageLines.add(unescape(m[1]));
 }
+engineLiterals.push(...engineLines);
 
-const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const escapeRe =(s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const toRegex = (s) => new RegExp("^" + s.split(/\{[^}]*\}/).map(escapeRe).join("(.+?)") + "$");
 const sample = (s) => s.replace(/\{[^}]*\}/g, "X");
 const placeholders = (s) => (s.match(/\{[^}]*\}/g) || []).length;

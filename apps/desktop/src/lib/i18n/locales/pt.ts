@@ -1992,6 +1992,7 @@ export const pt: Dictionary = {
   "Tasa de vídeo fija del episodio {number} en kb/s": "Taxa de vídeo fixa do episódio {number} em kb/s",
   "en el disco: {rate}": "no disco: {rate}",
   "«Fija» le da una tasa propia; los demás se reparten lo que queda.": "“Fixa” dá a ele uma taxa própria; os outros dividem o que sobra.",
+  "«{title}»: el vídeo no se puede copiar sin recodificar y se codifica (el motivo está en el aviso del plan).": "“{title}”: o vídeo não pode ser copiado sem recodificar e é codificado (o motivo está no aviso do plano).",
 };
 
 export const DIAGNOSTIC_PT: Record<string, string> = {

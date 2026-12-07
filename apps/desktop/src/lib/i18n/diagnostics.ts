@@ -173,6 +173,10 @@ const LOG_TEMPLATES: Array<[string, string]> = [
   ["Codificación H.264 con aceleración hardware: {}", "Codificación H.264 con aceleración hardware: {encoder}"],
   ["Codificación H.264 por CPU: x264, preset {}.", "Codificación H.264 por CPU: x264, preset {preset}."],
   ["«{}»: el vídeo se copia sin recodificar.", "«{title}»: el vídeo se copia sin recodificar."],
+  [
+    "«{}»: el vídeo no se puede copiar sin recodificar y se codifica (el motivo está en el aviso del plan).",
+    "«{title}»: el vídeo no se puede copiar sin recodificar y se codifica (el motivo está en el aviso del plan).",
+  ],
   ["«{}»: ya estaba codificado en un render anterior; se reutiliza.", "«{title}»: ya estaba codificado en un render anterior; se reutiliza."],
   ["Reanudación: {reused_episodes} episodio(s) ya codificados en un render anterior se reutilizaron; solo se codificó lo que faltaba.", "Reanudación: {count} episodio(s) ya codificados en un render anterior se reutilizaron; solo se codificó lo que faltaba."],
   ["First Play/Top Menu apuntan al objeto raíz {root_object} ({} menús)", "First Play/Top Menu apuntan al objeto raíz {object} ({count} menús)"],

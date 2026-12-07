@@ -1992,6 +1992,8 @@ async fn render_avchd_project(
                 format!("«{}»: el vídeo se copia sin recodificar.", episode.title),
             )
             .await;
+        } else {
+            log_copy_refused(&events, episode).await;
         }
         let (reconciled_audio, reconcile_warnings) = reconcile_episode_audio(episode, probe);
         let reconciled_episode = Episode {
@@ -4133,6 +4135,9 @@ async fn encode_episodes(
             .per_episode
             .iter()
             .any(|entry| entry.episode == episode.id && entry.stream_copy);
+        if !copy {
+            log_copy_refused(events, episode).await;
+        }
         // Peaks of at least 8 Mb/s when the audio leaves room (the DVD limit
         // is `cap`): with video + 3 Mb/s the encoder stayed 3.7 % under a
         // 3,000 kb/s target and lost quality on hard scenes (QA 1.3.2, `m-132`).
@@ -7587,6 +7592,21 @@ async fn warn_missing_faces(
         ),
     )
     .await;
+}
+
+/// «Copiar» asked for but refused by the plan: the encode stage says so
+/// too, not only the plan block at the top of the log (F-904, F-934).
+async fn log_copy_refused(events: &EventSink, episode: &Episode) {
+    if episode.video_mode == kinodisc_domain::VideoEncodeMode::Copy {
+        log(
+            events,
+            format!(
+                "«{}»: el vídeo no se puede copiar sin recodificar y se codifica (el motivo está en el aviso del plan).",
+                episode.title
+            ),
+        )
+        .await;
+    }
 }
 
 async fn log(events: &EventSink, message: String) {

@@ -1910,6 +1910,7 @@ export const es: Dictionary = {
   "Tasa de vídeo fija del episodio {number} en kb/s": "Tasa de vídeo fija del episodio {number} en kb/s",
   "en el disco: {rate}": "en el disco: {rate}",
   "«Fija» le da una tasa propia; los demás se reparten lo que queda.": "«Fija» le da una tasa propia; los demás se reparten lo que queda.",
+  "«{title}»: el vídeo no se puede copiar sin recodificar y se codifica (el motivo está en el aviso del plan).": "«{title}»: el vídeo no se puede copiar sin recodificar y se codifica (el motivo está en el aviso del plan).",
 };
 
 export const en: Dictionary = {
@@ -3902,4 +3903,5 @@ export const en: Dictionary = {
   "Tasa de vídeo fija del episodio {number} en kb/s": "Fixed video rate of episode {number} in kb/s",
   "en el disco: {rate}": "on the disc: {rate}",
   "«Fija» le da una tasa propia; los demás se reparten lo que queda.": "“Fixed” gives it its own rate; the others share what is left.",
+  "«{title}»: el vídeo no se puede copiar sin recodificar y se codifica (el motivo está en el aviso del plan).": "“{title}”: the video cannot be copied without re-encoding, so it is encoded (the reason is in the plan's warning).",
 };

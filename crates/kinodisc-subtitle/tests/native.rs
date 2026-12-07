@@ -46,6 +46,13 @@ fn pgs_segments(pgs: &[u8]) -> Vec<(u8, u32, u8, u8)> {
 }
 
 #[test]
+fn an_empty_stream_is_one_empty_epoch_at_zero() {
+    let pgs = kinodisc_subtitle::empty_pgs(1920, 1080).expect("empty pgs");
+    // A composition segment (epoch start, no objects) and its end segment.
+    assert_eq!(pgs_segments(&pgs), vec![(0x16, 0, 0x80, 0), (0x80, 0, 0xFF, 0)]);
+}
+
+#[test]
 fn pgs_starts_at_zero_and_every_cue_is_an_epoch_start() {
     let parsed = parse_text(
         SubtitleFormat::Srt,

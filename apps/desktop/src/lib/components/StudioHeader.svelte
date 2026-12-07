@@ -261,6 +261,15 @@
             <option value="on">{t("Sí")}</option>
           </select>
         {/if}
+        {#if project.disc.video.kind === "dvd"}
+          <span class="ui-label mb-0">{t("Autoría del DVD")}</span>
+<select class="ui-input" value={project.disc.video.ownAuthoring ? "own" : "dvdauthor"} aria-label={t("Autoría del DVD")}
+            title={t("La autoría propia de Kinodisc arma el DVD sin DVDAuthor. Por ahora solo discos sin menú, intro ni subtítulos; los demás siguen con DVDAuthor y se avisa. No probada todavía en un reproductor de DVD.")}
+            onchange={(event) => projectStore.setOwnAuthoring(event.currentTarget.value === "own")}>
+            <option value="dvdauthor">{t("DVDAuthor")}</option>
+            <option value="own">{t("Propia (experimental)")}</option>
+          </select>
+        {/if}
         {#if projectStore.expertMode}
           {#if project.disc.mode === "dvdVideo"}
             <span class="ui-label mb-0">{t("Región")}</span>

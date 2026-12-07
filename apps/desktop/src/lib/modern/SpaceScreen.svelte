@@ -6,6 +6,7 @@
   are chosen in "Produce disc" (one place per setting); here they are read.
 -->
 <script lang="ts">
+  import { untrack } from "svelte";
   import * as actions from "../actions";
   import type { EncodingPriority } from "../api/bindings";
   import { copyNote } from "../i18n/copyNotes";
@@ -100,6 +101,36 @@
 
   // A rate typed above the most Kinodisc accepts, kept to say so (F-980).
   let tooHigh = $state<Record<string, { typed: number; max: number }>>({});
+
+  // The most this disc takes per episode, kept while the plan is being
+  // recomputed (each change clears it): a rate typed in that moment is held
+  // to the last known maximum, not to 40.000 (F-1007).
+  let maxSeen = $state<Record<string, number>>({});
+
+  function maxFor(episodeId: string): number {
+    const planned = plan?.perEpisode.find((entry) => entry.episode === episodeId);
+    const max = planned?.maxVideoKbps || untrack(() => maxSeen[episodeId]) || FIXED_RATE_MAX_KBPS;
+    return Math.min(FIXED_RATE_MAX_KBPS, max);
+  }
+
+  // When a plan arrives: remember its maxima, and lower a fixed rate that
+  // passed one while there was no plan, with the same note.
+  $effect(() => {
+    if (!plan) return;
+    const seen: Record<string, number> = {};
+    for (const entry of plan.perEpisode) if (entry.maxVideoKbps > 0) seen[entry.episode] = entry.maxVideoKbps;
+    untrack(() => {
+      maxSeen = seen;
+      for (const episode of episodes) {
+        const fixed = fixedKbps(episode);
+        const max = seen[episode.id];
+        if (fixed === null || !max || fixed <= Math.min(FIXED_RATE_MAX_KBPS, max)) continue;
+        const capped = Math.min(FIXED_RATE_MAX_KBPS, max);
+        tooHigh = { ...tooHigh, [episode.id]: { typed: tooHigh[episode.id]?.typed ?? fixed, max: capped } };
+        projectStore.setEpisodeFixedRate(episode.id, capped);
+      }
+    });
+  });
 
   // The field shows the rate grouped like the rest of the screen («16.000»,
   // F-1003), so it reads whatever separators the person types.
@@ -208,7 +239,7 @@
                             // The most this disc takes for the episode
                             // (F-997, F-999): the field keeps the rate the
                             // disc will really use.
-                            const max = Math.min(FIXED_RATE_MAX_KBPS, planned?.maxVideoKbps || FIXED_RATE_MAX_KBPS);
+                            const max = maxFor(episode.id);
                             const { [episode.id]: _, ...rest } = tooHigh;
                             tooHigh = value > max ? { ...rest, [episode.id]: { typed: value, max } } : rest;
                             projectStore.setEpisodeFixedRate(episode.id, Math.min(value, max));
@@ -337,7 +368,7 @@
         </details>
       {/if}
 
-      <h3 class="group">{t("Codificación")}</h3>
+      <h2 class="group">{t("Codificación")}</h2>
       <div class="m-rows">
         <div class="m-row"><span class="m-label">{t("Perfil")}</span><span class="read">{profileName()}</span></div>
         <div class="m-row"><span class="m-label">{t("2 pasadas")}</span><span class="read">{isAvchd ? t("Sí con CPU; una con GPU") : dvdVideo?.twoPass ? t("Sí") : t("No")}</span></div>

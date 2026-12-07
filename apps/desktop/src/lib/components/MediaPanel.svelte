@@ -297,7 +297,7 @@
   }
 </script>
 
-<aside class="ui-panel w-[280px] shrink-0 border-r border-slate-800">
+<aside class="ui-panel w-[280px] shrink-0 border-r border-slate-800" aria-label={t("Medios")}>
   <div class="ui-tabs shrink-0">
     <!-- Only the tabs are in the tablist (axe: aria-required-children). -->
     <div role="tablist" class="contents">

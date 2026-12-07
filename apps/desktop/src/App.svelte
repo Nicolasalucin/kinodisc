@@ -255,6 +255,8 @@
       {/if}
 
       <main class="flex min-h-0 min-w-0 flex-1 flex-col">
+        <!-- One page heading for screen readers (axe page-has-heading-one, F-1009). -->
+        <h1 class="sr-only">{projectStore.project?.name ?? "Kinodisc"}</h1>
         <div class="flex min-h-0 flex-1">
           {#if projectStore.studioMode === "menu"}
             <Lazy loader={screens.menu} />

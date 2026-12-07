@@ -301,7 +301,7 @@
   }
 </script>
 
-<aside class="ui-panel w-[300px] shrink-0 border-l border-slate-800">
+<aside class="ui-panel w-[300px] shrink-0 border-l border-slate-800" aria-label={t("Inspector")}>
   <div class="ui-panel-header">
     <p class="ui-title truncate">
       {projectStore.studioMode === "menu"

@@ -42,8 +42,9 @@
         return;
       }
       rows = found;
-      cutIntro = Object.fromEntries(found.map((row) => [row.episodeId, row.intro !== null]));
-      cutCredits = Object.fromEntries(found.map((row) => [row.episodeId, row.credits !== null]));
+      // An episode trimmed by hand keeps its trim unless it is marked (F-1297).
+      cutIntro = Object.fromEntries(found.map((row) => [row.episodeId, row.intro !== null && !projectStore.episodeHasTrim(row.episodeId, "start")]));
+      cutCredits = Object.fromEntries(found.map((row) => [row.episodeId, row.credits !== null && !projectStore.episodeHasTrim(row.episodeId, "end")]));
       if (found.every((row) => !row.intro && !row.credits && !row.introLater && !row.creditsEarlier)) {
         notice = t("No se encontró ningún tramo que se repita entre episodios.");
       }
@@ -119,8 +120,11 @@
       </tbody>
     </table>
     <p class="m-hint rhint">
-      {t("Solo se ofrece recortar una intro que empieza en los primeros 15 s, y los créditos que terminan a menos de 4 minutos del final: se recortan desde ahí hasta el final, con el avance del episodio siguiente. Los tiempos son del vídeo completo.")}
+      {t("Solo se ofrece recortar una intro que empieza en los primeros 15 s: se recorta desde el principio del episodio hasta que termina. Los créditos se ofrecen si terminan a menos de 4 minutos del final: se recortan desde ahí hasta el final, con el avance del episodio siguiente. Los tiempos son del vídeo completo.")}
     </p>
+    {#if rows?.some((row) => projectStore.episodeHasTrim(row.episodeId, "start") || projectStore.episodeHasTrim(row.episodeId, "end"))}
+      <p class="m-hint rhint">{t("Los episodios que ya tienen un recorte quedan sin marcar: márcalos si quieres reemplazarlo.")}</p>
+    {/if}
   {/if}
 
   {#snippet footer()}

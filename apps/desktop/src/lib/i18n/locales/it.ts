@@ -2180,9 +2180,10 @@ export const it: Dictionary = {
   "Esto es el proyecto en un solo disco; cada disco calcula su propio plan al producirlo.": "Questo è il progetto su un solo disco; ogni disco calcola il proprio piano quando viene prodotto.",
   "hasta {rate} kb/s en el disco que menos recibe": "fino a {rate} kb/s sul disco che riceve meno",
   "Se creará una imagen .iso por disco, lista para grabar con cualquier herramienta del sistema.": "Verrà creata un’immagine .iso per disco, pronta da masterizzare con qualsiasi strumento del sistema.",
-  "Solo se ofrece recortar una intro que empieza en los primeros 15 s, y los créditos que terminan a menos de 4 minutos del final: se recortan desde ahí hasta el final, con el avance del episodio siguiente. Los tiempos son del vídeo completo.": "Il taglio si propone solo per una sigla iniziale che comincia nei primi 15 s, e per i titoli di coda che finiscono a meno di 4 minuti dalla fine: si tagliano da lì fino alla fine, con l’anteprima dell’episodio seguente. I tempi sono del video intero.",
   "Espacio previsto en el disco tras la primera pasada: unos {used} GB de {total} GB ({percent} %).": "Spazio previsto sul disco dopo la prima passata: circa {used} GB di {total} GB ({percent} %).",
   "Espacio previsto en el disco tras la primera pasada: unos {used} MB de {total} GB ({percent} %).": "Spazio previsto sul disco dopo la prima passata: circa {used} MB di {total} GB ({percent} %).",
+  "Los episodios que ya tienen un recorte quedan sin marcar: márcalos si quieres reemplazarlo.": "Gli episodi che hanno già un taglio restano non selezionati: selezionali se vuoi sostituirlo.",
+  "Solo se ofrece recortar una intro que empieza en los primeros 15 s: se recorta desde el principio del episodio hasta que termina. Los créditos se ofrecen si terminan a menos de 4 minutos del final: se recortan desde ahí hasta el final, con el avance del episodio siguiente. Los tiempos son del vídeo completo.": "Il taglio si propone solo per una sigla iniziale che comincia nei primi 15 s: si taglia dall’inizio dell’episodio fino alla sua fine. I titoli di coda si propongono se finiscono a meno di 4 minuti dalla fine: si tagliano da lì fino alla fine, con l’anteprima dell’episodio seguente. I tempi sono del video intero.",
 };
 
 export const DIAGNOSTIC_IT: Record<string, string> = {

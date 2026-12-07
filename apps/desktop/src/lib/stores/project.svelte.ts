@@ -2412,6 +2412,13 @@ class ProjectStore {
    * intro, the end where the credits begin. Returns how many cuts were made
    * and how many were refused (a cut that would leave too little video).
    */
+  /** Whether an episode already has a trim at its start or end (F-1297). */
+  episodeHasTrim(episodeId: string, side: "start" | "end"): boolean {
+    const episode = this.project?.episodes.find((item) => item.id === episodeId);
+    if (!episode) return false;
+    return side === "start" ? (episode.trimStartMs ?? 0) > 0 : episode.trimEndMs !== null;
+  }
+
   applyRepeats(choices: Array<{ row: RepeatRow; intro: boolean; credits: boolean }>): { cut: number; refused: number } {
     let cut = 0;
     let refused = 0;

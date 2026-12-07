@@ -2180,9 +2180,10 @@ export const ja: Dictionary = {
   "Esto es el proyecto en un solo disco; cada disco calcula su propio plan al producirlo.": "これは 1 枚のディスクにまとめた場合の計画です。各ディスクは作成時にそれぞれの計画を計算します。",
   "hasta {rate} kb/s en el disco que menos recibe": "最も少ないディスクで最大 {rate} kb/s",
   "Se creará una imagen .iso por disco, lista para grabar con cualquier herramienta del sistema.": "ディスクごとに .iso イメージを作成します。システムのどのツールでも書き込めます。",
-  "Solo se ofrece recortar una intro que empieza en los primeros 15 s, y los créditos que terminan a menos de 4 minutos del final: se recortan desde ahí hasta el final, con el avance del episodio siguiente. Los tiempos son del vídeo completo.": "カットを提案するのは、最初の 15 秒以内に始まるオープニングと、終わりの 4 分以内に終わるエンディングだけです。エンディングはそこから最後まで、次回予告も含めてカットします。時間は動画全体のものです。",
   "Espacio previsto en el disco tras la primera pasada: unos {used} GB de {total} GB ({percent} %).": "1 回目のパス後のディスク予定使用量: 約 {used} GB / {total} GB（{percent} %）",
   "Espacio previsto en el disco tras la primera pasada: unos {used} MB de {total} GB ({percent} %).": "1 回目のパス後のディスク予定使用量: 約 {used} MB / {total} GB（{percent} %）",
+  "Los episodios que ya tienen un recorte quedan sin marcar: márcalos si quieres reemplazarlo.": "すでにカットがあるエピソードはチェックなしのままです。置き換える場合はチェックしてください。",
+  "Solo se ofrece recortar una intro que empieza en los primeros 15 s: se recorta desde el principio del episodio hasta que termina. Los créditos se ofrecen si terminan a menos de 4 minutos del final: se recortan desde ahí hasta el final, con el avance del episodio siguiente. Los tiempos son del vídeo completo.": "カットを提案するのは、最初の 15 秒以内に始まるオープニングだけで、エピソードの最初からオープニングの終わりまでをカットします。エンディングは終わりの 4 分以内に終わる場合に提案し、そこから最後まで、次回予告も含めてカットします。時間は動画全体のものです。",
 };
 
 export const DIAGNOSTIC_JA: Record<string, string> = {

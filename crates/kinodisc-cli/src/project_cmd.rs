@@ -876,16 +876,27 @@ async fn detect_intro(args: &[String]) -> Result<(), String> {
         let repeats = found[position];
         let duration = sounds[position].duration_ms;
         let episode = &mut project.episodes[*index];
+        // A trim the episode already has is never replaced (F-1297).
+        let has_start = episode.trim_start_ms.is_some_and(|ms| ms > 0) || episode.trim.is_some();
+        let has_end = episode.trim_end_ms.is_some() || episode.trim.is_some();
         let intro = match (repeats.cuttable_intro(), repeats.intro) {
+            (Some((start, end)), _) if has_start => format!(
+                "intro {} a {} s; el episodio ya tiene un recorte al principio: no se cambia",
+                seconds(start),
+                seconds(end)
+            ),
             (Some((start, end)), _) => {
                 if apply {
                     episode.trim_start_ms = Some(end);
                     episode.trim = None;
                     changed += 1;
                 }
+                // The cut starts at 0: what comes before the intro (at most
+                // 15 s) goes too (F-1296).
                 format!(
-                    "intro {} a {} s{}",
+                    "intro {} a {} s: se recorta desde el principio hasta {} s{}",
                     seconds(start),
+                    seconds(end),
                     seconds(end),
                     if apply { " (recortada)" } else { "" }
                 )
@@ -898,6 +909,10 @@ async fn detect_intro(args: &[String]) -> Result<(), String> {
             (None, None) => "sin intro repetida".to_string(),
         };
         let credits = match (repeats.cuttable_credits(duration), repeats.credits) {
+            (Some((start, _)), _) if has_end => format!(
+                "créditos desde {} s; el episodio ya tiene un recorte al final: no se cambia",
+                seconds(start)
+            ),
             (Some((start, _)), _) => {
                 if apply {
                     episode.trim_end_ms = Some(start);
@@ -915,7 +930,8 @@ async fn detect_intro(args: &[String]) -> Result<(), String> {
                 seconds(start),
                 seconds(end)
             ),
-            (None, None) => "sin créditos repetidos".to_string(),
+            // The search only looks at the last 5 minutes (F-1300).
+            (None, None) => "sin créditos repetidos en los últimos 5 minutos".to_string(),
         };
         println!("Episodio {}: {intro}; {credits}.", episode.number);
     }

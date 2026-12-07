@@ -2115,9 +2115,10 @@ export const pt: Dictionary = {
   "Esto es el proyecto en un solo disco; cada disco calcula su propio plan al producirlo.": "Este é o projeto em um só disco; cada disco calcula o próprio plano ao ser produzido.",
   "hasta {rate} kb/s en el disco que menos recibe": "até {rate} kb/s no disco que recebe menos",
   "Se creará una imagen .iso por disco, lista para grabar con cualquier herramienta del sistema.": "Será criada uma imagem .iso por disco, pronta para gravar com qualquer ferramenta do sistema.",
-  "Solo se ofrece recortar una intro que empieza en los primeros 15 s, y los créditos que terminan a menos de 4 minutos del final: se recortan desde ahí hasta el final, con el avance del episodio siguiente. Los tiempos son del vídeo completo.": "Só se oferece cortar uma abertura que começa nos primeiros 15 s, e os créditos que terminam a menos de 4 minutos do fim: são cortados dali até o fim, com a prévia do próximo episódio. Os tempos são do vídeo inteiro.",
   "Espacio previsto en el disco tras la primera pasada: unos {used} GB de {total} GB ({percent} %).": "Espaço previsto no disco após a primeira passagem: cerca de {used} GB de {total} GB ({percent} %).",
   "Espacio previsto en el disco tras la primera pasada: unos {used} MB de {total} GB ({percent} %).": "Espaço previsto no disco após a primeira passagem: cerca de {used} MB de {total} GB ({percent} %).",
+  "Los episodios que ya tienen un recorte quedan sin marcar: márcalos si quieres reemplazarlo.": "Os episódios que já têm um corte ficam desmarcados: marque-os se quiser substituí-lo.",
+  "Solo se ofrece recortar una intro que empieza en los primeros 15 s: se recorta desde el principio del episodio hasta que termina. Los créditos se ofrecen si terminan a menos de 4 minutos del final: se recortan desde ahí hasta el final, con el avance del episodio siguiente. Los tiempos son del vídeo completo.": "Só se oferece cortar uma abertura que começa nos primeiros 15 s: corta-se do começo do episódio até o fim dela. Os créditos são oferecidos se terminam a menos de 4 minutos do fim: são cortados dali até o fim, com a prévia do próximo episódio. Os tempos são do vídeo inteiro.",
 };
 
 export const DIAGNOSTIC_PT: Record<string, string> = {

@@ -655,6 +655,8 @@ class ProjectStore {
   jobHistoryError = $state<string | null>(null);
   toolsReport = $state<ToolchainReport | null>(null);
   toolsBusy = $state(false);
+  /** The format before a Blu-ray capacity made the project HD (F-1134). */
+  private modeBeforeBluRay: AuthoringMode | null = null;
   toolsError = $state<string | null>(null);
   plan = $state<BitratePlan_Serialize | null>(null);
   planError = $state<string | null>(null);
@@ -917,6 +919,7 @@ class ProjectStore {
 
   setProject(project: Project_Serialize): void {
     this.missingAssetIds = [];
+    this.modeBeforeBluRay = null;
     normalizeProject(project);
     localizeGeneratedMenus(project.menus);
     // Projects created by older builds kept HD menus on a 720x480 canvas, which
@@ -3534,8 +3537,17 @@ class ProjectStore {
     const project = this.project;
     if (!project || project.disc.capacity === capacity) return;
     const bluRay = capacity === "bd25" || capacity === "bd50";
+    const wasBluRay = project.disc.capacity === "bd25" || project.disc.capacity === "bd50";
     project.disc.capacity = capacity;
-    if (bluRay && project.disc.mode !== "avchd") this.setDiscMode("avchd");
+    if (bluRay && project.disc.mode !== "avchd") {
+      // A Blu-ray is HD: a DVD-Video project becomes HD, and going back to a
+      // DVD capacity makes it DVD-Video again (F-1134: it stayed AVCHD).
+      this.modeBeforeBluRay = project.disc.mode;
+      this.setDiscMode("avchd");
+    } else if (!bluRay && wasBluRay && this.modeBeforeBluRay === "dvdVideo") {
+      this.modeBeforeBluRay = null;
+      this.setDiscMode("dvdVideo");
+    }
     const video = project.disc.video;
     if (project.disc.mode === "avchd" && video.kind === "avchd") {
       // AVCHD on a DVD blank is capped at 18 Mb/s (kinodisc_avchd::AVCHD_MAX_VIDEO_KBPS), as setDiscMode sets it.

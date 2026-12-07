@@ -432,16 +432,32 @@ async fn verify_command(args: &[String]) -> ExitCode {
         }
     } else {
         println!("Kinodisc verify · {}", report.iso_path);
+        // A data disc (no VIDEO_TS, no BDMV) with a sound file system is not
+        // a failed video disc (F-1127): the app already burns it.
+        let data = report.is_data_image();
         // Plain words, not the internal names («DvdVideo», «Pass»).
-        let disc = match report.profile {
-            kinodisc_verify::report::VerifyProfile::DvdVideo => "DVD-Video",
-            kinodisc_verify::report::VerifyProfile::Bdmv => "Blu-ray o AVCHD",
-            kinodisc_verify::report::VerifyProfile::Auto => "sin reconocer",
+        let disc = if data {
+            "de datos"
+        } else {
+            match report.profile {
+                kinodisc_verify::report::VerifyProfile::DvdVideo => "DVD-Video",
+                kinodisc_verify::report::VerifyProfile::Bdmv => "Blu-ray o AVCHD",
+                kinodisc_verify::report::VerifyProfile::Auto => "sin reconocer",
+            }
         };
-        let verdict = match report.verdict {
-            kinodisc_verify::report::VerifyVerdict::Pass => "correcto",
-            kinodisc_verify::report::VerifyVerdict::Warn => "con avisos",
-            kinodisc_verify::report::VerifyVerdict::Fail => "con fallos",
+        let verdict = if data
+            && !report
+                .checks
+                .iter()
+                .any(|check| matches!(check.status, kinodisc_verify::report::CheckStatus::Warn))
+        {
+            "correcto"
+        } else {
+            match report.verdict {
+                kinodisc_verify::report::VerifyVerdict::Pass => "correcto",
+                kinodisc_verify::report::VerifyVerdict::Warn => "con avisos",
+                kinodisc_verify::report::VerifyVerdict::Fail => "con fallos",
+            }
         };
         println!(
             "Disco: {disc} · {} bytes · {verdict} · {} ms",
@@ -449,6 +465,7 @@ async fn verify_command(args: &[String]) -> ExitCode {
         );
         for check in &report.checks {
             let status = match check.status {
+                _ if data && check.id == "PROFILE-UNKNOWN" => "INFO",
                 kinodisc_verify::report::CheckStatus::Pass => "OK  ",
                 kinodisc_verify::report::CheckStatus::Warn => "WARN",
                 kinodisc_verify::report::CheckStatus::Fail => "FAIL",
@@ -463,10 +480,8 @@ async fn verify_command(args: &[String]) -> ExitCode {
         }
     }
 
-    let failed = report
-        .checks
-        .iter()
-        .any(|check| matches!(check.status, kinodisc_verify::report::CheckStatus::Fail));
+    // The same rule as burning: «no VIDEO_TS or BDMV» alone does not fail.
+    let failed = !report.burn_blockers().is_empty();
     let warned = report
         .checks
         .iter()

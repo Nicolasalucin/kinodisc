@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.3.9 nightly.1 — not published yet
+## 1.3.9 nightly.1 — 2026-12-07
 
 Discs without a menu on DVD too, a fixed rate per episode, seasons with different subtitle tracks on Blu-ray and AVCHD, moving photo slideshows and a picture preset for tapes.
 
@@ -34,7 +34,7 @@ Messages
 - Accessibility: windows open at the top and give the focus to a control in view, section headings are in order, and dialogs no longer repeat the page's banner and footer landmarks.
 - The 1.3.8 note on log translations counted the lines seen on six test discs; a check now compares every translation template with the lines the engine can write, in both directions, and runs with the translation check.
 
-Not tested yet (this entry is completed after the QA rounds): every item above on a real player; the slideshow motion's speed and look; subtitles by position on a PS4.
+Not tested yet: every item above on a real player; the slideshow motion's speed and look; subtitles by position on a PS4.
 
 ## 1.3.8 nightly — 2026-12-04
 

@@ -163,6 +163,9 @@
     <p class="text-[11px] text-slate-500">
       {episode?.audio.length ?? 0} {t("audio")} · {episode?.subtitles.length ?? 0} {t((episode?.subtitles.length ?? 0) === 1 ? "subtítulo" : "subtítulos")} · {t("desfases en ms")}
     </p>
+    {#if projectStore.project?.disc.mode === "avchd"}
+      <p class="text-[11px] leading-4 text-slate-500">{t("En Blu-ray y AVCHD las pistas van por posición: la primera pista de audio o de subtítulos de cada episodio va a la primera del disco, y así. Si una temporada tiene otro idioma, ponlo en el mismo lugar; un episodio sin esa pista la deja vacía mientras se reproduce.")}</p>
+    {/if}
   </div>
 
   {#if !episode}

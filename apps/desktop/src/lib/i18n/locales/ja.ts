@@ -2093,6 +2093,7 @@ export const ja: Dictionary = {
   "Tasa fija: {rate} kbps. Elegir una prioridad la quita y el episodio vuelve al reparto.": "固定レート: {rate} kbps。優先度を選ぶと解除され、エピソードは配分に戻ります。",
   "Reemplazan a los {before} capítulos anteriores; Deshacer (Ctrl+Z) los vuelve.": "前の {before} 個のチャプターを置き換えました。元に戻す (Ctrl+Z) で戻せます。",
   "Codificación H.264 por CPU en lugar de la placa de video: la placa solo escribe imágenes progresivas y este disco es entrelazado.": "グラフィックカードではなく CPU で H.264 をエンコード: カードはプログレッシブ画像しか書けず、このディスクはインターレースです。",
+  "Espacio previsto en el disco: unos {used} MB de {total} GB ({percent} %).": "ディスクの予定使用量: 約 {used} MB / {total} GB（{percent} %）",
 };
 
 export const DIAGNOSTIC_JA: Record<string, string> = {

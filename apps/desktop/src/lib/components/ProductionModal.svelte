@@ -1508,7 +1508,7 @@
     </div>
 
     {#if blocker}
-      <p class="border-t border-amber-500/30 bg-amber-500/10 px-5 py-2 text-[12px] text-amber-300" role="status">
+      <p class="border-t border-amber-500/30 bg-amber-500/10 px-5 py-2 text-[12px] text-amber-200" role="status">
         {blocker}
       </p>
     {/if}

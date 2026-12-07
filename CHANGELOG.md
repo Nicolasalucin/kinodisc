@@ -2,7 +2,10 @@
 
 ## 1.3.9 nightly.3 — not published yet
 
-A pop-up menu on AVCHD and Blu-ray discs (experimental).
+A pop-up menu on AVCHD and Blu-ray discs (experimental), and a test Flatpak for Linux.
+
+Linux
+- **Flatpak (test package).** The release now tries to build `kinodisc-<version>-x86_64.flatpak` with Kinodisc, FFmpeg with x264 and DVDAuthor 0.7.2 inside, and attaches it to the release when the build works. It does not include the burning tools: make an ISO and burn it with another program. It is not on Flathub. This package was written on Windows and has not been built yet; if it is missing from the release, its build failed.
 
 Discs
 - **Pop-up menu (experimental, off by default).** «Pop-up menu» in the disc settings of an AVCHD or Blu-ray project with a menu, and `project menu <json> --popup on|off`: while an episode plays, the remote's pop-up menu key shows «Menú», «Anterior», «Repetir» and «Siguiente» over the picture. The menu travels inside the episodes' own stream, one per episode. Checked on a three-episode 720p Blu-ray: the built-in verifier passed, and the stream carries three pop-up compositions at the three episode starts, with 3, 4 and 3 buttons. Not every player has a pop-up key.

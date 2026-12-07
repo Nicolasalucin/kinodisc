@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Kinodisc
+GenericName=Disc authoring
+GenericName[es]=Creador de discos
+Comment=Make DVD-Video, AVCHD and Blu-ray discs with menus from your videos
+Comment[es]=Convierte tus vídeos en discos DVD-Video, AVCHD y Blu-ray con menús
+Exec=kinodisc-desktop
+Icon=io.github.nicolasalucin.Kinodisc
+Terminal=false
+Categories=AudioVideo;Video;DiscBurning;
+Keywords=DVD;Blu-ray;AVCHD;authoring;menu;burn;
+StartupWMClass=kinodisc-desktop

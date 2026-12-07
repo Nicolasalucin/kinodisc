@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.nicolasalucin.Kinodisc</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Kinodisc</name>
+  <summary>Make DVD-Video, AVCHD and Blu-ray discs with menus</summary>
+  <developer id="io.github.nicolasalucin">
+    <name>Nicolasalucin</name>
+  </developer>
+  <description>
+    <p>
+      Kinodisc turns your videos into DVD-Video, AVCHD and Blu-ray discs with
+      menus: a TV season, a family video or a film. It fills the disc,
+      encodes in two passes and checks the result with its own verifier.
+    </p>
+    <ul>
+      <li>Menu templates, chapters, audio tracks and subtitles</li>
+      <li>DVD (NTSC or PAL), AVCHD on DVD media and Blu-ray</li>
+      <li>An ISO image or a folder ready for a player</li>
+    </ul>
+    <p>
+      This package is a test build: it does not include the burning tools.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.nicolasalucin.Kinodisc.desktop</launchable>
+  <url type="homepage">https://nicolasalucin.github.io/kinodisc/</url>
+  <url type="bugtracker">https://github.com/Nicolasalucin/kinodisc/issues</url>
+  <url type="vcs-browser">https://github.com/Nicolasalucin/kinodisc</url>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/Nicolasalucin/kinodisc/main/docs/screenshots/02-menu-editor.png</image>
+      <caption>The menu editor</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/Nicolasalucin/kinodisc/main/docs/screenshots/07-production.png</image>
+      <caption>Making the disc</caption>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="1.3.9" type="development"/>
+  </releases>
+</component>

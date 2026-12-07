@@ -1,0 +1,110 @@
+# Kinodisc as a Flatpak (1.3.9, item J): a TEST package, built by the
+# release workflow and attached to the nightly. Not for Flathub yet: this
+# build fetches the Rust crates and npm packages from the network
+# (`--share=network` while building), which Flathub does not allow.
+#
+# Inside: Kinodisc (app and command line), FFmpeg with x264, DVDAuthor and
+# spumux 0.7.2. Not inside: the burning tools (growisofs, xorriso): make an
+# ISO and burn it with another program.
+#
+# Build:  flatpak-builder --user --install --force-clean build-dir \
+#           packaging/flatpak/io.github.nicolasalucin.Kinodisc.yml
+id: io.github.nicolasalucin.Kinodisc
+runtime: org.gnome.Platform
+runtime-version: "46"
+sdk: org.gnome.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+  - org.freedesktop.Sdk.Extension.node20
+command: kinodisc-desktop
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  # The update check asks GitHub for the latest release.
+  - --share=network
+  # Source videos and the output folder (Videos by default) can be
+  # anywhere in the home folder.
+  - --filesystem=home
+build-options:
+  append-path: /usr/lib/sdk/rust-stable/bin:/usr/lib/sdk/node20/bin
+cleanup:
+  - /include
+  - /lib/pkgconfig
+  - /share/man
+  - "*.a"
+
+modules:
+  - name: x264
+    buildsystem: autotools
+    config-opts:
+      - --enable-shared
+      - --disable-cli
+    sources:
+      - type: git
+        url: https://code.videolan.org/videolan/x264.git
+        branch: stable
+
+  - name: ffmpeg
+    buildsystem: autotools
+    config-opts:
+      - --enable-gpl
+      - --enable-shared
+      - --disable-static
+      - --disable-doc
+      - --disable-debug
+      - --disable-ffplay
+      - --enable-libx264
+    sources:
+      - type: git
+        url: https://git.ffmpeg.org/ffmpeg.git
+        tag: n7.1
+
+  - name: dvdauthor
+    buildsystem: simple
+    build-commands:
+      # The SDK's FreeType has no freetype-config; configure asks for it.
+      - mkdir -p shim
+      - printf '#!/bin/sh\ncase "$1" in\n  --cflags) pkg-config --cflags freetype2 ;;\n  --libs) pkg-config --libs freetype2 ;;\n  --version) pkg-config --modversion freetype2 ;;\nesac\n' > shim/freetype-config
+      - chmod +x shim/freetype-config
+      - PATH="$PWD/shim:$PATH" ./configure --prefix=/app --disable-dvdunauthor
+      # Only the programs: the manual pages need DocBook.
+      - make -C src -j"$FLATPAK_BUILDER_N_JOBS"
+      - install -Dm755 src/dvdauthor /app/bin/dvdauthor
+      - install -Dm755 src/spumux /app/bin/spumux
+    sources:
+      # The official 0.7.2 release tarball, archived by Debian; the same
+      # file and SHA-256 as .github/workflows/build-dvdauthor.yml.
+      - type: archive
+        url: https://deb.debian.org/debian/pool/main/d/dvdauthor/dvdauthor_0.7.2.orig.tar.gz
+        sha256: fd66b92f6c67bd406030ff0f1c3233175768b534df4d341c3f380ecd61de91b5
+
+  - name: kinodisc
+    buildsystem: simple
+    build-options:
+      build-args:
+        - --share=network
+      env:
+        CARGO_HOME: /run/build/kinodisc/cargo
+        npm_config_cache: /run/build/kinodisc/npm-cache
+    build-commands:
+      - cd apps/desktop && npm ci --no-audit --no-fund
+      - cd apps/desktop && npm run bindings
+      - cd apps/desktop && npm run tauri -- build --no-bundle
+      - cargo build --release --locked -p kinodisc-cli
+      - install -Dm755 target/release/kinodisc-desktop /app/bin/kinodisc-desktop
+      - install -Dm755 target/release/kinodisc-cli /app/bin/kinodisc-cli
+      - install -Dm644 packaging/flatpak/io.github.nicolasalucin.Kinodisc.desktop /app/share/applications/io.github.nicolasalucin.Kinodisc.desktop
+      - install -Dm644 packaging/flatpak/io.github.nicolasalucin.Kinodisc.metainfo.xml /app/share/metainfo/io.github.nicolasalucin.Kinodisc.metainfo.xml
+      - install -Dm644 apps/desktop/src-tauri/icons/128x128.png /app/share/icons/hicolor/128x128/apps/io.github.nicolasalucin.Kinodisc.png
+      - install -Dm644 apps/desktop/src-tauri/icons/128x128@2x.png /app/share/icons/hicolor/256x256/apps/io.github.nicolasalucin.Kinodisc.png
+    sources:
+      - type: dir
+        path: ../..
+        skip:
+          - target
+          - apps/desktop/node_modules
+          - apps/desktop/dist
+          - .flatpak-builder
+          - build-dir

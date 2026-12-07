@@ -65,6 +65,10 @@ Uso:
          --apply recorta la intro cuando está al principio y los créditos
          desde que empiezan hasta el final, con el avance del episodio
          siguiente; una intro después de una escena previa solo se informa)
+  kinodisc-cli project dvd-authoring <proyecto.json> own|dvdauthor
+        (own: la autoría de DVD propia de Kinodisc, experimental, sin
+         DVDAuthor; por ahora solo discos sin menú, intro ni subtítulos: los
+         demás siguen con DVDAuthor y el render lo avisa)
   kinodisc-cli project bitrate <proyecto.json> <N> <kbps>|auto [--peak <kbps>]
         (tasa de vídeo fija para el episodio N; los demás se reparten lo que
          queda del disco; si pasa del máximo del disco, se baja y se avisa;
@@ -91,6 +95,7 @@ pub async fn run(args: &[String]) -> ExitCode {
         Some("bitrate") => bitrate(&args[1..]),
         Some("picture") => picture(&args[1..]),
         Some("detect-intro") => detect_intro(&args[1..]).await,
+        Some("dvd-authoring") => dvd_authoring(&args[1..]),
         Some("show") => show(&args[1..]),
         _ => Err(USAGE.to_string()),
     };
@@ -812,6 +817,33 @@ fn passes(args: &[String]) -> Result<(), String> {
             "completa (más lenta)"
         } else {
             "rápida"
+        }
+    );
+    Ok(())
+}
+
+/// Kinodisc's own DVD authoring or DVDAuthor (1.3.9, item K).
+fn dvd_authoring(args: &[String]) -> Result<(), String> {
+    let [project_path, choice] = args else {
+        return Err(USAGE.to_string());
+    };
+    let own = match choice.as_str() {
+        "own" => true,
+        "dvdauthor" => false,
+        other => return Err(format!("Elige own o dvdauthor, no «{other}».")),
+    };
+    let mut project = load(project_path)?;
+    let VideoConfig::Dvd(config) = &mut project.disc.video else {
+        return Err("La autoría de DVD es de los discos DVD-Video.".to_string());
+    };
+    config.own_authoring = own;
+    save(&project, project_path)?;
+    println!(
+        "{}",
+        if own {
+            "Autoría de DVD propia (experimental). Un disco con menú, intro o subtítulos sigue con DVDAuthor."
+        } else {
+            "Autoría de DVD con DVDAuthor."
         }
     );
     Ok(())

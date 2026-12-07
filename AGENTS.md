@@ -220,6 +220,17 @@ Smart Render Cache v2:
   measures a real dummy display set, not a worst-case pixel estimate.
 - `BdmvIsoBuilder` must validate `index.bdmv`, `MovieObject.bdmv` and the
   playlist tree before publishing; the verifier does the independent deep check.
+- Own DVD authoring (1.3.9, `kinodisc-dvd::native_author`, experimental,
+  `DvdVideoConfig::own_authoring`, off by default): only discs without a
+  menu, an intro or subtitles and with the same audio tracks in every title
+  (`disc_for` says why not; then DVDAuthor runs and `W_OWN_AUTHORING_FALLBACK`
+  is given). It fills FFmpeg's zeroed NAV packs (closed GOPs: a VOBU starts
+  at its I picture's PTS), cuts one cell per chapter at the first VOBU at or
+  after it, and writes one VTS with one PGC per title. A title's post command
+  is `JumpVTS_TT` to the next title (`JumpTT` is for first play and VMG
+  menus only: libdvdnav stops on it) and `Exit` after the last;
+  `vmgi_last_byte` covers the first-play PGC. Check changes with FFmpeg's
+  `-f dvdvideo` reader (libdvdread/libdvdnav), `inspect` and `verify --deep`.
 - Pop-up menus (1.3.9, experimental, `AvchdVideoConfig::popup_menu`, off by
   default): one IG display set per episode inside the movie clip (PID 0x1400,
   ICS `stream_model` 0 with both time-outs 0, `ui_model` 1). The mux reserves

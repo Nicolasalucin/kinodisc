@@ -169,6 +169,11 @@ pub struct DvdVideoConfig {
     /// fast one only measures the video with lighter tools.
     #[serde(default)]
     pub full_first_pass: bool,
+    /// Kinodisc's own DVD authoring instead of DVDAuthor (1.3.9,
+    /// experimental, off by default). Used for discs without a menu, an
+    /// intro or subtitles; any other disc still goes through DVDAuthor.
+    #[serde(default)]
+    pub own_authoring: bool,
 }
 
 impl Default for DvdVideoConfig {
@@ -183,6 +188,7 @@ impl Default for DvdVideoConfig {
             two_pass: true,
             trellis: true,
             full_first_pass: false,
+            own_authoring: false,
         }
     }
 }

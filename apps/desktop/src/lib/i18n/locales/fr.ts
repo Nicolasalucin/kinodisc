@@ -2187,6 +2187,13 @@ export const fr: Dictionary = {
   "Escuchando {count} episodios… puede tardar unos segundos por episodio. La ventana se puede cerrar cuando termine.": "Écoute de {count} épisodes… cela peut prendre quelques secondes par épisode. La fenêtre pourra être fermée une fois terminé.",
   "«Máxima» usa el ajuste más lento del codificador por CPU (x264 veryslow): en las pruebas, 4 a 7 % menos bits que el medio para la misma calidad, con 2 a 2,7 veces el tiempo. «Normal» usa la placa de vídeo si hay una, o el ajuste medio. Las dos cambian el «Codificador» de las opciones avanzadas.": "« Maximale » utilise le réglage le plus lent de l’encodeur CPU (x264 veryslow) : lors des tests, 4 à 7 % de bits en moins que le réglage moyen pour la même qualité, en 2 à 2,7 fois plus de temps. « Normale » utilise la carte graphique s’il y en a une, ou le réglage moyen. Les deux changent l’« Encodeur » des options avancées.",
   "No se puede poner un capítulo aquí: tiene que estar dentro del tramo elegido, a más de 1 s de otro capítulo y antes del último medio segundo.": "Impossible de placer un chapitre ici : il doit être dans la partie choisie, à plus de 1 s d’un autre chapitre et avant la dernière demi-seconde.",
+  "Autoría del DVD": "Création du DVD",
+  "DVDAuthor": "DVDAuthor",
+  "Propia (experimental)": "Interne (expérimental)",
+  "La autoría propia de Kinodisc arma el DVD sin DVDAuthor. Por ahora solo discos sin menú, intro ni subtítulos; los demás siguen con DVDAuthor y se avisa. No probada todavía en un reproductor de DVD.": "La création interne de Kinodisc assemble le DVD sans DVDAuthor. Pour l'instant, seulement les disques sans menu, introduction ni sous-titres ; les autres passent encore par DVDAuthor, avec un avertissement. Pas encore testée sur un lecteur DVD.",
+  "Autoría de DVD propia de Kinodisc (experimental), sin DVDAuthor": "Création de DVD interne de Kinodisc (expérimental), sans DVDAuthor",
+  "Autoría propia: {titles} título(s), {cells} celda(s), {vobus} VOBU, {files} archivo(s) VOB.": "Création interne : {titles} titre(s), {cells} cellule(s), {vobus} VOBU, {files} fichier(s) VOB.",
+  "Compilando DVD con la autoría propia de Kinodisc": "Assemblage du DVD avec la création interne de Kinodisc",
 };
 
 export const DIAGNOSTIC_FR: Record<string, string> = {
@@ -2334,6 +2341,7 @@ export const DIAGNOSTIC_FR: Record<string, string> = {
   W_SUBTITLE_DROP: "Une piste de sous-titres n'a plus de lignes après la découpe et est ignorée.",
   W_SUBTITLE_FACE_MISSING: "Certaines lignes de sous-titres sont en italique ou en gras, mais la police n'a pas cette variante sur cet ordinateur : elles sont dessinées en style normal.",
   W_ENCODE_OVERRIDE_CAPPED: "Un épisode demande un débit vidéo fixe supérieur au maximum du disque : il est ramené au maximum.",
+  W_OWN_AUTHORING_FALLBACK: "La création de DVD interne de Kinodisc ne sait pas encore faire ce disque (menu, introduction ou sous-titres) : DVDAuthor le fait.",
   W_POPUP_MENU_SKIPPED: "Le menu contextuel a besoin d'un menu du disque et d'un repère au début de chaque épisode ; ce disque est créé sans lui.",
   W_SUBTITLE_OVERFLOW: "Une ligne de sous-titre est trop longue et a été coupée ou divisée.",
   W_SUBTITLE_SOURCE_FORMAT: "Un format de fichier de sous-titres n'est pas pris en charge.",

@@ -467,7 +467,6 @@ async fn render_dvd_project(
     )?;
 
     ensure_not_cancelled(&cancel)?;
-    stage(&events, JobStage::Author, "Compilando DVD con dvdauthor").await;
     let xml_path = output_dir.join("xml").join("dvdauthor.xml");
     let authoring = AuthoringRequest {
         project: &project,
@@ -475,16 +474,68 @@ async fn render_dvd_project(
         menus: &menus,
         episodes: &episodes,
     };
-    let xml =
-        build_dvdauthor_xml(&authoring).map_err(|error| RenderError::Author(error.to_string()))?;
-    std::fs::create_dir_all(xml_path.parent().unwrap_or(&output_dir))?;
-    std::fs::write(&xml_path, xml)?;
     let dvd_dir = output_dir.join("dvd");
-    DvdAuthor::default()
-        .with_video_format(dvd_video_format(project.disc.standard))
-        .author(&xml_path, &dvd_dir)
+    // Kinodisc's own authoring (1.3.9, experimental): only when chosen and
+    // when this disc is one it can make; otherwise DVDAuthor, as always.
+    let own = matches!(&project.disc.video, VideoConfig::Dvd(config) if config.own_authoring);
+    let own_disc = own.then(|| {
+        kinodisc_dvd::native_author::disc_for(
+            &authoring,
+            plan.profile == kinodisc_domain::DvdProfile::HalfD1,
+        )
+    });
+    stage(
+        &events,
+        JobStage::Author,
+        if matches!(own_disc, Some(Ok(_))) {
+            "Compilando DVD con la autoría propia de Kinodisc"
+        } else {
+            "Compilando DVD con dvdauthor"
+        },
+    )
+    .await;
+    if let Some(Ok(disc)) = own_disc {
+        log(
+            &events,
+            "Autoría de DVD propia de Kinodisc (experimental), sin DVDAuthor".to_string(),
+        )
+        .await;
+        let video_ts = dvd_dir.join("VIDEO_TS");
+        let report = tokio::task::spawn_blocking(move || {
+            kinodisc_dvd::native_author::author(&disc, &video_ts)
+        })
         .await
+        .map_err(|error| RenderError::Author(error.to_string()))?
         .map_err(|error| RenderError::Author(error.to_string()))?;
+        log(
+            &events,
+            format!(
+                "Autoría propia: {} título(s), {} celda(s), {} VOBU, {} archivo(s) VOB.",
+                report.titles, report.cells, report.vobus, report.vob_files
+            ),
+        )
+        .await;
+    } else {
+        if let Some(Err(reason)) = own_disc {
+            warn(
+                &events,
+                "W_OWN_AUTHORING_FALLBACK",
+                format!(
+                    "La autoría de DVD propia todavía no hace este disco ({reason}): se usa DVDAuthor."
+                ),
+            )
+            .await;
+        }
+        let xml = build_dvdauthor_xml(&authoring)
+            .map_err(|error| RenderError::Author(error.to_string()))?;
+        std::fs::create_dir_all(xml_path.parent().unwrap_or(&output_dir))?;
+        std::fs::write(&xml_path, xml)?;
+        DvdAuthor::default()
+            .with_video_format(dvd_video_format(project.disc.standard))
+            .author(&xml_path, &dvd_dir)
+            .await
+            .map_err(|error| RenderError::Author(error.to_string()))?;
+    }
     kinodisc_dvd::apply_region_mask(&dvd_dir, project.disc.region_mask)
         .map_err(|error| RenderError::Author(error.to_string()))?;
     if let Some(sector) = plan.layer_break_sector {

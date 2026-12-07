@@ -2186,6 +2186,13 @@ export const ja: Dictionary = {
   "Escuchando {count} episodios… puede tardar unos segundos por episodio. La ventana se puede cerrar cuando termine.": "{count} 本のエピソードを聞いています… 1 本につき数秒かかることがあります。終わるとウィンドウを閉じられます。",
   "«Máxima» usa el ajuste más lento del codificador por CPU (x264 veryslow): en las pruebas, 4 a 7 % menos bits que el medio para la misma calidad, con 2 a 2,7 veces el tiempo. «Normal» usa la placa de vídeo si hay una, o el ajuste medio. Las dos cambian el «Codificador» de las opciones avanzadas.": "「最大」は CPU エンコーダーの最も遅い設定（x264 veryslow）を使います。テストでは同じ画質で medium より 4〜7 % 少ないビット数、時間は 2〜2.7 倍でした。「標準」はグラフィックカードがあればそれを、なければ中間の設定を使います。どちらも詳細オプションの「エンコーダー」を変更します。",
   "No se puede poner un capítulo aquí: tiene que estar dentro del tramo elegido, a más de 1 s de otro capítulo y antes del último medio segundo.": "ここにはチャプターを置けません。選んだ範囲内で、ほかのチャプターから 1 秒より離れ、最後の 0.5 秒より前である必要があります。",
+  "Autoría del DVD": "DVD オーサリング",
+  "DVDAuthor": "DVDAuthor",
+  "Propia (experimental)": "独自（実験的）",
+  "La autoría propia de Kinodisc arma el DVD sin DVDAuthor. Por ahora solo discos sin menú, intro ni subtítulos; los demás siguen con DVDAuthor y se avisa. No probada todavía en un reproductor de DVD.": "Kinodisc 独自のオーサリングは DVDAuthor なしで DVD を作ります。現在はメニュー、イントロ、字幕のないディスクのみで、それ以外は警告を出して DVDAuthor を使います。DVD プレーヤーではまだ試していません。",
+  "Autoría de DVD propia de Kinodisc (experimental), sin DVDAuthor": "Kinodisc 独自の DVD オーサリング（実験的）、DVDAuthor なし",
+  "Autoría propia: {titles} título(s), {cells} celda(s), {vobus} VOBU, {files} archivo(s) VOB.": "独自オーサリング: タイトル {titles}、セル {cells}、VOBU {vobus}、VOB ファイル {files}。",
+  "Compilando DVD con la autoría propia de Kinodisc": "Kinodisc 独自のオーサリングで DVD を作成中",
 };
 
 export const DIAGNOSTIC_JA: Record<string, string> = {
@@ -2333,6 +2340,7 @@ export const DIAGNOSTIC_JA: Record<string, string> = {
   W_SUBTITLE_DROP: "カット後に字幕トラックの行がなくなったため、省略されます。",
   W_SUBTITLE_FACE_MISSING: "一部の字幕行は斜体または太字ですが、このパソコンのフォントにはその書体がないため、通常の書体で描画します。",
   W_ENCODE_OVERRIDE_CAPPED: "エピソードがディスクの上限を超える固定ビデオビットレートを指定しています。上限まで下げます。",
+  W_OWN_AUTHORING_FALLBACK: "Kinodisc 独自の DVD オーサリングはまだこのディスク（メニュー、イントロ、字幕）を作れません。DVDAuthor で作ります。",
   W_POPUP_MENU_SKIPPED: "ポップアップメニューにはディスクメニューと各エピソード先頭のマークが必要です。このディスクはポップアップなしで作成します。",
   W_SUBTITLE_OVERFLOW: "字幕の行が長すぎるため、分割または切り詰めました。",
   W_SUBTITLE_SOURCE_FORMAT: "字幕ファイルの形式に対応していません。",

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.9 nightly.4 — not published yet
+
+Kinodisc's own DVD authoring, a first experimental step away from DVDAuthor.
+
+DVD-Video
+- **Own DVD authoring (experimental, off by default).** «DVD authoring: DVDAuthor / Own (experimental)» in the disc settings, and `project dvd-authoring <json> own|dvdauthor`. Kinodisc then writes the DVD structure itself: the navigation data inside the video (sector numbers, times, the search table of each chapter, the first audio pack), one chapter per cell, `VIDEO_TS.IFO` and `VTS_01_0.IFO` with their backups, and VOB files under 1 GiB. For now it makes discs without a menu, an intro or subtitles; any other disc still goes through DVDAuthor, and the log says why. DVDAuthor stays the default.
+- Checked on this PC: a two-episode NTSC 16:9 disc without a menu made by the command line passed the built-in verifier (21 checks, none failed), Kinodisc's disc reader listed both titles, and FFmpeg's DVD-Video reader (libdvdread and libdvdnav) read their chapters and played them to the end, the jump from the first title to the second included. Not tested: any DVD player, a PS4, PAL, 4:3, 5.1 audio, half resolution, a title larger than 1 GiB.
+
 ## 1.3.9 nightly.3 — 2026-12-08
 
 A pop-up menu on AVCHD and Blu-ray discs (experimental), and a test Flatpak for Linux.

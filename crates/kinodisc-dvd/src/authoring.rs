@@ -623,7 +623,7 @@ fn vtsm_menu_index(
     Err(AuthorError::UnknownMenu(menu_id))
 }
 
-fn language_code(language: &str) -> &'static str {
+pub(crate) fn language_code(language: &str) -> &'static str {
     LanguageCode::from_code(language)
         .unwrap_or(LanguageCode::Undetermined)
         .iso_639_1()

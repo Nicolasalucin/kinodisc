@@ -2041,6 +2041,13 @@ export const es: Dictionary = {
   "Escuchando {count} episodios… puede tardar unos segundos por episodio. La ventana se puede cerrar cuando termine.": "Escuchando {count} episodios… puede tardar unos segundos por episodio. La ventana se puede cerrar cuando termine.",
   "«Máxima» usa el ajuste más lento del codificador por CPU (x264 veryslow): en las pruebas, 4 a 7 % menos bits que el medio para la misma calidad, con 2 a 2,7 veces el tiempo. «Normal» usa la placa de vídeo si hay una, o el ajuste medio. Las dos cambian el «Codificador» de las opciones avanzadas.": "«Máxima» usa el ajuste más lento del codificador por CPU (x264 veryslow): en las pruebas, 4 a 7 % menos bits que el medio para la misma calidad, con 2 a 2,7 veces el tiempo. «Normal» usa la placa de vídeo si hay una, o el ajuste medio. Las dos cambian el «Codificador» de las opciones avanzadas.",
   "No se puede poner un capítulo aquí: tiene que estar dentro del tramo elegido, a más de 1 s de otro capítulo y antes del último medio segundo.": "No se puede poner un capítulo aquí: tiene que estar dentro del tramo elegido, a más de 1 s de otro capítulo y antes del último medio segundo.",
+  "Autoría del DVD": "Autoría del DVD",
+  "DVDAuthor": "DVDAuthor",
+  "Propia (experimental)": "Propia (experimental)",
+  "La autoría propia de Kinodisc arma el DVD sin DVDAuthor. Por ahora solo discos sin menú, intro ni subtítulos; los demás siguen con DVDAuthor y se avisa. No probada todavía en un reproductor de DVD.": "La autoría propia de Kinodisc arma el DVD sin DVDAuthor. Por ahora solo discos sin menú, intro ni subtítulos; los demás siguen con DVDAuthor y se avisa. No probada todavía en un reproductor de DVD.",
+  "Autoría de DVD propia de Kinodisc (experimental), sin DVDAuthor": "Autoría de DVD propia de Kinodisc (experimental), sin DVDAuthor",
+  "Autoría propia: {titles} título(s), {cells} celda(s), {vobus} VOBU, {files} archivo(s) VOB.": "Autoría propia: {titles} título(s), {cells} celda(s), {vobus} VOBU, {files} archivo(s) VOB.",
+  "Compilando DVD con la autoría propia de Kinodisc": "Compilando DVD con la autoría propia de Kinodisc",
 };
 
 export const en: Dictionary = {
@@ -4162,4 +4169,11 @@ export const en: Dictionary = {
   "Escuchando {count} episodios… puede tardar unos segundos por episodio. La ventana se puede cerrar cuando termine.": "Listening to {count} episodes… it can take a few seconds per episode. The window can be closed when it is done.",
   "«Máxima» usa el ajuste más lento del codificador por CPU (x264 veryslow): en las pruebas, 4 a 7 % menos bits que el medio para la misma calidad, con 2 a 2,7 veces el tiempo. «Normal» usa la placa de vídeo si hay una, o el ajuste medio. Las dos cambian el «Codificador» de las opciones avanzadas.": "«Maximum» uses the slowest setting of the CPU encoder (x264 veryslow): in the tests, 4 to 7 % fewer bits than medium for the same quality, taking 2 to 2.7 times as long. «Normal» uses the graphics card if there is one, or the medium setting. Both change the «Encoder» in the advanced options.",
   "No se puede poner un capítulo aquí: tiene que estar dentro del tramo elegido, a más de 1 s de otro capítulo y antes del último medio segundo.": "A chapter cannot go here: it has to be inside the chosen part, more than 1 s from another chapter and before the last half second.",
+  "Autoría del DVD": "DVD authoring",
+  "DVDAuthor": "DVDAuthor",
+  "Propia (experimental)": "Own (experimental)",
+  "La autoría propia de Kinodisc arma el DVD sin DVDAuthor. Por ahora solo discos sin menú, intro ni subtítulos; los demás siguen con DVDAuthor y se avisa. No probada todavía en un reproductor de DVD.": "Kinodisc's own authoring builds the DVD without DVDAuthor. For now only discs without a menu, an intro or subtitles; the others still use DVDAuthor, with a warning. Not yet tested on a DVD player.",
+  "Autoría de DVD propia de Kinodisc (experimental), sin DVDAuthor": "Kinodisc's own DVD authoring (experimental), without DVDAuthor",
+  "Autoría propia: {titles} título(s), {cells} celda(s), {vobus} VOBU, {files} archivo(s) VOB.": "Own authoring: {titles} title(s), {cells} cell(s), {vobus} VOBU, {files} VOB file(s).",
+  "Compilando DVD con la autoría propia de Kinodisc": "Building the DVD with Kinodisc's own authoring",
 };

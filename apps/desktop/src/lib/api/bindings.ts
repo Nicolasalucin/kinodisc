@@ -894,6 +894,12 @@ export type DvdVideoConfig_Deserialize = {
 	 *  fast one only measures the video with lighter tools.
 	 */
 	fullFirstPass?: boolean,
+	/**
+	 *  Kinodisc's own DVD authoring instead of DVDAuthor (1.3.9,
+	 *  experimental, off by default). Used for discs without a menu, an
+	 *  intro or subtitles; any other disc still goes through DVDAuthor.
+	 */
+	ownAuthoring?: boolean,
 };
 
 export type DvdVideoConfig_Serialize = {
@@ -918,6 +924,12 @@ export type DvdVideoConfig_Serialize = {
 	 *  fast one only measures the video with lighter tools.
 	 */
 	fullFirstPass: boolean,
+	/**
+	 *  Kinodisc's own DVD authoring instead of DVDAuthor (1.3.9,
+	 *  experimental, off by default). Used for discs without a menu, an
+	 *  intro or subtitles; any other disc still goes through DVDAuthor.
+	 */
+	ownAuthoring: boolean,
 };
 
 export type EdgeSource = "manual" | "geometric" | "selfLoop" | "forced";

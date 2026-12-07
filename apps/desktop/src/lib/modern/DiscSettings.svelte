@@ -155,6 +155,16 @@
         </div>
         <p class="m-hint" id="ds-popup-hint">{t("Experimental: sobre cada episodio, «Menú», «Anterior», «Repetir» y «Siguiente», con la tecla de menú emergente del control remoto. No todos los reproductores tienen esa tecla; probado solo con el verificador.")}</p>
       {/if}
+      {#if project?.disc.video.kind === "dvd"}
+        <div class="m-row">
+          <span class="m-label" id="ds-authoring">{t("Autoría del DVD")}</span>
+          <div class="m-seg" role="group" aria-labelledby="ds-authoring" aria-describedby="ds-authoring-hint">
+            <button type="button" aria-pressed={!project.disc.video.ownAuthoring} onclick={() => projectStore.setOwnAuthoring(false)}>{t("DVDAuthor")}</button>
+            <button type="button" aria-pressed={project.disc.video.ownAuthoring === true} onclick={() => projectStore.setOwnAuthoring(true)}>{t("Propia (experimental)")}</button>
+          </div>
+        </div>
+        <p class="m-hint" id="ds-authoring-hint">{t("La autoría propia de Kinodisc arma el DVD sin DVDAuthor. Por ahora solo discos sin menú, intro ni subtítulos; los demás siguen con DVDAuthor y se avisa. No probada todavía en un reproductor de DVD.")}</p>
+      {/if}
       <div class="m-row">
         <label for="ds-player">{t("Reproductor")}</label>
         <select

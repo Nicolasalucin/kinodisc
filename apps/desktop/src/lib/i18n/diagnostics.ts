@@ -138,6 +138,7 @@ const JOB_STAGES = new Set([
   "Codificando intro",
   "Codificando episodios y compilando menús",
   "Compilando DVD con dvdauthor",
+  "Compilando DVD con la autoría propia de Kinodisc",
   "Construyendo ISO",
   "Codificando episodios HD",
   "Multiplexando el disco HD",
@@ -169,6 +170,11 @@ export function localizeError(message: string): string {
  * translate to; `{…}` holes match, in order, the `{name}` placeholders of the key.
  */
 const LOG_TEMPLATES: Array<[string, string]> = [
+  ["Autoría de DVD propia de Kinodisc (experimental), sin DVDAuthor", "Autoría de DVD propia de Kinodisc (experimental), sin DVDAuthor"],
+  [
+    "Autoría propia: {} título(s), {} celda(s), {} VOBU, {} archivo(s) VOB.",
+    "Autoría propia: {titles} título(s), {cells} celda(s), {vobus} VOBU, {files} archivo(s) VOB.",
+  ],
   [
     "Menú emergente en {} episodio(s) (experimental): se abre con la tecla de menú emergente del control remoto.",
     "Menú emergente en {count} episodio(s) (experimental): se abre con la tecla de menú emergente del control remoto.",

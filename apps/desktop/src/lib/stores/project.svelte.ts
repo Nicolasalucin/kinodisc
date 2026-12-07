@@ -3593,6 +3593,7 @@ class ProjectStore {
         twoPass: true,
         trellis: true,
         fullFirstPass: false,
+        ownAuthoring: false,
       };
       project.budget = { ...DVD_BUDGET };
     }
@@ -3776,6 +3777,14 @@ class ProjectStore {
     const project = this.project;
     if (!project || project.disc.video.kind !== "dvd") return;
     project.disc.video.fullFirstPass = enabled;
+    this.touch();
+  }
+
+  /** DVD: Kinodisc's own authoring instead of DVDAuthor (1.3.9, experimental). */
+  setOwnAuthoring(enabled: boolean): void {
+    const project = this.project;
+    if (!project || project.disc.video.kind !== "dvd") return;
+    project.disc.video.ownAuthoring = enabled;
     this.touch();
   }
 

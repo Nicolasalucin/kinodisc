@@ -2121,6 +2121,13 @@ export const pt: Dictionary = {
   "Escuchando {count} episodios… puede tardar unos segundos por episodio. La ventana se puede cerrar cuando termine.": "Ouvindo {count} episódios… pode levar alguns segundos por episódio. A janela pode ser fechada quando terminar.",
   "«Máxima» usa el ajuste más lento del codificador por CPU (x264 veryslow): en las pruebas, 4 a 7 % menos bits que el medio para la misma calidad, con 2 a 2,7 veces el tiempo. «Normal» usa la placa de vídeo si hay una, o el ajuste medio. Las dos cambian el «Codificador» de las opciones avanzadas.": "«Máxima» usa o ajuste mais lento do codificador por CPU (x264 veryslow): nos testes, 4 a 7 % menos bits que o médio para a mesma qualidade, com 2 a 2,7 vezes o tempo. «Normal» usa a placa de vídeo se houver, ou o ajuste médio. As duas mudam o «Codificador» das opções avançadas.",
   "No se puede poner un capítulo aquí: tiene que estar dentro del tramo elegido, a más de 1 s de otro capítulo y antes del último medio segundo.": "Não é possível pôr um capítulo aqui: ele tem de estar dentro do trecho escolhido, a mais de 1 s de outro capítulo e antes do último meio segundo.",
+  "Autoría del DVD": "Autoria do DVD",
+  "DVDAuthor": "DVDAuthor",
+  "Propia (experimental)": "Própria (experimental)",
+  "La autoría propia de Kinodisc arma el DVD sin DVDAuthor. Por ahora solo discos sin menú, intro ni subtítulos; los demás siguen con DVDAuthor y se avisa. No probada todavía en un reproductor de DVD.": "A autoria própria do Kinodisc monta o DVD sem o DVDAuthor. Por enquanto só discos sem menu, introdução ou legendas; os demais continuam com o DVDAuthor, com um aviso. Ainda não testada num reprodutor de DVD.",
+  "Autoría de DVD propia de Kinodisc (experimental), sin DVDAuthor": "Autoria de DVD própria do Kinodisc (experimental), sem o DVDAuthor",
+  "Autoría propia: {titles} título(s), {cells} celda(s), {vobus} VOBU, {files} archivo(s) VOB.": "Autoria própria: {titles} título(s), {cells} célula(s), {vobus} VOBU, {files} arquivo(s) VOB.",
+  "Compilando DVD con la autoría propia de Kinodisc": "Montando o DVD com a autoria própria do Kinodisc",
 };
 
 export const DIAGNOSTIC_PT: Record<string, string> = {
@@ -2268,6 +2275,7 @@ export const DIAGNOSTIC_PT: Record<string, string> = {
   W_SUBTITLE_DROP: "Uma faixa de legenda fica sem linhas após o corte e é ignorada.",
   W_SUBTITLE_FACE_MISSING: "Algumas linhas de legenda estão em itálico ou negrito, mas a fonte não tem essa variante neste computador: são desenhadas na letra normal.",
   W_ENCODE_OVERRIDE_CAPPED: "Um episódio pede uma taxa de vídeo fixa acima do máximo do disco: ela é reduzida ao máximo.",
+  W_OWN_AUTHORING_FALLBACK: "A autoria de DVD própria do Kinodisc ainda não faz este disco (menu, introdução ou legendas): o DVDAuthor o faz.",
   W_POPUP_MENU_SKIPPED: "O menu pop-up precisa de um menu do disco e de uma marca no início de cada episódio; este disco sai sem ele.",
   W_SUBTITLE_OVERFLOW: "Uma linha de legenda é longa demais e foi dividida ou cortada.",
   W_SUBTITLE_SOURCE_FORMAT: "Um formato de arquivo de legenda não é suportado.",

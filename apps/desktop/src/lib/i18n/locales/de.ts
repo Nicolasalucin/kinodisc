@@ -2186,6 +2186,13 @@ export const de: Dictionary = {
   "Escuchando {count} episodios… puede tardar unos segundos por episodio. La ventana se puede cerrar cuando termine.": "{count} Folgen werden angehört… das kann pro Folge einige Sekunden dauern. Das Fenster lässt sich schließen, wenn es fertig ist.",
   "«Máxima» usa el ajuste más lento del codificador por CPU (x264 veryslow): en las pruebas, 4 a 7 % menos bits que el medio para la misma calidad, con 2 a 2,7 veces el tiempo. «Normal» usa la placa de vídeo si hay una, o el ajuste medio. Las dos cambian el «Codificador» de las opciones avanzadas.": "«Maximal» nutzt die langsamste Einstellung des CPU-Encoders (x264 veryslow): in den Tests 4 bis 7 % weniger Bits als die mittlere bei gleicher Qualität, mit 2- bis 2,7-facher Zeit. «Normal» nutzt die Grafikkarte, falls vorhanden, sonst die mittlere Einstellung. Beide ändern den «Encoder» in den erweiterten Optionen.",
   "No se puede poner un capítulo aquí: tiene que estar dentro del tramo elegido, a más de 1 s de otro capítulo y antes del último medio segundo.": "Hier kann kein Kapitel hin: Es muss im gewählten Abschnitt liegen, mehr als 1 s von einem anderen Kapitel entfernt und vor der letzten halben Sekunde.",
+  "Autoría del DVD": "DVD-Authoring",
+  "DVDAuthor": "DVDAuthor",
+  "Propia (experimental)": "Eigene (experimentell)",
+  "La autoría propia de Kinodisc arma el DVD sin DVDAuthor. Por ahora solo discos sin menú, intro ni subtítulos; los demás siguen con DVDAuthor y se avisa. No probada todavía en un reproductor de DVD.": "Das eigene Authoring von Kinodisc erstellt die DVD ohne DVDAuthor. Vorerst nur Discs ohne Menü, Intro oder Untertitel; die anderen laufen weiter über DVDAuthor, mit Hinweis. Noch nicht auf einem DVD-Player getestet.",
+  "Autoría de DVD propia de Kinodisc (experimental), sin DVDAuthor": "Eigenes DVD-Authoring von Kinodisc (experimentell), ohne DVDAuthor",
+  "Autoría propia: {titles} título(s), {cells} celda(s), {vobus} VOBU, {files} archivo(s) VOB.": "Eigenes Authoring: {titles} Titel, {cells} Zelle(n), {vobus} VOBU, {files} VOB-Datei(en).",
+  "Compilando DVD con la autoría propia de Kinodisc": "DVD wird mit dem eigenen Authoring von Kinodisc erstellt",
 };
 
 export const DIAGNOSTIC_DE: Record<string, string> = {
@@ -2333,6 +2340,7 @@ export const DIAGNOSTIC_DE: Record<string, string> = {
   W_SUBTITLE_DROP: "Eine Untertitelspur hat nach dem Schnitt keine Zeilen mehr und wird übersprungen.",
   W_SUBTITLE_FACE_MISSING: "Einige Untertitelzeilen sind kursiv oder fett, aber die Schrift hat diesen Schnitt auf diesem Computer nicht: Sie werden normal gezeichnet.",
   W_ENCODE_OVERRIDE_CAPPED: "Eine Episode verlangt eine feste Videorate über dem Maximum der Disc: Sie wird auf das Maximum gesenkt.",
+  W_OWN_AUTHORING_FALLBACK: "Das eigene DVD-Authoring von Kinodisc kann diese Disc noch nicht erstellen (Menü, Intro oder Untertitel): DVDAuthor erstellt sie.",
   W_POPUP_MENU_SKIPPED: "Das Pop-up-Menü braucht ein Discmenü und eine Marke am Anfang jeder Folge; diese Disc wird ohne es erstellt.",
   W_SUBTITLE_OVERFLOW: "Eine Untertitelzeile ist zu lang und wurde geteilt oder gekürzt.",
   W_SUBTITLE_SOURCE_FORMAT: "Ein Untertitel-Dateiformat wird nicht unterstützt.",

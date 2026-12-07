@@ -2,6 +2,7 @@
 //! audio, MPEG-PS multiplexing and dvdauthor XML generation.
 
 pub mod authoring;
+pub mod native_author;
 pub mod pulldown;
 
 pub use authoring::{

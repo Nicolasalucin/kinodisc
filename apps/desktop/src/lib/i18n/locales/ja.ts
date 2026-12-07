@@ -2065,6 +2065,11 @@ export const ja: Dictionary = {
   "Ajuste rápido": "クイック設定",
   "Cinta VHS / cámara vieja": "VHS テープ / 古いビデオカメラ",
   "Conserva el entrelazado, reduce el ruido (suave), recorta 8 líneas abajo (el ruido del cabezal) y le da prioridad alta en el disco. Son ajustes de esta ventana elegidos juntos: no está medido que mejoren la imagen.": "インターレースを保ち、ノイズを軽く減らし、下の 8 ライン (ヘッド切り替えノイズ) を切り取り、ディスク上で高い優先度にします。このウィンドウの設定をまとめて選ぶだけで、画質が良くなることは測定されていません。",
+  "Movimiento de las fotos": "写真の動き",
+  "Sin movimiento": "動きなし",
+  "Suave (acercamiento lento)": "穏やか (ゆっくりズーム)",
+  "Marcado": "強め",
+  "Cada foto se acerca o se desplaza despacio mientras está en pantalla. Tarda más en crearse.": "各写真が画面に表示されている間、ゆっくりズームまたは移動します。作成に時間がかかります。",
 };
 
 export const DIAGNOSTIC_JA: Record<string, string> = {

@@ -811,7 +811,7 @@ fn help_text() -> String {
     );
     let _ = writeln!(
         out,
-        "  kinodisc-cli slideshow <foto> [<foto> ...] -o <carpeta> [--seconds N] [--fade N] [--fps N] [--music <audio>] [--4x3]   (presentación de fotos)"
+        "  kinodisc-cli slideshow <foto> [<foto> ...] -o <carpeta> [--seconds N] [--fade N] [--fps N] [--music <audio>] [--4x3] [--motion none|soft|strong]   (presentación de fotos; --motion: acercamiento y desplazamiento lentos en cada foto)"
     );
     let _ = writeln!(
         out,

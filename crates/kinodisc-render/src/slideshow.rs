@@ -30,6 +30,78 @@ pub struct SlideshowRequest {
     pub widescreen: bool,
     /// Frames per second of the generated video (25 or 29.97 recommended).
     pub fps: f64,
+    /// A slow zoom and pan on every picture (Ken Burns, 1.3.9); none before.
+    #[serde(default)]
+    pub motion: SlideMotion,
+}
+
+/// How much each picture moves while it is on screen.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, specta::Type)]
+#[serde(rename_all = "camelCase")]
+pub enum SlideMotion {
+    /// Still pictures (the slideshows before 1.3.9).
+    #[default]
+    None,
+    /// The picture grows by 8 % over its time on screen.
+    Soft,
+    /// The picture grows by 18 %.
+    Strong,
+}
+
+impl SlideMotion {
+    /// The zoom reached at the end of the move (1 = no zoom).
+    fn zoom(self) -> Option<f64> {
+        match self {
+            Self::None => None,
+            Self::Soft => Some(0.08),
+            Self::Strong => Some(0.18),
+        }
+    }
+}
+
+/// The FFmpeg filter that moves picture `index`, or nothing for still
+/// pictures. The direction follows the picture number (zoom in, zoom out,
+/// zoom in moving right, zoom in moving left), so the same photos always
+/// move the same way. The frame is enlarged 4× first: `zoompan` places its
+/// window on whole pixels, and on the enlarged frame a pixel is a quarter of
+/// an output pixel, which keeps slow moves from shaking.
+fn motion_filter(
+    motion: SlideMotion,
+    index: usize,
+    frames: u64,
+    fps: f64,
+    size: (u32, u32),
+) -> String {
+    let Some(amount) = motion.zoom() else {
+        return String::new();
+    };
+    let (width, height) = size;
+    let last = frames.saturating_sub(1).max(1);
+    let progress = format!("(on/{last})");
+    let (zoom, x) = match index % 4 {
+        0 => (
+            format!("1+{}*{progress}", fmt(amount)),
+            "(iw-iw/zoom)/2".to_string(),
+        ),
+        1 => (
+            format!("1+{}*(1-{progress})", fmt(amount)),
+            "(iw-iw/zoom)/2".to_string(),
+        ),
+        2 => (
+            format!("1+{}*{progress}", fmt(amount)),
+            format!("(iw-iw/zoom)*{progress}"),
+        ),
+        _ => (
+            format!("1+{}*{progress}", fmt(amount)),
+            format!("(iw-iw/zoom)*(1-{progress})"),
+        ),
+    };
+    format!(
+        "scale={}:{}:flags=bicubic,zoompan=z='{zoom}':x='{x}':y='(ih-ih/zoom)/2':d=1:s={width}x{height}:fps={},setsar=1,",
+        width * 4,
+        height * 4,
+        fmt(fps)
+    )
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, specta::Type)]
@@ -141,11 +213,14 @@ pub fn join_graph(lengths: &[f64], fade: f64, prepared: &[String]) -> String {
 }
 
 /// FFmpeg arguments for one chunk of pictures (video only).
+#[allow(clippy::too_many_arguments)]
 pub fn chunk_args(
     images: &[PathBuf],
+    first_index: usize,
     seconds: f64,
     fade: f64,
     fps: f64,
+    motion: SlideMotion,
     size: (u32, u32),
     output: &Path,
 ) -> Vec<String> {
@@ -168,9 +243,11 @@ pub fn chunk_args(
     }
     let mut graph = String::new();
     let mut labels = Vec::new();
+    let frames = (clip * fps).round() as u64;
     for index in 0..images.len() {
         graph.push_str(&format!(
-            "[{index}:v]scale={width}:{height}:force_original_aspect_ratio=decrease:out_range=tv,pad={width}:{height}:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1,fps={},format=yuv420p,{},trim=duration={}[p{index}];",
+            "[{index}:v]scale={width}:{height}:force_original_aspect_ratio=decrease:out_range=tv,pad={width}:{height}:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1,{}fps={},format=yuv420p,{},trim=duration={}[p{index}];",
+            motion_filter(motion, first_index + index, frames, fps, size),
             fmt(fps),
             SLIDE_COLOUR.tag_filter(),
             fmt(clip)
@@ -275,11 +352,15 @@ pub fn final_args(
 /// time (changing a photo invalidates the cached video).
 pub fn cache_key(request: &SlideshowRequest, images: &[PathBuf], music: Option<&Path>) -> String {
     let mut hasher = Sha256::new();
-    hasher.update(b"kinodisc-slideshow-v3");
+    hasher.update(b"kinodisc-slideshow-v4");
     hasher.update(
         format!(
-            "{}|{}|{}|{}",
-            request.seconds_per_image, request.crossfade_seconds, request.widescreen, request.fps
+            "{}|{}|{}|{}|{:?}",
+            request.seconds_per_image,
+            request.crossfade_seconds,
+            request.widescreen,
+            request.fps,
+            request.motion
         )
         .as_bytes(),
     );
@@ -345,7 +426,17 @@ pub async fn build_slideshow(
         let mut chunks = Vec::new();
         for (index, group) in images.chunks(CHUNK).enumerate() {
             let path = work.join(format!("chunk-{index:03}.mp4"));
-            run_ffmpeg(&chunk_args(group, seconds, fade, request.fps, size, &path)).await?;
+            run_ffmpeg(&chunk_args(
+                group,
+                index * CHUNK,
+                seconds,
+                fade,
+                request.fps,
+                request.motion,
+                size,
+                &path,
+            ))
+            .await?;
             chunks.push((path, total_seconds(group.len(), seconds, fade)));
         }
         let partial = work.join("slideshow.mp4");
@@ -418,6 +509,7 @@ mod tests {
             music: None,
             widescreen: true,
             fps: 25.0,
+            motion: SlideMotion::None,
         };
         assert!(validate(&request).is_ok());
         request.images.push(script.display().to_string());
@@ -430,9 +522,11 @@ mod tests {
         assert!(validate(&request).is_err());
         let args = chunk_args(
             std::slice::from_ref(&photo),
+            0,
             5.0,
             1.0,
             25.0,
+            SlideMotion::None,
             (1920, 1080),
             &dir.join("o.mp4"),
         );
@@ -443,15 +537,67 @@ mod tests {
     }
 
     #[test]
+    fn moving_pictures_zoom_and_pan_by_their_number() {
+        assert_eq!(
+            motion_filter(SlideMotion::None, 0, 150, 25.0, (1920, 1080)),
+            ""
+        );
+        let first = motion_filter(SlideMotion::Soft, 0, 151, 25.0, (1920, 1080));
+        assert!(
+            first.starts_with("scale=7680:4320:flags=bicubic,zoompan=z='1+0.08*(on/150)'"),
+            "{first}"
+        );
+        assert!(
+            first.contains(":d=1:s=1920x1080:fps=25,setsar=1,"),
+            "{first}"
+        );
+        let second = motion_filter(SlideMotion::Strong, 1, 151, 25.0, (1920, 1080));
+        assert!(second.contains("z='1+0.18*(1-(on/150))'"), "{second}");
+        let third = motion_filter(SlideMotion::Soft, 2, 151, 25.0, (1920, 1080));
+        assert!(third.contains("x='(iw-iw/zoom)*(on/150)'"), "{third}");
+        // The direction follows the picture number across chunks too.
+        let args = chunk_args(
+            &[PathBuf::from("a.jpg")],
+            41,
+            5.0,
+            1.0,
+            25.0,
+            SlideMotion::Soft,
+            (1920, 1080),
+            Path::new("o.mp4"),
+        );
+        let graph = &args[args
+            .iter()
+            .position(|arg| arg == "-filter_complex")
+            .unwrap()
+            + 1];
+        assert!(graph.contains("z='1+0.08*(1-(on/149))'"), "{graph}");
+        let mut request = SlideshowRequest {
+            images: Vec::new(),
+            seconds_per_image: 5.0,
+            crossfade_seconds: 1.0,
+            music: None,
+            widescreen: true,
+            fps: 25.0,
+            motion: SlideMotion::None,
+        };
+        let still = cache_key(&request, &[], None);
+        request.motion = SlideMotion::Soft;
+        assert_ne!(still, cache_key(&request, &[], None));
+    }
+
+    #[test]
     fn photos_become_limited_range_yuv420p() {
         // JPEGs decode as full-range yuvj420p; the slideshow must come out as
         // limited-range yuv420p or the disc encoder flags it for re-encoding.
         let output = Path::new("o.mp4");
         let chunk = chunk_args(
             &[PathBuf::from("a.jpg")],
+            0,
             5.0,
             1.0,
             25.0,
+            SlideMotion::None,
             (720, 576),
             output,
         );

@@ -1918,6 +1918,11 @@ export const es: Dictionary = {
   "Ajuste rápido": "Ajuste rápido",
   "Cinta VHS / cámara vieja": "Cinta VHS / cámara vieja",
   "Conserva el entrelazado, reduce el ruido (suave), recorta 8 líneas abajo (el ruido del cabezal) y le da prioridad alta en el disco. Son ajustes de esta ventana elegidos juntos: no está medido que mejoren la imagen.": "Conserva el entrelazado, reduce el ruido (suave), recorta 8 líneas abajo (el ruido del cabezal) y le da prioridad alta en el disco. Son ajustes de esta ventana elegidos juntos: no está medido que mejoren la imagen.",
+  "Movimiento de las fotos": "Movimiento de las fotos",
+  "Sin movimiento": "Sin movimiento",
+  "Suave (acercamiento lento)": "Suave (acercamiento lento)",
+  "Marcado": "Marcado",
+  "Cada foto se acerca o se desplaza despacio mientras está en pantalla. Tarda más en crearse.": "Cada foto se acerca o se desplaza despacio mientras está en pantalla. Tarda más en crearse.",
 };
 
 export const en: Dictionary = {
@@ -3918,4 +3923,9 @@ export const en: Dictionary = {
   "Ajuste rápido": "Quick setting",
   "Cinta VHS / cámara vieja": "VHS tape / old camcorder",
   "Conserva el entrelazado, reduce el ruido (suave), recorta 8 líneas abajo (el ruido del cabezal) y le da prioridad alta en el disco. Son ajustes de esta ventana elegidos juntos: no está medido que mejoren la imagen.": "Keeps the interlacing, reduces noise (light), crops 8 lines at the bottom (the head-switching noise) and gives it high priority on the disc. These are settings of this window chosen together: it is not measured that they improve the picture.",
+  "Movimiento de las fotos": "Photo motion",
+  "Sin movimiento": "No motion",
+  "Suave (acercamiento lento)": "Gentle (slow zoom)",
+  "Marcado": "Strong",
+  "Cada foto se acerca o se desplaza despacio mientras está en pantalla. Tarda más en crearse.": "Each photo zooms or pans slowly while it is on screen. It takes longer to create.",
 };

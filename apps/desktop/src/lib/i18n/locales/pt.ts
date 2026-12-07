@@ -2000,6 +2000,11 @@ export const pt: Dictionary = {
   "Ajuste rápido": "Ajuste rápido",
   "Cinta VHS / cámara vieja": "Fita VHS / câmera antiga",
   "Conserva el entrelazado, reduce el ruido (suave), recorta 8 líneas abajo (el ruido del cabezal) y le da prioridad alta en el disco. Son ajustes de esta ventana elegidos juntos: no está medido que mejoren la imagen.": "Mantém o entrelaçamento, reduz o ruído (suave), corta 8 linhas embaixo (o ruído do cabeçote) e dá prioridade alta no disco. São ajustes desta janela escolhidos juntos: não está medido que melhorem a imagem.",
+  "Movimiento de las fotos": "Movimento das fotos",
+  "Sin movimiento": "Sem movimento",
+  "Suave (acercamiento lento)": "Suave (aproximação lenta)",
+  "Marcado": "Marcado",
+  "Cada foto se acerca o se desplaza despacio mientras está en pantalla. Tarda más en crearse.": "Cada foto se aproxima ou se desloca devagar enquanto está na tela. Demora mais para ser criada.",
 };
 
 export const DIAGNOSTIC_PT: Record<string, string> = {

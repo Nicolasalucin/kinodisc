@@ -1,8 +1,9 @@
 //! `kinodisc-cli slideshow <photos...> -o <dir> [--seconds 5] [--fade 1]
-//! [--music <file>] [--fps 25] [--4x3]` — builds a photo slideshow video
+//! [--music <file>] [--fps 25] [--4x3] [--motion none|soft|strong]` — builds
+//! a photo slideshow video (soft/strong: a slow zoom and pan on each photo)
 //! that can be added to a project as an episode.
 
-use kinodisc_render::slideshow::{build_slideshow, SlideshowRequest};
+use kinodisc_render::slideshow::{build_slideshow, SlideMotion, SlideshowRequest};
 use std::path::PathBuf;
 use std::process::ExitCode;
 
@@ -14,6 +15,7 @@ pub async fn run(args: &[String]) -> ExitCode {
         music: None,
         widescreen: true,
         fps: 25.0,
+        motion: SlideMotion::None,
     };
     let mut output = PathBuf::from(".");
     let mut index = 0;
@@ -39,6 +41,21 @@ pub async fn run(args: &[String]) -> ExitCode {
             }
             "--music" => {
                 request.music = value.cloned();
+                index += 1;
+            }
+            "--motion" => {
+                request.motion = match value.map(String::as_str) {
+                    Some("none") => SlideMotion::None,
+                    Some("soft") => SlideMotion::Soft,
+                    Some("strong") => SlideMotion::Strong,
+                    other => {
+                        eprintln!(
+                            "--motion acepta none, soft o strong, no «{}».",
+                            other.unwrap_or_default()
+                        );
+                        return ExitCode::FAILURE;
+                    }
+                };
                 index += 1;
             }
             "--4x3" => request.widescreen = false,

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { open } from "@tauri-apps/plugin-dialog";
+  import type { SlideMotion } from "../api/bindings";
   import { t } from "../i18n/index.svelte";
   import { projectStore } from "../stores/project.svelte";
   import { ui } from "../ui/state.svelte";
@@ -19,6 +20,7 @@
 
   let seconds = $state(5);
   let fade = $state(1);
+  let motion = $state<SlideMotion>("none");
   let title = $state(t("Presentación de fotos"));
   let working = $state(false);
   let error = $state<string | null>(null);
@@ -70,6 +72,7 @@
         images,
         secondsPerImage: seconds,
         crossfadeSeconds: fade,
+        motion,
         music,
         title: title.trim() || t("Presentación de fotos"),
       });
@@ -157,6 +160,16 @@
             class="ui-input" />
         </label>
       </div>
+
+      <label class="flex flex-col gap-1">
+        <span class="text-xs text-slate-400">{t("Movimiento de las fotos")}</span>
+        <select class="ui-input" bind:value={motion} disabled={working}>
+          <option value="none">{t("Sin movimiento")}</option>
+          <option value="soft">{t("Suave (acercamiento lento)")}</option>
+          <option value="strong">{t("Marcado")}</option>
+        </select>
+        <span class="text-xs text-slate-500">{t("Cada foto se acerca o se desplaza despacio mientras está en pantalla. Tarda más en crearse.")}</span>
+      </label>
 
       <div class="flex items-center justify-between gap-3">
         <span class="min-w-0 truncate text-xs text-slate-400" title={music ?? ""}>

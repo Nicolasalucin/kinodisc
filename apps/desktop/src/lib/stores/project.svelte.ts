@@ -30,6 +30,7 @@ import {
   type MenuTemplateId,
   type PlayerPreset,
   type Menu_Serialize,
+  type SlideMotion,
   type MotionMenuConfig_Serialize,
   type OpticalDevice,
   type Project_Serialize,
@@ -1263,6 +1264,8 @@ class ProjectStore {
     crossfadeSeconds: number;
     music: string | null;
     title: string;
+    /** A slow zoom and pan on each photo (1.3.9). */
+    motion?: SlideMotion;
   }): Promise<boolean> {
     const project = this.project;
     if (!project) return false;
@@ -1284,6 +1287,7 @@ class ProjectStore {
           music: options.music,
           widescreen: project.disc.aspect === "sixteenNine",
           fps,
+          motion: options.motion ?? "none",
         }),
       );
       if (this.project !== project) return false;

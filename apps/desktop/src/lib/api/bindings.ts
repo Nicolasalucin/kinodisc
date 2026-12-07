@@ -367,7 +367,8 @@ export type AvchdVideoConfig_Deserialize = {
 	/**
 	 *  Seconds between key frames (1.3): 1 is the Blu-ray rule; 2 gives more
 	 *  quality at low bitrates and a PS4 plays it on AVCHD discs; 3 looked fine
-	 *  on the owner's PS4 with an AVCHD disc (2026-11-28, one test); 4 (1.3.7) is untested and its saving is not measured.
+	 *  on the owner's PS4 with an AVCHD disc (2026-11-28, one test) and is the
+	 *  maximum (a longer GOP did not save more).
 	 */
 	gopSeconds?: number,
 };
@@ -384,7 +385,8 @@ export type AvchdVideoConfig_Serialize = {
 	/**
 	 *  Seconds between key frames (1.3): 1 is the Blu-ray rule; 2 gives more
 	 *  quality at low bitrates and a PS4 plays it on AVCHD discs; 3 looked fine
-	 *  on the owner's PS4 with an AVCHD disc (2026-11-28, one test); 4 (1.3.7) is untested and its saving is not measured.
+	 *  on the owner's PS4 with an AVCHD disc (2026-11-28, one test) and is the
+	 *  maximum (a longer GOP did not save more).
 	 */
 	gopSeconds: number,
 };
@@ -2000,6 +2002,15 @@ export type SideFill =
 /**  The same video, enlarged and blurred, behind it (phone videos). */
 "blur";
 
+/**  How much each picture moves while it is on screen. */
+export type SlideMotion = 
+/**  Still pictures (the slideshows before 1.3.9). */
+"none" | 
+/**  The picture grows by 8 % over its time on screen. */
+"soft" | 
+/**  The picture grows by 18 %. */
+"strong";
+
 export type SlideshowOutcome = {
 	path: string,
 	durationMs: number | null,
@@ -2019,6 +2030,8 @@ export type SlideshowRequest_Deserialize = {
 	widescreen: boolean,
 	/**  Frames per second of the generated video (25 or 29.97 recommended). */
 	fps: number | null,
+	/**  A slow zoom and pan on every picture (Ken Burns, 1.3.9); none before. */
+	motion?: SlideMotion,
 };
 
 export type SlideshowRequest_Serialize = {
@@ -2032,6 +2045,8 @@ export type SlideshowRequest_Serialize = {
 	widescreen: boolean,
 	/**  Frames per second of the generated video (25 or 29.97 recommended). */
 	fps: number | null,
+	/**  A slow zoom and pan on every picture (Ken Burns, 1.3.9); none before. */
+	motion: SlideMotion,
 };
 
 export type SplitResult = SplitResult_Serialize | SplitResult_Deserialize;

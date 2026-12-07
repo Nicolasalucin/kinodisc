@@ -113,7 +113,7 @@
   {/if}
 
   <div class="body">
-    <div class="m-box table">
+    <div class="m-box media-table">
       <div class="m-scroll">
         {#if assets.length === 0}
           <div class="none">
@@ -297,7 +297,7 @@
     grid-template-columns: minmax(0, 1fr) 288px;
     gap: 8px;
   }
-  .table,
+  .media-table,
   .detail {
     display: flex;
     min-height: 0;

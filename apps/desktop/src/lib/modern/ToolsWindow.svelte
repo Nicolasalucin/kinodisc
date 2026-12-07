@@ -123,7 +123,7 @@
       {@const mine = tools.filter((tool) => block.tools.includes(tool.id) && !(block.id === "burn" && systemBurns && !tool.found && !tool.required))}
       {@const offers = offersFor(block.tools)}
       {#if mine.length > 0 || block.id === "burn"}
-        <section class="m-box block">
+        <section class="m-box tool-block">
           <header class="m-head">{t(block.title)}</header>
           {#if block.id === "burn" && (systemBurns || mine.length === 0)}
             <p class="m-say small">{t("En este sistema la grabación la hace Kinodisc con el sistema operativo: no hace falta otro programa.")}</p>
@@ -222,7 +222,7 @@
     height: 22px;
     font-size: 12px;
   }
-  .block {
+  .tool-block {
     margin: 0 10px 10px;
   }
   .tools {

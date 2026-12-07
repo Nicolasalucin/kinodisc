@@ -2085,6 +2085,7 @@ export const de: Dictionary = {
   "Episodio {number}: {typed} kb/s pasa del máximo de este disco; queda en {max} kb/s.": "Folge {number}: {typed} kb/s liegt über dem Maximum dieser Disc; auf {max} kb/s gesetzt.",
   "Episodio {number}: se quitó la tasa fija de {rate} kb/s; vuelve al reparto.": "Folge {number}: Die feste Rate von {rate} kb/s wurde entfernt; sie ist wieder in der Aufteilung.",
   "Tasa fija: {rate} kb/s. Elegir una prioridad la quita y el episodio vuelve al reparto.": "Feste Rate: {rate} kb/s. Eine Priorität zu wählen entfernt sie, und die Folge kommt wieder in die Aufteilung.",
+  "Este disco admite hasta {max} kb/s para este episodio": "Diese Disc nimmt für diese Folge bis zu {max} kb/s auf",
 };
 
 export const DIAGNOSTIC_DE: Record<string, string> = {

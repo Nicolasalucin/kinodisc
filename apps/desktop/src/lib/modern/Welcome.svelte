@@ -100,7 +100,7 @@
   {#if toInstall.length > 0}
     <section class="m-note m-note-warn tools">
       <MIcon name="warn" size={20} />
-      <div class="grow">
+      <div class="welcome-col">
         <b>{t("Falta preparar las herramientas de vídeo")}</b>
         <p>
           {t("Kinodisc usa {tools} para convertir los vídeos. Se descargan una sola vez ({size}) y se comprueba que no hayan sido modificados.", {
@@ -122,7 +122,7 @@
   {#if manual.length > 0}
     <section class="m-note m-note-warn tools">
       <MIcon name="warn" size={20} />
-      <div class="grow">
+      <div class="welcome-col">
         <b>{t("Instala estas herramientas")}</b>
         <ul>
           {#each manual as option}
@@ -230,7 +230,7 @@
     align-items: center;
     margin: 0;
   }
-  .tools .grow {
+  .tools .welcome-col {
     min-width: 0;
     flex: 1;
   }

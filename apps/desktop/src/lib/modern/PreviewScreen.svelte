@@ -637,7 +637,7 @@
 
 {#snippet remote(floating: boolean)}
   <div class="remote" class:floating>
-    <div class="ring">
+    <div class="ring-dial">
       <button type="button" class="dir up" onclick={() => navigate("up")} aria-label={t("Arriba")} title={t("Arriba")}><MIcon name="up" size={16} /></button>
       <button type="button" class="dir left" onclick={() => navigate("left")} aria-label={t("Izquierda")} title={t("Izquierda")}><MIcon name="left" size={16} /></button>
       <button type="button" class="dir right" onclick={() => navigate("right")} aria-label={t("Derecha")} title={t("Derecha")}><MIcon name="right" size={16} /></button>
@@ -929,7 +929,7 @@
     background: rgb(20 22 26 / 0.85);
     color: #ffffff;
   }
-  .ring {
+  .ring-dial {
     position: relative;
     width: 148px;
     height: 148px;

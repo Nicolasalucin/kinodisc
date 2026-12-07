@@ -228,9 +228,10 @@
                 </td>
                 <td class="r num rate">
                   {#if fixedKbps(episode) !== null}
-                    <span class="fixed">
+                    <span class="rate-field">
                       <input class="m-field m-num" type="text" inputmode="numeric" autocomplete="off"
                         value={rateText(fixedKbps(episode))}
+                        title={t("Este disco admite hasta {max} kb/s para este episodio", { max: maxFor(episode.id).toLocaleString(i18n.locale) })}
                         aria-label={t("Tasa de vídeo fija del episodio {number} en kb/s", { number: episode.number })}
                         onchange={(event) => {
                           const value = rateFrom(event.currentTarget);
@@ -424,13 +425,13 @@
     white-space: nowrap;
   }
   /* The field sits in the middle of its row and never past it (F-1011). */
-  .fixed {
+  .rate-field {
     display: inline-flex;
     align-items: center;
     gap: 4px;
     vertical-align: middle;
   }
-  .fixed input {
+  .rate-field input {
     width: 84px;
     flex: none;
   }

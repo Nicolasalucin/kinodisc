@@ -740,6 +740,11 @@ Smart Render Cache v2:
   pixels and the font is bundled, so that a screen measures the same on
   Windows, macOS, Linux and FreeBSD (owner's requirement); do not use
   system fonts or native-looking controls in a modern screen.
+- **Scoped class names are never Tailwind utility names** (`fixed`, `block`,
+  `table`, `ring`, `grow`, `hidden`, `flex`…): Tailwind generates the
+  utility for any such word it finds in the source, and it applies on top
+  of the component's scoped rule (1.3.9, F-1011: a span named `fixed` got
+  `position: fixed` and its field left the table row).
 - **Every modern screen works in dark and in light, and at the minimum
   window (1024 × 600: a 1280 × 720 laptop leaves 629 px inside a maximised
   window), the default one and fullscreen**: no page scroll,

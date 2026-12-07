@@ -49,6 +49,10 @@ Uso:
   kinodisc-cli project passes <proyecto.json> fast|full
         (DVD: siempre dos pasadas; full analiza el vídeo con más detalle en
          la primera y tarda bastante más)
+  kinodisc-cli project bitrate <proyecto.json> <N> <kbps>|auto [--peak <kbps>]
+        (tasa de vídeo fija para el episodio N; los demás se reparten lo que
+         queda del disco; si pasa del máximo del disco, se baja y se avisa;
+         --peak limita el pico; auto lo devuelve al reparto)
   kinodisc-cli project show <proyecto.json>
 Después: kinodisc-cli render <proyecto.json> -o <carpeta>";
 
@@ -68,6 +72,7 @@ pub async fn run(args: &[String]) -> ExitCode {
         Some("subtitles") => subtitles(&args[1..]),
         Some("gop") => gop(&args[1..]),
         Some("passes") => passes(&args[1..]),
+        Some("bitrate") => bitrate(&args[1..]),
         Some("show") => show(&args[1..]),
         _ => Err(USAGE.to_string()),
     };
@@ -779,6 +784,76 @@ fn passes(args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
+/// A fixed video rate for one episode (encodeOverride), or back to the
+/// shared budget with `auto`. The plan lowers a rate above the disc's cap
+/// and says so (W_ENCODE_OVERRIDE_CAPPED).
+fn bitrate(args: &[String]) -> Result<(), String> {
+    let (positional, options) = parse(args, &[])?;
+    reject_unknown(&options, &["peak"])?;
+    let [project_path, number, rate] = positional.as_slice() else {
+        return Err(USAGE.to_string());
+    };
+    let number: u32 = number
+        .parse()
+        .map_err(|_| format!("El episodio es un número, no «{number}»."))?;
+    let kbps = |value: &str, what: &str| -> Result<u32, String> {
+        let kbps: u32 = value
+            .parse()
+            .map_err(|_| format!("{what} es un número de kbps, no «{value}»."))?;
+        if !(BITRATE_MIN_KBPS..=BITRATE_MAX_KBPS).contains(&kbps) {
+            return Err(format!(
+                "{what} va de {BITRATE_MIN_KBPS} a {BITRATE_MAX_KBPS} kbps, no {kbps}."
+            ));
+        }
+        Ok(kbps)
+    };
+    let fixed = match rate.as_str() {
+        "auto" => {
+            if option(&options, "peak").is_some() {
+                return Err("--peak va con una tasa fija, no con auto.".to_string());
+            }
+            None
+        }
+        value => {
+            let video = kbps(value, "La tasa")?;
+            let peak = option(&options, "peak")
+                .map(|value| kbps(value, "El pico"))
+                .transpose()?;
+            if peak.is_some_and(|peak| peak < video) {
+                return Err("El pico no puede ser menor que la tasa.".to_string());
+            }
+            Some(kinodisc_domain::EncodeOverride {
+                video_kbps: Some(video),
+                maxrate_kbps: peak,
+            })
+        }
+    };
+    let mut project = load(project_path)?;
+    let episode = project
+        .episodes
+        .iter_mut()
+        .find(|episode| u32::from(episode.number) == number)
+        .ok_or_else(|| format!("No hay episodio {number}."))?;
+    episode.encode_override = fixed.clone();
+    save(&project, project_path)?;
+    match fixed {
+        None => println!("Episodio {number}: tasa automática (reparto del disco)."),
+        Some(fixed) => println!(
+            "Episodio {number}: {} kbps de vídeo fijos{}.",
+            fixed.video_kbps.unwrap_or_default(),
+            fixed
+                .maxrate_kbps
+                .map_or(String::new(), |peak| format!(", pico {peak} kbps"))
+        ),
+    }
+    Ok(())
+}
+
+/// The range `project bitrate` accepts; the plan then lowers a rate above
+/// the disc's own cap.
+const BITRATE_MIN_KBPS: u32 = 300;
+const BITRATE_MAX_KBPS: u32 = 40_000;
+
 /// What every episode does when it ends.
 fn episodes(args: &[String]) -> Result<(), String> {
     let (positional, options) = parse(args, &[])?;
@@ -1045,6 +1120,7 @@ fn show(args: &[String]) -> Result<(), String> {
             "audioTracks": episode.audio.len(),
             "subtitles": episode.subtitles.len(),
             "chapters": episode.chapters.len(),
+            "fixedVideoKbps": episode.encode_override.as_ref().and_then(|fixed| fixed.video_kbps),
         })).collect::<Vec<_>>(),
         "menus": project.menus.iter().map(|menu| serde_json::json!({
             "name": menu.name,

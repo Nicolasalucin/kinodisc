@@ -2201,7 +2201,7 @@ export const DIAGNOSTIC_FR: Record<string, string> = {
   W_NAV_ROUTE_APPROX: "Un lien de navigation manuel empêche une navigation parfaitement symétrique.",
   W_NAV_UNREACHABLE: "Un bouton est inaccessible avec la télécommande depuis le bouton de départ.",
   W_PGS_DELAY_IGNORED: "Le décalage est ignoré pour les sous-titres bitmap (PGS) Blu-ray.",
-  W_PGS_LAYOUT_MISMATCH: "Les épisodes ont des pistes PGS différentes ; elles sont ignorées.",
+  W_PGS_SLOT_LANGUAGES: "Une piste de sous-titres a des langues différentes selon l'épisode ; le disque ne peut en annoncer qu'une et prend celle du premier épisode.",
   W_PLAY_ALL_EMPTY: "Tout lire est actif mais ne contient aucun épisode.",
   W_AVCHD_AUDIO_LAYOUT: "Les épisodes n’ont pas les mêmes pistes audio. Sur Blu-ray et AVCHD, tous les titres ont les mêmes : certaines sont renommées, répétées ou retirées. Donnez à chaque épisode les mêmes langues audio pour les garder telles quelles.",
   W_EPISODE_NO_BUTTON: "Aucun bouton de menu n’ouvre cet épisode ; il ne pourra pas être choisi sur le disque.",

@@ -2200,7 +2200,7 @@ export const DIAGNOSTIC_DE: Record<string, string> = {
   W_NAV_ROUTE_APPROX: "Eine manuelle Navigationsverknüpfung verhindert eine vollständig symmetrische Navigation.",
   W_NAV_UNREACHABLE: "Eine Schaltfläche ist mit der Fernbedienung von der Startschaltfläche aus nicht erreichbar.",
   W_PGS_DELAY_IGNORED: "Die Verzögerung wird bei Blu-ray-Bitmap-Untertiteln (PGS) ignoriert.",
-  W_PGS_LAYOUT_MISMATCH: "Die Episoden haben unterschiedliche PGS-Untertitelspuren; sie werden übersprungen.",
+  W_PGS_SLOT_LANGUAGES: "Eine Untertitelspur hat je nach Episode verschiedene Sprachen; die Disc kann nur eine angeben und nimmt die der ersten Episode.",
   W_PLAY_ALL_EMPTY: "„Alles abspielen“ ist aktiv, enthält aber keine Episoden.",
   W_AVCHD_AUDIO_LAYOUT: "Die Folgen haben unterschiedliche Tonspuren. Auf Blu-ray und AVCHD bekommen alle Titel dieselben, daher werden manche umbenannt, wiederholt oder entfernt. Gib allen Folgen dieselben Audiosprachen, damit sie erhalten bleiben.",
   W_EPISODE_NO_BUTTON: "Keine Menütaste öffnet diese Folge; sie kann auf der Disc nicht ausgewählt werden.",

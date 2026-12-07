@@ -657,27 +657,15 @@ fn subtitles(args: &[String]) -> Result<(), String> {
         println!("Sin episodio con ese nombre, no se agregó: {file}");
     }
     println!("{added} subtítulo(s) agregado(s).");
-    // AVCHD/Blu-ray carry subtitles only when every episode has the same
-    // tracks (W_PGS_LAYOUT_MISMATCH at render time).
+    // AVCHD/Blu-ray subtitle streams go by position (1.3.9): a stream whose
+    // episodes disagree on the language is named after the first.
     if matches!(project.disc.video, VideoConfig::Avchd(_)) {
-        // The same rule the render applies (burned tracks do not count).
-        let (_, same_tracks) = project.avchd_subtitle_layout();
-        if !same_tracks {
-            let counts: Vec<String> = project
-                .episodes
-                .iter()
-                .map(|episode| {
-                    let tracks = episode
-                        .subtitles
-                        .iter()
-                        .filter(|track| !track.burn_in)
-                        .count();
-                    format!("{}: {tracks}", episode.number)
-                })
-                .collect();
+        let (slots, mixed) = project.avchd_subtitle_slots();
+        for slot in mixed {
             println!(
-                "Aviso: en AVCHD y Blu-ray los subtítulos solo se graban si todos los episodios tienen las mismas pistas (mismos idiomas, en el mismo orden); ahora no es así (pistas por episodio: {}), así que el disco saldría sin ellos.",
-                counts.join(", ")
+                "Aviso: la pista de subtítulos {} tiene idiomas distintos según el episodio; el disco la anuncia como «{}».",
+                slot + 1,
+                slots[slot]
             );
         }
     }

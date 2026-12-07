@@ -195,8 +195,10 @@ Smart Render Cache v2:
   Spumux.
 - Blu-ray/AVCHD `hdmv_pgs_subtitle` tracks are stream-copied and registered in
   MPLS/CLPI. Non-PGS bitmap codecs remain unsupported; PGS delay is ignored with
-  `W_PGS_DELAY_IGNORED` and mixed episode layouts skip with
-  `W_PGS_LAYOUT_MISMATCH`.
+  `W_PGS_DELAY_IGNORED`. Subtitle streams go by position (1.3.9): an episode
+  without a track at a position carries an empty PGS stream there
+  (`kinodisc_subtitle::empty_pgs`); a position whose episodes disagree on the
+  language is named after the first and warns `W_PGS_SLOT_LANGUAGES`.
 - HDMV DTS is kept equal to PTS until menu playback is validated on hardware.
 - Menu clip timing fields (`out_ms`, `loop_duration_ms`) must be honored by the
   FFmpeg filter/argument builders.
@@ -373,9 +375,9 @@ Smart Render Cache v2:
   folder is ever executed.
 - **AVCHD/Blu-ray audio layout** comes from the episode with the most tracks;
   soundless episodes get silent tracks (`AvchdAudioConfig.silent`;
-  `AudioEncodeConfig.silent` on DVD). `Project::avchd_subtitle_layout` is the
+  `AudioEncodeConfig.silent` on DVD). `Project::avchd_subtitle_slots` is the
   single rule for HD subtitles and is part of the episode cache profile
-  (`"pgs"`/`"nopgs"`).
+  (`"pgs<number of streams>"`/`"nopgs"`).
 - **Interlaced and PsF HD** never use a hardware encoder.
 - **AC-3 bitrates**: one rule, `kinodisc_domain::ac3_bitrate_supported`
   (`AC3_BITRATES_KBPS`, 64–448; 5.1 needs 192+), used by the DVD and AVCHD

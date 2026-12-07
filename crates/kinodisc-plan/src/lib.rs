@@ -206,13 +206,18 @@ pub fn calculate_bitrate_plan_for_media(
             ));
         }
     }
-    // Blu-ray/AVCHD subtitles that would be left out: said before producing.
+    // Blu-ray/AVCHD subtitle streams go by position; one that mixes
+    // languages is named after the first: said before producing.
     if matches!(project.disc.mode, kinodisc_domain::AuthoringMode::Avchd) {
-        let (layout, enabled) = project.avchd_subtitle_layout();
-        if layout.is_some() && !enabled {
+        let (slots, mixed) = project.avchd_subtitle_slots();
+        for slot in mixed {
             plan.warnings.push(Diagnostic::warning(
-                "W_PGS_LAYOUT_MISMATCH",
-                "Las pistas de subtítulos no tienen el mismo orden e idiomas en todos los episodios; se omite su autoría.",
+                "W_PGS_SLOT_LANGUAGES",
+                format!(
+                    "La pista de subtítulos {} tiene idiomas distintos según el episodio; el disco la anuncia como «{}».",
+                    slot + 1,
+                    slots[slot]
+                ),
             ));
         }
     }

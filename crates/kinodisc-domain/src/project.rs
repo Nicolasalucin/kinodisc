@@ -1210,36 +1210,57 @@ impl Project {
     }
 
     /// Whether a subtitle track can be stream-copied as Blu-ray PGS.
-    /// Blu-ray/AVCHD subtitles: the language list every episode with
-    /// subtitles shares (in disc order), and whether they all match. When
-    /// they do not, the render leaves the subtitles out (W_PGS_LAYOUT_MISMATCH)
-    /// and the plan says so before producing.
-    pub fn avchd_subtitle_layout(&self) -> (Option<Vec<String>>, bool) {
+    /// Blu-ray/AVCHD subtitle streams go by position (1.3.9), like the audio
+    /// tracks: the disc's stream N carries every episode's Nth subtitle
+    /// track, and an episode with fewer tracks leaves that stream empty while
+    /// it plays. Until 1.3.8 the subtitles were left out unless every episode
+    /// had the same tracks (W_PGS_LAYOUT_MISMATCH), and which episode came
+    /// first changed the answer.
+    ///
+    /// Returns the language of each stream (the first known one in disc
+    /// order; empty list: no subtitles) and the streams whose episodes do not
+    /// agree on the language (the disc can name only one per stream).
+    pub fn avchd_subtitle_slots(&self) -> (Vec<String>, Vec<usize>) {
         let mut order: Vec<&Episode> = self.episodes.iter().collect();
         order.sort_by_key(|episode| episode.number);
-        let mut layout: Option<Vec<String>> = None;
-        let mut enabled = true;
-        for episode in order {
-            let current: Vec<String> = episode
-                .subtitles
+        let per_episode: Vec<Vec<String>> = order
+            .iter()
+            .map(|episode| {
+                episode
+                    .subtitles
+                    .iter()
+                    .filter(|track| !track.burn_in)
+                    .filter(|track| self.is_pgs_track(episode, track) || !track.bitmap)
+                    .map(|track| track.language.to_ascii_lowercase())
+                    .collect()
+            })
+            .collect();
+        let count = per_episode.iter().map(Vec::len).max().unwrap_or(0);
+        let known = |language: &&String| !language.is_empty() && language.as_str() != "und";
+        let mut languages = Vec::with_capacity(count);
+        let mut mixed = Vec::new();
+        for slot in 0..count {
+            let at_slot: Vec<&String> = per_episode
                 .iter()
-                .filter(|track| !track.burn_in)
-                .filter(|track| self.is_pgs_track(episode, track) || !track.bitmap)
-                .map(|track| track.language.to_ascii_lowercase())
+                .filter_map(|tracks| tracks.get(slot))
                 .collect();
-            if current.is_empty() {
-                if layout.is_some() {
-                    enabled = false;
-                }
-                continue;
+            let language = at_slot
+                .iter()
+                .copied()
+                .find(known)
+                .cloned()
+                .unwrap_or_else(|| "und".to_string());
+            if at_slot
+                .iter()
+                .copied()
+                .filter(known)
+                .any(|other| *other != language)
+            {
+                mixed.push(slot);
             }
-            match &layout {
-                None => layout = Some(current),
-                Some(existing) if existing != &current => enabled = false,
-                Some(_) => {}
-            }
+            languages.push(language);
         }
-        (layout, enabled)
+        (languages, mixed)
     }
 
     pub fn is_pgs_track(&self, episode: &Episode, track: &SubtitleTrack) -> bool {
@@ -2177,7 +2198,7 @@ mod tests {
     }
 
     #[test]
-    fn subtitles_on_only_some_episodes_do_not_match_the_layout() {
+    fn subtitles_go_by_position_whatever_the_episode_order() {
         let mut project = minimal_project();
         let mut second = project.episodes[0].clone();
         second.id = EpisodeId::from_u128(41);
@@ -2195,17 +2216,41 @@ mod tests {
             burn_in: false,
             style: SubtitleStyle::default(),
         };
-        assert_eq!(project.avchd_subtitle_layout(), (None, true));
-        // Only episode 1 has subtitles (QA 1.1.3: dropped without warning).
+        assert_eq!(project.avchd_subtitle_slots(), (Vec::new(), Vec::new()));
+        // Only episode 2 has subtitles: the disc still gets the stream, and
+        // episode 1 leaves it empty (1.3.8 dropped them or not by order).
+        project.episodes[1].subtitles = vec![text.clone()];
+        assert_eq!(
+            project.avchd_subtitle_slots(),
+            (vec!["spa".to_string()], Vec::new())
+        );
         project.episodes[0].subtitles = vec![text.clone()];
         assert_eq!(
-            project.avchd_subtitle_layout(),
-            (Some(vec!["spa".into()]), false)
+            project.avchd_subtitle_slots(),
+            (vec!["spa".to_string()], Vec::new())
         );
-        project.episodes[1].subtitles = vec![text];
+        // Seasons with different tracks: two streams; the second one is
+        // English where only episode 2 has it, and «und» does not count.
+        let english = SubtitleTrack {
+            language: "eng".into(),
+            ..text.clone()
+        };
+        let unknown = SubtitleTrack {
+            language: "und".into(),
+            ..text.clone()
+        };
+        project.episodes[0].subtitles = vec![text.clone(), unknown];
+        project.episodes[1].subtitles = vec![text.clone(), english.clone()];
         assert_eq!(
-            project.avchd_subtitle_layout(),
-            (Some(vec!["spa".into()]), true)
+            project.avchd_subtitle_slots(),
+            (vec!["spa".to_string(), "eng".to_string()], Vec::new())
+        );
+        // Spanish in one episode and English in the other at the same place:
+        // the stream is named after the first and reported as mixed.
+        project.episodes[1].subtitles = vec![english];
+        assert_eq!(
+            project.avchd_subtitle_slots(),
+            (vec!["spa".to_string(), "und".to_string()], vec![0])
         );
     }
 

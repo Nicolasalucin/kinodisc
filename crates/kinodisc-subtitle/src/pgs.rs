@@ -96,6 +96,15 @@ fn write_display_set(
 
 /// Epoch Start with no window and no object at PTS 0: shows nothing and pins
 /// the stream clock to the start of the episode.
+/// A subtitle stream that shows nothing: one empty epoch at the start. An
+/// HD episode without a track at a position of the disc's subtitle layout
+/// carries it, so every episode has the same streams (1.3.9).
+pub fn empty_pgs(width: u32, height: u32) -> Result<Vec<u8>, SubtitleError> {
+    let mut output = Vec::new();
+    write_empty_epoch(&mut output, width, height, 0)?;
+    Ok(output)
+}
+
 fn write_empty_epoch(
     output: &mut Vec<u8>,
     video_width: u32,

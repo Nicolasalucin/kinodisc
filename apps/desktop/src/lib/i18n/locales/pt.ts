@@ -2135,7 +2135,7 @@ export const DIAGNOSTIC_PT: Record<string, string> = {
   W_NAV_ROUTE_APPROX: "Uma ligação manual impede uma navegação perfeitamente simétrica.",
   W_NAV_UNREACHABLE: "Um botão não pode ser alcançado com o controle a partir do botão inicial.",
   W_PGS_DELAY_IGNORED: "O atraso é ignorado para legendas bitmap (PGS) de Blu-ray.",
-  W_PGS_LAYOUT_MISMATCH: "Os episódios têm faixas de legenda PGS diferentes; elas são ignoradas.",
+  W_PGS_SLOT_LANGUAGES: "Uma faixa de legendas tem idiomas diferentes conforme o episódio; o disco só pode anunciar um e usa o do primeiro episódio.",
   W_PLAY_ALL_EMPTY: "Reproduzir tudo está ativo, mas não tem episódios.",
   W_AVCHD_AUDIO_LAYOUT: "Os episódios têm faixas de áudio diferentes. Em Blu-ray e AVCHD todos os títulos têm as mesmas, então algumas são renomeadas, repetidas ou removidas. Dê a todos os episódios os mesmos idiomas de áudio para mantê-las.",
   W_EPISODE_NO_BUTTON: "Nenhum botão dos menus abre este episódio; não poderá ser escolhido no disco.",

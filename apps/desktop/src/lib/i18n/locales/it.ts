@@ -2200,7 +2200,7 @@ export const DIAGNOSTIC_IT: Record<string, string> = {
   W_NAV_ROUTE_APPROX: "Un collegamento manuale impedisce una navigazione perfettamente simmetrica.",
   W_NAV_UNREACHABLE: "Un pulsante non è raggiungibile con il telecomando dal pulsante iniziale.",
   W_PGS_DELAY_IGNORED: "Il ritardo viene ignorato per i sottotitoli bitmap (PGS) Blu-ray.",
-  W_PGS_LAYOUT_MISMATCH: "Gli episodi hanno tracce PGS diverse; vengono saltate.",
+  W_PGS_SLOT_LANGUAGES: "Una traccia di sottotitoli ha lingue diverse a seconda dell'episodio; il disco può indicarne una sola e usa quella del primo episodio.",
   W_PLAY_ALL_EMPTY: "Riproduci tutto è attivo ma non contiene episodi.",
   W_AVCHD_AUDIO_LAYOUT: "Gli episodi hanno tracce audio diverse. Su Blu-ray e AVCHD tutti i titoli hanno le stesse, quindi alcune vengono rinominate, ripetute o rimosse. Dai a ogni episodio le stesse lingue audio per mantenerle.",
   W_EPISODE_NO_BUTTON: "Nessun pulsante dei menu apre questo episodio; non si potrà scegliere dal disco.",

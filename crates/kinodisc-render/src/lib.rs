@@ -850,8 +850,19 @@ fn native_subtitle_style(
 }
 
 #[allow(clippy::too_many_arguments)]
+/// W_PGS_SLOT_LANGUAGES: the episodes put different languages in one
+/// subtitle stream, and the disc can name only one.
+fn pgs_mixed_message(slot: usize, language: &str) -> String {
+    format!(
+        "La pista de subtítulos {} tiene idiomas distintos según el episodio; el disco la anuncia como «{language}».",
+        slot + 1
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
 async fn build_avchd_subtitle_configs(
     project: &Project,
+    slots: usize,
     project_dir: &Path,
     episode: &Episode,
     output_dir: &Path,
@@ -945,19 +956,33 @@ async fn build_avchd_subtitle_configs(
             cue.forced |= track.is_forced;
         }
         cues.retain(|cue| cue.end_ms > cue.start_ms);
+        std::fs::create_dir_all(&work_dir)?;
         if cues.is_empty() {
             let _ = events
                 .send(JobEventKind::Warning {
                     code: "W_SUBTITLE_DROP".to_string(),
                     message: format!(
-                        "Episodio {}: la pista «{}» no tiene cues tras el recorte; se omite.",
+                        "Episodio {}: la pista «{}» no tiene cues tras el recorte; queda vacía en este episodio.",
                         episode.number, track.label
                     ),
                 })
                 .await;
+            if burn {
+                continue;
+            }
+            // An empty stream keeps the next tracks in their places.
+            let sup_path = work_dir.join(format!("track-{index:02}.sup"));
+            std::fs::write(&sup_path, empty_stream(width, height)?)?;
+            configs.push(AvchdSubtitleConfig {
+                source_stream: None,
+                source_path: Some(sup_path),
+                language: track.language.clone(),
+                forced: false,
+                default: false,
+                delay_ms: 0,
+            });
             continue;
         }
-        std::fs::create_dir_all(&work_dir)?;
         let sup_path = if burn {
             work_dir.join("burn.sup")
         } else {
@@ -988,7 +1013,27 @@ async fn build_avchd_subtitle_configs(
             delay_ms: 0,
         });
     }
+    // The positions this episode has no track for: empty streams, so every
+    // episode carries the disc's whole subtitle layout.
+    for slot in configs.len()..slots {
+        std::fs::create_dir_all(&work_dir)?;
+        let sup_path = work_dir.join(format!("empty-{slot:02}.sup"));
+        std::fs::write(&sup_path, empty_stream(width, height)?)?;
+        configs.push(AvchdSubtitleConfig {
+            source_stream: None,
+            source_path: Some(sup_path),
+            language: "und".to_string(),
+            forced: false,
+            default: false,
+            delay_ms: 0,
+        });
+    }
     Ok((configs, burn_path))
+}
+
+fn empty_stream(width: u32, height: u32) -> Result<Vec<u8>, RenderError> {
+    kinodisc_subtitle::empty_pgs(width, height)
+        .map_err(|error| RenderError::Menu(format!("PGS vacío: {error}")))
 }
 
 async fn extract_embedded_subtitle(
@@ -1870,17 +1915,20 @@ async fn render_avchd_project(
     let mut stream_inputs = Vec::with_capacity(project.episodes.len());
     let mut order: Vec<&Episode> = project.episodes.iter().collect();
     order.sort_by_key(|episode| episode.number);
-    let (pgs_layout, pgs_enabled) = project.avchd_subtitle_layout();
+    // Subtitle streams by position (1.3.9): an episode without a track at a
+    // position leaves that stream empty while it plays.
+    let (pgs_slots, pgs_mixed) = project.avchd_subtitle_slots();
+    let pgs_enabled = !pgs_slots.is_empty();
     let mut pgs_warnings: Vec<Diagnostic> = Vec::new();
-    if pgs_layout.is_some() && !pgs_enabled {
-        let message = "Las pistas de subtítulos no tienen el mismo orden e idiomas en todos los episodios; se omite su autoría.".to_string();
+    for slot in &pgs_mixed {
+        let message = pgs_mixed_message(*slot, &pgs_slots[*slot]);
         let _ = events
             .send(JobEventKind::Warning {
-                code: "W_PGS_LAYOUT_MISMATCH".to_string(),
+                code: "W_PGS_SLOT_LANGUAGES".to_string(),
                 message: message.clone(),
             })
             .await;
-        pgs_warnings.push(Diagnostic::warning("W_PGS_LAYOUT_MISMATCH", message));
+        pgs_warnings.push(Diagnostic::warning("W_PGS_SLOT_LANGUAGES", message));
     }
     if pgs_enabled {
         for episode in &order {
@@ -2082,7 +2130,11 @@ async fn render_avchd_project(
                     config.resolution,
                     hardware_encoder,
                     if video_copy { "copy" } else { "encode" },
-                    if pgs_enabled { "pgs" } else { "nopgs" },
+                    if pgs_enabled {
+                        format!("pgs{}", pgs_slots.len())
+                    } else {
+                        "nopgs".to_string()
+                    },
                     match options.hardware_encoding.x264_preset() {
                         "medium" => String::new(),
                         preset if hardware_encoder.is_none() => format!(":x264-{preset}"),
@@ -2131,6 +2183,7 @@ async fn render_avchd_project(
             if pgs_enabled || episode.burned_subtitle().is_some() {
                 build_avchd_subtitle_configs(
                     &project,
+                    pgs_slots.len(),
                     &project_dir,
                     episode,
                     &episodes_dir,
@@ -2656,14 +2709,7 @@ async fn render_avchd_project(
         kinodisc_avchd::AVCHD_MAX_VIDEO_KBPS
     };
     let audio_layout = audio_layout.unwrap_or_default();
-    let subtitle_languages: Vec<&str> = if pgs_enabled {
-        pgs_layout
-            .as_ref()
-            .map(|layout| layout.iter().map(String::as_str).collect())
-            .unwrap_or_default()
-    } else {
-        Vec::new()
-    };
+    let subtitle_languages: Vec<&str> = pgs_slots.iter().map(String::as_str).collect();
     let native_audio_languages: Vec<&str> = audio_layout
         .iter()
         .map(|(language, _)| language.as_str())

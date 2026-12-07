@@ -55,10 +55,10 @@
   }
 
   // Episodes no menu button can start: shown before producing the disc.
-  // and Blu-ray subtitles that would be left out.
+  // and Blu-ray subtitle streams that mix languages.
   const PREFLIGHT = new Set([
     "W_EPISODE_NO_BUTTON",
-    "W_PGS_LAYOUT_MISMATCH",
+    "W_PGS_SLOT_LANGUAGES",
     "W_AVCHD_AUDIO_LAYOUT",
     // Long GOPs outside what was tested on players.
     "W_GOP_3_EXPERIMENTAL",

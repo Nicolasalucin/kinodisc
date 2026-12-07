@@ -66,10 +66,10 @@
   }
 
   // Episodes no menu button can start: shown before producing the disc.
-  // and Blu-ray subtitles that would be left out.
+  // and Blu-ray subtitle streams that mix languages.
   const PREFLIGHT = new Set([
     "W_EPISODE_NO_BUTTON",
-    "W_PGS_LAYOUT_MISMATCH",
+    "W_PGS_SLOT_LANGUAGES",
     "W_AVCHD_AUDIO_LAYOUT",
     // Long GOPs outside what was tested on players.
     "W_GOP_3_EXPERIMENTAL",
@@ -1008,7 +1008,7 @@
   });
 
   // The warnings about tracks that differ between episodes name them.
-  const LAYOUT_CODES = new Set(["W_AVCHD_AUDIO_LAYOUT", "W_AUDIO_LAYOUT_MISMATCH", "W_PGS_LAYOUT_MISMATCH"]);
+  const LAYOUT_CODES = new Set(["W_AVCHD_AUDIO_LAYOUT", "W_AUDIO_LAYOUT_MISMATCH", "W_PGS_SLOT_LANGUAGES"]);
   const layoutOdd = $derived.by(() => {
     const episodes = project?.episodes ?? [];
     const warned = (projectStore.plan?.warnings ?? []).some((warning) => LAYOUT_CODES.has(warning.code));

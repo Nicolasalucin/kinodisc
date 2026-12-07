@@ -2200,7 +2200,7 @@ export const DIAGNOSTIC_JA: Record<string, string> = {
   W_NAV_ROUTE_APPROX: "手動のナビゲーションリンクのため、完全に対称な移動になりません。",
   W_NAV_UNREACHABLE: "最初のボタンからリモコンで到達できないボタンがあります。",
   W_PGS_DELAY_IGNORED: "Blu-ray のビットマップ字幕（PGS）では遅延が無視されます。",
-  W_PGS_LAYOUT_MISMATCH: "エピソードごとに PGS 字幕トラックが違うため、省略されます。",
+  W_PGS_SLOT_LANGUAGES: "字幕トラックの言語がエピソードによって異なります。ディスクには 1 つしか表示できないため、最初のエピソードの言語を使います。",
   W_PLAY_ALL_EMPTY: "「すべて再生」は有効ですが、エピソードがありません。",
   W_AVCHD_AUDIO_LAYOUT: "エピソードごとに音声トラックが異なります。Blu-ray と AVCHD ではすべてのタイトルが同じトラックを持つため、一部の名前が変わったり、繰り返されたり、削除されたりします。そのまま残すには、すべてのエピソードの音声言語をそろえてください。",
   W_EPISODE_NO_BUTTON: "このエピソードを開くメニューボタンがありません。ディスク上で選べません。",

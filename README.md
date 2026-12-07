@@ -14,6 +14,10 @@
 </p>
 
 <p align="center">
+  <a href="https://nicolasalucin.github.io/kinodisc/"><strong>Website and downloads: nicolasalucin.github.io/kinodisc</strong></a>
+</p>
+
+<p align="center">
   <a href="README.es.md">Español</a> · <strong>English</strong>
 </p>
 

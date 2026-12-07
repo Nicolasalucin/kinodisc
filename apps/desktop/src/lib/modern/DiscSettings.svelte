@@ -138,6 +138,14 @@
         </div>
       {/if}
       <div class="m-row">
+        <span class="m-label" id="ds-menu">{t("Menú del disco")}</span>
+        <div class="m-seg" role="group" aria-labelledby="ds-menu">
+          <button type="button" aria-pressed={(project?.menus.length ?? 0) > 0} onclick={() => projectStore.setMenuless(false)}>{t("Con menú")}</button>
+          <button type="button" aria-pressed={(project?.menus.length ?? 0) === 0} onclick={() => projectStore.setMenuless(true)}>{t("Sin menú")}</button>
+        </div>
+      </div>
+      <p class="m-hint">{t("Sin menú, el disco empieza solo y reproduce los episodios seguidos; al terminar el último, se detiene.")}</p>
+      <div class="m-row">
         <label for="ds-player">{t("Reproductor")}</label>
         <select
           id="ds-player"

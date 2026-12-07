@@ -1911,6 +1911,10 @@ export const es: Dictionary = {
   "en el disco: {rate}": "en el disco: {rate}",
   "«Fija» le da una tasa propia; los demás se reparten lo que queda.": "«Fija» le da una tasa propia; los demás se reparten lo que queda.",
   "«{title}»: el vídeo no se puede copiar sin recodificar y se codifica (el motivo está en el aviso del plan).": "«{title}»: el vídeo no se puede copiar sin recodificar y se codifica (el motivo está en el aviso del plan).",
+  "Menú del disco": "Menú del disco",
+  "Con menú": "Con menú",
+  "Sin menú": "Sin menú",
+  "Sin menú, el disco empieza solo y reproduce los episodios seguidos; al terminar el último, se detiene.": "Sin menú, el disco empieza solo y reproduce los episodios seguidos; al terminar el último, se detiene.",
 };
 
 export const en: Dictionary = {
@@ -3904,4 +3908,8 @@ export const en: Dictionary = {
   "en el disco: {rate}": "on the disc: {rate}",
   "«Fija» le da una tasa propia; los demás se reparten lo que queda.": "“Fixed” gives it its own rate; the others share what is left.",
   "«{title}»: el vídeo no se puede copiar sin recodificar y se codifica (el motivo está en el aviso del plan).": "“{title}”: the video cannot be copied without re-encoding, so it is encoded (the reason is in the plan's warning).",
+  "Menú del disco": "Disc menu",
+  "Con menú": "With a menu",
+  "Sin menú": "No menu",
+  "Sin menú, el disco empieza solo y reproduce los episodios seguidos; al terminar el último, se detiene.": "With no menu, the disc starts by itself and plays the episodes one after another; it stops after the last one.",
 };

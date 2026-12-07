@@ -48,7 +48,6 @@ export const DIAGNOSTIC_EN: Record<string, string> = {
   E_NAV_OVERRIDE_INVALID: "A manual navigation link points to a missing or disabled button.",
   E_NAV_ROUTE_CONFLICT: "Two manual navigation links conflict with each other.",
   E_NO_EPISODES: "The project has no episodes.",
-  E_NO_MENUS: "The project has no menus.",
   E_OVERHEAD_RANGE: "Header and multiplexing margins must be between 0 and 1,000,000 ppm.",
   E_OVERHEAD_SUM: "The margins leave no room for video.",
   E_PLAN_INFEASIBLE: "The plan does not fit with the current profile and budget.",

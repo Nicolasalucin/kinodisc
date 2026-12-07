@@ -1414,12 +1414,8 @@ impl Project {
             }
         }
 
-        if !is_avchd && self.menus.is_empty() {
-            diagnostics.push(Diagnostic::error(
-                "E_NO_MENUS",
-                "El proyecto no tiene menús.",
-            ));
-        }
+        // No menus (1.3.9, DVD too): the disc starts the first episode by
+        // itself and plays them one after another.
         if self.episodes.is_empty() {
             diagnostics.push(Diagnostic::error(
                 "E_NO_EPISODES",
@@ -1427,7 +1423,7 @@ impl Project {
             ));
         }
 
-        if !is_avchd || !self.menus.is_empty() {
+        if !self.menus.is_empty() {
             match self.menu(self.root_menu) {
                 None => diagnostics.push(
                     Diagnostic::error(

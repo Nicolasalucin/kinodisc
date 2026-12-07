@@ -468,7 +468,7 @@
           </button>
         {/each}
       </div>
-      {#if noMenus && isAvchd}
+      {#if noMenus}
         <p class="ui-hint mt-3">
           {t("Este disco no tiene menú (reproducción continua). Crea una pantalla de menú desde la barra inferior para usar los diseños.")}
         </p>

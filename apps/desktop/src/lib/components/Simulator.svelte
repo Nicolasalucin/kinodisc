@@ -54,7 +54,8 @@
     project?.disc.capacity === "bd25" || project?.disc.capacity === "bd50",
   );
   const discLabel = $derived(isAvchd ? (isBluRay ? "Blu-ray" : "AVCHD") : "DVD");
-  const isContinuousAvchd = $derived(isAvchd && (project?.menus.length ?? 0) === 0);
+  // No menus (AVCHD, Blu-ray or DVD): the disc plays the episodes in a row.
+  const isContinuous = $derived((project?.menus.length ?? 0) === 0);
   const episodes = $derived(
     [...(project?.episodes ?? [])].sort((a, b) => a.number - b.number),
   );
@@ -511,7 +512,7 @@
   }
 
   async function toggleTvFullscreen() {
-    const element = isContinuousAvchd ? tvStageAvchd : tvStageDvd;
+    const element = isContinuous ? tvStageAvchd : tvStageDvd;
     if (!element) return;
     try {
       if (document.fullscreenElement) {
@@ -739,7 +740,7 @@
       {/if}
       {#if isAvchd}
         <span class="ui-chip ui-chip-accent">
-          {isContinuousAvchd ? t("Sin menú: reproducción continua") : discLabel}
+          {isContinuous ? t("Sin menú: reproducción continua") : discLabel}
         </span>
       {/if}
     </div>
@@ -792,7 +793,7 @@
     </div>
   {/if}
 
-  {#if isContinuousAvchd}
+  {#if isContinuous}
     <div class="grid min-h-0 flex-1 gap-3 overflow-y-auto p-3 xl:grid-cols-[minmax(0,1fr)_300px]">
       <div bind:this={tvStageAvchd} class="relative flex min-h-0 flex-1 flex-col gap-2">
         <div class="relative flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden rounded-[1.75rem] border-[10px] border-[#202126] bg-black p-2 shadow-[0_25px_60px_rgba(0,0,0,0.72)] ring-1 ring-black">

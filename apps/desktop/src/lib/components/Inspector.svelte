@@ -352,7 +352,7 @@
     {#if projectStore.studioMode === "menu"}
       {#if !menu}
         <p class="px-1 text-[12px] leading-5 text-slate-500">
-          {t("Este proyecto no tiene menús. Cambia a DVD-Video para diseñar uno.")}
+          {t("Este proyecto no tiene menús: el disco reproduce los episodios seguidos. Añade un menú para que se puedan elegir.")}
         </p>
       {:else if item}
         <section class="inspector-sections space-y-4">
@@ -1131,7 +1131,7 @@
           </dl>
         </div>
 
-        {#if isAvchd && menus.length === 0}
+        {#if menus.length === 0}
           <p class="rounded-lg border border-cyan-500/20 bg-cyan-500/10 px-2.5 py-2 text-[12px] leading-5 text-cyan-100/80">
             {t("Este proyecto no tiene menús: el disco reproduce los episodios seguidos. Añade un menú para que se puedan elegir.")}
           </p>

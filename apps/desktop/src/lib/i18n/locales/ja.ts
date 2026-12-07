@@ -2058,6 +2058,10 @@ export const ja: Dictionary = {
   "en el disco: {rate}": "ディスク上: {rate}",
   "«Fija» le da una tasa propia; los demás se reparten lo que queda.": "「固定」にすると独自のビットレートになり、残りを他のエピソードで分け合います。",
   "«{title}»: el vídeo no se puede copiar sin recodificar y se codifica (el motivo está en el aviso del plan).": "「{title}」: ビデオは再エンコードなしでコピーできないため、エンコードします (理由は計画の警告にあります)。",
+  "Menú del disco": "ディスクメニュー",
+  "Con menú": "メニューあり",
+  "Sin menú": "メニューなし",
+  "Sin menú, el disco empieza solo y reproduce los episodios seguidos; al terminar el último, se detiene.": "メニューなしでは、ディスクが自動で始まり、エピソードを続けて再生します。最後のエピソードが終わると停止します。",
 };
 
 export const DIAGNOSTIC_JA: Record<string, string> = {
@@ -2101,7 +2105,6 @@ export const DIAGNOSTIC_JA: Record<string, string> = {
   E_NAV_OVERRIDE_INVALID: "手動のナビゲーションリンクが存在しない、または無効なボタンを指しています。",
   E_NAV_ROUTE_CONFLICT: "2 つの手動ナビゲーションリンクが矛盾しています。",
   E_NO_EPISODES: "プロジェクトにエピソードがありません。",
-  E_NO_MENUS: "プロジェクトにメニューがありません。",
   E_OVERHEAD_RANGE: "ヘッダーと多重化の余白は 0〜1,000,000 ppm にしてください。",
   E_OVERHEAD_SUM: "余白のために動画の容量がなくなります。",
   E_PLAN_INFEASIBLE: "現在のプロファイルと容量では計画が成り立ちません。",

@@ -237,6 +237,13 @@
             <option value="fourThree">4:3</option>
           </select>
         {/if}
+        <span class="ui-label mb-0">{t("Menú del disco")}</span>
+<select class="ui-input" value={project.menus.length > 0 ? "menu" : "none"} aria-label={t("Menú del disco")}
+          title={t("Sin menú, el disco empieza solo y reproduce los episodios seguidos; al terminar el último, se detiene.")}
+          onchange={(event) => projectStore.setMenuless(event.currentTarget.value === "none")}>
+          <option value="menu">{t("Con menú")}</option>
+          <option value="none">{t("Sin menú")}</option>
+        </select>
         {#if projectStore.expertMode}
           {#if project.disc.mode === "dvdVideo"}
             <span class="ui-label mb-0">{t("Región")}</span>

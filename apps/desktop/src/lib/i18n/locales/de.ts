@@ -2058,6 +2058,10 @@ export const de: Dictionary = {
   "en el disco: {rate}": "auf der Disc: {rate}",
   "«Fija» le da una tasa propia; los demás se reparten lo que queda.": "„Fest“ gibt ihr eine eigene Rate; die anderen teilen sich den Rest.",
   "«{title}»: el vídeo no se puede copiar sin recodificar y se codifica (el motivo está en el aviso del plan).": "„{title}“: Das Video kann nicht ohne Neukodierung kopiert werden und wird kodiert (der Grund steht in der Warnung des Plans).",
+  "Menú del disco": "Disc-Menü",
+  "Con menú": "Mit Menü",
+  "Sin menú": "Ohne Menü",
+  "Sin menú, el disco empieza solo y reproduce los episodios seguidos; al terminar el último, se detiene.": "Ohne Menü startet die Disc von selbst und spielt die Episoden nacheinander ab; nach der letzten hält sie an.",
 };
 
 export const DIAGNOSTIC_DE: Record<string, string> = {
@@ -2101,7 +2105,6 @@ export const DIAGNOSTIC_DE: Record<string, string> = {
   E_NAV_OVERRIDE_INVALID: "Eine manuelle Navigationsverknüpfung zeigt auf eine fehlende oder deaktivierte Schaltfläche.",
   E_NAV_ROUTE_CONFLICT: "Zwei manuelle Navigationsverknüpfungen widersprechen sich.",
   E_NO_EPISODES: "Das Projekt hat keine Episoden.",
-  E_NO_MENUS: "Das Projekt hat keine Menüs.",
   E_OVERHEAD_RANGE: "Header- und Multiplex-Reserven müssen zwischen 0 und 1.000.000 ppm liegen.",
   E_OVERHEAD_SUM: "Die Reserven lassen keinen Platz für Video.",
   E_PLAN_INFEASIBLE: "Der Plan passt nicht zum aktuellen Profil und Budget.",

@@ -1993,6 +1993,10 @@ export const pt: Dictionary = {
   "en el disco: {rate}": "no disco: {rate}",
   "«Fija» le da una tasa propia; los demás se reparten lo que queda.": "“Fixa” dá a ele uma taxa própria; os outros dividem o que sobra.",
   "«{title}»: el vídeo no se puede copiar sin recodificar y se codifica (el motivo está en el aviso del plan).": "“{title}”: o vídeo não pode ser copiado sem recodificar e é codificado (o motivo está no aviso do plano).",
+  "Menú del disco": "Menu do disco",
+  "Con menú": "Com menu",
+  "Sin menú": "Sem menu",
+  "Sin menú, el disco empieza solo y reproduce los episodios seguidos; al terminar el último, se detiene.": "Sem menu, o disco começa sozinho e reproduz os episódios em sequência; ao terminar o último, ele para.",
 };
 
 export const DIAGNOSTIC_PT: Record<string, string> = {
@@ -2036,7 +2040,6 @@ export const DIAGNOSTIC_PT: Record<string, string> = {
   E_NAV_OVERRIDE_INVALID: "Uma ligação manual de navegação aponta para um botão inexistente ou desativado.",
   E_NAV_ROUTE_CONFLICT: "Duas ligações manuais de navegação entram em conflito.",
   E_NO_EPISODES: "O projeto não tem episódios.",
-  E_NO_MENUS: "O projeto não tem menus.",
   E_OVERHEAD_RANGE: "As margens de cabeçalho e multiplexação devem estar entre 0 e 1.000.000 ppm.",
   E_OVERHEAD_SUM: "As margens não deixam espaço para o vídeo.",
   E_PLAN_INFEASIBLE: "O plano não cabe com o perfil e o orçamento atuais.",

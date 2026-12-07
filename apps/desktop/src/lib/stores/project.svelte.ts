@@ -2744,8 +2744,8 @@ class ProjectStore {
     if (!project) return null;
     const source = this.activeMenu ?? project.menus[0] ?? null;
     if (!source) {
-      this.createRootMenu(project);
-      this.touch();
+      // The first menu of a disc without menus: «Sin menú» off.
+      this.setMenuless(false);
       return project.menus[0] ?? null;
     }
     const index = project.menus.length;
@@ -2802,6 +2802,45 @@ class ProjectStore {
     const menu = this.project?.menus.find((item) => item.id === menuId);
     if (!menu || !name.trim()) return;
     menu.name = name.trim();
+    this.touch();
+  }
+
+  /** The menus «Sin menú» put aside, so turning it off gives them back (this session). */
+  private menulessStash: { projectId: string; menus: Menu_Serialize[]; rootMenu: string } | null = null;
+
+  /**
+   * «Sin menú» (1.3.9): the disc starts the first episode by itself and plays
+   * them one after another, on DVD as on AVCHD and Blu-ray. Turned off, the
+   * menus come back (same session) or a new main menu is made.
+   */
+  setMenuless(on: boolean): void {
+    const project = this.project;
+    if (!project) return;
+    if (on) {
+      if (project.menus.length === 0) return;
+      this.menulessStash = {
+        projectId: project.id,
+        menus: structuredClone($state.snapshot(project.menus) as Menu_Serialize[]),
+        rootMenu: project.rootMenu,
+      };
+      project.menus = [];
+      this.selectedMenuId = null;
+      this.selectedButtonId = null;
+    } else {
+      if (project.menus.length > 0) return;
+      const stash = this.menulessStash;
+      if (stash && stash.projectId === project.id) {
+        project.menus = stash.menus;
+        project.rootMenu = stash.rootMenu;
+      } else {
+        this.createRootMenu(project);
+      }
+      this.menulessStash = null;
+      this.selectedMenuId = project.rootMenu;
+      this.selectedButtonId = this.activeMenu?.buttons[0]?.id ?? null;
+    }
+    this.plan = null;
+    this.syncPlayAll();
     this.touch();
   }
 
@@ -3390,12 +3429,9 @@ class ProjectStore {
       project.budget = { ...DVD_BUDGET };
     }
     retimeDiscFrames(project, fromFps);
-    if (project.menus.length === 0) {
-      this.createRootMenu(project);
-    } else {
-      for (const menu of project.menus) {
-        this.rescaleMenu(menu, canvasForProject(project));
-      }
+    // A disc without menus stays without (DVD can play on by itself too).
+    for (const menu of project.menus) {
+      this.rescaleMenu(menu, canvasForProject(project));
     }
     // The current tab stays: switching format from VBR quality, say, must
     // not jump to the menu editor.

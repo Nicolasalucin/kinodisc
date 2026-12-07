@@ -61,7 +61,8 @@
     project?.disc.capacity === "bd25" || project?.disc.capacity === "bd50",
   );
   const discLabel = $derived(isAvchd ? (isBluRay ? "Blu-ray" : "AVCHD") : "DVD");
-  const isContinuousAvchd = $derived(isAvchd && (project?.menus.length ?? 0) === 0);
+  // No menus (AVCHD, Blu-ray or DVD): the disc plays the episodes in a row.
+  const isContinuous = $derived((project?.menus.length ?? 0) === 0);
   const episodes = $derived(
     [...(project?.episodes ?? [])].sort((a, b) => a.number - b.number),
   );
@@ -521,7 +522,7 @@
   }
 
   async function toggleTvFullscreen() {
-    const element = isContinuousAvchd ? tvStageAvchd : tvStageDvd;
+    const element = isContinuous ? tvStageAvchd : tvStageDvd;
     if (!element) return;
     try {
       if (document.fullscreenElement) {
@@ -658,7 +659,7 @@
   <section class="main">
     <header class="m-head">
       <span>{t("Vista previa")}</span>
-      {#if isContinuousAvchd}
+      {#if isContinuous}
         <span class="m-chip m-chip-blue">{t("Sin menú: reproducción continua")}</span>
       {:else if currentMenu}
         <span class="m-chip">{currentMenu.name}</span>
@@ -681,7 +682,7 @@
       </div>
     {/if}
 
-    {#if isContinuousAvchd}
+    {#if isContinuous}
       <div class="tvwrap">
         <div class="tv" bind:this={tvStageAvchd}>
           {#if playerSrc}
@@ -738,7 +739,7 @@
   <aside class="side" aria-label={t("Mando")}>
     <header class="m-head"><span>{t("Mando")}</span><span class="m-sub">{discLabel}</span></header>
     <div class="m-scroll">
-      {#if !isContinuousAvchd && currentMenu}
+      {#if !isContinuous && currentMenu}
         {@render remote(false)}
         <p class="m-say small">{t("OK elige el botón marcado. «Volver» sale del vídeo o vuelve al menú principal.")}</p>
         <h3 class="group">{t("Foco")}</h3>
@@ -760,7 +761,7 @@
           {/if}
         </details>
       {/if}
-      <details class="m-acc" open={isContinuousAvchd}>
+      <details class="m-acc" open={isContinuous}>
         <summary>{t("Mapa del disco")}<span>{t("{menus} menús, {episodes} episodios", { menus: project?.menus.length ?? 0, episodes: episodes.length })}</span></summary>
         <ul class="map">
           {#each project?.menus ?? [] as menu (menu.id)}

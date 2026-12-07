@@ -29,7 +29,8 @@
   const project = $derived(projectStore.project);
   const isAvchd = $derived(project?.disc.mode === "avchd");
   const isBluRay = $derived(project?.disc.capacity === "bd25" || project?.disc.capacity === "bd50");
-  const isContinuousAvchd = $derived(isAvchd && (project?.menus.length ?? 0) === 0);
+  // No menus (AVCHD, Blu-ray or DVD): the disc plays the episodes in a row.
+  const isContinuous = $derived((project?.menus.length ?? 0) === 0);
   const rootMenu = $derived(project?.menus.find((menu) => menu.id === project?.rootMenu) ?? null);
   let selectedId = $state<string | null>(null);
 
@@ -86,7 +87,7 @@
     const current = project;
     if (!current) return [];
     const nodes: MapNode[] = [];
-    if (isContinuousAvchd) {
+    if (isContinuous) {
       nodes.push({
         id: "continuous",
         kind: "continuous",
@@ -173,7 +174,7 @@
     const episodeNode = (episodeId: string) =>
       known.has(`ep-${episodeId}`) ? `ep-${episodeId}` : null;
 
-    if (isContinuousAvchd) {
+    if (isContinuous) {
       if (known.has("continuous")) {
         current.episodes.forEach((episode) => {
           const target = episodeNode(episode.id);
@@ -252,7 +253,7 @@
           edges.push({ id: `${source}-b${index}-first`, from: source, to: "firstPlay", label, dashed: false });
         }
       });
-      if (!isContinuousAvchd && rootMenu && menu.id !== rootMenu.id) {
+      if (!isContinuous && rootMenu && menu.id !== rootMenu.id) {
         edges.push({
           id: `${source}-post`,
           from: source,
@@ -268,7 +269,7 @@
   const nodes = $derived(buildNodes());
   const edges = $derived(buildEdges(nodes));
   const mapWidth = $derived(
-    isContinuousAvchd ? 520 : flowColumns(Boolean(project?.firstPlay)).width,
+    isContinuous ? 520 : flowColumns(Boolean(project?.firstPlay)).width,
   );
   const canvasHeight = $derived(Math.max(240, ...nodes.map((node) => node.y + 100)));
   const selected = $derived(nodes.find((node) => node.id === selectedId) ?? nodes[0] ?? null);
@@ -323,7 +324,7 @@
       </span>
       {#if isAvchd}
         <span class="rounded-full border border-slate-800 px-2 py-0.5 text-[11px] text-slate-400">
-          {isContinuousAvchd ? t("Sin menú: reproducción continua") : isBluRay ? "Blu-ray" : "AVCHD"}
+          {isContinuous ? t("Sin menú: reproducción continua") : isBluRay ? "Blu-ray" : "AVCHD"}
         </span>
       {/if}
     </div>

@@ -250,7 +250,14 @@ pub fn build_dvdauthor_xml(request: &AuthoringRequest<'_>) -> Result<String, Aut
     }
 
     let root_id = request.project.root_menu;
-    let root_index = vmgm_menu_index(request, root_id)?;
+    // A disc without menus (1.3.9) starts the first episode by itself and
+    // plays them one after another.
+    let menuless = request.menus.is_empty();
+    let root_index = if menuless {
+        0
+    } else {
+        vmgm_menu_index(request, root_id)?
+    };
     let title_index = title_indices(request.episodes);
 
     let mut xml = String::new();
@@ -264,7 +271,27 @@ pub fn build_dvdauthor_xml(request: &AuthoringRequest<'_>) -> Result<String, Aut
         ));
     }
     xml.push_str("  <vmgm>\n");
-    if request.intro.is_some() {
+    if menuless {
+        let region = region_check_command(request.project.disc.region_mask).unwrap_or_default();
+        match request.intro {
+            Some(intro) => {
+                xml.push_str(&format!(
+                    "    <fpc>{}jump vmgm menu 1;</fpc>\n",
+                    xml_escape(&region)
+                ));
+                xml.push_str("    <menus>\n      <pgc>\n");
+                xml.push_str(&format!(
+                    "        <vob file=\"{}\" />\n",
+                    xml_escape(&intro.display().to_string())
+                ));
+                xml.push_str("        <post>jump title 1;</post>\n      </pgc>\n    </menus>\n");
+            }
+            None => xml.push_str(&format!(
+                "    <fpc>{}jump title 1;</fpc>\n",
+                xml_escape(&region)
+            )),
+        }
+    } else if request.intro.is_some() {
         // The implicit first-play jumps to the `entry="title"` root menu and
         // would skip the intro PGC. An intro only for idle menus is reached
         // from the root menu's `<post>`.
@@ -276,80 +303,82 @@ pub fn build_dvdauthor_xml(request: &AuthoringRequest<'_>) -> Result<String, Aut
         let first = if at_start { 1 } else { root_index };
         xml.push_str(&format!("    <fpc>jump vmgm menu {first};</fpc>\n"));
     }
-    xml.push_str("    <menus>\n");
+    if !menuless {
+        xml.push_str("    <menus>\n");
 
-    if let Some(intro) = request.intro {
-        xml.push_str("      <pgc>\n");
-        xml.push_str(&format!(
-            "        <vob file=\"{}\" />\n",
-            xml_escape(&intro.display().to_string())
-        ));
-        xml.push_str(&format!(
-            "        <post>jump vmgm menu {root_index};</post>\n"
-        ));
-        xml.push_str("      </pgc>\n");
-    }
-
-    for (index, menu) in ordered_vmgm_menus(request).iter().enumerate() {
-        let is_root = menu.menu_id == root_id;
-        let entry = if is_root { " entry=\"title\"" } else { "" };
-        xml.push_str(&format!("      <pgc{entry}>\n"));
-        if is_root {
-            if let Some(command) = region_check_command(request.project.disc.region_mask) {
-                xml.push_str(&format!("        <pre>{}</pre>\n", xml_escape(&command)));
-            }
-        }
-        xml.push_str(&format!(
-            "        <vob file=\"{}\" />\n",
-            xml_escape(&menu.mpeg.display().to_string())
-        ));
-        for button in &menu.buttons {
-            let command = button_command(
-                &button.action,
-                request,
-                menu,
-                index + 1 + usize::from(request.intro.is_some()),
-                &title_index,
-                mode_gprm,
-            )?;
+        if let Some(intro) = request.intro {
+            xml.push_str("      <pgc>\n");
             xml.push_str(&format!(
-                "        <button name=\"{}\">{}</button>\n",
-                xml_escape(&button.name),
-                xml_escape(&command)
+                "        <vob file=\"{}\" />\n",
+                xml_escape(&intro.display().to_string())
             ));
+            xml.push_str(&format!(
+                "        <post>jump vmgm menu {root_index};</post>\n"
+            ));
+            xml.push_str("      </pgc>\n");
         }
-        // Idle action: after the menu has been shown once with no choice, the
-        // disc plays everything (same command as a Play All button) or the
-        // intro, which returns to this menu when it ends.
-        let idle = if is_root {
-            request
-                .project
-                .menu(menu.menu_id)
-                .map(|menu| menu.timing.idle())
-                .unwrap_or_default()
-        } else {
-            kinodisc_domain::IdleAction::Wait
-        };
-        let post = if idle == kinodisc_domain::IdleAction::Intro && request.intro.is_some() {
-            "jump vmgm menu 1;".to_string()
-        } else if idle == kinodisc_domain::IdleAction::PlayAll && !request.episodes.is_empty() {
-            button_command(
-                &ButtonAction::PlayAll,
-                request,
-                menu,
-                index + 1 + usize::from(request.intro.is_some()),
-                &title_index,
-                mode_gprm,
-            )?
-        } else if is_root {
-            format!("jump menu {root_index};")
-        } else {
-            format!("jump vmgm menu {root_index};")
-        };
-        xml.push_str(&format!("        <post>{}</post>\n", xml_escape(&post)));
-        xml.push_str("      </pgc>\n");
+
+        for (index, menu) in ordered_vmgm_menus(request).iter().enumerate() {
+            let is_root = menu.menu_id == root_id;
+            let entry = if is_root { " entry=\"title\"" } else { "" };
+            xml.push_str(&format!("      <pgc{entry}>\n"));
+            if is_root {
+                if let Some(command) = region_check_command(request.project.disc.region_mask) {
+                    xml.push_str(&format!("        <pre>{}</pre>\n", xml_escape(&command)));
+                }
+            }
+            xml.push_str(&format!(
+                "        <vob file=\"{}\" />\n",
+                xml_escape(&menu.mpeg.display().to_string())
+            ));
+            for button in &menu.buttons {
+                let command = button_command(
+                    &button.action,
+                    request,
+                    menu,
+                    index + 1 + usize::from(request.intro.is_some()),
+                    &title_index,
+                    mode_gprm,
+                )?;
+                xml.push_str(&format!(
+                    "        <button name=\"{}\">{}</button>\n",
+                    xml_escape(&button.name),
+                    xml_escape(&command)
+                ));
+            }
+            // Idle action: after the menu has been shown once with no choice, the
+            // disc plays everything (same command as a Play All button) or the
+            // intro, which returns to this menu when it ends.
+            let idle = if is_root {
+                request
+                    .project
+                    .menu(menu.menu_id)
+                    .map(|menu| menu.timing.idle())
+                    .unwrap_or_default()
+            } else {
+                kinodisc_domain::IdleAction::Wait
+            };
+            let post = if idle == kinodisc_domain::IdleAction::Intro && request.intro.is_some() {
+                "jump vmgm menu 1;".to_string()
+            } else if idle == kinodisc_domain::IdleAction::PlayAll && !request.episodes.is_empty() {
+                button_command(
+                    &ButtonAction::PlayAll,
+                    request,
+                    menu,
+                    index + 1 + usize::from(request.intro.is_some()),
+                    &title_index,
+                    mode_gprm,
+                )?
+            } else if is_root {
+                format!("jump menu {root_index};")
+            } else {
+                format!("jump vmgm menu {root_index};")
+            };
+            xml.push_str(&format!("        <post>{}</post>\n", xml_escape(&post)));
+            xml.push_str("      </pgc>\n");
+        }
+        xml.push_str("    </menus>\n");
     }
-    xml.push_str("    </menus>\n");
     xml.push_str("  </vmgm>\n");
 
     let vtsm_by_titleset = vtsm_menus_by_titleset(request);
@@ -742,6 +771,14 @@ fn title_post(
     mode_gprm: u8,
 ) -> Result<String, AuthorError> {
     let current = request.episodes[title_index].episode;
+    if request.menus.is_empty() {
+        // No menu to return to: the next episode, and the end of the disc
+        // after the last one.
+        return Ok(match request.episodes.get(title_index + 1) {
+            Some(_) => format!("jump title {};", title_index + 2),
+            None => "exit;".to_string(),
+        });
+    }
     let post_action = request
         .project
         .episode(current)
@@ -1199,6 +1236,38 @@ mod tests {
         .expect("xml");
         assert!(xml.contains("if (g1 == 1) { jump title 2; }"));
         assert!(xml.contains("g1=0; call vmgm menu 1;"));
+    }
+
+    #[test]
+    fn a_disc_without_menus_starts_by_itself_and_plays_on() {
+        let project = fixture_project();
+        let mut episodes = episode_files(&project);
+        let mut second = episodes[0].clone();
+        second.episode = EpisodeId::from_u128(99);
+        second.number = 2;
+        second.path = PathBuf::from("/tmp/episode-2.mpg");
+        episodes.push(second);
+        let xml = build_dvdauthor_xml(&AuthoringRequest {
+            project: &project,
+            intro: None,
+            menus: &[],
+            episodes: &episodes,
+        })
+        .expect("xml");
+        assert!(xml.contains("<fpc>jump title 1;</fpc>"), "{xml}");
+        assert!(!xml.contains("<menus>"), "{xml}");
+        assert!(xml.contains("<post>jump title 2;</post>"), "{xml}");
+        assert!(xml.contains("<post>exit;</post>"), "{xml}");
+
+        let xml = build_dvdauthor_xml(&AuthoringRequest {
+            project: &project,
+            intro: Some(Path::new("/tmp/intro.mpg")),
+            menus: &[],
+            episodes: &episodes,
+        })
+        .expect("xml");
+        assert!(xml.contains("<fpc>jump vmgm menu 1;</fpc>"), "{xml}");
+        assert!(xml.contains("<post>jump title 1;</post>"), "{xml}");
     }
 
     #[test]

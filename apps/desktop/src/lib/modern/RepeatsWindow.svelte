@@ -124,7 +124,8 @@
   {/if}
 
   {#snippet footer()}
-    <button type="button" class="m-btn" onclick={search} disabled={searching || withSound < 2}>
+    <!-- Not `disabled` while searching: the pressed button would drop the focus to the page. -->
+    <button type="button" class="m-btn" onclick={search} disabled={withSound < 2} aria-disabled={searching}>
       <MIcon name="search" size={16} />{rows ? t("Buscar de nuevo") : t("Buscar")}
     </button>
     <span class="m-grow"></span>

@@ -136,7 +136,8 @@
     </div>
 
     <footer class="flex flex-wrap justify-end gap-2 border-t border-slate-800 px-5 py-3">
-      <button type="button" class="ui-btn mr-auto" onclick={search} disabled={searching || withSound < 2}>
+      <!-- Not `disabled` while searching: the pressed button would drop the focus to the page. -->
+      <button type="button" class="ui-btn mr-auto aria-disabled:cursor-not-allowed aria-disabled:opacity-40" onclick={search} disabled={withSound < 2} aria-disabled={searching}>
         {searching ? t("Buscando…") : rows ? t("Buscar de nuevo") : t("Buscar")}
       </button>
       <button type="button" class="ui-btn ui-btn-ghost" onclick={onclose} disabled={searching}>{t("Cerrar")}</button>

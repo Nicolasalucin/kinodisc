@@ -800,6 +800,18 @@ fn calculate_avchd_plan(
         ));
     }
 
+    // The disc limits the rate (it is not at its maximum) and every second
+    // has a key frame: a 2 s GOP gives the same quality with fewer bits
+    // (m-133, 60 s clips: about 5 % on film, 15 % on animation). A
+    // suggestion with a button, never a change by itself (1.3.9 item C).
+    if config.gop_seconds <= 1 && encoded_duration_ms > 0 && raw_video_kbps < max_video_kbps as u64
+    {
+        warnings.push(Diagnostic::info(
+            "I_SUGGEST_GOP_2",
+            "Con una imagen completa cada 2 s en lugar de cada 1 s, la misma calidad necesita menos bits: en las pruebas, alrededor de 5 % menos en película y 15 % en animación (clips de 60 s).",
+        ));
+    }
+
     let (width, height) = config.resolution.dimensions();
     let encoded: Vec<EpisodeInput> = episodes
         .iter()
@@ -1289,6 +1301,39 @@ mod tests {
         .expect("plan");
         assert_eq!(fixed.per_episode[0].video_kbps, fixed_kbps);
         assert!(fixed.per_episode[1].video_kbps >= shared.per_episode[1].video_kbps);
+    }
+
+    #[test]
+    fn a_full_hd_disc_with_a_one_second_gop_suggests_two() {
+        let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../fixtures/projects/avchd-dvd5.json");
+        let mut project = load_project(path).expect("avchd fixture must load");
+        let suggests = |project: &Project| {
+            calculate_bitrate_plan(project, &HashMap::new())
+                .expect("plan")
+                .warnings
+                .iter()
+                .any(|warning| warning.code == "I_SUGGEST_GOP_2")
+        };
+        // Four hours on a DVD-5: the disc limits the rate.
+        set_duration(&mut project, 4 * 3_600_000);
+        let kinodisc_domain::VideoConfig::Avchd(config) = &mut project.disc.video else {
+            panic!("HD fixture");
+        };
+        config.gop_seconds = 1;
+        assert!(suggests(&project));
+        let kinodisc_domain::VideoConfig::Avchd(config) = &mut project.disc.video else {
+            panic!("HD fixture");
+        };
+        config.gop_seconds = 2;
+        assert!(!suggests(&project));
+        // A short disc already gets the maximum rate: nothing to suggest.
+        let kinodisc_domain::VideoConfig::Avchd(config) = &mut project.disc.video else {
+            panic!("HD fixture");
+        };
+        config.gop_seconds = 1;
+        set_duration(&mut project, 60_000);
+        assert!(!suggests(&project));
     }
 
     #[test]

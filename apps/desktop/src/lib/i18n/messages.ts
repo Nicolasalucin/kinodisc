@@ -1924,6 +1924,8 @@ export const es: Dictionary = {
   "Marcado": "Marcado",
   "Cada foto se acerca o se desplaza despacio mientras está en pantalla. Tarda más en crearse.": "Cada foto se acerca o se desplaza despacio mientras está en pantalla. Tarda más en crearse.",
   "En Blu-ray y AVCHD las pistas van por posición: la primera pista de audio o de subtítulos de cada episodio va a la primera del disco, y así. Si una temporada tiene otro idioma, ponlo en el mismo lugar; un episodio sin esa pista la deja vacía mientras se reproduce.": "En Blu-ray y AVCHD las pistas van por posición: la primera pista de audio o de subtítulos de cada episodio va a la primera del disco, y así. Si una temporada tiene otro idioma, ponlo en el mismo lugar; un episodio sin esa pista la deja vacía mientras se reproduce.",
+  "Sugerencia: este disco limita la calidad. Con un GOP de 2 s la misma calidad necesita menos bits (en las pruebas, ~5 % en película y ~15 % en animación).": "Sugerencia: este disco limita la calidad. Con un GOP de 2 s la misma calidad necesita menos bits (en las pruebas, ~5 % en película y ~15 % en animación).",
+  "Usar 2 s": "Usar 2 s",
 };
 
 export const en: Dictionary = {
@@ -3930,4 +3932,6 @@ export const en: Dictionary = {
   "Marcado": "Strong",
   "Cada foto se acerca o se desplaza despacio mientras está en pantalla. Tarda más en crearse.": "Each photo zooms or pans slowly while it is on screen. It takes longer to create.",
   "En Blu-ray y AVCHD las pistas van por posición: la primera pista de audio o de subtítulos de cada episodio va a la primera del disco, y así. Si una temporada tiene otro idioma, ponlo en el mismo lugar; un episodio sin esa pista la deja vacía mientras se reproduce.": "On Blu-ray and AVCHD tracks go by position: each episode's first audio or subtitle track goes to the disc's first one, and so on. If a season has another language, put it in the same place; an episode without that track leaves it empty while it plays.",
+  "Sugerencia: este disco limita la calidad. Con un GOP de 2 s la misma calidad necesita menos bits (en las pruebas, ~5 % en película y ~15 % en animación).": "Suggestion: this disc limits the quality. With a 2 s GOP the same quality needs fewer bits (in the tests, ~5 % on film and ~15 % on animation).",
+  "Usar 2 s": "Use 2 s",
 };

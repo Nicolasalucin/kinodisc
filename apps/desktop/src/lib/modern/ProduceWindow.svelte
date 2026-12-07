@@ -1334,6 +1334,12 @@
                         <option value="3">{t("3 s (experimental)")}</option>
                       </select>
                     </div>
+                    {#if (project.disc.video.gopSeconds ?? 1) === 1 && projectStore.plan?.warnings.some((warning) => warning.code === "I_SUGGEST_GOP_2")}
+                      <p class="m-note suggest" role="status">
+                        <span>{t("Sugerencia: este disco limita la calidad. Con un GOP de 2 s la misma calidad necesita menos bits (en las pruebas, ~5 % en película y ~15 % en animación).")}</span>
+                        <button type="button" class="m-btn m-btn-sm" disabled={busy} onclick={() => projectStore.setGopSeconds(2)}>{t("Usar 2 s")}</button>
+                      </p>
+                    {/if}
                     {#if (project.disc.video.gopSeconds ?? 1) === 2}
                       <p class="m-hint">{t("2 s: ~5 % menos bits en película, ~15 % en animación")}</p>
                     {:else if (project.disc.video.gopSeconds ?? 1) === 3}
@@ -1586,6 +1592,14 @@
 </div>
 
 <style>
+  .suggest {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .suggest span {
+    flex: 1 1 auto;
+  }
   .produce {
     width: min(1240px, 100%);
     max-height: calc(100vh - 32px);

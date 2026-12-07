@@ -2071,6 +2071,8 @@ export const ja: Dictionary = {
   "Marcado": "強め",
   "Cada foto se acerca o se desplaza despacio mientras está en pantalla. Tarda más en crearse.": "各写真が画面に表示されている間、ゆっくりズームまたは移動します。作成に時間がかかります。",
   "En Blu-ray y AVCHD las pistas van por posición: la primera pista de audio o de subtítulos de cada episodio va a la primera del disco, y así. Si una temporada tiene otro idioma, ponlo en el mismo lugar; un episodio sin esa pista la deja vacía mientras se reproduce.": "Blu-ray と AVCHD ではトラックは位置で決まります。各エピソードの最初の音声または字幕トラックがディスクの最初のトラックになり、以下同様です。シーズンごとに言語が違う場合は同じ位置に置いてください。そのトラックがないエピソードでは、再生中そのトラックは空になります。",
+  "Sugerencia: este disco limita la calidad. Con un GOP de 2 s la misma calidad necesita menos bits (en las pruebas, ~5 % en película y ~15 % en animación).": "提案: このディスクでは画質が制限されます。GOP を 2 秒にすると、同じ画質に必要なビットが減ります (テストでは映画で約 5 %、アニメで約 15 %)。",
+  "Usar 2 s": "2 秒にする",
 };
 
 export const DIAGNOSTIC_JA: Record<string, string> = {
@@ -2182,6 +2184,7 @@ export const DIAGNOSTIC_JA: Record<string, string> = {
   W_D1_FORCED_LOW: "フル D1 が強制されていますが、計算したビットレートがとても低いです。",
   W_DEFAULT_FOCUS_INVALID: "最初に選択されるボタンがないか無効のため、最初のボタンを使います。",
   I_EPISODE_BITRATE_CAP: "エピソードは音声トラックを含めて DVD の最大ビットレートに制限されます。",
+  I_SUGGEST_GOP_2: "提案: GOP を 2 秒にすると、少ないビットで同じ画質になります (テストでは映画で約 5 %、アニメで約 15 %)。",
   W_EXTERNAL_AUDIO: "エピソードが外部音声を参照しています。動画内の音声を使います。",
   W_GRID_ZERO: "グリッドのサイズが 0 です。",
   W_HALF_D1_AUTO: "長時間のため Half-D1 が自動で有効になりました。",

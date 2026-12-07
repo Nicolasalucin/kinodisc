@@ -2006,6 +2006,8 @@ export const pt: Dictionary = {
   "Marcado": "Marcado",
   "Cada foto se acerca o se desplaza despacio mientras está en pantalla. Tarda más en crearse.": "Cada foto se aproxima ou se desloca devagar enquanto está na tela. Demora mais para ser criada.",
   "En Blu-ray y AVCHD las pistas van por posición: la primera pista de audio o de subtítulos de cada episodio va a la primera del disco, y así. Si una temporada tiene otro idioma, ponlo en el mismo lugar; un episodio sin esa pista la deja vacía mientras se reproduce.": "Em Blu-ray e AVCHD as faixas vão por posição: a primeira faixa de áudio ou de legendas de cada episódio vai para a primeira do disco, e assim por diante. Se uma temporada tem outro idioma, coloque-o no mesmo lugar; um episódio sem essa faixa a deixa vazia enquanto é reproduzido.",
+  "Sugerencia: este disco limita la calidad. Con un GOP de 2 s la misma calidad necesita menos bits (en las pruebas, ~5 % en película y ~15 % en animación).": "Sugestão: este disco limita a qualidade. Com um GOP de 2 s a mesma qualidade precisa de menos bits (nos testes, ~5 % em filmes e ~15 % em animação).",
+  "Usar 2 s": "Usar 2 s",
 };
 
 export const DIAGNOSTIC_PT: Record<string, string> = {
@@ -2117,6 +2119,7 @@ export const DIAGNOSTIC_PT: Record<string, string> = {
   W_D1_FORCED_LOW: "D1 completo está forçado, mas o bitrate calculado é muito baixo.",
   W_DEFAULT_FOCUS_INVALID: "O botão selecionado inicialmente não existe ou está desativado; é usado o primeiro botão.",
   I_EPISODE_BITRATE_CAP: "Um episódio é limitado ao bitrate máximo do DVD junto com suas faixas de áudio.",
+  I_SUGGEST_GOP_2: "Sugestão: um GOP de 2 s dá a mesma qualidade com menos bits (cerca de 5 % em filmes e 15 % em animação nos testes).",
   W_EXTERNAL_AUDIO: "Um episódio usa áudio externo; é usado o áudio do próprio vídeo.",
   W_GRID_ZERO: "O tamanho da grade é zero.",
   W_HALF_D1_AUTO: "Half-D1 foi ativado automaticamente por causa da duração longa.",

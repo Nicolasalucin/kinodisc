@@ -173,6 +173,10 @@ const LOG_TEMPLATES: Array<[string, string]> = [
   ["Codificación H.264 con aceleración hardware: {}", "Codificación H.264 con aceleración hardware: {encoder}"],
   ["Codificación H.264 por CPU: x264, preset {}.", "Codificación H.264 por CPU: x264, preset {preset}."],
   [
+    "Codificación H.264 por CPU en lugar de la placa de video: el codificador de la placa se pasa de la tasa pedida hasta un 7,5 %, y este disco va lleno o tiene episodios con tasa fija.",
+    "Codificación H.264 por CPU en lugar de la placa de video: el codificador de la placa se pasa de la tasa pedida hasta un 7,5 %, y este disco va lleno o tiene episodios con tasa fija.",
+  ],
+  [
     "Codificación H.264 por CPU en lugar de la placa de video: el disco usa {} kbps de vídeo, y por debajo de {} kbps el codificador de la placa no respeta la tasa pedida.",
     "Codificación H.264 por CPU en lugar de la placa de video: el disco usa {kbps} kbps de vídeo, y por debajo de {min} kbps el codificador de la placa no respeta la tasa pedida.",
   ],

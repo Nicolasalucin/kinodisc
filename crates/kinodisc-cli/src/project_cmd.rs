@@ -828,15 +828,25 @@ fn picture(args: &[String]) -> Result<(), String> {
         return Err(format!("No hay episodio {}.", number.unwrap_or_default()));
     }
     let mut changed = 0usize;
+    let mut fixed = 0usize;
     for episode in &mut project.episodes {
         if number.is_some_and(|number| u32::from(episode.number) != number) {
             continue;
         }
         if preset == "vhs" {
+            // A fixed rate stays (F-971): it is the user's own choice.
             episode.apply_tape_preset();
-            episode.encode_override = None;
+            if episode
+                .encode_override
+                .as_ref()
+                .is_some_and(|rate| rate.video_kbps.is_some())
+            {
+                fixed += 1;
+            }
         } else {
+            // «none» undoes the whole preset, the priority too (F-972).
             episode.filters = kinodisc_domain::VideoFilters::default();
+            episode.encoding_priority = kinodisc_domain::EncodingPriority::default();
         }
         changed += 1;
     }
@@ -846,9 +856,12 @@ fn picture(args: &[String]) -> Result<(), String> {
         if preset == "vhs" {
             "ajuste de cinta VHS / cámara vieja"
         } else {
-            "imagen sin ajustes"
+            "imagen sin ajustes y prioridad normal"
         }
     );
+    if fixed > 0 {
+        println!("{fixed} episodio(s) conservan su tasa de vídeo fija.");
+    }
     Ok(())
 }
 
@@ -870,7 +883,7 @@ fn bitrate(args: &[String]) -> Result<(), String> {
             .map_err(|_| format!("{what} es un número de kbps, no «{value}»."))?;
         if !(BITRATE_MIN_KBPS..=BITRATE_MAX_KBPS).contains(&kbps) {
             return Err(format!(
-                "{what} va de {BITRATE_MIN_KBPS} a {BITRATE_MAX_KBPS} kbps, no {kbps}."
+                "{what} va de {BITRATE_MIN_KBPS} a {BITRATE_MAX_KBPS} kbps, no {kbps} (si pasa del máximo del disco, el plan la baja a ese máximo y lo avisa)."
             ));
         }
         Ok(kbps)

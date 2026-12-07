@@ -71,6 +71,14 @@ pub fn add_episode(project: &mut Project, asset: AssetId) -> Result<EpisodeId, S
         .filter(|asset| asset.kind == MediaKind::Video)
         .ok_or_else(|| "El archivo no es un vídeo del proyecto.".to_string())?
         .clone();
+    // A raw .m2v or .h264 carries no duration: the plan could not count it
+    // (F-976).
+    if asset.probe.duration_ms.is_none_or(|duration| duration == 0) {
+        return Err(format!(
+            "«{}» no tiene una duración que se pueda leer (¿es un vídeo sin contenedor, como un .m2v suelto?). Ponlo en un .mpg, .mkv o .mp4 y vuelve a añadirlo.",
+            asset.display_name
+        ));
+    }
     let number = project
         .episodes
         .iter()

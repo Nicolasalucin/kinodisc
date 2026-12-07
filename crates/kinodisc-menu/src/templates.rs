@@ -647,6 +647,19 @@ pub fn apply_template(
     if template.capacity() == 0 {
         return Err(TemplateError::EmptyCapacity);
     }
+    // A disc without menus (1.3.9) gets a blank main menu first, so a
+    // template gives it a menu again (F-970).
+    let with_root;
+    let project = if project.menus.is_empty() {
+        let mut copy = project.clone();
+        let root = blank_root_menu(&copy);
+        copy.root_menu = root.id;
+        copy.menus.push(root);
+        with_root = copy;
+        &with_root
+    } else {
+        project
+    };
     let root_id = project.root_menu;
     let root = project.menu(root_id).ok_or(TemplateError::MissingRoot)?;
     // Template typography is designed for the 720x480 DVD canvas; HD menus
@@ -1403,6 +1416,45 @@ fn shape(
         stroke: stroke.map(str::to_string),
         stroke_width: stroke_width as f32,
     })
+}
+
+/// An empty main menu for a project without menus: the disc's canvas and
+/// the project's starting background (a template paints over it).
+pub fn blank_root_menu(project: &Project) -> Menu {
+    let canvas = match &project.disc.video {
+        kinodisc_domain::VideoConfig::Avchd(config) => match config.resolution.dimensions() {
+            (width @ (1920 | 1280), height) => {
+                CanvasSpec::hd(width as u16, height as u16, project.disc.standard)
+            }
+            _ => CanvasSpec::new(project.disc.standard, project.disc.aspect),
+        },
+        _ => CanvasSpec::new(project.disc.standard, project.disc.aspect),
+    };
+    let background = project
+        .assets
+        .iter()
+        .find(|asset| asset.is_placeholder())
+        .map(|asset| asset.id)
+        .unwrap_or_else(kinodisc_domain::AssetId::new);
+    Menu {
+        id: MenuId::new(),
+        name: "Menú principal".to_string(),
+        role: MenuRole::Root,
+        placement: MenuPlacement::Vmgm,
+        canvas,
+        background: MenuBackground::Static { asset: background },
+        scale_mode: kinodisc_domain::MenuScaleMode::Cover,
+        dim_percent: 0,
+        blur_px: 0,
+        audio: None,
+        motion_config: None,
+        items: Vec::new(),
+        buttons: Vec::new(),
+        subpicture: SubpictureSpec::default(),
+        timing: kinodisc_domain::MenuTiming::default(),
+        template: None,
+        transition: None,
+    }
 }
 
 /// True when the menu shows no user picture/video (only the empty starting

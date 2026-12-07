@@ -2077,6 +2077,7 @@ export const ja: Dictionary = {
   "Codificación H.264 por CPU en lugar de la placa de video: el disco usa {kbps} kbps de vídeo, y por debajo de {min} kbps el codificador de la placa no respeta la tasa pedida.": "グラフィックカードではなく CPU で H.264 をエンコードします。ディスクの映像は {kbps} kb/s で、{min} kb/s 未満ではカードのエンコーダーが指定のビットレートを守りません。",
   "Sugerencia: con tan poca tasa de vídeo, 720p se ve mejor que la resolución que elegiste (en las pruebas, a 1000 kb/s 720p sacó 0,8 y 2,8 puntos VMAF más; a 2000 kb/s ya no).": "提案: 映像のビットレートがこれほど低いと、選んだ解像度より 720p のほうがきれいに見えます (テストでは 1000 kb/s で 720p が VMAF で 0.8 と 2.8 ポイント上回り、2000 kb/s では上回りませんでした)。",
   "Cambiar a 720p (elegiste {resolution})": "720p に変更 ({resolution} を選択中)",
+  "Codificación H.264 por CPU en lugar de la placa de video: el codificador de la placa se pasa de la tasa pedida hasta un 7,5 %, y este disco va lleno o tiene episodios con tasa fija.": "グラフィックカードではなく CPU で H.264 をエンコードします。カードのエンコーダーは指定のビットレートを最大 7.5 % 超えることがあり、このディスクは満杯か、固定ビットレートのエピソードがあります。",
 };
 
 export const DIAGNOSTIC_JA: Record<string, string> = {

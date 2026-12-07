@@ -1526,8 +1526,8 @@ class ProjectStore {
       denoise: "light",
       crop: { ...crop, bottom: Math.max(crop.bottom, TAPE_HEAD_SWITCH_LINES) },
     };
+    // A fixed rate stays: it is the user's own choice (F-971).
     episode.encodingPriority = "high";
-    episode.encodeOverride = null;
     this.plan = null;
     this.touch();
   }

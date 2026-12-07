@@ -32,6 +32,23 @@ fn episode_buttons(menus: &[kinodisc_domain::Menu]) -> Vec<&kinodisc_domain::Men
 }
 
 #[test]
+fn a_disc_without_menus_gets_one_back_from_a_template() {
+    // F-970: `project menu --none` and then `--template` failed with
+    // «el proyecto no tiene un menú raíz».
+    let mut project = project_with_episodes(3);
+    project.menus.clear();
+    let result = apply_template(&project, kinodisc_domain::MenuTemplateId::Elegant)
+        .expect("a template on a menu-less disc");
+    let root = result
+        .menus
+        .iter()
+        .find(|menu| menu.id == result.root_menu)
+        .expect("root menu");
+    assert_eq!(root.role, kinodisc_domain::MenuRole::Root);
+    assert_eq!(episode_buttons(&result.menus).len(), 3);
+}
+
+#[test]
 fn all_templates_paginate_1_6_12_24() {
     let templates = all_templates();
     // 15 until 1.2.6; 1.3 adds the 12/18/24-per-page lists.

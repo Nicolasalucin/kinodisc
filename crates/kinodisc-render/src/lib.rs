@@ -1915,6 +1915,20 @@ async fn render_avchd_project(
             .await;
             None
         }
+        // It also overshot by up to 7.5 % above that rate (QA fix-139a,
+        // F-973): only a disc with room for that, and no fixed episode rate,
+        // uses it.
+        (EncoderPreference::Auto, Some(_), _)
+            if project.episodes.iter().any(has_fixed_rate)
+                || plan.fill_ppm > HARDWARE_MAX_FILL_PPM =>
+        {
+            log(
+                &events,
+                "Codificación H.264 por CPU en lugar de la placa de video: el codificador de la placa se pasa de la tasa pedida hasta un 7,5 %, y este disco va lleno o tiene episodios con tasa fija.".to_string(),
+            )
+            .await;
+            None
+        }
         (_, chosen, _) => chosen,
     };
     if let Some(encoder) = hardware_encoder {
@@ -4984,6 +4998,10 @@ const DVD_STRUCTURE_BYTES_PER_TITLE: u64 = 64 * 1024;
 /// -8.6 % to +66.5 % off the asked rate at 1000-2000 kb/s and about -6 % at
 /// 3500 kb/s and above; x264 in two passes stayed within -0.6 %/+0.3 %.
 const HARDWARE_MIN_KBPS: u32 = 3_500;
+
+/// «Automático» uses the graphics card only when the plan fills at most this
+/// much of the disc: it overshot fixed rates by up to 7.5 % (QA fix-139a).
+const HARDWARE_MAX_FILL_PPM: u32 = 900_000;
 
 #[derive(Debug, Clone)]
 struct DvdKeyParts {

@@ -2077,6 +2077,7 @@ export const de: Dictionary = {
   "Codificación H.264 por CPU en lugar de la placa de video: el disco usa {kbps} kbps de vídeo, y por debajo de {min} kbps el codificador de la placa no respeta la tasa pedida.": "H.264 auf der CPU statt der Grafikkarte: Die Disc nutzt {kbps} kb/s Video, und unter {min} kb/s hält der Encoder der Karte die gewünschte Rate nicht ein.",
   "Sugerencia: con tan poca tasa de vídeo, 720p se ve mejor que la resolución que elegiste (en las pruebas, a 1000 kb/s 720p sacó 0,8 y 2,8 puntos VMAF más; a 2000 kb/s ya no).": "Vorschlag: Bei so wenig Videorate sieht 720p besser aus als die gewählte Auflösung (in den Tests erreichte 720p bei 1000 kb/s 0,8 und 2,8 VMAF-Punkte mehr; bei 2000 kb/s nicht).",
   "Cambiar a 720p (elegiste {resolution})": "Auf 720p wechseln (gewählt: {resolution})",
+  "Codificación H.264 por CPU en lugar de la placa de video: el codificador de la placa se pasa de la tasa pedida hasta un 7,5 %, y este disco va lleno o tiene episodios con tasa fija.": "H.264 auf der CPU statt der Grafikkarte: Der Encoder der Karte überschreitet die gewünschte Rate um bis zu 7,5 %, und diese Disc ist voll oder hat Episoden mit fester Rate.",
 };
 
 export const DIAGNOSTIC_DE: Record<string, string> = {

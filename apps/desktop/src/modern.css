@@ -463,7 +463,8 @@
     border-color: var(--m-line);
     filter: brightness(1.08);
   }
-  .m-btn:disabled {
+  .m-btn:disabled,
+  .m-btn[aria-disabled="true"] {
     cursor: not-allowed;
     opacity: 0.45;
   }

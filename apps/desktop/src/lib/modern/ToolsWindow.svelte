@@ -195,7 +195,10 @@
   {/if}
 
   {#snippet footer()}
-    <button type="button" class="m-btn" onclick={() => void projectStore.refreshToolsDoctor()} disabled={projectStore.toolsBusy}>
+    <!-- Not `disabled` while checking: the window gives this button the focus
+         as it opens, and a disabled button drops it to the page (F-1017). -->
+    <button type="button" class="m-btn" aria-disabled={projectStore.toolsBusy}
+      onclick={() => { if (!projectStore.toolsBusy) void projectStore.refreshToolsDoctor(); }}>
       <MIcon name="refresh" size={14} />{projectStore.toolsBusy ? t("Comprobando…") : t("Volver a comprobar")}
     </button>
     <span class="m-grow"></span>

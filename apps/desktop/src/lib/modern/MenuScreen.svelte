@@ -300,7 +300,7 @@
       </div>
 
       {#if menu && (menu.buttons.length > 0 || menu.items.length > 0)}
-        <h3 class="group">{t("En este menú")}</h3>
+        <h2 class="group">{t("En este menú")}</h2>
         <ul class="layers">
           {#each menu.buttons as button (button.id)}
             <li>

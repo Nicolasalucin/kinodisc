@@ -372,7 +372,7 @@
       <p class="m-say">{t("Este disco no tiene menú (reproducción continua). Crea una pantalla de menú con «Nuevo menú».")}</p>
     {:else if menuView.tab === "button"}
       {#if item}
-        <h3 class="group">{t("Texto u objeto")}</h3>
+        <h2 class="group">{t("Texto u objeto")}</h2>
         <div class="m-rows">
           {#if item.kind === "text"}
             <div class="m-row top">
@@ -507,7 +507,7 @@
           {/if}
         </div>
 
-        <h3 class="group">{t("Estilo")}</h3>
+        <h2 class="group">{t("Estilo")}</h2>
         <div class="styles" role="group" aria-label={t("Estilo")}>
           {#each styles as style (style.kind)}
             <button type="button" class="m-tile" aria-pressed={button.styleKind === style.kind} onclick={() => setStyle(style.kind)}>{t(style.label)}</button>
@@ -714,7 +714,7 @@
       </div>
     {:else if menuView.tab === "sound"}
       <p class="m-say">{t("Música del menú e intro, y qué pasa si nadie elige nada.")}</p>
-      <h3 class="group">{t("Música del menú")}</h3>
+      <h2 class="group">{t("Música del menú")}</h2>
       <div class="m-rows">
         <div class="m-row">
           <span class="m-label">{t("Archivo")}</span>
@@ -746,7 +746,7 @@
       </div>
 
       {#if isRoot}
-        <h3 class="group">{t("Intro")}</h3>
+        <h2 class="group">{t("Intro")}</h2>
         <div class="m-rows">
           <div class="m-row">
             <span class="m-label">{t("Vídeo")}</span>
@@ -832,7 +832,7 @@
         {/if}
       </div>
 
-      <h3 class="group">{t("Botones de vídeo")}</h3>
+      <h2 class="group">{t("Botones de vídeo")}</h2>
       <div class="foot start">
         <button type="button" class="m-btn m-btn-sm" onclick={() => animateAll(true)} title={t("Cada miniatura de episodio, en todas las páginas, muestra 10 segundos de su episodio en bucle")}>{t("Animar todas las miniaturas")}</button>
         <button type="button" class="m-btn m-btn-sm" onclick={() => animateAll(false)}>{t("Dejarlas quietas")}</button>

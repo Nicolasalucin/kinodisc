@@ -746,7 +746,7 @@
       {#if !isContinuous && currentMenu}
         {@render remote(false)}
         <p class="m-say small">{t("OK elige el botón marcado. «Volver» sale del vídeo o vuelve al menú principal.")}</p>
-        <h3 class="group">{t("Foco")}</h3>
+        <h2 class="group">{t("Foco")}</h2>
         {#if focusButton}
           <p class="focus"><b>{focusButton.name}</b><span>{actionLabel(focusButton.action.kind)}</span></p>
         {:else}

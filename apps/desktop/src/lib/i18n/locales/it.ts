@@ -2041,6 +2041,11 @@ export const it: Dictionary = {
   "Intro HD en el objeto {object}: solo si nadie elige nada y vuelta al menú raíz": "Intro HD nell’oggetto {object}: solo se nessuno sceglie nulla e ritorno al menu principale",
   "Menú raíz sin elección durante {seconds} s: intro": "Menu principale senza scelta per {seconds} s: intro",
   "Menú raíz sin elección durante {seconds} s: reproducir todo": "Menu principale senza scelta per {seconds} s: riproduci tutto",
+  "Audio del episodio {index}/{total} con su vídeo copiado: {title}": "Audio dell'episodio {index}/{total} con il video copiato: {title}",
+  "El episodio {episode} tiene subtítulos de texto internos; se extraerán del vídeo con FFmpeg antes de multiplexarlos.": "L'episodio {episode} ha sottotitoli di testo interni; FFmpeg li estrarrà dal video prima del multiplexing.",
+  "El plan solo llena el {percent} % del disco; el contenido es demasiado corto para llenarlo sin superar el bitrate máximo.": "Il piano riempie solo il {percent} % del disco; il contenuto è troppo breve per riempirlo senza superare il bitrate massimo.",
+  "El plan llena el {percent} % de {capacity}; el contenido es demasiado corto para aprovecharlo.": "Il piano riempie il {percent} % di {capacity}; il contenuto è troppo breve per sfruttarlo.",
+  "Las pistas de subtítulos bitmap que no son PGS (VobSub/DVB) todavía no se multiplexan en AVCHD/Blu-ray; el texto se renderiza a PGS y las pistas PGS se copian directamente.": "Le tracce di sottotitoli bitmap non PGS (VobSub/DVB) non vengono ancora multiplexate in AVCHD/Blu-ray; il testo viene reso in PGS e le tracce PGS vengono copiate direttamente.",
 };
 
 export const DIAGNOSTIC_IT: Record<string, string> = {
@@ -2122,7 +2127,6 @@ export const DIAGNOSTIC_IT: Record<string, string> = {
   W_AVCHD_1080P_HFR: "Il 1080p a 50/59,94 fps è AVCHD 2.0 (Progressive): funziona su PS3/PS4/PS5 e sulla maggior parte dei lettori recenti, ma non su alcuni vecchi lettori Blu-ray.",
   W_AVCHD_BITRATE_CAPPED: "Il bitrate calcolato supera il massimo di questo disco; il disco non sarà riempito del tutto.",
   W_AVCHD_BLURAY_COMPAT: "bluray-compat=1 è forzato per l'uscita in alta definizione.",
-  W_AVCHD_FIRST_PLAY_IGNORED: "I dischi Blu-ray/AVCHD non usano l'introduzione (First Play); viene ignorata.",
   W_AVCHD_KEYINT: "Il GOP dovrebbe durare al massimo un secondo.",
   W_AVCHD_SD_RECOMMENDED: "Più di 5 ore di contenuto: valuta la risoluzione SD per mantenere la qualità.",
   W_AVCHD_SLICES: "Il video viene codificato con 4 slice per fotogramma.",

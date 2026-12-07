@@ -1894,6 +1894,11 @@ export const es: Dictionary = {
   "Intro HD en el objeto {object}: solo si nadie elige nada y vuelta al menú raíz": "Intro HD en el objeto {object}: solo si nadie elige nada y vuelta al menú raíz",
   "Menú raíz sin elección durante {seconds} s: intro": "Menú raíz sin elección durante {seconds} s: intro",
   "Menú raíz sin elección durante {seconds} s: reproducir todo": "Menú raíz sin elección durante {seconds} s: reproducir todo",
+  "Audio del episodio {index}/{total} con su vídeo copiado: {title}": "Audio del episodio {index}/{total} con su vídeo copiado: {title}",
+  "El episodio {episode} tiene subtítulos de texto internos; se extraerán del vídeo con FFmpeg antes de multiplexarlos.": "El episodio {episode} tiene subtítulos de texto internos; se extraerán del vídeo con FFmpeg antes de multiplexarlos.",
+  "El plan solo llena el {percent} % del disco; el contenido es demasiado corto para llenarlo sin superar el bitrate máximo.": "El plan solo llena el {percent} % del disco; el contenido es demasiado corto para llenarlo sin superar el bitrate máximo.",
+  "El plan llena el {percent} % de {capacity}; el contenido es demasiado corto para aprovecharlo.": "El plan llena el {percent} % de {capacity}; el contenido es demasiado corto para aprovecharlo.",
+  "Las pistas de subtítulos bitmap que no son PGS (VobSub/DVB) todavía no se multiplexan en AVCHD/Blu-ray; el texto se renderiza a PGS y las pistas PGS se copian directamente.": "Las pistas de subtítulos bitmap que no son PGS (VobSub/DVB) todavía no se multiplexan en AVCHD/Blu-ray; el texto se renderiza a PGS y las pistas PGS se copian directamente.",
 };
 
 export const en: Dictionary = {
@@ -3870,4 +3875,9 @@ export const en: Dictionary = {
   "Intro HD en el objeto {object}: solo si nadie elige nada y vuelta al menú raíz": "HD intro in object {object}: only if nobody chooses anything, then back to the root menu",
   "Menú raíz sin elección durante {seconds} s: intro": "Root menu with no choice for {seconds} s: intro",
   "Menú raíz sin elección durante {seconds} s: reproducir todo": "Root menu with no choice for {seconds} s: play all",
+  "Audio del episodio {index}/{total} con su vídeo copiado: {title}": "Audio of episode {index}/{total} with its copied video: {title}",
+  "El episodio {episode} tiene subtítulos de texto internos; se extraerán del vídeo con FFmpeg antes de multiplexarlos.": "Episode {episode} has embedded text subtitles; FFmpeg will extract them from the video before muxing.",
+  "El plan solo llena el {percent} % del disco; el contenido es demasiado corto para llenarlo sin superar el bitrate máximo.": "The plan fills only {percent} % of the disc; the content is too short to fill it without exceeding the maximum bitrate.",
+  "El plan llena el {percent} % de {capacity}; el contenido es demasiado corto para aprovecharlo.": "The plan fills {percent} % of {capacity}; the content is too short to use all of it.",
+  "Las pistas de subtítulos bitmap que no son PGS (VobSub/DVB) todavía no se multiplexan en AVCHD/Blu-ray; el texto se renderiza a PGS y las pistas PGS se copian directamente.": "Bitmap subtitle tracks that are not PGS (VobSub/DVB) are not muxed on AVCHD/Blu-ray yet; text is rendered to PGS and PGS tracks are copied as they are.",
 };

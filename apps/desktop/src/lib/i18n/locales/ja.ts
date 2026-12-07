@@ -2041,6 +2041,11 @@ export const ja: Dictionary = {
   "Intro HD en el objeto {object}: solo si nadie elige nada y vuelta al menú raíz": "HD イントロ（オブジェクト {object}）: 何も選ばれない場合のみ、その後ルートメニューへ",
   "Menú raíz sin elección durante {seconds} s: intro": "ルートメニューで {seconds} 秒選択なし: イントロ",
   "Menú raíz sin elección durante {seconds} s: reproducir todo": "ルートメニューで {seconds} 秒選択なし: すべて再生",
+  "Audio del episodio {index}/{total} con su vídeo copiado: {title}": "エピソード {index}/{total} の音声（映像はコピー）: {title}",
+  "El episodio {episode} tiene subtítulos de texto internos; se extraerán del vídeo con FFmpeg antes de multiplexarlos.": "エピソード {episode} には埋め込みのテキスト字幕があります。多重化の前に FFmpeg で動画から取り出します。",
+  "El plan solo llena el {percent} % del disco; el contenido es demasiado corto para llenarlo sin superar el bitrate máximo.": "計画ではディスクの {percent} % しか使いません。最大ビットレートを超えずに埋めるには内容が短すぎます。",
+  "El plan llena el {percent} % de {capacity}; el contenido es demasiado corto para aprovecharlo.": "計画では {capacity} の {percent} % を使います。容量を使い切るには内容が短すぎます。",
+  "Las pistas de subtítulos bitmap que no son PGS (VobSub/DVB) todavía no se multiplexan en AVCHD/Blu-ray; el texto se renderiza a PGS y las pistas PGS se copian directamente.": "PGS 以外のビットマップ字幕（VobSub/DVB）は、AVCHD/Blu-ray にはまだ多重化されません。テキストは PGS に描画し、PGS トラックはそのままコピーします。",
 };
 
 export const DIAGNOSTIC_JA: Record<string, string> = {
@@ -2122,7 +2127,6 @@ export const DIAGNOSTIC_JA: Record<string, string> = {
   W_AVCHD_1080P_HFR: "1080p の 50/59.94 fps は AVCHD 2.0（Progressive）です。PS3/PS4/PS5 や最近のプレーヤーで再生できますが、古い Blu-ray プレーヤーでは再生できない場合があります。",
   W_AVCHD_BITRATE_CAPPED: "計算したビットレートがこのディスクの上限を超えるため、ディスクは満杯になりません。",
   W_AVCHD_BLURAY_COMPAT: "ハイビジョン出力では bluray-compat=1 を強制します。",
-  W_AVCHD_FIRST_PLAY_IGNORED: "Blu-ray/AVCHD ディスクはオープニング（First Play）を使わないため、無視されます。",
   W_AVCHD_KEYINT: "GOP は最大 1 秒にしてください。",
   W_AVCHD_SD_RECOMMENDED: "5 時間を超える内容です。画質を保つには SD 解像度を検討してください。",
   W_AVCHD_SLICES: "動画は 1 フレームあたり 4 スライスでエンコードされます。",

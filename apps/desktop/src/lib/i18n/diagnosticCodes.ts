@@ -86,7 +86,6 @@ export const DIAGNOSTIC_EN: Record<string, string> = {
   W_AVCHD_1080P_HFR: "1080p at 50/59.94 fps is AVCHD 2.0 (Progressive): it plays on PS3/PS4/PS5 and most current players, but some older Blu-ray players cannot play it.",
   W_AVCHD_BITRATE_CAPPED: "The calculated bitrate exceeds this disc's maximum; the disc will not be completely filled.",
   W_AVCHD_BLURAY_COMPAT: "bluray-compat=1 is forced for high-definition output.",
-  W_AVCHD_FIRST_PLAY_IGNORED: "Blu-ray/AVCHD discs do not use the intro (First Play); it is ignored.",
   W_AVCHD_KEYINT: "The GOP should last one second at most.",
   W_AVCHD_SD_RECOMMENDED: "More than 5 hours of content: consider SD resolution to keep quality.",
   W_AVCHD_SLICES: "Video is encoded with 4 slices per frame.",

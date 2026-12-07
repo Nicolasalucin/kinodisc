@@ -42,8 +42,8 @@ const PATTERNS: PatternRule[] = [
     values: (match) => ({ episode: match[1] }),
   },
   {
-    key: "El episodio {episode} tiene subtítulos internos; se extraerán del vídeo con FFmpeg antes de multiplexarlos.",
-    pattern: /El episodio (\d+) tiene subtítulos internos/,
+    key: "El episodio {episode} tiene subtítulos de texto internos; se extraerán del vídeo con FFmpeg antes de multiplexarlos.",
+    pattern: /El episodio (\d+) tiene subtítulos de texto internos/,
     values: (match) => ({ episode: match[1] }),
   },
   {
@@ -67,14 +67,9 @@ const PATTERNS: PatternRule[] = [
     values: (match) => ({ episode: match[1], bitrate: match[2] }),
   },
   {
-    key: "El plan solo llena el {percent}% de la capacidad efectiva; el contenido es demasiado corto para alcanzar el 99% sin superar el bitrate máximo.",
-    pattern: /El plan solo llena el ([\d.,]+)% de la capacidad efectiva/,
+    key: "El plan solo llena el {percent} % del disco; el contenido es demasiado corto para llenarlo sin superar el bitrate máximo.",
+    pattern: /El plan solo llena el ([\d.,]+) % del disco/,
     values: (match) => ({ percent: fillNumber(match[1]) }),
-  },
-  {
-    key: "El episodio {episode} tiene varias pistas de audio; AVCHD usará la primera.",
-    pattern: /El episodio (\d+) tiene varias pistas de audio/,
-    values: (match) => ({ episode: match[1] }),
   },
   {
     key: "El bitrate calculado {bitrate} kbps supera el máximo de {max} kbps para {capacity}; el disco quedará por debajo del objetivo de llenado.",
@@ -87,8 +82,8 @@ const PATTERNS: PatternRule[] = [
     values: (match) => ({ size: match[1], capacity: match[2], limit: match[3] }),
   },
   {
-    key: "El plan llena el {percent}% de la capacidad efectiva de {capacity}; el contenido es demasiado corto para aprovecharla.",
-    pattern: /El plan llena el ([\d.,]+)% de la capacidad efectiva de (.+?);/,
+    key: "El plan llena el {percent} % de {capacity}; el contenido es demasiado corto para aprovecharlo.",
+    pattern: /El plan llena el ([\d.,]+) % de (.+?);/,
     values: (match) => ({ percent: fillNumber(match[1]), capacity: match[2] }),
   },
 ];
@@ -97,7 +92,7 @@ const FIXED: Record<string, string> = {
   E_PLAN_INFEASIBLE: "El plan no es viable con el perfil y presupuesto actuales.",
   E_AVCHD_PLAN_INFEASIBLE: "El plan AVCHD supera el presupuesto del disco.",
   W_AVCHD_SUBTITLES_IGNORED:
-    "Los subtítulos externos de AVCHD/Blu-ray se conservan en el proyecto, pero todavía no se multiplexan en la imagen.",
+    "Las pistas de subtítulos bitmap que no son PGS (VobSub/DVB) todavía no se multiplexan en AVCHD/Blu-ray; el texto se renderiza a PGS y las pistas PGS se copian directamente.",
   W_AVCHD_SD_RECOMMENDED:
     "Más de 5 horas de contenido: considera resolución SD para conservar calidad y capacidad.",
   W_INTRO_ASSET_MISSING:
@@ -141,20 +136,14 @@ const JOB_STAGES = new Set([
   "Sondeando medios",
   "Calculando bitrate",
   "Codificando intro",
-  "Codificando episodios",
   "Codificando episodios y compilando menús",
-  "Compilando menús con spumux",
   "Compilando DVD con dvdauthor",
   "Construyendo ISO",
-  "Calculando bitrate AVCHD",
-  "Codificando episodios AVCHD",
-  "Multiplexando AVCHD",
   "Codificando episodios HD",
   "Multiplexando el disco HD",
   "Calculando bitrate HD",
   "Validando ISO HD",
   "Multiplexando BDMV con menús HDMV IG",
-  "Validando ISO AVCHD",
 ]);
 
 export function localizeJobStage(label: string): string {
@@ -185,14 +174,12 @@ const LOG_TEMPLATES: Array<[string, string]> = [
   ["Codificación AVCHD por CPU: x264, preset {}.", "Codificación AVCHD por CPU: x264, preset {preset}."],
   ["«{}»: el vídeo se copia sin recodificar.", "«{title}»: el vídeo se copia sin recodificar."],
   ["«{}»: ya estaba codificado en un render anterior; se reutiliza.", "«{title}»: ya estaba codificado en un render anterior; se reutiliza."],
-  ["Episodio AVCHD {}/{}: reutilizando caché de artefactos {}", "Episodio AVCHD {index}/{total}: reutilizando caché de artefactos {path}"],
-  ["Codificando episodio AVCHD {}/{}: {} (hasta {} kbps de vídeo)", "Codificando episodio AVCHD {index}/{total}: {title} (hasta {kbps} kbps de vídeo)"],
   ["Reanudación: {reused_episodes} episodio(s) ya codificados en un render anterior se reutilizaron; solo se codificó lo que faltaba.", "Reanudación: {count} episodio(s) ya codificados en un render anterior se reutilizaron; solo se codificó lo que faltaba."],
-  ["Multiplexando BDMV con el backend nativo de FFmpeg", "Multiplexando BDMV con el backend nativo de FFmpeg"],
-  ["{} episodios con playlist propia: cada uno vuelve al menú al terminar", "{count} episodios con playlist propia: cada uno vuelve al menú al terminar"],
   ["First Play/Top Menu apuntan al objeto raíz {root_object} ({} menús)", "First Play/Top Menu apuntan al objeto raíz {object} ({count} menús)"],
   ["First Play/Top Menu apuntan al objeto raíz {root_object} (1 menú)", "First Play/Top Menu apuntan al objeto raíz {object} (1 menú)"],
   ["Intro: reutilizando caché {}", "Intro: reutilizando caché {path}"],
+  ["Armando el BDMV con el multiplexor propio de Kinodisc", "Armando el BDMV con el multiplexor propio de Kinodisc"],
+  ["Audio del episodio {}/{} con su vídeo copiado: {}", "Audio del episodio {index}/{total} con su vídeo copiado: {title}"],
   ["Episodio {}: multiplexando subtítulo {} ({}, {} ms).", "Episodio {episode}: multiplexando subtítulo {index} ({language}, {delay} ms)."],
   ["Codificando {} episodios de a {} a la vez.", "Codificando {count} episodios de a {jobs} a la vez."],
   ["Menú animado: FFmpeg dejó de avanzar; se codifica otra vez.", "Menú animado: FFmpeg dejó de avanzar; se codifica otra vez."],
@@ -208,7 +195,6 @@ const LOG_TEMPLATES: Array<[string, string]> = [
   ["Menú raíz sin elección durante {} s: intro", "Menú raíz sin elección durante {seconds} s: intro"],
   ["Menú raíz sin elección durante {} s: reproducir todo", "Menú raíz sin elección durante {seconds} s: reproducir todo"],
   ["Codificando episodio {}/{}: {} (hasta {} kbps de vídeo)", "Codificando episodio {index}/{total}: {title} (hasta {kbps} kbps de vídeo)"],
-  ["Codificando episodio {}/{}: {}", "Codificando episodio {index}/{total}: {title}"],
   ["Episodio {}/{}: reutilizando caché de artefactos {}", "Episodio {index}/{total}: reutilizando caché de artefactos {path}"],
   ["Usando composición del editor para el menú «{}».", "Usando composición del editor para el menú «{name}»."],
   ["Fondo del menú «{}» no encontrado; se usa color base.", "Fondo del menú «{name}» no encontrado; se usa color base."],

@@ -208,7 +208,8 @@ pub struct AvchdVideoConfig {
     pub slices: u8,
     /// Seconds between key frames (1.3): 1 is the Blu-ray rule; 2 gives more
     /// quality at low bitrates and a PS4 plays it on AVCHD discs; 3 looked fine
-    /// on the owner's PS4 with an AVCHD disc (2026-11-28, one test); 4 (1.3.7) is untested and its saving is not measured.
+    /// on the owner's PS4 with an AVCHD disc (2026-11-28, one test) and is the
+    /// maximum (a longer GOP did not save more).
     #[serde(default = "default_gop_seconds")]
     pub gop_seconds: u8,
 }

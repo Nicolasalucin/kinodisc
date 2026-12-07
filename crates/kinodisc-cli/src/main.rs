@@ -472,6 +472,10 @@ async fn verify_command(args: &[String]) -> ExitCode {
         .iter()
         .any(|check| matches!(check.status, kinodisc_verify::report::CheckStatus::Warn));
     if failed || (args.strict && warned) {
+        if !failed && !args.json {
+            // F-880: say why a run with only warnings ends in an error.
+            println!("--strict: hay avisos (WARN), así que la verificación termina con error.");
+        }
         ExitCode::FAILURE
     } else {
         ExitCode::SUCCESS
@@ -858,7 +862,7 @@ fn help_text() -> String {
     );
     let _ = writeln!(
         out,
-        "  kinodisc-cli verify <iso> [--deep] [--json] [--strict]"
+        "  kinodisc-cli verify <iso> [--deep] [--json] [--strict]   (--strict: un aviso también es error)"
     );
     let _ = writeln!(
         out,
@@ -868,7 +872,10 @@ fn help_text() -> String {
         out,
         "  kinodisc-cli burn <iso> --device <dev> [--speed X] [--verify] [--eject] [--skip-verify]"
     );
-    let _ = writeln!(out, "  kinodisc-cli toolchain install <ffmpeg|ffprobe>");
+    let _ = writeln!(
+        out,
+        "  kinodisc-cli toolchain install <all|ffmpeg|dvdauthor>   (Windows: descarga comprobada)"
+    );
     let _ = writeln!(
         out,
         "  kinodisc-cli batch <cola.json> [--json] [--resume] [--fail-fast]"

@@ -33,6 +33,38 @@ pub struct RasterCue {
     pub shadow_color: [u8; 4],
 }
 
+/// The faces the file asks for that this system cannot give (F-875): lines
+/// marked italic or bold whose face is missing are drawn with the track's
+/// face, so the caller can say so. Returns "cursiva", "negrita" or both.
+pub fn missing_faces(cues: &[SubtitleCue], style: &SubtitleStyle) -> Vec<&'static str> {
+    let provider = FontProvider::new();
+    let Ok(base) = provider.resolve(style) else {
+        return Vec::new();
+    };
+    let wants_italic = !style.italic && cues.iter().any(|cue| cue.style.italic);
+    let wants_bold = style.font_weight < 600 && cues.iter().any(|cue| cue.style.bold);
+    let mut missing = Vec::new();
+    let falls_back = |variant: SubtitleStyle| match provider.resolve(&variant) {
+        Ok(face) => face.digest == base.digest,
+        Err(_) => true,
+    };
+    if wants_italic {
+        let mut variant = style.clone();
+        variant.italic = true;
+        if falls_back(variant) {
+            missing.push("cursiva");
+        }
+    }
+    if wants_bold {
+        let mut variant = style.clone();
+        variant.font_weight = 700;
+        if falls_back(variant) {
+            missing.push("negrita");
+        }
+    }
+    missing
+}
+
 pub fn rasterize_cues(
     cues: &[SubtitleCue],
     options: &RasterOptions<'_>,

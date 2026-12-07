@@ -672,9 +672,7 @@ fn gop(args: &[String]) -> Result<(), String> {
     save(&project, project_path)?;
     println!(
         "GOP de {seconds} s.{}",
-        if value == 4 {
-            " Muy experimental: no se probó en ningún reproductor."
-        } else if value == 3 {
+        if value == 3 {
             " Experimental: se vio bien en una PS4 con un disco AVCHD (una prueba)."
         } else {
             ""

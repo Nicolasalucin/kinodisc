@@ -2195,6 +2195,7 @@ export const DIAGNOSTIC_IT: Record<string, string> = {
   W_STRUCTURE_VERIFY_FAILED: "La verifica dell'immagine del disco ha trovato errori bloccanti.",
   W_STRUCTURE_VERIFY_WARN: "La verifica dell'immagine del disco ha trovato avvisi.",
   W_SUBTITLE_DROP: "Una traccia di sottotitoli resta senza righe dopo il taglio e viene saltata.",
+  W_SUBTITLE_FACE_MISSING: "Alcune righe dei sottotitoli sono in corsivo o grassetto, ma il carattere non ha questa variante su questo computer: vengono disegnate in tondo.",
   W_SUBTITLE_OVERFLOW: "Una riga di sottotitolo è troppo lunga ed è stata divisa o tagliata.",
   W_SUBTITLE_SOURCE_FORMAT: "Un formato di file di sottotitoli non è supportato.",
   W_SUBTITLE_STREAM_SOURCE: "I sottotitoli di testo interni verranno estratti dal video con FFmpeg.",

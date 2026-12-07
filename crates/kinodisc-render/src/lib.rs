@@ -964,6 +964,7 @@ async fn build_avchd_subtitle_configs(
             work_dir.join(format!("track-{index:02}.sup"))
         };
         let style = native_subtitle_style(track, project_dir);
+        warn_missing_faces(events, episode.number, &track.label, &cues, &style).await;
         let options = kinodisc_subtitle::RasterOptions {
             width,
             height,
@@ -3945,6 +3946,14 @@ async fn mux_episode_subtitles(
             TvStandard::Ntsc => (720, 480),
         };
         let style = native_subtitle_style(track, context.project_dir);
+        warn_missing_faces(
+            events,
+            context.episode.number,
+            &track.label,
+            &parsed.cues,
+            &style,
+        )
+        .await;
         let assets = kinodisc_subtitle::render_spumux_assets(
             &parsed.cues,
             &kinodisc_subtitle::RasterOptions {
@@ -7507,6 +7516,31 @@ fn write_transparent_overlay(path: &Path, width: u32, height: u32) -> Result<(),
         .save(path)
         .map_err(RenderError::from)?;
     Ok(())
+}
+
+/// F-875: lines marked italic or bold whose face this system lacks are drawn
+/// with the track's face; say so instead of changing the look in silence.
+async fn warn_missing_faces(
+    events: &EventSink,
+    episode: u16,
+    label: &str,
+    cues: &[kinodisc_subtitle::SubtitleCue],
+    style: &kinodisc_subtitle::SubtitleStyle,
+) {
+    let missing = kinodisc_subtitle::missing_faces(cues, style);
+    if missing.is_empty() {
+        return;
+    }
+    warn(
+        events,
+        "W_SUBTITLE_FACE_MISSING",
+        format!(
+            "Episodio {episode}: la pista «{label}» tiene líneas en {} y la fuente «{}» no tiene esa variante en este equipo; se dibujan con la letra normal.",
+            missing.join(" y "),
+            style.font_family
+        ),
+    )
+    .await;
 }
 
 async fn log(events: &EventSink, message: String) {

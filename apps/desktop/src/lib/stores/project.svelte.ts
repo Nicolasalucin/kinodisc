@@ -3420,10 +3420,11 @@ class ProjectStore {
     if (bluRay && project.disc.mode !== "avchd") this.setDiscMode("avchd");
     const video = project.disc.video;
     if (project.disc.mode === "avchd" && video.kind === "avchd") {
-      video.vbvMaxrateKbps = bluRay ? 38_000 : 24_000;
-      video.vbvBufsizeKbps = bluRay ? 35_000 : 24_000;
+      // AVCHD on a DVD blank is capped at 18 Mb/s (kinodisc_avchd::AVCHD_MAX_VIDEO_KBPS), as setDiscMode sets it.
+      video.vbvMaxrateKbps = bluRay ? 38_000 : 18_000;
+      video.vbvBufsizeKbps = bluRay ? 35_000 : 18_000;
       project.budget.minVideoKbps = 1_000;
-      project.budget.maxVideoKbps = bluRay ? 38_000 : 24_000;
+      project.budget.maxVideoKbps = bluRay ? 38_000 : 18_000;
       project.budget.headerMarginPpm = 0;
       project.budget.muxOverheadPpm = 50_000;
     }
@@ -3471,7 +3472,7 @@ class ProjectStore {
     this.touch();
   }
 
-  /** AVCHD/Blu-ray: seconds between key frames (1, 2, 3 or 4). */
+  /** AVCHD/Blu-ray: seconds between key frames (1, 2 or 3). */
   setGopSeconds(seconds: number): void {
     const project = this.project;
     if (!project || project.disc.video.kind !== "avchd") return;

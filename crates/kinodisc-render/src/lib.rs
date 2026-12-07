@@ -1794,6 +1794,89 @@ fn play_episode_object(object: u16, relative_mark: u32) -> Vec<HdmvCommand> {
     ]
 }
 
+/// The pop-up menus of an HD disc (1.3.9, experimental): over each episode,
+/// «Menú» (the root menu), «‹ Anterior», «Repetir» and «Siguiente ›». The
+/// labels are Spanish, like the page buttons the templates write. `None`
+/// when an episode has no chapter mark to jump to.
+fn popup_menus(
+    order: &[&Episode],
+    episode_marks: &HashMap<EpisodeId, u16>,
+    root_object: u16,
+    width: u32,
+    height: u32,
+    fps: f64,
+    family: &str,
+) -> Result<Option<Vec<HdmvMenu>>, RenderError> {
+    let marks: Option<Vec<u16>> = order
+        .iter()
+        .map(|episode| episode_marks.get(&episode.id).copied())
+        .collect();
+    let Some(marks) = marks else {
+        return Ok(None);
+    };
+    let writer = crate::compose::PlateWriter::new(family);
+    let button_h = ((f64::from(height) * 0.075).round() as u32).max(24);
+    let button_w = ((f64::from(width) * 0.17).round() as u32).max(80);
+    let gap = (f64::from(button_h) * 0.3).round() as u32;
+    let y = (f64::from(height) * 0.8).round() as u32;
+    let bitmap = |image: image::RgbaImage| {
+        RgbaBitmap::new(
+            image.width() as u16,
+            image.height() as u16,
+            image.into_raw(),
+        )
+        .map_err(menu_error)
+    };
+    let mut menus = Vec::with_capacity(order.len());
+    for index in 0..order.len() {
+        let mut entries: Vec<(&str, Vec<HdmvCommand>)> =
+            vec![("Menú", vec![jump_object(u32::from(root_object))])];
+        if index > 0 {
+            entries.push(("‹ Anterior", play_episode_at(marks[index - 1])));
+        }
+        entries.push(("Repetir", play_episode_at(marks[index])));
+        if index + 1 < order.len() {
+            entries.push(("Siguiente ›", play_episode_at(marks[index + 1])));
+        }
+        let count = entries.len() as u32;
+        let row = button_w * count + gap * (count - 1);
+        let x0 = width.saturating_sub(row) / 2;
+        let mut buttons = Vec::with_capacity(entries.len());
+        for (position, (label, commands)) in entries.into_iter().enumerate() {
+            let id = position as u16 + 1;
+            let plate = |fill: [u8; 4], ink: [u8; 4]| {
+                bitmap(writer.plate(label, button_w, button_h, fill, ink))
+            };
+            buttons.push(HdmvButton {
+                id,
+                x: (x0 + position as u32 * (button_w + gap)) as u16,
+                y: y as u16,
+                up: None,
+                down: None,
+                left: (id > 1).then(|| id - 1),
+                right: (u32::from(id) < count).then(|| id + 1),
+                commands,
+                state: HdmvButtonState {
+                    normal: plate([18, 18, 22, 210], [255, 255, 255, 255])?,
+                    selected: plate([255, 255, 255, 240], [18, 18, 22, 255])?,
+                    activated: plate([255, 196, 61, 240], [18, 18, 22, 255])?,
+                },
+            });
+        }
+        // «Siguiente» first when there is one, otherwise «Repetir».
+        let default_selected = buttons.last().map(|button| button.id);
+        menus.push(HdmvMenu {
+            width: width as u16,
+            height: height as u16,
+            frame_rate_code: frame_rate_code(fps),
+            background: None,
+            buttons,
+            default_selected,
+        });
+    }
+    Ok(Some(menus))
+}
+
 fn play_episode_at(mark: u16) -> Vec<HdmvCommand> {
     // tsMuxeR's movie object copies GPR0 to GPR10 and then runs
     // PlayPL_PM on playlist 0. Setting GPR0 here starts the movie at the
@@ -2807,6 +2890,44 @@ async fn render_avchd_project(
         "Armando el BDMV con el multiplexor propio de Kinodisc".to_string(),
     )
     .await;
+    // Pop-up menus (experimental): their «Menú» goes to the root menu, the
+    // first object after the movie's (checked after the mux).
+    const POPUP_ROOT_OBJECT: u16 = 1;
+    let popups = if config.popup_menu && has_menus {
+        let family = root_menu
+            .and_then(|menu| menu.buttons.first())
+            .map_or("sans-serif", |button| button.font_family.as_str());
+        popup_menus(
+            &order,
+            &episode_marks,
+            POPUP_ROOT_OBJECT,
+            menu_width,
+            menu_height,
+            config.frame_rate.as_f64(),
+            family,
+        )?
+    } else {
+        None
+    };
+    let popup_starts: Vec<u64> = order
+        .iter()
+        .map(|episode| episode_start_ms.get(&episode.id).copied().unwrap_or(0))
+        .collect();
+    if let Some(menus) = &popups {
+        log(
+            &events,
+            format!(
+                "Menú emergente en {} episodio(s) (experimental): se abre con la tecla de menú emergente del control remoto.",
+                menus.len()
+            ),
+        )
+        .await;
+    } else if config.popup_menu {
+        warnings.push(Diagnostic::warning(
+            "W_POPUP_MENU_SKIPPED",
+            "El menú emergente necesita un menú del disco y una marca al comienzo de cada episodio; este disco sale sin él.",
+        ));
+    }
     let base_object = muxer
         .mux_movie(&NativeMovieRequest {
             video: &combined_mkv,
@@ -2817,10 +2938,21 @@ async fn render_avchd_project(
             subtitles: &native_subtitles,
             video_attr: config.bdmv_video_attr(),
             video_aspect: clip_aspect_code(&config, project.disc.aspect),
+            popup: popups
+                .as_deref()
+                .map(|menus| kinodisc_avchd::native::NativePopup {
+                    menus,
+                    starts_ms: &popup_starts,
+                }),
         })
         .await
         .map_err(|error| RenderError::Author(error.to_string()))?
         .movie_objects;
+    if popups.is_some() && base_object != POPUP_ROOT_OBJECT {
+        return Err(RenderError::Author(format!(
+            "el menú emergente esperaba el menú raíz en el objeto {POPUP_ROOT_OBJECT}, no en {base_object}"
+        )));
+    }
     let bdmv_root = bdmv_dir.join("BDMV");
     let (final_iso_path, final_iso_size) = if has_menus {
         stage(

@@ -2184,6 +2184,10 @@ export const it: Dictionary = {
   "Espacio previsto en el disco tras la primera pasada: unos {used} MB de {total} GB ({percent} %).": "Spazio previsto sul disco dopo la prima passata: circa {used} MB di {total} GB ({percent} %).",
   "Los episodios que ya tienen un recorte quedan sin marcar: márcalos si quieres reemplazarlo.": "Gli episodi che hanno già un taglio restano non selezionati: selezionali se vuoi sostituirlo.",
   "Solo se ofrece recortar una intro que empieza en los primeros 15 s: se recorta desde el principio del episodio hasta que termina. Los créditos se ofrecen si terminan a menos de 4 minutos del final: se recortan desde ahí hasta el final, con el avance del episodio siguiente. Los tiempos son del vídeo completo.": "Il taglio si propone solo per una sigla iniziale che comincia nei primi 15 s: si taglia dall’inizio dell’episodio fino alla sua fine. I titoli di coda si propongono se finiscono a meno di 4 minuti dalla fine: si tagliano da lì fino alla fine, con l’anteprima dell’episodio seguente. I tempi sono del video intero.",
+  "Menú emergente": "Menu pop-up",
+  "Sí (experimental)": "Sì (sperimentale)",
+  "Experimental: sobre cada episodio, «Menú», «Anterior», «Repetir» y «Siguiente», con la tecla de menú emergente del control remoto. No todos los reproductores tienen esa tecla; probado solo con el verificador.": "Sperimentale: su ogni episodio, «Menú», «Anterior», «Repetir» e «Siguiente» (menu, precedente, ripeti, successivo), con il tasto del menu pop-up del telecomando. Non tutti i lettori hanno quel tasto; provato solo con il verificatore.",
+  "Menú emergente en {count} episodio(s) (experimental): se abre con la tecla de menú emergente del control remoto.": "Menu pop-up su {count} episodio/i (sperimentale): si apre con il tasto del menu pop-up del telecomando.",
 };
 
 export const DIAGNOSTIC_IT: Record<string, string> = {
@@ -2331,6 +2335,7 @@ export const DIAGNOSTIC_IT: Record<string, string> = {
   W_SUBTITLE_DROP: "Una traccia di sottotitoli resta senza righe dopo il taglio e viene saltata.",
   W_SUBTITLE_FACE_MISSING: "Alcune righe dei sottotitoli sono in corsivo o grassetto, ma il carattere non ha questa variante su questo computer: vengono disegnate in tondo.",
   W_ENCODE_OVERRIDE_CAPPED: "Un episodio chiede un bitrate video fisso superiore al massimo del disco: viene abbassato al massimo.",
+  W_POPUP_MENU_SKIPPED: "Il menu pop-up richiede un menu del disco e un segno all'inizio di ogni episodio; questo disco viene creato senza.",
   W_SUBTITLE_OVERFLOW: "Una riga di sottotitolo è troppo lunga ed è stata divisa o tagliata.",
   W_SUBTITLE_SOURCE_FORMAT: "Un formato di file di sottotitoli non è supportato.",
   W_SUBTITLE_STREAM_SOURCE: "I sottotitoli di testo interni verranno estratti dal video con FFmpeg.",

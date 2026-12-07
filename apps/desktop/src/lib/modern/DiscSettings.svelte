@@ -145,6 +145,16 @@
         </div>
       </div>
       <p class="m-hint">{t("Sin menú, el disco empieza solo y reproduce los episodios seguidos; al terminar el último, se detiene.")}</p>
+      {#if project?.disc.video.kind === "avchd" && (project?.menus.length ?? 0) > 0}
+        <div class="m-row">
+          <span class="m-label" id="ds-popup">{t("Menú emergente")}</span>
+          <div class="m-seg" role="group" aria-labelledby="ds-popup" aria-describedby="ds-popup-hint">
+            <button type="button" aria-pressed={!project.disc.video.popupMenu} onclick={() => projectStore.setPopupMenu(false)}>{t("No")}</button>
+            <button type="button" aria-pressed={project.disc.video.popupMenu === true} onclick={() => projectStore.setPopupMenu(true)}>{t("Sí")}</button>
+          </div>
+        </div>
+        <p class="m-hint" id="ds-popup-hint">{t("Experimental: sobre cada episodio, «Menú», «Anterior», «Repetir» y «Siguiente», con la tecla de menú emergente del control remoto. No todos los reproductores tienen esa tecla; probado solo con el verificador.")}</p>
+      {/if}
       <div class="m-row">
         <label for="ds-player">{t("Reproductor")}</label>
         <select

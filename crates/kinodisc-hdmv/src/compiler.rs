@@ -108,6 +108,16 @@ pub enum HdmvError {
 
 /// Compiles a menu to the complete byte stream of IG segments.
 pub fn compile_ig_segments(menu: &HdmvMenu) -> Result<Vec<Segment>, HdmvError> {
+    compile_segments(menu, false)
+}
+
+/// The same display set as a pop-up menu (1.3.9): shown over the movie with
+/// the remote's pop-up key, carried in the movie's own transport stream.
+pub fn compile_popup_ig_segments(menu: &HdmvMenu) -> Result<Vec<Segment>, HdmvError> {
+    compile_segments(menu, true)
+}
+
+fn compile_segments(menu: &HdmvMenu, popup: bool) -> Result<Vec<Segment>, HdmvError> {
     if menu.width == 0 || menu.height == 0 {
         return Err(HdmvError::InvalidSize(menu.width, menu.height));
     }
@@ -236,10 +246,12 @@ pub fn compile_ig_segments(menu: &HdmvMenu) -> Result<Vec<Segment>, HdmvError> {
         }],
     };
     let mut segments = Vec::with_capacity(display_segments.len() + 2);
-    segments.push(
+    let ics = if popup {
+        crate::segments::popup_interactive_composition_segment(&composition)
+    } else {
         interactive_composition_segment(&composition)
-            .map_err(|error| HdmvError::Segment(error.to_string()))?,
-    );
+    };
+    segments.push(ics.map_err(|error| HdmvError::Segment(error.to_string()))?);
     segments.extend(display_segments);
     segments.push(end_of_display_set_segment());
     Ok(segments)
@@ -263,6 +275,15 @@ pub fn compile_ig_pes(menu: &HdmvMenu, pts_90k: u64) -> Result<Vec<u8>, HdmvErro
 
 pub fn compile_ig_pes_packets(menu: &HdmvMenu, pts_90k: u64) -> Result<Vec<Vec<u8>>, HdmvError> {
     let segments = compile_ig_segments(menu)?;
+    pes_packets_from_segments(&segments, pts_90k).map_err(|error| HdmvError::Pes(error.to_string()))
+}
+
+/// [`compile_ig_pes_packets`] for a pop-up menu.
+pub fn compile_popup_ig_pes_packets(
+    menu: &HdmvMenu,
+    pts_90k: u64,
+) -> Result<Vec<Vec<u8>>, HdmvError> {
+    let segments = compile_popup_ig_segments(menu)?;
     pes_packets_from_segments(&segments, pts_90k).map_err(|error| HdmvError::Pes(error.to_string()))
 }
 

@@ -1004,6 +1004,71 @@ fn draw_text(
     paint_mask(canvas, &mask, mask_x, mask_y, color);
 }
 
+/// Text on flat plates (1.3.9: the pop-up menu buttons of HD discs), with
+/// the fonts and the fitting of the menu labels.
+pub(crate) struct PlateWriter {
+    glyphs: Option<Glyphs>,
+}
+
+impl PlateWriter {
+    pub(crate) fn new(family: &str) -> Self {
+        let fonts = FontProvider::new();
+        let primary = fonts
+            .resolve_family(family, 700)
+            .or_else(|| fonts.resolve_family("sans-serif", 700));
+        let fallbacks: Vec<FontArc> = ["Segoe UI Symbol", "Noto Sans Symbols", "DejaVu Sans"]
+            .iter()
+            .filter_map(|name| fonts.resolve_exact(name, 400))
+            .collect();
+        Self {
+            glyphs: primary.map(|primary| Glyphs {
+                primary,
+                fallbacks: std::rc::Rc::new(fallbacks),
+            }),
+        }
+    }
+
+    /// `text` centred on a `width`×`height` plate of `plate` colour.
+    pub(crate) fn plate(
+        &self,
+        text: &str,
+        width: u32,
+        height: u32,
+        plate: [u8; 4],
+        color: [u8; 4],
+    ) -> RgbaImage {
+        let mut image = RgbaImage::from_pixel(width, height, Rgba([0, 0, 0, 0]));
+        let (w, h) = (width as f32, height as f32);
+        fill_rounded(
+            &mut image,
+            Area {
+                x: 0.0,
+                y: 0.0,
+                w,
+                h,
+            },
+            (h * 0.18).min(10.0),
+            plate,
+            1.0,
+        );
+        if let Some(glyphs) = &self.glyphs {
+            draw_text(
+                &mut image,
+                glyphs,
+                h * 0.42,
+                text,
+                w / 2.0,
+                h / 2.0,
+                Align::Center,
+                color,
+                None,
+                Some(w - h * 0.4),
+            );
+        }
+        image
+    }
+}
+
 fn paint_mask(canvas: &mut RgbaImage, mask: &image::GrayImage, x: f32, y: f32, color: [u8; 4]) {
     let (ox, oy) = (x.round() as i64, y.round() as i64);
     for (mx, my, value) in mask.enumerate_pixels() {

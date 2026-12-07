@@ -2185,6 +2185,10 @@ export const fr: Dictionary = {
   "Espacio previsto en el disco tras la primera pasada: unos {used} MB de {total} GB ({percent} %).": "Espace prévu sur le disque après la première passe : environ {used} Mo sur {total} Go ({percent} %).",
   "Los episodios que ya tienen un recorte quedan sin marcar: márcalos si quieres reemplazarlo.": "Les épisodes qui ont déjà une coupe restent décochés : cochez-les si vous voulez la remplacer.",
   "Solo se ofrece recortar una intro que empieza en los primeros 15 s: se recorta desde el principio del episodio hasta que termina. Los créditos se ofrecen si terminan a menos de 4 minutos del final: se recortan desde ahí hasta el final, con el avance del episodio siguiente. Los tiempos son del vídeo completo.": "La coupe n’est proposée que pour un générique de début qui commence dans les 15 premières secondes : on coupe du début de l’épisode jusqu’à sa fin. Le générique de fin est proposé s’il se termine moins de 4 minutes avant la fin : on coupe de là jusqu’à la fin, avec la bande-annonce de l’épisode suivant. Les temps sont ceux de la vidéo entière.",
+  "Menú emergente": "Menu contextuel",
+  "Sí (experimental)": "Oui (expérimental)",
+  "Experimental: sobre cada episodio, «Menú», «Anterior», «Repetir» y «Siguiente», con la tecla de menú emergente del control remoto. No todos los reproductores tienen esa tecla; probado solo con el verificador.": "Expérimental : sur chaque épisode, « Menú », « Anterior », « Repetir » et « Siguiente » (menu, précédent, revoir, suivant), avec la touche de menu contextuel de la télécommande. Tous les lecteurs n'ont pas cette touche ; testé seulement avec le vérificateur.",
+  "Menú emergente en {count} episodio(s) (experimental): se abre con la tecla de menú emergente del control remoto.": "Menu contextuel sur {count} épisode(s) (expérimental) : il s'ouvre avec la touche de menu contextuel de la télécommande.",
 };
 
 export const DIAGNOSTIC_FR: Record<string, string> = {
@@ -2332,6 +2336,7 @@ export const DIAGNOSTIC_FR: Record<string, string> = {
   W_SUBTITLE_DROP: "Une piste de sous-titres n'a plus de lignes après la découpe et est ignorée.",
   W_SUBTITLE_FACE_MISSING: "Certaines lignes de sous-titres sont en italique ou en gras, mais la police n'a pas cette variante sur cet ordinateur : elles sont dessinées en style normal.",
   W_ENCODE_OVERRIDE_CAPPED: "Un épisode demande un débit vidéo fixe supérieur au maximum du disque : il est ramené au maximum.",
+  W_POPUP_MENU_SKIPPED: "Le menu contextuel a besoin d'un menu du disque et d'un repère au début de chaque épisode ; ce disque est créé sans lui.",
   W_SUBTITLE_OVERFLOW: "Une ligne de sous-titre est trop longue et a été coupée ou divisée.",
   W_SUBTITLE_SOURCE_FORMAT: "Un format de fichier de sous-titres n'est pas pris en charge.",
   W_SUBTITLE_STREAM_SOURCE: "Les sous-titres texte internes seront extraits de la vidéo avec FFmpeg.",

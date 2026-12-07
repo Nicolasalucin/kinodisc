@@ -384,6 +384,12 @@ export type AvchdVideoConfig_Deserialize = {
 	 *  maximum (a longer GOP did not save more).
 	 */
 	gopSeconds?: number,
+	/**
+	 *  A pop-up menu over each episode (1.3.9, experimental, off by
+	 *  default): «Menú», «Anterior», «Repetir» and «Siguiente», shown with
+	 *  the remote's pop-up key. Not every player has that key.
+	 */
+	popupMenu?: boolean,
 };
 
 export type AvchdVideoConfig_Serialize = {
@@ -402,6 +408,12 @@ export type AvchdVideoConfig_Serialize = {
 	 *  maximum (a longer GOP did not save more).
 	 */
 	gopSeconds: number,
+	/**
+	 *  A pop-up menu over each episode (1.3.9, experimental, off by
+	 *  default): «Menú», «Anterior», «Repetir» and «Siguiente», shown with
+	 *  the remote's pop-up key. Not every player has that key.
+	 */
+	popupMenu: boolean,
 };
 
 export type BitratePlan = BitratePlan_Serialize | BitratePlan_Deserialize;

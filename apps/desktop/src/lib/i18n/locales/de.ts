@@ -2184,6 +2184,10 @@ export const de: Dictionary = {
   "Espacio previsto en el disco tras la primera pasada: unos {used} MB de {total} GB ({percent} %).": "Voraussichtlicher Platz auf der Disc nach dem ersten Durchgang: etwa {used} MB von {total} GB ({percent} %).",
   "Los episodios que ya tienen un recorte quedan sin marcar: márcalos si quieres reemplazarlo.": "Folgen, die schon einen Schnitt haben, bleiben unmarkiert: markiere sie, wenn du ihn ersetzen willst.",
   "Solo se ofrece recortar una intro que empieza en los primeros 15 s: se recorta desde el principio del episodio hasta que termina. Los créditos se ofrecen si terminan a menos de 4 minutos del final: se recortan desde ahí hasta el final, con el avance del episodio siguiente. Los tiempos son del vídeo completo.": "Schneiden wird nur für einen Vorspann angeboten, der in den ersten 15 s beginnt: Geschnitten wird vom Anfang der Folge bis zu seinem Ende. Der Abspann wird angeboten, wenn er weniger als 4 Minuten vor dem Ende endet: Geschnitten wird von dort bis zum Ende, mit der Vorschau auf die nächste Folge. Die Zeiten beziehen sich auf das ganze Video.",
+  "Menú emergente": "Pop-up-Menü",
+  "Sí (experimental)": "Ja (experimentell)",
+  "Experimental: sobre cada episodio, «Menú», «Anterior», «Repetir» y «Siguiente», con la tecla de menú emergente del control remoto. No todos los reproductores tienen esa tecla; probado solo con el verificador.": "Experimentell: über jeder Folge «Menú», «Anterior», «Repetir» und «Siguiente» (Menü, zurück, wiederholen, weiter), mit der Pop-up-Menütaste der Fernbedienung. Nicht jeder Player hat diese Taste; nur mit dem Prüfprogramm getestet.",
+  "Menú emergente en {count} episodio(s) (experimental): se abre con la tecla de menú emergente del control remoto.": "Pop-up-Menü in {count} Folge(n) (experimentell): Es öffnet sich mit der Pop-up-Menütaste der Fernbedienung.",
 };
 
 export const DIAGNOSTIC_DE: Record<string, string> = {
@@ -2331,6 +2335,7 @@ export const DIAGNOSTIC_DE: Record<string, string> = {
   W_SUBTITLE_DROP: "Eine Untertitelspur hat nach dem Schnitt keine Zeilen mehr und wird übersprungen.",
   W_SUBTITLE_FACE_MISSING: "Einige Untertitelzeilen sind kursiv oder fett, aber die Schrift hat diesen Schnitt auf diesem Computer nicht: Sie werden normal gezeichnet.",
   W_ENCODE_OVERRIDE_CAPPED: "Eine Episode verlangt eine feste Videorate über dem Maximum der Disc: Sie wird auf das Maximum gesenkt.",
+  W_POPUP_MENU_SKIPPED: "Das Pop-up-Menü braucht ein Discmenü und eine Marke am Anfang jeder Folge; diese Disc wird ohne es erstellt.",
   W_SUBTITLE_OVERFLOW: "Eine Untertitelzeile ist zu lang und wurde geteilt oder gekürzt.",
   W_SUBTITLE_SOURCE_FORMAT: "Ein Untertitel-Dateiformat wird nicht unterstützt.",
   W_SUBTITLE_STREAM_SOURCE: "Interne Text-Untertitel werden mit FFmpeg aus dem Video extrahiert.",

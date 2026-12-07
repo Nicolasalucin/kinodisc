@@ -2039,6 +2039,10 @@ export const es: Dictionary = {
   "Espacio previsto en el disco tras la primera pasada: unos {used} MB de {total} GB ({percent} %).": "Espacio previsto en el disco tras la primera pasada: unos {used} MB de {total} GB ({percent} %).",
   "Los episodios que ya tienen un recorte quedan sin marcar: márcalos si quieres reemplazarlo.": "Los episodios que ya tienen un recorte quedan sin marcar: márcalos si quieres reemplazarlo.",
   "Solo se ofrece recortar una intro que empieza en los primeros 15 s: se recorta desde el principio del episodio hasta que termina. Los créditos se ofrecen si terminan a menos de 4 minutos del final: se recortan desde ahí hasta el final, con el avance del episodio siguiente. Los tiempos son del vídeo completo.": "Solo se ofrece recortar una intro que empieza en los primeros 15 s: se recorta desde el principio del episodio hasta que termina. Los créditos se ofrecen si terminan a menos de 4 minutos del final: se recortan desde ahí hasta el final, con el avance del episodio siguiente. Los tiempos son del vídeo completo.",
+  "Menú emergente": "Menú emergente",
+  "Sí (experimental)": "Sí (experimental)",
+  "Experimental: sobre cada episodio, «Menú», «Anterior», «Repetir» y «Siguiente», con la tecla de menú emergente del control remoto. No todos los reproductores tienen esa tecla; probado solo con el verificador.": "Experimental: sobre cada episodio, «Menú», «Anterior», «Repetir» y «Siguiente», con la tecla de menú emergente del control remoto. No todos los reproductores tienen esa tecla; probado solo con el verificador.",
+  "Menú emergente en {count} episodio(s) (experimental): se abre con la tecla de menú emergente del control remoto.": "Menú emergente en {count} episodio(s) (experimental): se abre con la tecla de menú emergente del control remoto.",
 };
 
 export const en: Dictionary = {
@@ -4158,4 +4162,8 @@ export const en: Dictionary = {
   "Espacio previsto en el disco tras la primera pasada: unos {used} MB de {total} GB ({percent} %).": "Expected space on the disc after the first pass: about {used} MB of {total} GB ({percent} %).",
   "Los episodios que ya tienen un recorte quedan sin marcar: márcalos si quieres reemplazarlo.": "Episodes that already have a trim are left unmarked: mark them if you want to replace it.",
   "Solo se ofrece recortar una intro que empieza en los primeros 15 s: se recorta desde el principio del episodio hasta que termina. Los créditos se ofrecen si terminan a menos de 4 minutos del final: se recortan desde ahí hasta el final, con el avance del episodio siguiente. Los tiempos son del vídeo completo.": "Cutting is only offered for an intro that starts within the first 15 s: it is cut from the start of the episode to its end. Credits are offered when they end less than 4 minutes before the end: they are cut from there to the end, with the preview of the next episode. Times are from the whole video.",
+  "Menú emergente": "Pop-up menu",
+  "Sí (experimental)": "Yes (experimental)",
+  "Experimental: sobre cada episodio, «Menú», «Anterior», «Repetir» y «Siguiente», con la tecla de menú emergente del control remoto. No todos los reproductores tienen esa tecla; probado solo con el verificador.": "Experimental: over each episode, «Menú», «Anterior», «Repetir» and «Siguiente» (menu, previous, again, next), with the remote's pop-up menu key. Not every player has that key; tested only with the verifier.",
+  "Menú emergente en {count} episodio(s) (experimental): se abre con la tecla de menú emergente del control remoto.": "Pop-up menu on {count} episode(s) (experimental): it opens with the remote's pop-up menu key.",
 };

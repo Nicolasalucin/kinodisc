@@ -900,16 +900,26 @@ pub fn dummy_pgs_for_slots(
 /// set is a full-screen solid object; the payload is discarded after the IG
 /// packets replace the reserved slots.
 pub fn dummy_pgs(width: u16, height: u16, display_sets: u16) -> Result<Vec<u8>, BdmvError> {
+    // tsMuxeR 2.7 adds the 600 s BDAV origin to the SUP timestamps. Start
+    // the dummy track at zero so its PES land at 54 000 000 (the PTS used
+    // by the IG packets) and keep every reserved display set inside the
+    // first few milliseconds of the clip. Spacing them by 0.5 s makes the
+    // IG composition arrive long after the PTS of its ICS.
+    let times: Vec<u32> = (0..u32::from(display_sets.max(1)))
+        .map(|set| set * 90)
+        .collect();
+    dummy_pgs_at(width, height, &times)
+}
+
+/// Dummy display sets (see [`dummy_pgs`]) at the given PTS (90 kHz, from the
+/// start of the stream).
+fn dummy_pgs_at(width: u16, height: u16, times: &[u32]) -> Result<Vec<u8>, BdmvError> {
     let mut output = Vec::new();
     let width = width.max(2);
     let height = height.max(2);
-    for set in 0..display_sets.max(1) {
-        // tsMuxeR 2.7 adds the 600 s BDAV origin to the SUP timestamps. Start
-        // the dummy track at zero so its PES land at 54 000 000 (the PTS used
-        // by the IG packets) and keep every reserved display set inside the
-        // first few milliseconds of the clip. Spacing them by 0.5 s makes the
-        // IG composition arrive long after the PTS of its ICS.
-        let pts = u32::from(set) * 90;
+    for (number, pts) in times.iter().enumerate() {
+        let set = number as u16;
+        let pts = *pts;
         // tsMuxeR 2.7's SUP probe requires the compact 4-byte palette form
         // used by its own PGS samples. This track is discarded after muxing,
         // so compatibility with the muxer matters more than palette fidelity.
@@ -1000,6 +1010,238 @@ fn read_u16(bytes: &[u8], offset: usize) -> Option<u16> {
 fn read_u32(bytes: &[u8], offset: usize) -> Option<u32> {
     let slice = bytes.get(offset..offset + 4)?;
     Some(u32::from_be_bytes([slice[0], slice[1], slice[2], slice[3]]))
+}
+
+/// Pop-up menus (1.3.9): reserves `slots` transport packets at each of
+/// `starts_90k` (90 kHz from the start of the movie), as dummy display sets
+/// one millisecond apart. After the mux [`inject_ig_groups_file`] puts each
+/// episode's pop-up menu in its group.
+pub fn dummy_pgs_groups(
+    width: u16,
+    height: u16,
+    starts_90k: &[u32],
+    slots: usize,
+) -> Result<Vec<u8>, BdmvError> {
+    let one_set = dummy_pgs(width, height, 1)?;
+    let per_set = one_set.len().div_ceil(184).max(1);
+    let sets = slots.div_ceil(per_set).saturating_add(1) as u32;
+    let mut times = Vec::new();
+    for start in starts_90k {
+        for set in 0..sets {
+            times.push(start.saturating_add(set * 90));
+        }
+    }
+    dummy_pgs_at(width, height, &times)
+}
+
+/// The PTS (33 bits) of a PES that starts in this TS payload.
+fn pes_start_pts(payload: &[u8]) -> Option<u64> {
+    if payload.len() < 14 || payload[..3] != [0, 0, 1] || payload[7] & 0x80 == 0 {
+        return None;
+    }
+    let p = &payload[9..14];
+    Some(
+        (u64::from(p[0] & 0x0E) << 29)
+            | (u64::from(p[1]) << 22)
+            | (u64::from(p[2] & 0xFE) << 14)
+            | (u64::from(p[3]) << 7)
+            | (u64::from(p[4]) >> 1),
+    )
+}
+
+/// The highest PID the PMT marks as PG: the dummy track is mapped last.
+fn last_pgs_pid(prefix: &[u8], pmt_pid: u16) -> Result<u16, BdmvError> {
+    for packet in prefix.as_chunks::<M2TS_PACKET_SIZE>().0 {
+        let ts = &packet[4..];
+        if ts_pid(ts) != pmt_pid || ts[1] & 0x40 == 0 {
+            continue;
+        }
+        let Some(payload) = ts_payload(ts) else {
+            continue;
+        };
+        let pointer = *payload.first().unwrap_or(&0) as usize;
+        let Some(section) = payload.get(1 + pointer..) else {
+            continue;
+        };
+        if section.first().copied() != Some(0x02) {
+            continue;
+        }
+        let section_length = (((section[1] & 0x0F) as usize) << 8) | section[2] as usize;
+        let end = 3 + section_length;
+        if section.len() < end || end < 16 {
+            continue;
+        }
+        let program_info_length = (((section[10] & 0x0F) as usize) << 8) | section[11] as usize;
+        let mut offset = 12 + program_info_length;
+        let mut last = None;
+        while offset + 5 <= end - 4 {
+            let pid = (((section[offset + 1] & 0x1F) as u16) << 8) | section[offset + 2] as u16;
+            let info_length =
+                (((section[offset + 3] & 0x0F) as usize) << 8) | section[offset + 4] as usize;
+            if section[offset] == PMT_STREAM_TYPE_PGS {
+                last = Some(last.map_or(pid, |previous: u16| previous.max(pid)));
+            }
+            offset += 5 + info_length;
+        }
+        if let Some(pid) = last {
+            return Ok(pid);
+        }
+    }
+    Err(BdmvError::MissingPgsTrack)
+}
+
+/// A new group starts when a dummy PES comes more than this after the
+/// previous one (the sets of one group are 1 ms apart; episodes are longer).
+const GROUP_GAP_90K: u64 = 90_000;
+
+fn read_prefix(file: &mut File) -> Result<Vec<u8>, BdmvError> {
+    const PREFIX: usize = M2TS_PACKET_SIZE * (1024 * 1024 / M2TS_PACKET_SIZE);
+    let mut prefix = vec![0u8; PREFIX];
+    let mut length = 0usize;
+    while length < prefix.len() {
+        let read = file.read(&mut prefix[length..])?;
+        if read == 0 {
+            break;
+        }
+        length += read;
+    }
+    prefix.truncate(length - length % M2TS_PACKET_SIZE);
+    if prefix.is_empty() {
+        return Err(BdmvError::InvalidM2ts);
+    }
+    file.seek(SeekFrom::Start(0))?;
+    Ok(prefix)
+}
+
+/// The dummy track of a pop-up movie mux: its PID and the PTS of the first
+/// display set of every group, in stream order.
+pub fn dummy_group_pts_file(path: &Path) -> Result<(u16, Vec<u64>), BdmvError> {
+    let mut file = File::open(path)?;
+    let prefix = read_prefix(&mut file)?;
+    let pmt_pid = find_pmt_pid(&prefix)?;
+    let dummy = last_pgs_pid(&prefix, pmt_pid)?;
+    let mut reader = BufReader::with_capacity(192 * 1024, file);
+    let mut packet = [0u8; M2TS_PACKET_SIZE];
+    let mut starts = Vec::new();
+    let mut previous: Option<u64> = None;
+    loop {
+        match reader.read_exact(&mut packet) {
+            Ok(()) => {}
+            Err(error) if error.kind() == std::io::ErrorKind::UnexpectedEof => break,
+            Err(error) => return Err(error.into()),
+        }
+        let ts = &packet[4..];
+        if ts_pid(ts) != dummy || ts[1] & 0x40 == 0 {
+            continue;
+        }
+        let Some(pts) = ts_payload(ts).and_then(pes_start_pts) else {
+            continue;
+        };
+        if previous.is_none_or(|last| pts > last + GROUP_GAP_90K) {
+            starts.push(pts);
+        }
+        previous = Some(pts);
+    }
+    Ok((dummy, starts))
+}
+
+/// Puts the pop-up menus in the dummy track of a movie mux (1.3.9): group
+/// `n`'s reserved packets get `groups[n]`'s IG PES packets, the rest become
+/// null packets, the PID becomes `ig_pid` and the PMT says IG. One transport
+/// packet for another, so arrival times and the packet count stay. Returns
+/// the packet count.
+pub fn inject_ig_groups_file(
+    input: &Path,
+    output: &Path,
+    groups: &[Vec<Vec<u8>>],
+    ig_pid: u16,
+) -> Result<u32, BdmvError> {
+    let mut file = File::open(input)?;
+    let prefix = read_prefix(&mut file)?;
+    let pmt_pid = find_pmt_pid(&prefix)?;
+    let dummy = last_pgs_pid(&prefix, pmt_pid)?;
+    let packed: Vec<Vec<[u8; TS_PACKET_SIZE]>> = groups
+        .iter()
+        .map(|pes| packetize_pes(pes, ig_pid))
+        .collect();
+    let null = null_ts_packet();
+    let mut reader = BufReader::with_capacity(192 * 1024, file);
+    let mut writer = BufWriter::with_capacity(192 * 1024, File::create(output)?);
+    let mut packet = [0u8; M2TS_PACKET_SIZE];
+    let mut group: Option<usize> = None;
+    let mut next = 0usize;
+    let mut slots = 0usize;
+    let mut previous: Option<u64> = None;
+    let mut continuity = 0u8;
+    let mut packets = 0u64;
+    let mut patched_pmt = false;
+    let short = |group: usize, written: usize, slots: usize| BdmvError::NotEnoughPgsSlots {
+        needed: packed.get(group).map_or(0, Vec::len),
+        available: slots.max(written),
+    };
+    loop {
+        match reader.read_exact(&mut packet) {
+            Ok(()) => {}
+            Err(error) if error.kind() == std::io::ErrorKind::UnexpectedEof => break,
+            Err(error) => return Err(error.into()),
+        }
+        if patch_pmt_packet(&mut packet, pmt_pid, dummy, ig_pid)? {
+            patched_pmt = true;
+        }
+        if ts_pid(&packet[4..]) == dummy {
+            let ts = &packet[4..];
+            if ts[1] & 0x40 != 0 {
+                if let Some(pts) = ts_payload(ts).and_then(pes_start_pts) {
+                    if previous.is_none_or(|last| pts > last + GROUP_GAP_90K) {
+                        if let Some(done) = group {
+                            if next < packed.get(done).map_or(0, Vec::len) {
+                                return Err(short(done, next, slots));
+                            }
+                        }
+                        group = Some(group.map_or(0, |index| index + 1));
+                        next = 0;
+                        slots = 0;
+                    }
+                    previous = Some(pts);
+                }
+            }
+            slots += 1;
+            match group
+                .and_then(|index| packed.get(index))
+                .and_then(|set| set.get(next))
+            {
+                Some(ig) => {
+                    packet[4..].copy_from_slice(ig);
+                    // One continuity count across all the groups.
+                    packet[7] = (packet[7] & 0xF0) | (continuity & 0x0F);
+                    continuity = continuity.wrapping_add(1);
+                    next += 1;
+                }
+                None => packet[4..].copy_from_slice(&null),
+            }
+        }
+        writer.write_all(&packet)?;
+        packets = packets
+            .checked_add(1)
+            .ok_or(BdmvError::PacketCountOverflow)?;
+    }
+    if let Some(done) = group {
+        if next < packed.get(done).map_or(0, Vec::len) {
+            return Err(short(done, next, slots));
+        }
+    }
+    let filled = group.map_or(0, |index| index + 1);
+    if filled != groups.len() {
+        return Err(BdmvError::NotEnoughPgsSlots {
+            needed: groups.len(),
+            available: filled,
+        });
+    }
+    if !patched_pmt {
+        return Err(BdmvError::MissingPmt);
+    }
+    writer.flush()?;
+    u32::try_from(packets).map_err(|_| BdmvError::PacketCountOverflow)
 }
 
 #[cfg(test)]

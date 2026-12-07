@@ -24,6 +24,9 @@ Uso:
         [--background <imagen|vídeo>] [--music <audio>] [--title <texto>]
         [--idle wait|play-all|intro] [--idle-seconds <N>]
         [--animate on|off]   (miniaturas de los episodios en movimiento)
+        [--popup on|off]   (AVCHD y Blu-ray, experimental: menú emergente sobre
+         cada episodio con Menú, Anterior, Repetir y Siguiente; se abre con
+         la tecla de menú emergente, que no todos los reproductores tienen)
   kinodisc-cli project menu <proyecto.json> --none
         (sin menú: el disco empieza solo y reproduce los episodios seguidos;
          --template le vuelve a poner menú)
@@ -1151,6 +1154,7 @@ async fn menu(args: &[String]) -> Result<(), String> {
             "idle",
             "idle-seconds",
             "animate",
+            "popup",
         ],
     )?;
     let [project_path] = positional.as_slice() else {
@@ -1290,6 +1294,25 @@ async fn menu(args: &[String]) -> Result<(), String> {
             "Si nadie elige nada en {} s: {:?}",
             root.timing.duration_ms / 1000,
             root.timing.idle()
+        );
+    }
+    if let Some(popup) = option(&options, "popup") {
+        let enabled = match popup {
+            "on" => true,
+            "off" => false,
+            other => return Err(format!("--popup acepta on u off, no «{other}».")),
+        };
+        let VideoConfig::Avchd(config) = &mut project.disc.video else {
+            return Err("El menú emergente es de AVCHD y Blu-ray; un DVD no lo tiene.".to_string());
+        };
+        config.popup_menu = enabled;
+        println!(
+            "{}",
+            if enabled {
+                "Menú emergente encendido (experimental): Menú, Anterior, Repetir y Siguiente sobre cada episodio, con la tecla de menú emergente del control. No todos los reproductores la tienen."
+            } else {
+                "Menú emergente apagado."
+            }
         );
     }
     if let Some(animate) = option(&options, "animate") {

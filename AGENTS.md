@@ -220,6 +220,15 @@ Smart Render Cache v2:
   measures a real dummy display set, not a worst-case pixel estimate.
 - `BdmvIsoBuilder` must validate `index.bdmv`, `MovieObject.bdmv` and the
   playlist tree before publishing; the verifier does the independent deep check.
+- Pop-up menus (1.3.9, experimental, `AvchdVideoConfig::popup_menu`, off by
+  default): one IG display set per episode inside the movie clip (PID 0x1400,
+  ICS `stream_model` 0 with both time-outs 0, `ui_model` 1). The mux reserves
+  a dummy PG track mapped last (`dummy_pgs_groups`, one group per episode
+  start), then `inject_ig_groups_file` replaces each group packet for packet
+  (arrival times and counts unchanged), sets one continuity count and retags
+  the PMT; STN and CLPI then list it as IG. Buttons: «Menú» (JumpObject to the
+  root menu, object 1, checked after the mux), «Anterior», «Repetir»,
+  «Siguiente» (`play_episode_at`). Not tested on a player yet.
 
 ### 9. Bounded memory and 32-bit I/O
 

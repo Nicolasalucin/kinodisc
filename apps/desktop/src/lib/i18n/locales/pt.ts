@@ -2119,6 +2119,10 @@ export const pt: Dictionary = {
   "Espacio previsto en el disco tras la primera pasada: unos {used} MB de {total} GB ({percent} %).": "Espaço previsto no disco após a primeira passagem: cerca de {used} MB de {total} GB ({percent} %).",
   "Los episodios que ya tienen un recorte quedan sin marcar: márcalos si quieres reemplazarlo.": "Os episódios que já têm um corte ficam desmarcados: marque-os se quiser substituí-lo.",
   "Solo se ofrece recortar una intro que empieza en los primeros 15 s: se recorta desde el principio del episodio hasta que termina. Los créditos se ofrecen si terminan a menos de 4 minutos del final: se recortan desde ahí hasta el final, con el avance del episodio siguiente. Los tiempos son del vídeo completo.": "Só se oferece cortar uma abertura que começa nos primeiros 15 s: corta-se do começo do episódio até o fim dela. Os créditos são oferecidos se terminam a menos de 4 minutos do fim: são cortados dali até o fim, com a prévia do próximo episódio. Os tempos são do vídeo inteiro.",
+  "Menú emergente": "Menu pop-up",
+  "Sí (experimental)": "Sim (experimental)",
+  "Experimental: sobre cada episodio, «Menú», «Anterior», «Repetir» y «Siguiente», con la tecla de menú emergente del control remoto. No todos los reproductores tienen esa tecla; probado solo con el verificador.": "Experimental: sobre cada episódio, «Menú», «Anterior», «Repetir» e «Siguiente» (menu, anterior, repetir, seguinte), com a tecla de menu pop-up do controle remoto. Nem todo reprodutor tem essa tecla; testado só com o verificador.",
+  "Menú emergente en {count} episodio(s) (experimental): se abre con la tecla de menú emergente del control remoto.": "Menu pop-up em {count} episódio(s) (experimental): abre com a tecla de menu pop-up do controle remoto.",
 };
 
 export const DIAGNOSTIC_PT: Record<string, string> = {
@@ -2266,6 +2270,7 @@ export const DIAGNOSTIC_PT: Record<string, string> = {
   W_SUBTITLE_DROP: "Uma faixa de legenda fica sem linhas após o corte e é ignorada.",
   W_SUBTITLE_FACE_MISSING: "Algumas linhas de legenda estão em itálico ou negrito, mas a fonte não tem essa variante neste computador: são desenhadas na letra normal.",
   W_ENCODE_OVERRIDE_CAPPED: "Um episódio pede uma taxa de vídeo fixa acima do máximo do disco: ela é reduzida ao máximo.",
+  W_POPUP_MENU_SKIPPED: "O menu pop-up precisa de um menu do disco e de uma marca no início de cada episódio; este disco sai sem ele.",
   W_SUBTITLE_OVERFLOW: "Uma linha de legenda é longa demais e foi dividida ou cortada.",
   W_SUBTITLE_SOURCE_FORMAT: "Um formato de arquivo de legenda não é suportado.",
   W_SUBTITLE_STREAM_SOURCE: "As legendas de texto internas serão extraídas do vídeo com o FFmpeg.",

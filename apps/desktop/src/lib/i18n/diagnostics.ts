@@ -169,6 +169,10 @@ export function localizeError(message: string): string {
  * translate to; `{…}` holes match, in order, the `{name}` placeholders of the key.
  */
 const LOG_TEMPLATES: Array<[string, string]> = [
+  [
+    "Menú emergente en {} episodio(s) (experimental): se abre con la tecla de menú emergente del control remoto.",
+    "Menú emergente en {count} episodio(s) (experimental): se abre con la tecla de menú emergente del control remoto.",
+  ],
   ["Menús compuestos sin el editor: {count}.", "Menús compuestos sin el editor: {count}."],
   ["Codificación H.264 con aceleración hardware: {}", "Codificación H.264 con aceleración hardware: {encoder}"],
   ["Codificación H.264 por CPU: x264, preset {}.", "Codificación H.264 por CPU: x264, preset {preset}."],

@@ -2184,6 +2184,10 @@ export const ja: Dictionary = {
   "Espacio previsto en el disco tras la primera pasada: unos {used} MB de {total} GB ({percent} %).": "1 回目のパス後のディスク予定使用量: 約 {used} MB / {total} GB（{percent} %）",
   "Los episodios que ya tienen un recorte quedan sin marcar: márcalos si quieres reemplazarlo.": "すでにカットがあるエピソードはチェックなしのままです。置き換える場合はチェックしてください。",
   "Solo se ofrece recortar una intro que empieza en los primeros 15 s: se recorta desde el principio del episodio hasta que termina. Los créditos se ofrecen si terminan a menos de 4 minutos del final: se recortan desde ahí hasta el final, con el avance del episodio siguiente. Los tiempos son del vídeo completo.": "カットを提案するのは、最初の 15 秒以内に始まるオープニングだけで、エピソードの最初からオープニングの終わりまでをカットします。エンディングは終わりの 4 分以内に終わる場合に提案し、そこから最後まで、次回予告も含めてカットします。時間は動画全体のものです。",
+  "Menú emergente": "ポップアップメニュー",
+  "Sí (experimental)": "はい（実験的）",
+  "Experimental: sobre cada episodio, «Menú», «Anterior», «Repetir» y «Siguiente», con la tecla de menú emergente del control remoto. No todos los reproductores tienen esa tecla; probado solo con el verificador.": "実験的: 各エピソードの上に「Menú」「Anterior」「Repetir」「Siguiente」（メニュー、前へ、もう一度、次へ）をリモコンのポップアップメニューキーで表示します。このキーがないプレーヤーもあります。検証ツールでのみ確認済み。",
+  "Menú emergente en {count} episodio(s) (experimental): se abre con la tecla de menú emergente del control remoto.": "{count} 話にポップアップメニュー（実験的）: リモコンのポップアップメニューキーで開きます。",
 };
 
 export const DIAGNOSTIC_JA: Record<string, string> = {
@@ -2331,6 +2335,7 @@ export const DIAGNOSTIC_JA: Record<string, string> = {
   W_SUBTITLE_DROP: "カット後に字幕トラックの行がなくなったため、省略されます。",
   W_SUBTITLE_FACE_MISSING: "一部の字幕行は斜体または太字ですが、このパソコンのフォントにはその書体がないため、通常の書体で描画します。",
   W_ENCODE_OVERRIDE_CAPPED: "エピソードがディスクの上限を超える固定ビデオビットレートを指定しています。上限まで下げます。",
+  W_POPUP_MENU_SKIPPED: "ポップアップメニューにはディスクメニューと各エピソード先頭のマークが必要です。このディスクはポップアップなしで作成します。",
   W_SUBTITLE_OVERFLOW: "字幕の行が長すぎるため、分割または切り詰めました。",
   W_SUBTITLE_SOURCE_FORMAT: "字幕ファイルの形式に対応していません。",
   W_SUBTITLE_STREAM_SOURCE: "動画内のテキスト字幕を FFmpeg で取り出します。",

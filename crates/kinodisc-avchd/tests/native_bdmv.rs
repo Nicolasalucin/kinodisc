@@ -112,6 +112,7 @@ async fn native_movie_with_pgs_is_verifiable() {
             }],
             video_attr: 0x61,
             video_aspect: kinodisc_hdmv::native::ASPECT_16_9,
+            popup: None,
         })
         .await
         .expect("native movie");
@@ -213,6 +214,7 @@ async fn native_movie_keeps_multiple_audio_tracks() {
             subtitles: &[],
             video_attr: 0x61,
             video_aspect: kinodisc_hdmv::native::ASPECT_16_9,
+            popup: None,
         })
         .await
         .expect("native movie");
@@ -285,6 +287,7 @@ async fn native_menu_ig_is_verifiable() {
             subtitles: &[],
             video_attr: 0x61,
             video_aspect: kinodisc_hdmv::native::ASPECT_16_9,
+            popup: None,
         })
         .await
         .expect("native movie");
@@ -401,5 +404,138 @@ async fn native_menu_ig_is_verifiable() {
             verified.checks
         );
     }
+    let _ = std::fs::remove_dir_all(root);
+}
+
+/// Pop-up menus (1.3.9): one IG display set per episode inside the movie
+/// clip, on PID 0x1400, marked as a pop-up (ui_model 1, multiplexed).
+#[tokio::test]
+async fn native_movie_carries_one_popup_menu_per_episode() {
+    use kinodisc_hdmv::{frame_rate_code, HdmvButton, HdmvButtonState, HdmvMenu, RgbaBitmap};
+    let ffmpeg = resolve_binary("ffmpeg");
+    if ffmpeg.components().count() == 1 || !ffmpeg.is_file() {
+        eprintln!("FFmpeg is unavailable; skipping native pop-up integration test");
+        return;
+    }
+    let root = temp_root("popup");
+    let combined = root.join("combined.mkv");
+    run(
+        &ffmpeg,
+        &[
+            "-hide_banner",
+            "-loglevel",
+            "error",
+            "-y",
+            "-f",
+            "lavfi",
+            "-i",
+            "testsrc2=size=320x180:rate=24000/1001:duration=6",
+            "-f",
+            "lavfi",
+            "-i",
+            "sine=frequency=440:duration=6",
+            "-map",
+            "0:v:0",
+            "-map",
+            "1:a:0",
+            "-c:v",
+            "libx264",
+            "-preset",
+            "ultrafast",
+            "-pix_fmt",
+            "yuv420p",
+            "-c:a",
+            "ac3",
+            combined.to_str().unwrap(),
+        ],
+    );
+    let menu = |color: [u8; 4]| HdmvMenu {
+        width: 320,
+        height: 180,
+        frame_rate_code: frame_rate_code(23.976),
+        background: None,
+        buttons: vec![HdmvButton {
+            id: 1,
+            x: 20,
+            y: 120,
+            up: None,
+            down: None,
+            left: None,
+            right: None,
+            commands: vec![kinodisc_hdmv::jump_title(1)],
+            state: HdmvButtonState {
+                normal: RgbaBitmap::solid(120, 40, color).unwrap(),
+                selected: RgbaBitmap::solid(120, 40, [255, 255, 255, 255]).unwrap(),
+                activated: RgbaBitmap::solid(120, 40, [34, 211, 238, 255]).unwrap(),
+            },
+        }],
+        default_selected: Some(1),
+    };
+    let menus = [menu([20, 40, 70, 200]), menu([70, 20, 40, 200])];
+    let bdmv_root = root.join("avchd");
+    let report = NativeBdmvMuxer::new(&ffmpeg)
+        .mux_movie(&NativeMovieRequest {
+            video: &combined,
+            output_dir: &bdmv_root,
+            duration_ms: 6_000,
+            chapters_ms: &[0, 3_000],
+            audio_languages: &["eng"],
+            subtitles: &[],
+            video_attr: 0x61,
+            video_aspect: kinodisc_hdmv::native::ASPECT_16_9,
+            popup: Some(kinodisc_avchd::native::NativePopup {
+                menus: &menus,
+                starts_ms: &[0, 3_000],
+            }),
+        })
+        .await
+        .expect("native movie with pop-ups");
+    let ig: Vec<_> = report
+        .streams
+        .iter()
+        .filter(|stream| stream.stream_type == 0x91)
+        .collect();
+    assert_eq!(ig.len(), 1, "{:?}", report.streams);
+    assert_eq!(ig[0].pid, kinodisc_hdmv::IG_PID);
+    assert!(
+        report
+            .streams
+            .iter()
+            .all(|stream| stream.stream_type != 0x90),
+        "the reserve track must not stay as a subtitle: {:?}",
+        report.streams
+    );
+    // Two pop-up ICS (segment 0x18 whose interactive part starts 0x40) in
+    // the clip's IG packets.
+    let clip = std::fs::read(bdmv_root.join("BDMV/STREAM/00000.m2ts")).unwrap();
+    let mut payload = Vec::new();
+    for packet in clip.as_chunks::<192>().0 {
+        let ts = &packet[4..];
+        let pid = (u16::from(ts[1] & 0x1F) << 8) | u16::from(ts[2]);
+        if pid != kinodisc_hdmv::IG_PID || ts[3] & 0x10 == 0 {
+            continue;
+        }
+        let start = if ts[3] & 0x20 != 0 {
+            5 + usize::from(ts[4])
+        } else {
+            4
+        };
+        payload.extend_from_slice(&ts[start..]);
+    }
+    let popups = payload
+        .windows(13)
+        .filter(|window| {
+            // ICS body: width (2), height (2), rate (1), number (2), state
+            // (1), sequence (1), length (3), then the model byte.
+            window[..4] == [0x01, 0x40, 0x00, 0xB4] && window[12] == 0x40
+        })
+        .count();
+    assert_eq!(popups, 2, "pop-up ICS found");
+    let mpls = std::fs::read(bdmv_root.join("BDMV/PLAYLIST/00000.mpls")).unwrap();
+    assert!(
+        mpls.windows(3).any(|window| window == [0x01, 0x14, 0x00]),
+        "the playlist's STN lists PID 0x1400"
+    );
+    check_bd_info(&bdmv_root);
     let _ = std::fs::remove_dir_all(root);
 }

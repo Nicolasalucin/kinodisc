@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.9 nightly.3 — not published yet
+
+A pop-up menu on AVCHD and Blu-ray discs (experimental).
+
+Discs
+- **Pop-up menu (experimental, off by default).** «Pop-up menu» in the disc settings of an AVCHD or Blu-ray project with a menu, and `project menu <json> --popup on|off`: while an episode plays, the remote's pop-up menu key shows «Menú», «Anterior», «Repetir» and «Siguiente» over the picture. The menu travels inside the episodes' own stream, one per episode. Checked on a three-episode 720p Blu-ray: the built-in verifier passed, and the stream carries three pop-up compositions at the three episode starts, with 3, 4 and 3 buttons. Not every player has a pop-up key.
+
+Not tested yet (this entry is completed after the QA rounds): the pop-up menu on any player (a PS4 included), with a remote, and with subtitles on the same disc.
+
 ## 1.3.9 nightly.2 — 2026-12-07
 
 New menu templates and every older one redrawn, a choice of how many discs a project goes on, and finding the intro and the credits a season repeats.

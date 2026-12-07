@@ -3553,6 +3553,7 @@ class ProjectStore {
         keyintFrames: 24,
         gopSeconds: 1,
         slices: 4,
+        popupMenu: false,
       };
       project.disc.aspect = "sixteenNine";
       const previous = this.previousAvchd;
@@ -3746,6 +3747,14 @@ class ProjectStore {
     const project = this.project;
     if (!project || project.disc.video.kind !== "avchd") return;
     project.disc.video.gopSeconds = Math.min(3, Math.max(1, Math.round(seconds)));
+    this.touch();
+  }
+
+  /** AVCHD and Blu-ray: a pop-up menu over each episode (1.3.9, experimental). */
+  setPopupMenu(enabled: boolean): void {
+    const project = this.project;
+    if (!project || project.disc.video.kind !== "avchd") return;
+    project.disc.video.popupMenu = enabled;
     this.touch();
   }
 

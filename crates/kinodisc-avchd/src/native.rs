@@ -43,6 +43,17 @@ pub struct NativeMovieRequest<'a> {
     pub video_attr: u8,
     /// Clip-info aspect code (`kinodisc_hdmv::native::ASPECT_16_9` / `ASPECT_4_3`).
     pub video_aspect: u8,
+    /// Pop-up menus (1.3.9, experimental): one per episode, shown with the
+    /// remote's pop-up key while that episode plays.
+    pub popup: Option<NativePopup<'a>>,
+}
+
+/// The pop-up menus of a movie: `menus[n]` is carried from `starts_ms[n]`
+/// (ms from the start of the movie) as an IG display set in the movie clip.
+#[derive(Debug, Clone, Copy)]
+pub struct NativePopup<'a> {
+    pub menus: &'a [kinodisc_hdmv::HdmvMenu],
+    pub starts_ms: &'a [u64],
 }
 
 #[derive(Debug, Clone, Default)]
@@ -132,6 +143,42 @@ impl NativeBdmvMuxer {
                 push_file_input(&mut args, path);
             }
         }
+        // Pop-up menus: a dummy PG track mapped last reserves room at each
+        // episode's start; the IG replaces it after the mux.
+        let reserve_path = request.output_dir.join("popup-reserve.sup");
+        if let Some(popup) = request.popup {
+            if popup.menus.len() != popup.starts_ms.len() || popup.menus.is_empty() {
+                return Err(AvchdError::InvalidConfig(
+                    "menú emergente: un menú por episodio".into(),
+                ));
+            }
+            let mut slots = 0usize;
+            for menu in popup.menus {
+                let packets = kinodisc_hdmv::compile_popup_ig_pes_packets(menu, 0)
+                    .map_err(|error| AvchdError::InvalidConfig(error.to_string()))?;
+                slots = slots.max(pes_transport_packet_count(&packets));
+            }
+            let starts: Vec<u32> = popup
+                .starts_ms
+                .iter()
+                .map(|ms| u32::try_from(ms.saturating_mul(90)).unwrap_or(u32::MAX))
+                .collect();
+            let (width, height) = popup
+                .menus
+                .first()
+                .map_or((1920, 1080), |menu| (menu.width, menu.height));
+            let dummy = kinodisc_hdmv::bdmv::dummy_pgs_groups(
+                width,
+                height,
+                &starts,
+                slots.saturating_mul(2),
+            )
+            .map_err(native_error)?;
+            fs::create_dir_all(request.output_dir)?;
+            fs::write(&reserve_path, dummy)?;
+            args.extend(["-f".to_string(), "sup".to_string()]);
+            push_file_input(&mut args, &reserve_path);
+        }
         args.extend([
             "-map".to_string(),
             "0:v:0".to_string(),
@@ -152,6 +199,9 @@ impl NativeBdmvMuxer {
                 external_input += 1;
             }
         }
+        if request.popup.is_some() {
+            args.extend(["-map".to_string(), format!("{external_input}:s:0")]);
+        }
         args.extend([
             "-c".to_string(),
             "copy".to_string(),
@@ -166,6 +216,10 @@ impl NativeBdmvMuxer {
             stream_path.display().to_string(),
         ]);
         run_stage(&self.ffmpeg, self.cpu, &args, "m2ts nativo", None).await?;
+        if let Some(popup) = request.popup {
+            let _ = fs::remove_file(&reserve_path);
+            inject_popups(&stream_path, popup)?;
+        }
         // One subtitle segment per PES, as disc muxers write it (a PS4 showed
         // none of our subtitles with FFmpeg's one display set per PES).
         kinodisc_hdmv::pg_pack::split_pg_pes_per_segment(&stream_path).map_err(native_error)?;
@@ -546,6 +600,36 @@ fn read_pmt_prefix(path: &Path) -> Result<Vec<u8>, AvchdError> {
     let read = file.read(&mut prefix)?;
     prefix.truncate(read);
     Ok(prefix)
+}
+
+/// Compiles each pop-up menu at the PTS its reserved group got in the mux
+/// and puts it there (`kinodisc_hdmv::bdmv::inject_ig_groups_file`).
+fn inject_popups(stream_path: &Path, popup: NativePopup<'_>) -> Result<(), AvchdError> {
+    let (_, starts) =
+        kinodisc_hdmv::bdmv::dummy_group_pts_file(stream_path).map_err(native_error)?;
+    if starts.len() != popup.menus.len() {
+        return Err(AvchdError::InvalidConfig(format!(
+            "menú emergente: {} lugares reservados para {} episodios",
+            starts.len(),
+            popup.menus.len()
+        )));
+    }
+    let mut groups = Vec::with_capacity(starts.len());
+    for (menu, pts) in popup.menus.iter().zip(&starts) {
+        groups.push(
+            kinodisc_hdmv::compile_popup_ig_pes_packets(menu, *pts)
+                .map_err(|error| AvchdError::InvalidConfig(error.to_string()))?,
+        );
+    }
+    let with_popups = stream_path.with_extension("popup.m2ts");
+    let result =
+        kinodisc_hdmv::bdmv::inject_ig_groups_file(stream_path, &with_popups, &groups, IG_PID);
+    if let Err(error) = result {
+        let _ = fs::remove_file(&with_popups);
+        return Err(native_error(error));
+    }
+    fs::rename(&with_popups, stream_path)?;
+    Ok(())
 }
 
 fn resolve_streams(

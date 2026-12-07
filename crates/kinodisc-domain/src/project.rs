@@ -212,6 +212,11 @@ pub struct AvchdVideoConfig {
     /// maximum (a longer GOP did not save more).
     #[serde(default = "default_gop_seconds")]
     pub gop_seconds: u8,
+    /// A pop-up menu over each episode (1.3.9, experimental, off by
+    /// default): «Menú», «Anterior», «Repetir» and «Siguiente», shown with
+    /// the remote's pop-up key. Not every player has that key.
+    #[serde(default)]
+    pub popup_menu: bool,
 }
 
 impl Default for AvchdVideoConfig {
@@ -229,6 +234,7 @@ impl Default for AvchdVideoConfig {
             keyint_frames: 24,
             slices: 4,
             gop_seconds: 1,
+            popup_menu: false,
         }
     }
 }

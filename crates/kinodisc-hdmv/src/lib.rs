@@ -29,8 +29,9 @@ pub use bdmv::{
     pgs_transport_packet_count, set_index_menu_object, BdmvError, STILL_TIME_INFINITE,
 };
 pub use compiler::{
-    compile_ig_m2ts, compile_ig_pes, compile_ig_pes_packets, compile_ig_segments, frame_rate_code,
-    HdmvButton, HdmvButtonState, HdmvError, HdmvMenu, RgbaBitmap,
+    compile_ig_m2ts, compile_ig_pes, compile_ig_pes_packets, compile_ig_segments,
+    compile_popup_ig_pes_packets, compile_popup_ig_segments, frame_rate_code, HdmvButton,
+    HdmvButtonState, HdmvError, HdmvMenu, RgbaBitmap,
 };
 pub use m2ts::m2ts_from_pes_packets;
 pub use opcodes::{

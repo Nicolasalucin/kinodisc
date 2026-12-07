@@ -153,9 +153,34 @@ pub fn object_definition_segment(
 pub fn interactive_composition_segment(
     composition: &InteractiveComposition,
 ) -> Result<Segment, SegmentError> {
+    composition_segment(composition, false)
+}
+
+/// A pop-up menu's ICS (1.3.9): multiplexed with the movie (stream_model 0,
+/// so the composition and selection time-outs follow, both 0 = none) and
+/// shown with the remote's pop-up key (ui_model 1). The field layout is
+/// libbluray's `ig_decode.c` (`_decode_interactive_composition`).
+pub fn popup_interactive_composition_segment(
+    composition: &InteractiveComposition,
+) -> Result<Segment, SegmentError> {
+    composition_segment(composition, true)
+}
+
+fn composition_segment(
+    composition: &InteractiveComposition,
+    popup: bool,
+) -> Result<Segment, SegmentError> {
     let mut interactive = Vec::new();
-    // stream_model = 1 (non-streaming); ui_model = 0.
-    interactive.push(0x80);
+    if popup {
+        // stream_model = 0 (multiplexed); ui_model = 1 (pop-up).
+        interactive.push(0x40);
+        // 7 reserved bits + composition_time_out_pts (33 bits), then the
+        // same for selection_time_out_pts: no time-out.
+        interactive.extend_from_slice(&[0u8; 10]);
+    } else {
+        // stream_model = 1 (non-streaming); ui_model = 0.
+        interactive.push(0x80);
+    }
     push_u24(&mut interactive, composition.user_timeout_duration);
     let page_count =
         u8::try_from(composition.pages.len()).map_err(|_| SegmentError::FieldOverflow {

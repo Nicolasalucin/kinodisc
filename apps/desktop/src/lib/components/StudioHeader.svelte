@@ -252,6 +252,15 @@
           <option value="menu">{t("Con menú")}</option>
           <option value="none">{t("Sin menú")}</option>
         </select>
+        {#if project.disc.video.kind === "avchd" && project.menus.length > 0}
+          <span class="ui-label mb-0">{t("Menú emergente")}</span>
+<select class="ui-input" value={project.disc.video.popupMenu ? "on" : "off"} aria-label={t("Menú emergente")}
+            title={t("Experimental: sobre cada episodio, «Menú», «Anterior», «Repetir» y «Siguiente», con la tecla de menú emergente del control remoto. No todos los reproductores tienen esa tecla; probado solo con el verificador.")}
+            onchange={(event) => projectStore.setPopupMenu(event.currentTarget.value === "on")}>
+            <option value="off">{t("No")}</option>
+            <option value="on">{t("Sí (experimental)")}</option>
+          </select>
+        {/if}
         {#if projectStore.expertMode}
           {#if project.disc.mode === "dvdVideo"}
             <span class="ui-label mb-0">{t("Región")}</span>

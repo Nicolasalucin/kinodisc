@@ -56,6 +56,11 @@ Uso:
         (vhs: cinta VHS o cámara vieja: conserva el entrelazado, ruido suave,
          recorta 8 líneas abajo y prioridad alta; no está medido que mejore
          la imagen. none: imagen sin ajustes)
+  kinodisc-cli project detect-intro <proyecto.json> [--apply]
+        (busca la intro y los créditos que se repiten entre episodios,
+         comparando el sonido de cada uno con el siguiente; --apply recorta
+         la intro cuando está al principio y los créditos cuando van al
+         final; una intro después de una escena previa solo se informa)
   kinodisc-cli project bitrate <proyecto.json> <N> <kbps>|auto [--peak <kbps>]
         (tasa de vídeo fija para el episodio N; los demás se reparten lo que
          queda del disco; si pasa del máximo del disco, se baja y se avisa;
@@ -81,6 +86,7 @@ pub async fn run(args: &[String]) -> ExitCode {
         Some("passes") => passes(&args[1..]),
         Some("bitrate") => bitrate(&args[1..]),
         Some("picture") => picture(&args[1..]),
+        Some("detect-intro") => detect_intro(&args[1..]).await,
         Some("show") => show(&args[1..]),
         _ => Err(USAGE.to_string()),
     };
@@ -804,6 +810,120 @@ fn passes(args: &[String]) -> Result<(), String> {
             "rápida"
         }
     );
+    Ok(())
+}
+
+/// Finds the intro and the credits the episodes share (1.3.9, item H).
+async fn detect_intro(args: &[String]) -> Result<(), String> {
+    let (positional, options) = parse(args, &["apply"])?;
+    reject_unknown(&options, &["apply"])?;
+    let [project_path] = positional.as_slice() else {
+        return Err(USAGE.to_string());
+    };
+    let apply = option(&options, "apply").is_some();
+    let mut project = load(project_path)?;
+    if project.episodes.len() < 2 {
+        return Err(
+            "Hacen falta al menos dos episodios: la intro se reconoce porque se repite."
+                .to_string(),
+        );
+    }
+    let project_dir = absolute(project_path)?
+        .parent()
+        .map(Path::to_path_buf)
+        .unwrap_or_default();
+    let mut order: Vec<usize> = (0..project.episodes.len()).collect();
+    order.sort_by_key(|index| project.episodes[*index].number);
+    let mut sounds = Vec::with_capacity(order.len());
+    for index in &order {
+        let episode = &project.episodes[*index];
+        let asset = project
+            .asset(episode.video)
+            .ok_or_else(|| format!("El episodio {} no tiene vídeo.", episode.number))?;
+        let path = crate::support::asset_path(&project_dir, asset)
+            .ok_or_else(|| format!("No se encuentra el vídeo del episodio {}.", episode.number))?;
+        let duration_ms = asset.probe.duration_ms.ok_or_else(|| {
+            format!(
+                "El vídeo del episodio {} no tiene duración conocida.",
+                episode.number
+            )
+        })?;
+        let audio_index = episode
+            .audio
+            .first()
+            .and_then(|audio| {
+                asset
+                    .probe
+                    .audio
+                    .iter()
+                    .position(|stream| stream.index == audio.source_stream)
+            })
+            .unwrap_or(0) as u32;
+        sounds.push(kinodisc_media::fingerprint::EpisodeSound {
+            path,
+            audio_index,
+            duration_ms,
+        });
+    }
+    println!("Comparando el sonido de {} episodios…", sounds.len());
+    let found = kinodisc_media::fingerprint::detect_repeats(&sounds)
+        .await
+        .map_err(|error| format!("No se pudo leer el sonido: {error}"))?;
+    let seconds = |ms: u64| kinodisc_domain::decimal(ms as f64 / 1_000.0, 1);
+    let mut changed = 0usize;
+    for (position, index) in order.iter().enumerate() {
+        let repeats = found[position];
+        let duration = sounds[position].duration_ms;
+        let episode = &mut project.episodes[*index];
+        let intro = match (repeats.cuttable_intro(), repeats.intro) {
+            (Some((start, end)), _) => {
+                if apply {
+                    episode.trim_start_ms = Some(end);
+                    episode.trim = None;
+                    changed += 1;
+                }
+                format!(
+                    "intro {} a {} s{}",
+                    seconds(start),
+                    seconds(end),
+                    if apply { " (recortada)" } else { "" }
+                )
+            }
+            (None, Some((start, end))) => format!(
+                "intro {} a {} s, después de una escena previa: no se recorta",
+                seconds(start),
+                seconds(end)
+            ),
+            (None, None) => "sin intro repetida".to_string(),
+        };
+        let credits = match (repeats.cuttable_credits(duration), repeats.credits) {
+            (Some((start, _)), _) => {
+                if apply {
+                    episode.trim_end_ms = Some(start);
+                    episode.trim = None;
+                    changed += 1;
+                }
+                format!(
+                    "créditos desde {} s{}",
+                    seconds(start),
+                    if apply { " (recortados)" } else { "" }
+                )
+            }
+            (None, Some((start, end))) => format!(
+                "un tramo repetido de {} a {} s lejos del final: no se recorta",
+                seconds(start),
+                seconds(end)
+            ),
+            (None, None) => "sin créditos repetidos".to_string(),
+        };
+        println!("Episodio {}: {intro}; {credits}.", episode.number);
+    }
+    if apply && changed > 0 {
+        save(&project, project_path)?;
+        println!("{changed} recorte(s) guardado(s). Revisalos con «project show» o en la app.");
+    } else if !apply {
+        println!("Nada cambió: con --apply se recortan.");
+    }
     Ok(())
 }
 

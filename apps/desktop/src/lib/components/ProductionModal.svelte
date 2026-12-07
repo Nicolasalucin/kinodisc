@@ -162,12 +162,32 @@
     rememberFilmPulldown(projectStore.project?.id, filmPulldown);
   });
   // "One disc per episode" and the like are remembered per project.
-  type DiscSplit = "single" | "fitToDisc" | "perEpisode";
+  type DiscSplit = "single" | "fitToDisc" | "perEpisode" | "even";
   const splitKey = `kinodisc_split_${projectStore.project?.id ?? ""}`;
+  // «¿En cuántos discos?» (1.3.9), as in the modern produce window.
+  let evenDiscs = $state(2);
+  let discOptions = $state<Array<{ discs: number; feasible: boolean; lowestVideoKbps: number; episodes: number[] }> | null>(null);
+  let discOptionsToken = 0;
+  $effect(() => {
+    const current = projectStore.project;
+    if (discSplit !== "even" || !current) return;
+    const mine = ++discOptionsToken;
+    void unwrap(commands.planDiscCounts($state.snapshot(current) as typeof current, 4))
+      .then((options) => {
+        if (mine !== discOptionsToken) return;
+        discOptions = options;
+        if (!options.some((option) => option.discs === evenDiscs)) {
+          evenDiscs = options.find((option) => option.feasible)?.discs ?? options[options.length - 1]?.discs ?? 1;
+        }
+      })
+      .catch(() => {
+        if (mine === discOptionsToken) discOptions = [];
+      });
+  });
   function rememberedSplit(): DiscSplit {
     try {
       const value = localStorage.getItem(splitKey);
-      return value === "fitToDisc" || value === "perEpisode" ? value : "single";
+      return value === "fitToDisc" || value === "perEpisode" || value === "even" ? value : "single";
     } catch {
       return "single";
     }
@@ -610,7 +630,11 @@
         { project: current, fileName: "", index: 1, count: 1 },
       ];
       if (discSplit !== "single" && mode !== "isoBurn") {
-        const split = await unwrap(commands.projectSplit(current, discSplit));
+        const split = await unwrap(
+          discSplit === "even"
+            ? commands.projectSplitEven(current, evenDiscs)
+            : commands.projectSplit(current, discSplit),
+        );
         parts = split.parts.map((part) => ({
           // The engine names parts "… - Disco N"; use the interface language.
           project: {
@@ -991,8 +1015,23 @@
             <option value="single">{t("Un solo disco")}</option>
             <option value="fitToDisc">{t("Varios discos (llenar cada uno)")}</option>
             <option value="perEpisode">{t("Un disco por episodio")}</option>
+            <option value="even">{t("Elegir cuántos")}</option>
           </select>
         </label>
+        {#if discSplit === "even"}
+          <label class="mt-2 flex items-center justify-between gap-3 text-[13px] text-slate-300">
+            <span>{t("¿En cuántos discos?")}</span>
+            <select bind:value={evenDiscs} disabled={busy || !discOptions} class="ui-input ui-input-sm">
+              {#each discOptions ?? [] as option (option.discs)}
+                <option value={option.discs}>
+                  {t(option.discs === 1 ? "1 disco" : "{count} discos", { count: option.discs })} ·
+                  {option.feasible ? t("{rate} kb/s de vídeo", { rate: option.lowestVideoKbps.toLocaleString(i18n.locale) }) : t("No entra")}
+                </option>
+              {/each}
+            </select>
+          </label>
+          <p class="ui-hint mt-1">{t("Reparte los episodios en orden, en discos de duración parecida. La tasa es la del disco que menos recibe; más discos, más calidad.")}</p>
+        {/if}
       {/if}
 
       {#if mode === "iso"}

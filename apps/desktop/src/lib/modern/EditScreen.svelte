@@ -34,6 +34,7 @@
   } from "../utils/timeline";
   import MIcon from "./MIcon.svelte";
   import PictureWindow from "./PictureWindow.svelte";
+  import RepeatsWindow from "./RepeatsWindow.svelte";
 
   /**
    * The «Vídeos» stage of the modern interface: the picture, the transport
@@ -78,6 +79,7 @@
   let notice = $state<string | null>(null);
   let playbackSupport = $state<PlaybackSupport_Serialize | null>(null);
   let pictureOpen = $state(false);
+  let repeatsOpen = $state(false);
   let prepareToken = 0;
   let seekFrame: number | null = null;
 
@@ -975,6 +977,15 @@
       <button type="button" class="m-btn m-btn-sm" onclick={() => (pictureOpen = true)}>
         <MIcon name="image" size={16} />{t("Imagen…")}
       </button>
+      <button
+        type="button"
+        class="m-btn m-btn-sm"
+        onclick={() => (repeatsOpen = true)}
+        disabled={projectStore.episodes.length < 2}
+        title={t("Busca la intro y los créditos que se repiten entre episodios para recortarlos")}
+      >
+        {t("Intro y créditos…")}
+      </button>
       <span class="m-grow"></span>
       <span class="chapters-label">{t("Capítulos")}</span>
       <button type="button" class="m-btn m-btn-sm" onclick={() => autoChapters("5min")}>{t("Cada 5 min")}</button>
@@ -988,6 +999,9 @@
 
     {#if pictureOpen}
       <PictureWindow {episode} timeMs={currentTimeMs} onclose={() => (pictureOpen = false)} />
+    {/if}
+    {#if repeatsOpen}
+      <RepeatsWindow onclose={() => (repeatsOpen = false)} />
     {/if}
   {/if}
 </section>

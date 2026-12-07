@@ -35,6 +35,12 @@
     episodeList: "series",
     seasonIndex: "series",
     compactIndex: "series",
+    cinemaMarquee: "film",
+    filmReel: "film",
+    corkBoard: "occasion",
+    birthdayParty: "occasion",
+    postcard: "occasion",
+    weddingCard: "occasion",
   };
   const LAYOUTS: Array<{ kind: LayoutKind; title: string; hint: string; columns: number; rows: number }> = [
     { kind: "grid2", title: "Cuadrícula de 2 columnas", hint: "Miniaturas grandes, todos los episodios en una página", columns: 2, rows: 2 },

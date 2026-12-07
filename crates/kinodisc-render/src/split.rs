@@ -117,6 +117,126 @@ pub fn split_project(
     Ok(SplitResult { parts, diagnostics })
 }
 
+/// The episodes, in order, in exactly `discs` groups of about the same
+/// length (1.3.9, «¿En cuántos discos?»). Each group keeps at least one
+/// episode; a boundary goes where the running length is closest to an even
+/// share.
+pub fn even_groups(project: &Project, discs: usize) -> Vec<Vec<EpisodeId>> {
+    let mut ordered = project.episodes.clone();
+    ordered.sort_by_key(|episode| episode.number);
+    let discs = discs.clamp(1, ordered.len().max(1));
+    let lengths: Vec<u64> = ordered
+        .iter()
+        .map(|episode| episode.effective_duration_ms().max(1))
+        .collect();
+    let total: u64 = lengths.iter().sum();
+    let mut groups: Vec<Vec<EpisodeId>> = Vec::with_capacity(discs);
+    let mut current: Vec<EpisodeId> = Vec::new();
+    let mut done = 0u64;
+    for (index, episode) in ordered.iter().enumerate() {
+        let left_episodes = ordered.len() - index;
+        let left_groups = discs - groups.len();
+        // Close the group before this episode when the share is reached
+        // (closer to the mark with it out than in), or when every other
+        // group needs one of the episodes left.
+        if !current.is_empty() && left_groups > 1 {
+            let mark = total as f64 * (groups.len() + 1) as f64 / discs as f64;
+            let without = (done as f64 - mark).abs();
+            let with = ((done + lengths[index]) as f64 - mark).abs();
+            if with > without || left_episodes < left_groups {
+                groups.push(std::mem::take(&mut current));
+            }
+        }
+        current.push(episode.id);
+        done += lengths[index];
+    }
+    if !current.is_empty() {
+        groups.push(current);
+    }
+    groups
+}
+
+/// Splits `project` into exactly `discs` discs of about the same length.
+pub fn split_project_even(project: &Project, discs: u16) -> Result<SplitResult, String> {
+    if project.episodes.is_empty() {
+        return Err("El proyecto no tiene episodios.".to_string());
+    }
+    if discs == 0 || discs > 99 {
+        return Err("Elige de 1 a 99 discos.".to_string());
+    }
+    if usize::from(discs) > project.episodes.len() {
+        return Err(format!(
+            "Hay {} episodio(s): no se pueden repartir en {discs} discos.",
+            project.episodes.len()
+        ));
+    }
+    let groups = even_groups(project, usize::from(discs));
+    let count = groups.len() as u16;
+    let parts = groups
+        .iter()
+        .enumerate()
+        .map(|(index, group)| subset(project, group, index as u16 + 1, count))
+        .collect();
+    Ok(SplitResult {
+        parts,
+        diagnostics: Vec::new(),
+    })
+}
+
+/// One answer to «¿En cuántos discos?»: the plan of every disc when the
+/// project is split evenly into `discs`.
+#[derive(Debug, Clone, Serialize, Deserialize, specta::Type)]
+#[serde(rename_all = "camelCase")]
+pub struct DiscCountOption {
+    pub discs: u16,
+    /// Every disc fits.
+    pub feasible: bool,
+    /// The video rate of the disc that gets the least (kb/s).
+    pub lowest_video_kbps: u32,
+    /// Video rate of each disc, in order (kb/s).
+    pub video_kbps: Vec<u32>,
+    /// Episodes on each disc, in order.
+    pub episodes: Vec<u16>,
+}
+
+/// The plan for 1, 2, … `max` discs (never more discs than episodes).
+pub fn compare_disc_counts(
+    project: &Project,
+    probes: &HashMap<AssetId, MediaProbe>,
+    max: u16,
+) -> Result<Vec<DiscCountOption>, String> {
+    if project.episodes.is_empty() {
+        return Err("El proyecto no tiene episodios.".to_string());
+    }
+    let max = usize::from(max.clamp(1, 12)).min(project.episodes.len());
+    let mut options = Vec::with_capacity(max);
+    for discs in 1..=max {
+        let groups = even_groups(project, discs);
+        let count = groups.len() as u16;
+        let mut option = DiscCountOption {
+            discs: count,
+            feasible: true,
+            lowest_video_kbps: u32::MAX,
+            video_kbps: Vec::with_capacity(groups.len()),
+            episodes: Vec::with_capacity(groups.len()),
+        };
+        for (index, group) in groups.iter().enumerate() {
+            let part = subset(project, group, index as u16 + 1, count);
+            let plan =
+                calculate_bitrate_plan(&part.project, probes).map_err(|error| error.to_string())?;
+            option.feasible &= plan.feasible;
+            option.lowest_video_kbps = option.lowest_video_kbps.min(plan.video_kbps);
+            option.video_kbps.push(plan.video_kbps);
+            option.episodes.push(group.len() as u16);
+        }
+        if option.lowest_video_kbps == u32::MAX {
+            option.lowest_video_kbps = 0;
+        }
+        options.push(option);
+    }
+    Ok(options)
+}
+
 fn subset(project: &Project, keep: &[EpisodeId], index: u16, count: u16) -> DiscPart {
     let keep_set: HashSet<EpisodeId> = keep.iter().copied().collect();
     let mut part = project.clone();
@@ -484,6 +604,74 @@ mod tests {
             }
             assert_ne!(part.project.id, project.id);
         }
+    }
+
+    /// `lengths` episodes (minutes), numbered in order, all on one asset
+    /// cut to that length.
+    fn episodes_of(minutes: &[u64]) -> Project {
+        let mut project = fixture();
+        let template = project.episodes[0].clone();
+        project.episodes = minutes
+            .iter()
+            .enumerate()
+            .map(|(index, length)| {
+                let mut episode = template.clone();
+                episode.id = EpisodeId::new();
+                episode.number = index as u16 + 1;
+                episode.trim = None;
+                episode.trim_start_ms = None;
+                episode.trim_end_ms = Some(length * 60_000);
+                episode
+            })
+            .collect();
+        if let Some(asset) = project
+            .assets
+            .iter_mut()
+            .find(|asset| asset.id == template.video)
+        {
+            asset.probe.duration_ms = Some(minutes.iter().max().copied().unwrap_or(1) * 60_000);
+        }
+        project
+    }
+
+    #[test]
+    fn even_groups_split_by_length_in_order() {
+        let project = episodes_of(&[20, 20, 20, 20, 20, 20]);
+        let groups = even_groups(&project, 2);
+        assert_eq!(groups.iter().map(Vec::len).collect::<Vec<_>>(), vec![3, 3]);
+        let groups = even_groups(&project, 4);
+        assert_eq!(groups.len(), 4);
+        assert!(groups.iter().all(|group| !group.is_empty()));
+        // A long film and short extras: the film gets a disc of its own.
+        let project = episodes_of(&[120, 10, 10, 10]);
+        let groups = even_groups(&project, 2);
+        assert_eq!(groups.iter().map(Vec::len).collect::<Vec<_>>(), vec![1, 3]);
+        // Never more discs than episodes, and the order is kept.
+        let groups = even_groups(&project, 9);
+        assert_eq!(groups.len(), 4);
+        let order: Vec<EpisodeId> = groups.concat();
+        let expected: Vec<EpisodeId> = project.episodes.iter().map(|episode| episode.id).collect();
+        assert_eq!(order, expected);
+    }
+
+    #[test]
+    fn more_discs_give_each_disc_more_rate() {
+        let project = episodes_of(&[60, 60, 60, 60, 60, 60, 60, 60]);
+        let options = compare_disc_counts(&project, &HashMap::new(), 3).unwrap();
+        assert_eq!(
+            options
+                .iter()
+                .map(|option| option.discs)
+                .collect::<Vec<_>>(),
+            vec![1, 2, 3]
+        );
+        assert!(options[1].lowest_video_kbps > options[0].lowest_video_kbps);
+        assert!(options[2].lowest_video_kbps >= options[1].lowest_video_kbps);
+        assert_eq!(options[1].episodes, vec![4, 4]);
+        let parts = split_project_even(&project, 2).unwrap().parts;
+        assert_eq!(parts.len(), 2);
+        assert_eq!(parts[0].project.episodes.len(), 4);
+        assert!(split_project_even(&project, 9).is_err());
     }
 
     #[test]

@@ -42,6 +42,7 @@ import {
   type VerifyReport_Serialize,
   type TvStandard,
   type VideoScaleMode,
+  type RepeatSearch,
 } from "../api/bindings";
 import { messageOf, unwrap } from "../api/client";
 import { hasGap, normalizeRect } from "../editor/exportMenu";
@@ -68,6 +69,22 @@ export type StudioMode =
   | "motion"
   | "vbr";
 export type PreviewState = "normal" | "highlight" | "select";
+
+/**
+ * One episode searched for a shared intro and credits (ms from the start of
+ * its video). `intro` and `credits` can be cut; `introLater` (after a scene
+ * the episode opens with) and `creditsEarlier` (far from the end) are only
+ * reported.
+ */
+export interface RepeatRow {
+  episodeId: string;
+  number: number;
+  title: string;
+  intro: [number, number] | null;
+  credits: [number, number] | null;
+  introLater: [number, number] | null;
+  creditsEarlier: [number, number] | null;
+}
 export type MediaTab = "media" | "layouts" | "styles";
 export type LayoutKind = "grid2" | "grid3" | "list" | "direct" | "clear";
 
@@ -2346,6 +2363,73 @@ class ProjectStore {
     return episode.chapters.length;
   }
 
+  /**
+   * Finds the intro and the credits the episodes share, by their sound
+   * (1.3.9, item H). Episodes in disc order, each compared with the next;
+   * those without a video file or sound are left out. Returns one row per
+   * searched episode, or null (with `error`) when the search failed.
+   */
+  async detectRepeats(): Promise<RepeatRow[] | null> {
+    const project = this.project;
+    if (!project) return null;
+    const searched: Array<{ episode: Episode_Serialize; input: RepeatSearch }> = [];
+    for (const episode of [...project.episodes].sort((a, b) => a.number - b.number)) {
+      const asset = this.assetFor(episode.video);
+      const path = asset ? this.assetPath(asset) : null;
+      const duration = asset?.probe.durationMs ?? 0;
+      if (!asset || !path || duration <= 0 || asset.probe.audio.length === 0) continue;
+      const stream = episode.audio[0]?.sourceStream;
+      const audioIndex = Math.max(0, asset.probe.audio.findIndex((item) => item.index === stream));
+      searched.push({ episode, input: { path, audioIndex, durationMs: Math.round(duration) } });
+    }
+    if (searched.length < 2) {
+      this.error = t("Hacen falta al menos dos episodios con sonido: la intro se reconoce porque se repite.");
+      return null;
+    }
+    const result = await commands.mediaDetectRepeats(searched.map((item) => item.input));
+    if (result.status === "error") {
+      this.error = t("No se pudo comparar el sonido: {error}", { error: result.error });
+      return null;
+    }
+    if (this.project !== project) return null;
+    this.error = null;
+    return searched.map(({ episode }, index) => {
+      const found = result.data[index];
+      return {
+        episodeId: episode.id,
+        number: episode.number,
+        title: episode.title,
+        intro: found?.intro ?? null,
+        credits: found?.credits ?? null,
+        introLater: found?.introLater ?? null,
+        creditsEarlier: found?.creditsEarlier ?? null,
+      };
+    });
+  }
+
+  /**
+   * Cuts what was chosen in the rows of `detectRepeats`: the start after the
+   * intro, the end where the credits begin. Returns how many cuts were made
+   * and how many were refused (a cut that would leave too little video).
+   */
+  applyRepeats(choices: Array<{ row: RepeatRow; intro: boolean; credits: boolean }>): { cut: number; refused: number } {
+    let cut = 0;
+    let refused = 0;
+    for (const { row, intro, credits } of choices) {
+      // The end first: a new start is checked against the end.
+      if (credits && row.credits) {
+        if (this.setEpisodeTrimEnd(row.episodeId, row.credits[0])) cut += 1;
+        else refused += 1;
+      }
+      if (intro && row.intro) {
+        if (this.setEpisodeTrimStart(row.episodeId, row.intro[1])) cut += 1;
+        else refused += 1;
+      }
+    }
+    if (refused === 0) this.error = null;
+    return { cut, refused };
+  }
+
   /** Imports FFprobe chapters into the active trim range. */
   importMediaChapters(episodeId: string): number {
     const episode = this.project?.episodes.find((item) => item.id === episodeId);
@@ -2674,6 +2758,7 @@ class ProjectStore {
       motionPreview: null,
       navOverride: { up: null, down: null, left: null, right: null },
       enabled: true,
+      paper: false,
     };
   }
 

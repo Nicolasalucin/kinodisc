@@ -2490,6 +2490,7 @@ mod tests {
             motion_preview: None,
             nav_override: Default::default(),
             enabled: true,
+            paper: false,
         }
     }
 

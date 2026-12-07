@@ -301,16 +301,18 @@ impl<'a> Composer<'a> {
                     }
                 }
                 MenuItem::Shape(shape) => {
+                    // The same drawing as the app's shapes.ts (1.3.9).
                     let rect = area_of(&shape.rect);
-                    if let Some(fill) = parse_hex(&shape.fill) {
-                        fill_rect(canvas, rect.x, rect.y, rect.w, rect.h, fill, 1.0);
-                    }
-                    if let (Some(stroke), true) = (
-                        shape.stroke.as_deref().and_then(parse_hex),
-                        shape.stroke_width > 0.0,
-                    ) {
-                        stroke_rounded(canvas, rect, 0.0, shape.stroke_width, stroke, 1.0);
-                    }
+                    crate::shapes::draw_shape(
+                        canvas,
+                        shape,
+                        crate::shapes::Box2 {
+                            x: rect.x,
+                            y: rect.y,
+                            w: rect.w,
+                            h: rect.h,
+                        },
+                    );
                 }
                 MenuItem::Image(image_item) => {
                     if let Some(image) = self.asset_image(image_item.asset, 0) {
@@ -359,6 +361,12 @@ impl<'a> Composer<'a> {
             h: height,
         };
         let radius = (height / 4.0).min(14.0);
+        // A paper card (1.3.9): square, opaque, no outline or label plate.
+        let paper = button.paper
+            && matches!(
+                button.style_kind,
+                ButtonStyleKind::ThumbnailCard | ButtonStyleKind::ClassicFrame
+            );
         let offset = |area: Area| Area {
             x: x + area.x,
             y: y + area.y,
@@ -367,11 +375,12 @@ impl<'a> Composer<'a> {
 
         if animated {
             let shaped = button.shape_mask != ButtonShapeMask::Rectangle;
-            if shaped
+            if (shaped
                 || !matches!(
                     button.style_kind,
                     ButtonStyleKind::TextOnly | ButtonStyleKind::Hotspot
-                )
+                ))
+                && !paper
             {
                 stroke_rounded(canvas, whole, radius, 2.0, [226, 232, 240, 255], 0.78);
                 if button.style_kind == ButtonStyleKind::GlassPill {
@@ -386,8 +395,12 @@ impl<'a> Composer<'a> {
                 ButtonStyleKind::Hotspot => return,
                 ButtonStyleKind::TextOnly => {}
                 ButtonStyleKind::ThumbnailCard => {
-                    fill_rounded(canvas, whole, radius, fill, 0.82);
-                    stroke_rounded(canvas, whole, radius, 2.0, [148, 163, 184, 255], 0.55);
+                    if paper {
+                        fill_rect(canvas, x, y, width, height, fill, 1.0);
+                    } else {
+                        fill_rounded(canvas, whole, radius, fill, 0.82);
+                        stroke_rounded(canvas, whole, radius, 2.0, [148, 163, 184, 255], 0.55);
+                    }
                     match (&thumbnail, layout.thumbnail) {
                         (Some(image), Some(area)) => {
                             draw_into(canvas, image, offset(area), true, 1.0)
@@ -417,8 +430,12 @@ impl<'a> Composer<'a> {
                     play_badge(canvas, x, y, height, text);
                 }
                 _ => {
-                    fill_rounded(canvas, whole, radius, fill, 0.55);
-                    stroke_rounded(canvas, whole, radius, 2.0, [226, 232, 240, 255], 0.65);
+                    if paper {
+                        fill_rect(canvas, x, y, width, height, fill, 1.0);
+                    } else {
+                        fill_rounded(canvas, whole, radius, fill, 0.55);
+                        stroke_rounded(canvas, whole, radius, 2.0, [226, 232, 240, 255], 0.65);
+                    }
                     if let (Some(image), Some(area)) = (&thumbnail, layout.thumbnail) {
                         draw_into(canvas, image, offset(area), true, 1.0);
                     }
@@ -428,7 +445,13 @@ impl<'a> Composer<'a> {
 
         // Label (drawButtonLabel).
         let label = offset(layout.label);
-        if button.style_kind == ButtonStyleKind::ThumbnailCard && !animated {
+        // The dark plate keeps a light label readable on a dark card; a light
+        // card (the 1.3.9 occasion templates) shows its dark label as it is.
+        if button.style_kind == ButtonStyleKind::ThumbnailCard
+            && !animated
+            && !paper
+            && !is_light(&button.fill_color)
+        {
             let plate = Area {
                 x: label.x - 4.0,
                 y: label.y - 2.0,
@@ -619,6 +642,14 @@ pub(crate) fn parse_hex(value: &str) -> Option<[u8; 4]> {
         8 => Some([byte(0)?, byte(2)?, byte(4)?, byte(6)?]),
         _ => None,
     }
+}
+
+/// A light colour (luminance above 0.6): the same rule as `isLight` in the
+/// app's exportMenu.ts.
+pub(crate) fn is_light(value: &str) -> bool {
+    parse_hex(value).is_some_and(|[r, g, b, _]| {
+        (0.2126 * f32::from(r) + 0.7152 * f32::from(g) + 0.0722 * f32::from(b)) / 255.0 > 0.6
+    })
 }
 
 /// Source-over blend of `color` with `coverage` (0..1) onto a pixel.

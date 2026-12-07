@@ -525,6 +525,71 @@ pub async fn media_detect_scenes(
         .collect())
 }
 
+/// One episode to search for a shared intro and credits.
+#[derive(Debug, Clone, serde::Deserialize, specta::Type)]
+#[serde(rename_all = "camelCase")]
+pub struct RepeatSearch {
+    pub path: String,
+    /// Position of the audio track among the file's audio streams.
+    pub audio_index: u32,
+    pub duration_ms: u32,
+}
+
+/// What was found in one episode (ms from the start of its video). `intro`
+/// and `credits` are set only when cutting them is safe; `introLater` and
+/// `creditsEarlier` report a shared passage that is not cut.
+#[derive(Debug, Clone, Default, serde::Serialize, specta::Type)]
+#[serde(rename_all = "camelCase")]
+pub struct RepeatFound {
+    pub intro: Option<[u32; 2]>,
+    pub credits: Option<[u32; 2]>,
+    pub intro_later: Option<[u32; 2]>,
+    pub credits_earlier: Option<[u32; 2]>,
+}
+
+/// Finds the intro and the credits the episodes share by their sound
+/// (1.3.9, item H). `episodes` in disc order; each is compared with its
+/// neighbour.
+#[tauri::command]
+#[specta::specta]
+pub async fn media_detect_repeats(episodes: Vec<RepeatSearch>) -> Result<Vec<RepeatFound>, String> {
+    use kinodisc_media::fingerprint;
+    if episodes.len() < 2 {
+        return Err("Hacen falta al menos dos episodios.".to_string());
+    }
+    let mut sounds = Vec::with_capacity(episodes.len());
+    for episode in &episodes {
+        sounds.push(fingerprint::EpisodeSound {
+            path: resolve_media_path(&episode.path)?,
+            audio_index: episode.audio_index,
+            duration_ms: u64::from(episode.duration_ms),
+        });
+    }
+    let found = fingerprint::detect_repeats(&sounds)
+        .await
+        .map_err(|error| error.to_string())?;
+    let pair = |(start, end): (u64, u64)| {
+        [
+            u32::try_from(start).unwrap_or(u32::MAX),
+            u32::try_from(end).unwrap_or(u32::MAX),
+        ]
+    };
+    Ok(found
+        .iter()
+        .zip(&sounds)
+        .map(|(repeats, sound)| {
+            let intro = repeats.cuttable_intro();
+            let credits = repeats.cuttable_credits(sound.duration_ms);
+            RepeatFound {
+                intro: intro.map(pair),
+                credits: credits.map(pair),
+                intro_later: repeats.intro.filter(|_| intro.is_none()).map(pair),
+                credits_earlier: repeats.credits.filter(|_| credits.is_none()).map(pair),
+            }
+        })
+        .collect())
+}
+
 /// A frame of `video_path` with the episode's picture fixes, framed like the
 /// disc (16:9 or 4:3, bars or fill): the same filter builder as the encoder,
 /// so the preview matches what gets burned. Returns a cached PNG path.

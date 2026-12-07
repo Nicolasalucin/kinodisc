@@ -3,6 +3,7 @@
  * Shared by the disc export and the editor so both show the same thing.
  */
 import type { Menu_Serialize, MenuItem_Serialize } from "../api/bindings";
+import { drawShape } from "./shapes";
 
 type Item = MenuItem_Serialize;
 
@@ -107,15 +108,8 @@ export async function drawMenuItems(
     if (item.kind === "text") {
       if (item.text.trim()) drawText(context, item);
     } else if (item.kind === "shape") {
-      context.save();
-      context.fillStyle = item.fill;
-      context.fillRect(rect.x, rect.y, rect.w, rect.h);
-      if (item.stroke && (item.strokeWidth ?? 0) > 0) {
-        context.strokeStyle = item.stroke;
-        context.lineWidth = item.strokeWidth ?? 1;
-        context.strokeRect(rect.x, rect.y, rect.w, rect.h);
-      }
-      context.restore();
+      // The same drawing as the command line's shapes.rs (1.3.9).
+      drawShape(context, item, rect);
     } else {
       const url = imageUrls[item.asset];
       if (!url) continue;

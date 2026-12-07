@@ -28,6 +28,7 @@
     type ContentType,
     type CpuUsage,
     type JobEvent_Deserialize,
+    type DiscCountOption,
     type OptionComparison,
     type SampleOption,
   } from "../api/bindings";
@@ -173,15 +174,52 @@
     rememberFilmPulldown(projectStore.project?.id, filmPulldown);
   });
   // "One disc per episode" and the like are remembered per project.
-  type DiscSplit = "single" | "fitToDisc" | "perEpisode";
+  type DiscSplit = "single" | "fitToDisc" | "perEpisode" | "even";
   const splitKey = `kinodisc_split_${projectStore.project?.id ?? ""}`;
   function rememberedSplit(): DiscSplit {
     try {
       const value = localStorage.getItem(splitKey);
-      return value === "fitToDisc" || value === "perEpisode" ? value : "single";
+      return value === "fitToDisc" || value === "perEpisode" || value === "even" ? value : "single";
     } catch {
       return "single";
     }
+  }
+  // «¿En cuántos discos?» (1.3.9): the plan with 1 to 4 discs of about the
+  // same length; the one chosen is what «Producir» splits into.
+  let evenDiscs = $state(2);
+  let discOptions = $state<DiscCountOption[] | null>(null);
+  let discOptionsError = $state<string | null>(null);
+  let discOptionsToken = 0;
+  $effect(() => {
+    const current = projectStore.project;
+    if (discSplit !== "even" || !current) return;
+    const mine = ++discOptionsToken;
+    const snapshot = $state.snapshot(current) as typeof current;
+    discOptionsError = null;
+    void unwrap(commands.planDiscCounts(snapshot, 4))
+      .then((options) => {
+        if (mine !== discOptionsToken) return;
+        discOptions = options;
+        if (!options.some((option) => option.discs === evenDiscs)) {
+          evenDiscs = options.find((option) => option.feasible)?.discs ?? options[options.length - 1]?.discs ?? 1;
+        }
+      })
+      .catch((cause) => {
+        if (mine === discOptionsToken) discOptionsError = messageOf(cause);
+      });
+  });
+  function rateWord(kbps: number): string {
+    const video = projectStore.project?.disc.video;
+    if (video?.kind === "avchd") {
+      const [excellent, good] =
+        video.resolution === "480i" || video.resolution === "576i"
+          ? [3_000, 1_500]
+          : video.resolution === "720p"
+            ? [8_000, 4_500]
+            : [15_000, 9_000];
+      return kbps >= excellent ? t("Excelente") : kbps >= good ? t("Buena") : t("Básica");
+    }
+    return kbps >= 7_000 ? t("Excelente") : kbps >= 4_500 ? t("Buena") : t("Básica");
   }
   let discSplit = $state<DiscSplit>(rememberedSplit());
   $effect(() => {
@@ -640,7 +678,11 @@
         { project: current, fileName: "", index: 1, count: 1 },
       ];
       if (discSplit !== "single" && mode !== "isoBurn") {
-        const split = await unwrap(commands.projectSplit(current, discSplit));
+        const split = await unwrap(
+          discSplit === "even"
+            ? commands.projectSplitEven(current, evenDiscs)
+            : commands.projectSplit(current, discSplit),
+        );
         parts = split.parts.map((part) => ({
           // The engine names parts "… - Disco N"; use the interface language.
           project: {
@@ -1148,11 +1190,33 @@
                   <div class="m-row">
                     <span class="m-label" title={t("Si no entra todo, repártelo en varios discos o crea uno por episodio")}>{t("Discos")}</span>
                     <div class="m-seg" role="group" aria-label={t("Discos")}>
-                      {#each [{ id: "single" as const, label: "Uno solo" }, { id: "fitToDisc" as const, label: "Varios" }, { id: "perEpisode" as const, label: "Por episodio" }] as split (split.id)}
+                      {#each [{ id: "single" as const, label: "Uno solo" }, { id: "fitToDisc" as const, label: "Varios" }, { id: "perEpisode" as const, label: "Por episodio" }, { id: "even" as const, label: "Elegir cuántos" }] as split (split.id)}
                         <button type="button" aria-pressed={discSplit === split.id} disabled={busy} onclick={() => (discSplit = split.id)}>{t(split.label)}</button>
                       {/each}
                     </div>
                   </div>
+                  {#if discSplit === "even"}
+                    <div class="counts" role="radiogroup" aria-label={t("¿En cuántos discos?")}>
+                      {#if discOptionsError}
+                        <p class="m-note m-note-warn" role="status">{discOptionsError}</p>
+                      {:else if !discOptions}
+                        <p class="m-hint">{t("Calculando…")}</p>
+                      {:else}
+                        {#each discOptions as option (option.discs)}
+                          <label class="count">
+                            <input type="radio" name="even-discs" value={option.discs} checked={evenDiscs === option.discs} disabled={busy}
+                              onchange={() => (evenDiscs = option.discs)} />
+                            <b>{t(option.discs === 1 ? "1 disco" : "{count} discos", { count: option.discs })}</b>
+                            <span>{option.feasible
+                              ? t("{rate} kb/s de vídeo · {quality}", { rate: option.lowestVideoKbps.toLocaleString(i18n.locale), quality: rateWord(option.lowestVideoKbps) })
+                              : t("No entra")}</span>
+                            <small>{t("episodios por disco: {list}", { list: option.episodes.join(" + ") })}</small>
+                          </label>
+                        {/each}
+                      {/if}
+                    </div>
+                    <p class="m-hint">{t("Reparte los episodios en orden, en discos de duración parecida. La tasa es la del disco que menos recibe; más discos, más calidad.")}</p>
+                  {/if}
                 {/if}
               {/if}
               <div class="m-row">
@@ -1618,6 +1682,22 @@
 </div>
 
 <style>
+  .counts {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 2px 0 4px calc(var(--m-label, 128px) + 10px);
+  }
+  .count {
+    display: grid;
+    grid-template-columns: 18px 76px minmax(0, 1fr);
+    align-items: baseline;
+    column-gap: 8px;
+  }
+  .count small {
+    grid-column: 3;
+    color: var(--m-muted);
+  }
   .suggest {
     display: flex;
     align-items: center;

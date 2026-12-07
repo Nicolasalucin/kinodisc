@@ -281,7 +281,7 @@ function drawMotionButtonOverlay(
   height: number,
 ): void {
   const shaped = button.shapeMask !== "rectangle";
-  if (!shaped && (button.styleKind === "textOnly" || button.styleKind === "hotspot")) {
+  if (isPaper(button) || (!shaped && (button.styleKind === "textOnly" || button.styleKind === "hotspot"))) {
     drawButtonLabel(context, button, layout);
     return;
   }
@@ -314,12 +314,31 @@ function drawMotionButtonOverlay(
   drawButtonLabel(context, button, layout);
 }
 
+/** A light colour (luminance above 0.6), as `is_light` in compose.rs. */
+export function isLight(value: string): boolean {
+  const hex = value.trim().replace(/^#/, "");
+  if (!/^[0-9a-f]{6}([0-9a-f]{2})?$/i.test(hex)) return false;
+  const [r, g, b] = [0, 2, 4].map((index) => parseInt(hex.slice(index, index + 2), 16));
+  return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 > 0.6;
+}
+
+/**
+ * A paper card (1.3.9): a thumbnail card or a framed row drawn square,
+ * opaque and without the outline or the label plate, on the paper its
+ * template draws. The same rule as `paper` in the render crate's compose.rs.
+ */
+export function isPaper(button: Pick<MenuButton_Serialize, "paper" | "styleKind">): boolean {
+  return button.paper === true && (button.styleKind === "thumbnailCard" || button.styleKind === "classicFrame");
+}
+
 function drawButtonLabel(
   context: CanvasRenderingContext2D,
   button: MenuButton_Serialize,
   layout: ReturnType<typeof buttonStyleLayout>,
 ): void {
-  if (button.styleKind === "thumbnailCard") {
+  // The dark plate keeps a light label readable on a dark card; a light card
+  // (the 1.3.9 occasion templates) shows its dark label as it is.
+  if (button.styleKind === "thumbnailCard" && !isPaper(button) && !isLight(button.fillColor)) {
     context.save();
     context.fillStyle = "rgba(2, 6, 23, 0.72)";
     roundedRect(
@@ -406,12 +425,17 @@ function drawButton(
     case "textOnly":
       break;
     case "thumbnailCard": {
-      roundedRect(context, 0, 0, width, height, radius);
-      context.fillStyle = hexToRgba(button.fillColor, 0.82);
-      context.fill();
-      context.strokeStyle = "rgba(148, 163, 184, 0.55)";
-      context.lineWidth = 2;
-      context.stroke();
+      if (isPaper(button)) {
+        context.fillStyle = hexToRgba(button.fillColor, 1);
+        context.fillRect(0, 0, width, height);
+      } else {
+        roundedRect(context, 0, 0, width, height, radius);
+        context.fillStyle = hexToRgba(button.fillColor, 0.82);
+        context.fill();
+        context.strokeStyle = "rgba(148, 163, 184, 0.55)";
+        context.lineWidth = 2;
+        context.stroke();
+      }
       if (image && layout.thumbnail) {
         drawThumbnail(context, layout.thumbnail, image);
       } else if (layout.thumbnail) {
@@ -434,12 +458,17 @@ function drawButton(
       context.stroke();
       break;
     case "classicFrame":
-      roundedRect(context, 0, 0, width, height, radius);
-      context.fillStyle = hexToRgba(button.fillColor, 0.55);
-      context.fill();
-      context.strokeStyle = "rgba(226, 232, 240, 0.65)";
-      context.lineWidth = 2;
-      context.stroke();
+      if (isPaper(button)) {
+        context.fillStyle = hexToRgba(button.fillColor, 1);
+        context.fillRect(0, 0, width, height);
+      } else {
+        roundedRect(context, 0, 0, width, height, radius);
+        context.fillStyle = hexToRgba(button.fillColor, 0.55);
+        context.fill();
+        context.strokeStyle = "rgba(226, 232, 240, 0.65)";
+        context.lineWidth = 2;
+        context.stroke();
+      }
       if (image && layout.thumbnail) {
         drawThumbnail(context, layout.thumbnail, image);
       }

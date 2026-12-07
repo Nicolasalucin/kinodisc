@@ -6,6 +6,7 @@ use fill::{FillController, FillEntry, FillState};
 pub mod join;
 pub mod picture;
 pub mod sample;
+mod shapes;
 pub mod slideshow;
 pub mod split;
 

@@ -28,8 +28,8 @@ pub use menu::{
     ButtonAction, ButtonMotionConfig, ButtonShapeMask, ButtonStyleKind, IdleAction, ImageItem,
     Menu, MenuAudio, MenuBackground, MenuButton, MenuItem, MenuPlacement, MenuRole, MenuScaleMode,
     MenuTemplateId, MenuTemplatePage, MenuTiming, MenuTransition, MotionMenuConfig, NavOverride,
-    ShapeItem, SubpictureColor, SubpicturePalette, SubpictureSpec, TextAlign, TextItem,
-    ThumbnailSpec, TransitionEasing, VideoThumbnailItem,
+    ShapeItem, ShapeKind, ShapePattern, ShapeShadow, SubpictureColor, SubpicturePalette,
+    SubpictureSpec, TextAlign, TextItem, ThumbnailSpec, TransitionEasing, VideoThumbnailItem,
 };
 pub use navigation::{
     resolve_navigation, EdgeSource, NavDirection, NavEdge, NavNode, NavPolicy, NavigationGraph,

@@ -22,6 +22,7 @@
   }
   import { t } from "../i18n/index.svelte";
   import PictureFixes from "./PictureFixes.svelte";
+  import RepeatsDialog from "./RepeatsDialog.svelte";
   import { onMount } from "svelte";
   import {
     commands,
@@ -54,6 +55,7 @@
   let videoFullscreen = $state(false);
   let currentTimeMs = $state(0);
   let localError = $state<string | null>(null);
+  let repeatsOpen = $state(false);
   let notice = $state<string | null>(null);
   let playbackSupport = $state<PlaybackSupport_Serialize | null>(null);
   let prepareToken = 0;
@@ -517,9 +519,22 @@
         >
           {t("Restablecer")}
         </button>
+        <button
+          type="button"
+          onclick={() => (repeatsOpen = true)}
+          disabled={projectStore.episodes.length < 2}
+          title={t("Busca la intro y los créditos que se repiten entre episodios para recortarlos")}
+          class="ui-btn ui-btn-sm"
+        >
+          {t("Intro y créditos…")}
+        </button>
       </div>
     {/if}
   </div>
+
+  {#if repeatsOpen}
+    <RepeatsDialog onclose={() => (repeatsOpen = false)} />
+  {/if}
 
   {#if localError || notice}
     <!-- Floats over the content so showing or hiding it never moves the layout. -->

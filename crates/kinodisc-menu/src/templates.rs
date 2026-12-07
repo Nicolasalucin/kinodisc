@@ -1,8 +1,10 @@
+use crate::paper_decor::Design;
 use kinodisc_domain::{
     ButtonAction, ButtonId, ButtonShapeMask, ButtonStyleKind, CanvasSpec, Diagnostic, Episode,
     EpisodeId, FrameRate, LogicalRect, Menu, MenuBackground, MenuButton, MenuId, MenuItem,
     MenuPlacement, MenuRole, MenuTemplateId, MenuTemplatePage, NavOverride, Project, ShapeItem,
-    SubpictureColor, SubpicturePalette, SubpictureSpec, TextAlign, TextItem, ThumbnailSpec,
+    ShapeKind, ShapePattern, ShapeShadow, SubpictureColor, SubpicturePalette, SubpictureSpec,
+    TextAlign, TextItem, ThumbnailSpec,
 };
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
@@ -74,6 +76,9 @@ pub struct MenuTemplate {
     pub footer_ratio: f32,
     pub dim_percent: u8,
     pub blur_px: u8,
+    /// Thumbnail cards drawn as paper (square, opaque, no outline): the
+    /// decor draws the paper around them (1.3.9).
+    pub paper: bool,
     /// Decorative shapes drawn over the template's background colour.
     pub decor: Decor,
 }
@@ -113,6 +118,49 @@ pub enum Decor {
     Stripes {
         color: &'static str,
     },
+    /// Red curtains at the sides, a valance on top and a marquee with bulbs
+    /// around the episode list (1.3.9).
+    Theater {
+        curtain: &'static str,
+        fold: &'static str,
+        gold: &'static str,
+        panel: &'static str,
+        bulb: &'static str,
+    },
+    /// A film strip with sprocket holes and frames on the left, and a dotted
+    /// line under each episode.
+    FilmReel {
+        strip: &'static str,
+        paper: &'static str,
+        rule: &'static str,
+    },
+    /// Cork texture; every episode card has a soft shadow and a pin.
+    CorkBoard {
+        dot: &'static str,
+        card: &'static str,
+        pins: [&'static str; 4],
+    },
+    /// Pennants on a string along the top, balloons at the sides, soft
+    /// shadows under the cards.
+    Bunting {
+        string: &'static str,
+        colors: [&'static str; 5],
+        card: &'static str,
+    },
+    /// Postcard paper, a dashed route, a postmark and stamp-edged cards.
+    Postcard {
+        line: &'static str,
+        ink: &'static str,
+        paper: &'static str,
+    },
+    /// A double gold frame with round corner ornaments; light cards.
+    WeddingCard {
+        gold: &'static str,
+        card: &'static str,
+        edge: &'static str,
+    },
+    /// The 1.3.9 redesign of the older templates (paper_decor.rs).
+    Paper(Design),
 }
 
 impl MenuTemplate {
@@ -147,452 +195,463 @@ fn palette(background: [u8; 3], highlight: [u8; 3], accent: [u8; 3]) -> Subpictu
 }
 
 fn templates() -> &'static [MenuTemplate] {
+    // The 1.3.9 occasion templates come after the older ones (see the end
+    // of the list).
     static TEMPLATES: OnceLock<Vec<MenuTemplate>> = OnceLock::new();
     TEMPLATES.get_or_init(|| {
         vec![
             MenuTemplate {
                 id: MenuTemplateId::CinemaDark,
-                name: "Cinema Dark",
-                description: "Tarjetas grandes, fondo azul noche y acentos dorados.",
+                name: "Entradas de cine",
+                description: "Entradas de cine en papel crema y el título en un cartel de letras.",
                 columns: 2,
                 rows: 2,
                 thumbnail: true,
                 style_kind: ButtonStyleKind::ThumbnailCard,
-                shape_mask: ButtonShapeMask::RoundedRect,
-                palette: palette([9, 14, 24], [255, 255, 255], [234, 179, 8]),
-                font_family: "Inter",
-                font_size: 22,
+                shape_mask: ButtonShapeMask::Rectangle,
+                palette: palette([42, 27, 23], [255, 255, 255], [232, 176, 74]),
+                font_family: "Georgia",
+                font_size: 21,
                 font_weight: "bold",
-                text_color: "#FFFFFF",
-                title_color: "#FFFFFF",
-                fill_color: "#111827",
-                shadow_color: "#000000",
-                margin_x: 0.07,
-                margin_y: 0.08,
-                gap: 0.025,
-                header_ratio: 0.12,
-                footer_ratio: 0.12,
-                dim_percent: 12,
+                text_color: "#3A2418",
+                title_color: "#1E1A17",
+                fill_color: "#E8D6AE",
+                shadow_color: "#FFFFFF",
+                margin_x: 0.12,
+                margin_y: 0.06,
+                gap: 0.07,
+                header_ratio: 0.14,
+                footer_ratio: 0.14,
+                dim_percent: 0,
                 blur_px: 0,
-                decor: Decor::None,
+                paper: true,
+                decor: Decor::Paper(Design::Tickets),
             },
             MenuTemplate {
                 id: MenuTemplateId::MultiPageTvGrid,
-                name: "Multi-Page TV Series Grid",
-                description: "Rejilla de seis episodios por página con paginación automática.",
+                name: "Guía de TV",
+                description: "Página de guía de TV: cabecera negra, papel de diario y filetes entre los episodios.",
                 columns: 3,
                 rows: 2,
                 thumbnail: true,
                 style_kind: ButtonStyleKind::ThumbnailCard,
                 shape_mask: ButtonShapeMask::Rectangle,
-                palette: palette([12, 24, 39], [255, 255, 255], [34, 211, 238]),
-                font_family: "Inter",
-                font_size: 19,
+                palette: palette([242, 238, 227], [22, 22, 22], [228, 87, 46]),
+                font_family: "Arial",
+                font_size: 16,
                 font_weight: "bold",
-                text_color: "#FFFFFF",
-                title_color: "#FFFFFF",
-                fill_color: "#1E293B",
-                shadow_color: "#000000",
-                margin_x: 0.055,
-                margin_y: 0.075,
-                gap: 0.018,
-                header_ratio: 0.10,
-                footer_ratio: 0.10,
-                dim_percent: 8,
+                text_color: "#161616",
+                title_color: "#F2EEE3",
+                fill_color: "#F2EEE3",
+                shadow_color: "#FFFFFF",
+                margin_x: 0.06,
+                margin_y: 0.06,
+                gap: 0.03,
+                header_ratio: 0.13,
+                footer_ratio: 0.1,
+                dim_percent: 0,
                 blur_px: 0,
-                decor: Decor::None,
+                paper: true,
+                decor: Decor::Paper(Design::TvGuide),
             },
             MenuTemplate {
                 id: MenuTemplateId::ClassicCriterion,
-                name: "Classic Editorial",
-                description: "Lista editorial de cuatro títulos, tipografía serif y marco clásico.",
+                name: "Índice de libro",
+                description: "Papel crema, doble filete, cinta marcadora y puntos guía bajo cada título.",
                 columns: 1,
                 rows: 4,
                 thumbnail: false,
-                style_kind: ButtonStyleKind::ClassicFrame,
+                style_kind: ButtonStyleKind::TextOnly,
                 shape_mask: ButtonShapeMask::Rectangle,
-                palette: palette([20, 16, 12], [250, 245, 235], [212, 175, 55]),
+                palette: palette([243, 237, 224], [140, 47, 27], [43, 37, 32]),
                 font_family: "Georgia",
-                font_size: 24,
+                font_size: 22,
                 font_weight: "normal",
-                text_color: "#FAF5EB",
-                title_color: "#FAF5EB",
-                fill_color: "#241E18",
-                shadow_color: "#000000",
-                margin_x: 0.10,
-                margin_y: 0.08,
+                text_color: "#2B2520",
+                title_color: "#2B2520",
+                fill_color: "#F3EDE0",
+                shadow_color: "#FFFFFF",
+                margin_x: 0.18,
+                margin_y: 0.07,
                 gap: 0.025,
                 header_ratio: 0.14,
-                footer_ratio: 0.10,
-                dim_percent: 18,
+                footer_ratio: 0.12,
+                dim_percent: 0,
                 blur_px: 0,
-                decor: Decor::Frame { color: "#D4AF37" },
+                paper: false,
+                decor: Decor::Paper(Design::BookContents),
             },
             MenuTemplate {
                 id: MenuTemplateId::RetroCrt,
-                name: "Retro CRT",
-                description: "Píldoras redondeadas, neón verde y magenta, estética de monitor CRT.",
+                name: "Teletexto",
+                description: "Bloques de color, letra de máquina y las cuatro teclas de color, como una página de teletexto.",
                 columns: 2,
                 rows: 2,
-                thumbnail: true,
-                style_kind: ButtonStyleKind::GlassPill,
-                shape_mask: ButtonShapeMask::RoundedRect,
-                palette: palette([8, 12, 18], [57, 255, 20], [255, 0, 180]),
+                thumbnail: false,
+                style_kind: ButtonStyleKind::TextOnly,
+                shape_mask: ButtonShapeMask::Rectangle,
+                palette: palette([0, 0, 0], [255, 255, 0], [0, 255, 255]),
                 font_family: "Courier New",
                 font_size: 21,
                 font_weight: "bold",
-                text_color: "#D9FFE8",
-                title_color: "#D9FFE8",
-                fill_color: "#101820",
-                shadow_color: "#39FF14",
-                margin_x: 0.06,
-                margin_y: 0.075,
-                gap: 0.02,
-                header_ratio: 0.11,
-                footer_ratio: 0.11,
-                dim_percent: 20,
-                blur_px: 2,
-                decor: Decor::None,
+                text_color: "#FFFFFF",
+                title_color: "#FFFF00",
+                fill_color: "#000000",
+                shadow_color: "#000000",
+                margin_x: 0.08,
+                margin_y: 0.07,
+                gap: 0.03,
+                header_ratio: 0.14,
+                footer_ratio: 0.12,
+                dim_percent: 0,
+                blur_px: 0,
+                paper: false,
+                decor: Decor::Paper(Design::Teletext),
             },
             MenuTemplate {
                 id: MenuTemplateId::Minimalist,
-                name: "Minimalist",
-                description: "Ocho accesos compactos, blanco y negro, sin miniaturas.",
+                name: "Cartel suizo",
+                description: "Blanco, un gran círculo rojo y filetes negros; ocho títulos sin miniaturas.",
                 columns: 4,
                 rows: 2,
                 thumbnail: false,
                 style_kind: ButtonStyleKind::TextOnly,
                 shape_mask: ButtonShapeMask::Rectangle,
-                palette: palette([255, 255, 255], [17, 24, 39], [107, 114, 128]),
-                font_family: "Inter",
+                palette: palette([242, 240, 235], [215, 38, 30], [17, 17, 17]),
+                font_family: "Arial",
                 font_size: 17,
-                font_weight: "normal",
-                text_color: "#111827",
-                title_color: "#111827",
-                fill_color: "#F8FAFC",
+                font_weight: "bold",
+                text_color: "#111111",
+                title_color: "#111111",
+                fill_color: "#F2F0EB",
                 shadow_color: "#FFFFFF",
-                margin_x: 0.05,
+                margin_x: 0.08,
                 margin_y: 0.07,
-                gap: 0.015,
-                header_ratio: 0.11,
-                footer_ratio: 0.10,
+                gap: 0.03,
+                header_ratio: 0.16,
+                footer_ratio: 0.12,
                 dim_percent: 0,
                 blur_px: 0,
-                decor: Decor::None,
+                paper: false,
+                decor: Decor::Paper(Design::Swiss),
             },
             MenuTemplate {
                 id: MenuTemplateId::Wedding,
-                name: "Boda",
-                description: "Marfil y dorado, tipografía serif y esquinas finas.",
+                name: "Sobre con lacre",
+                description: "Un sobre abierto con la carta, la lista de episodios y un sello de lacre.",
                 columns: 1,
                 rows: 4,
                 thumbnail: true,
                 style_kind: ButtonStyleKind::ClassicFrame,
-                shape_mask: ButtonShapeMask::RoundedRect,
-                palette: palette([245, 240, 230], [59, 47, 47], [176, 141, 87]),
+                shape_mask: ButtonShapeMask::Rectangle,
+                palette: palette([233, 213, 203], [158, 43, 37], [74, 53, 48]),
                 font_family: "Georgia",
-                font_size: 21,
+                font_size: 20,
                 font_weight: "normal",
-                text_color: "#3B2F2F",
-                title_color: "#3B2F2F",
-                fill_color: "#FFFFFF",
+                text_color: "#4A3530",
+                title_color: "#5A3A32",
+                fill_color: "#FBF7F2",
                 shadow_color: "#FFFFFF",
-                margin_x: 0.16,
-                margin_y: 0.09,
-                gap: 0.03,
+                margin_x: 0.2,
+                margin_y: 0.08,
+                gap: 0.025,
                 header_ratio: 0.14,
-                footer_ratio: 0.11,
+                footer_ratio: 0.14,
                 dim_percent: 0,
                 blur_px: 0,
-                decor: Decor::Corners { color: "#B08D57" },
+                paper: true,
+                decor: Decor::Paper(Design::Envelope),
             },
             MenuTemplate {
                 id: MenuTemplateId::Birthday,
-                name: "Cumpleaños",
-                description: "Violeta festivo con confeti de colores.",
+                name: "Chispas de colores",
+                description: "Amarillo pastel con chispas de colores y fotos blancas con sombra.",
                 columns: 3,
                 rows: 2,
                 thumbnail: true,
                 style_kind: ButtonStyleKind::ThumbnailCard,
-                shape_mask: ButtonShapeMask::RoundedRect,
-                palette: palette([43, 16, 85], [255, 255, 255], [255, 209, 102]),
+                shape_mask: ButtonShapeMask::Rectangle,
+                palette: palette([252, 231, 178], [178, 58, 72], [42, 157, 143]),
                 font_family: "Trebuchet MS",
-                font_size: 19,
+                font_size: 18,
                 font_weight: "bold",
-                text_color: "#FFFFFF",
-                title_color: "#FFFFFF",
-                fill_color: "#3C1A78",
-                shadow_color: "#000000",
-                margin_x: 0.055,
-                margin_y: 0.08,
-                gap: 0.02,
-                header_ratio: 0.13,
-                footer_ratio: 0.1,
-                dim_percent: 0,
-                blur_px: 0,
-                decor: Decor::Confetti {
-                    colors: ["#FFD166", "#EF476F", "#06D6A0", "#4CC9F0"],
-                },
-            },
-            MenuTemplate {
-                id: MenuTemplateId::Travel,
-                name: "Viaje",
-                description: "Azul petróleo y arena, como un horizonte de playa.",
-                columns: 3,
-                rows: 2,
-                thumbnail: true,
-                style_kind: ButtonStyleKind::ThumbnailCard,
-                shape_mask: ButtonShapeMask::RoundedRect,
-                palette: palette([14, 59, 67], [255, 255, 255], [233, 196, 106]),
-                font_family: "Verdana",
-                font_size: 17,
-                font_weight: "bold",
-                text_color: "#FFFFFF",
-                title_color: "#FFFFFF",
-                fill_color: "#0B2E34",
-                shadow_color: "#000000",
-                margin_x: 0.055,
-                margin_y: 0.075,
-                gap: 0.02,
-                header_ratio: 0.12,
+                text_color: "#3D2C2E",
+                title_color: "#B23A48",
+                fill_color: "#FFFFFF",
+                shadow_color: "#FFFFFF",
+                margin_x: 0.07,
+                margin_y: 0.07,
+                gap: 0.04,
+                header_ratio: 0.14,
                 footer_ratio: 0.12,
                 dim_percent: 0,
                 blur_px: 0,
-                decor: Decor::Horizon { color: "#E9C46A" },
+                paper: true,
+                decor: Decor::Paper(Design::Sprinkles),
+            },
+            MenuTemplate {
+                id: MenuTemplateId::Travel,
+                name: "Mapa y etiquetas",
+                description: "Mapa con meridianos, una brújula y los episodios en etiquetas de equipaje.",
+                columns: 3,
+                rows: 2,
+                thumbnail: true,
+                style_kind: ButtonStyleKind::ThumbnailCard,
+                shape_mask: ButtonShapeMask::Rectangle,
+                palette: palette([154, 207, 221], [31, 59, 77], [192, 57, 43]),
+                font_family: "Verdana",
+                font_size: 15,
+                font_weight: "bold",
+                text_color: "#2F2A22",
+                title_color: "#1F3B4D",
+                fill_color: "#F3E2BF",
+                shadow_color: "#FFFFFF",
+                margin_x: 0.08,
+                margin_y: 0.08,
+                gap: 0.055,
+                header_ratio: 0.13,
+                footer_ratio: 0.12,
+                dim_percent: 0,
+                blur_px: 0,
+                paper: true,
+                decor: Decor::Paper(Design::LuggageMap),
             },
             MenuTemplate {
                 id: MenuTemplateId::Sports,
-                name: "Deportes",
-                description: "Negro y rojo intenso, letra condensada y franjas.",
+                name: "Cancha",
+                description: "Césped con las líneas de la cancha y el título en un marcador.",
                 columns: 2,
                 rows: 2,
                 thumbnail: true,
                 style_kind: ButtonStyleKind::ThumbnailCard,
                 shape_mask: ButtonShapeMask::Rectangle,
-                palette: palette([16, 20, 24], [255, 255, 255], [230, 57, 70]),
+                palette: palette([47, 125, 50], [255, 212, 0], [255, 255, 255]),
                 font_family: "Impact",
                 font_size: 22,
                 font_weight: "normal",
                 text_color: "#FFFFFF",
-                title_color: "#FFFFFF",
-                fill_color: "#1B2128",
+                title_color: "#FFD400",
+                fill_color: "#121212",
                 shadow_color: "#000000",
-                margin_x: 0.1,
+                margin_x: 0.14,
                 margin_y: 0.08,
-                gap: 0.025,
-                header_ratio: 0.12,
-                footer_ratio: 0.11,
+                gap: 0.05,
+                header_ratio: 0.13,
+                footer_ratio: 0.12,
                 dim_percent: 0,
                 blur_px: 0,
-                decor: Decor::Stripes { color: "#E63946" },
+                paper: true,
+                decor: Decor::Paper(Design::Pitch),
             },
             MenuTemplate {
                 id: MenuTemplateId::Holidays,
-                name: "Vacaciones",
-                description: "Claro y soleado, con una franja naranja.",
+                name: "Playa",
+                description: "Cielo, sol, mar y arena; fotos blancas con sombra.",
                 columns: 3,
                 rows: 2,
                 thumbnail: true,
                 style_kind: ButtonStyleKind::ThumbnailCard,
-                shape_mask: ButtonShapeMask::RoundedRect,
-                palette: palette([255, 247, 230], [38, 70, 83], [255, 140, 66]),
+                shape_mask: ButtonShapeMask::Rectangle,
+                palette: palette([158, 216, 240], [18, 60, 90], [255, 140, 66]),
                 font_family: "Trebuchet MS",
-                font_size: 18,
+                font_size: 17,
                 font_weight: "bold",
-                text_color: "#FFFFFF",
-                title_color: "#264653",
-                fill_color: "#264653",
-                shadow_color: "#000000",
-                margin_x: 0.055,
-                margin_y: 0.08,
-                gap: 0.02,
+                text_color: "#123C5A",
+                title_color: "#123C5A",
+                fill_color: "#FFFFFF",
+                shadow_color: "#FFFFFF",
+                margin_x: 0.06,
+                margin_y: 0.07,
+                gap: 0.035,
                 header_ratio: 0.14,
-                footer_ratio: 0.1,
+                footer_ratio: 0.12,
                 dim_percent: 0,
                 blur_px: 0,
-                decor: Decor::TopBand { color: "#FF8C42" },
+                paper: true,
+                decor: Decor::Paper(Design::Beach),
             },
             MenuTemplate {
                 id: MenuTemplateId::OldFilm,
-                name: "Cine antiguo",
-                description: "Sepia oscuro con bordes de película.",
+                name: "Cine mudo",
+                description: "Rótulo de cine mudo: doble marco, grano y rayas de película.",
                 columns: 1,
                 rows: 4,
                 thumbnail: true,
                 style_kind: ButtonStyleKind::ClassicFrame,
                 shape_mask: ButtonShapeMask::Rectangle,
-                palette: palette([26, 22, 18], [245, 230, 200], [200, 160, 90]),
+                palette: palette([18, 17, 16], [233, 225, 207], [200, 160, 90]),
                 font_family: "Georgia",
                 font_size: 21,
                 font_weight: "normal",
-                text_color: "#F5E6C8",
-                title_color: "#F5E6C8",
-                fill_color: "#2A231C",
+                text_color: "#E9E1CF",
+                title_color: "#E9E1CF",
+                fill_color: "#121110",
                 shadow_color: "#000000",
-                margin_x: 0.16,
-                margin_y: 0.15,
+                margin_x: 0.17,
+                margin_y: 0.12,
                 gap: 0.025,
-                header_ratio: 0.12,
-                footer_ratio: 0.1,
+                header_ratio: 0.11,
+                footer_ratio: 0.12,
                 dim_percent: 0,
                 blur_px: 0,
-                decor: Decor::Filmstrip {
-                    band: "#0A0806",
-                    hole: "#3A3128",
-                },
+                paper: true,
+                decor: Decor::Paper(Design::Intertitle),
             },
             MenuTemplate {
                 id: MenuTemplateId::Nature,
-                name: "Naturaleza",
-                description: "Verde bosque con una franja de pradera.",
+                name: "Cuaderno de campo",
+                description: "Papel kraft, ramitas dibujadas y fotos pegadas con cinta.",
                 columns: 2,
                 rows: 2,
                 thumbnail: true,
                 style_kind: ButtonStyleKind::ThumbnailCard,
-                shape_mask: ButtonShapeMask::RoundedRect,
-                palette: palette([31, 58, 43], [255, 255, 255], [149, 213, 178]),
+                shape_mask: ButtonShapeMask::Rectangle,
+                palette: palette([216, 198, 161], [62, 74, 44], [107, 142, 61]),
                 font_family: "Palatino Linotype",
-                font_size: 21,
+                font_size: 19,
                 font_weight: "bold",
-                text_color: "#FFFFFF",
-                title_color: "#FFFFFF",
-                fill_color: "#183024",
-                shadow_color: "#000000",
-                margin_x: 0.08,
+                text_color: "#3E4A2C",
+                title_color: "#3E4A2C",
+                fill_color: "#FBF8EF",
+                shadow_color: "#FFFFFF",
+                margin_x: 0.12,
                 margin_y: 0.08,
-                gap: 0.025,
-                header_ratio: 0.12,
+                gap: 0.05,
+                header_ratio: 0.13,
                 footer_ratio: 0.12,
                 dim_percent: 0,
                 blur_px: 0,
-                decor: Decor::Horizon { color: "#2D6A4F" },
+                paper: true,
+                decor: Decor::Paper(Design::Herbarium),
             },
             MenuTemplate {
                 id: MenuTemplateId::Documentary,
-                name: "Documental",
-                description: "Lista sobria de seis títulos sobre gris claro.",
+                name: "Periódico",
+                description: "Papel de diario, filetes y columnas de texto a los costados; seis títulos.",
                 columns: 1,
                 rows: 6,
                 thumbnail: false,
                 style_kind: ButtonStyleKind::TextOnly,
                 shape_mask: ButtonShapeMask::Rectangle,
-                palette: palette([242, 242, 242], [29, 53, 87], [230, 57, 70]),
-                font_family: "Arial",
+                palette: palette([239, 235, 227], [179, 38, 30], [26, 26, 26]),
+                font_family: "Georgia",
                 font_size: 18,
                 font_weight: "bold",
-                text_color: "#1D3557",
-                title_color: "#FFFFFF",
-                fill_color: "#F2F2F2",
+                text_color: "#1A1A1A",
+                title_color: "#1A1A1A",
+                fill_color: "#EFEBE3",
                 shadow_color: "#FFFFFF",
-                margin_x: 0.12,
+                margin_x: 0.25,
                 margin_y: 0.06,
                 gap: 0.012,
-                header_ratio: 0.17,
-                footer_ratio: 0.09,
+                header_ratio: 0.14,
+                footer_ratio: 0.12,
                 dim_percent: 0,
                 blur_px: 0,
-                decor: Decor::TopBand { color: "#1D3557" },
+                paper: false,
+                decor: Decor::Paper(Design::Newspaper),
             },
             MenuTemplate {
                 id: MenuTemplateId::Kids,
-                name: "Infantil",
-                description: "Celeste con confeti y botones redondos amarillos.",
+                name: "Pizarra",
+                description: "Pizarra verde con marco de madera, tizas de colores y recuadros de tiza.",
                 columns: 2,
                 rows: 3,
                 thumbnail: false,
-                style_kind: ButtonStyleKind::PlayBadge,
-                shape_mask: ButtonShapeMask::RoundedRect,
-                palette: palette([76, 201, 240], [29, 53, 87], [255, 255, 255]),
+                style_kind: ButtonStyleKind::TextOnly,
+                shape_mask: ButtonShapeMask::Rectangle,
+                palette: palette([46, 74, 58], [255, 230, 109], [255, 159, 178]),
                 font_family: "Trebuchet MS",
                 font_size: 20,
                 font_weight: "bold",
-                text_color: "#1D3557",
-                title_color: "#1D3557",
-                fill_color: "#FFFFFF",
-                shadow_color: "#FFFFFF",
-                margin_x: 0.08,
-                margin_y: 0.08,
-                gap: 0.02,
+                text_color: "#F4F4EE",
+                title_color: "#FFE66D",
+                fill_color: "#2E4A3A",
+                shadow_color: "#000000",
+                margin_x: 0.1,
+                margin_y: 0.09,
+                gap: 0.035,
                 header_ratio: 0.15,
-                footer_ratio: 0.09,
+                footer_ratio: 0.12,
                 dim_percent: 0,
                 blur_px: 0,
-                decor: Decor::Confetti {
-                    colors: ["#FFD166", "#EF476F", "#FFFFFF", "#06D6A0"],
-                },
+                paper: false,
+                decor: Decor::Paper(Design::Chalkboard),
             },
             MenuTemplate {
                 id: MenuTemplateId::Elegant,
-                name: "Elegante",
-                description: "Negro profundo, píldoras de cristal y un marco dorado.",
+                name: "Art déco",
+                description: "Negro y dorado: marcos dobles, abanicos y adornos art déco.",
                 columns: 1,
                 rows: 4,
                 thumbnail: false,
-                style_kind: ButtonStyleKind::GlassPill,
-                shape_mask: ButtonShapeMask::RoundedRect,
-                palette: palette([11, 11, 15], [245, 222, 179], [212, 175, 55]),
+                style_kind: ButtonStyleKind::TextOnly,
+                shape_mask: ButtonShapeMask::Rectangle,
+                palette: palette([15, 15, 18], [201, 164, 76], [232, 217, 168]),
                 font_family: "Palatino Linotype",
                 font_size: 22,
                 font_weight: "normal",
-                text_color: "#F5DEB3",
-                title_color: "#F5DEB3",
-                fill_color: "#1A1A22",
+                text_color: "#E8D9A8",
+                title_color: "#E8D9A8",
+                fill_color: "#0F0F12",
                 shadow_color: "#000000",
-                margin_x: 0.2,
-                margin_y: 0.08,
+                margin_x: 0.22,
+                margin_y: 0.09,
                 gap: 0.025,
-                header_ratio: 0.15,
-                footer_ratio: 0.1,
+                header_ratio: 0.14,
+                footer_ratio: 0.12,
                 dim_percent: 0,
                 blur_px: 0,
-                decor: Decor::Frame { color: "#D4AF37" },
+                paper: false,
+                decor: Decor::Paper(Design::ArtDeco),
             },
             // Dense text lists (1.3): a whole season on one or two pages.
             // DVD menus allow 36 buttons, so 24 episodes plus the page
             // buttons still fit.
             MenuTemplate {
                 id: MenuTemplateId::EpisodeList,
-                name: "Lista de episodios",
-                description: "Doce episodios por página en dos columnas, sobre azul noche.",
+                name: "Etiqueta de casete",
+                description: "Etiqueta de casete con franjas de colores y renglones; doce episodios por página en dos columnas.",
                 columns: 2,
                 rows: 6,
                 thumbnail: false,
                 style_kind: ButtonStyleKind::TextOnly,
                 shape_mask: ButtonShapeMask::Rectangle,
-                palette: palette([13, 27, 42], [255, 214, 10], [119, 141, 169]),
-                font_family: "Arial",
-                font_size: 17,
+                palette: palette([245, 241, 230], [215, 38, 61], [46, 134, 171]),
+                font_family: "Courier New",
+                font_size: 16,
                 font_weight: "bold",
-                text_color: "#E0E1DD",
-                title_color: "#FFD60A",
-                fill_color: "#0D1B2A",
-                shadow_color: "#000000",
-                margin_x: 0.08,
+                text_color: "#1B2A4A",
+                title_color: "#1B2A4A",
+                fill_color: "#F5F1E6",
+                shadow_color: "#FFFFFF",
+                margin_x: 0.1,
                 margin_y: 0.06,
                 gap: 0.012,
-                header_ratio: 0.15,
-                footer_ratio: 0.1,
+                header_ratio: 0.17,
+                footer_ratio: 0.11,
                 dim_percent: 0,
                 blur_px: 0,
-                decor: Decor::Stripes { color: "#415A77" },
+                paper: false,
+                decor: Decor::Paper(Design::CassetteLabel),
             },
             MenuTemplate {
                 id: MenuTemplateId::SeasonIndex,
-                name: "Índice de temporada",
-                description: "Dieciocho episodios por página en tres columnas, sobre grafito.",
+                name: "Ficha de biblioteca",
+                description: "Ficha de cartulina con filete rojo y renglones azules; dieciocho episodios por página en tres columnas.",
                 columns: 3,
                 rows: 6,
                 thumbnail: false,
                 style_kind: ButtonStyleKind::TextOnly,
                 shape_mask: ButtonShapeMask::Rectangle,
-                palette: palette([30, 30, 36], [255, 255, 255], [244, 162, 97]),
-                font_family: "Arial",
-                font_size: 15,
+                palette: palette([240, 228, 196], [192, 57, 43], [46, 94, 140]),
+                font_family: "Courier New",
+                font_size: 14,
                 font_weight: "bold",
-                text_color: "#EDEDED",
-                title_color: "#F4A261",
-                fill_color: "#1E1E24",
-                shadow_color: "#000000",
+                text_color: "#2C2C2C",
+                title_color: "#C0392B",
+                fill_color: "#F0E4C4",
+                shadow_color: "#FFFFFF",
                 margin_x: 0.06,
                 margin_y: 0.06,
                 gap: 0.01,
@@ -600,24 +659,25 @@ fn templates() -> &'static [MenuTemplate] {
                 footer_ratio: 0.1,
                 dim_percent: 0,
                 blur_px: 0,
-                decor: Decor::TopBand { color: "#2B2B33" },
+                paper: false,
+                decor: Decor::Paper(Design::IndexCard),
             },
             MenuTemplate {
                 id: MenuTemplateId::CompactIndex,
-                name: "Índice compacto",
-                description: "Veinticuatro episodios por página en cuatro columnas: una serie larga en pocas páginas.",
+                name: "Tablero de estación",
+                description: "Letras ámbar de un tablero de salidas: una serie larga en pocas páginas, veinticuatro episodios por página.",
                 columns: 4,
                 rows: 6,
                 thumbnail: false,
                 style_kind: ButtonStyleKind::TextOnly,
                 shape_mask: ButtonShapeMask::Rectangle,
-                palette: palette([8, 8, 8], [255, 255, 255], [72, 202, 228]),
-                font_family: "Arial",
+                palette: palette([18, 18, 18], [255, 255, 255], [255, 176, 0]),
+                font_family: "Courier New",
                 font_size: 13,
                 font_weight: "bold",
-                text_color: "#DADADA",
-                title_color: "#48CAE4",
-                fill_color: "#080808",
+                text_color: "#FFB000",
+                title_color: "#FFB000",
+                fill_color: "#121212",
                 shadow_color: "#000000",
                 margin_x: 0.05,
                 margin_y: 0.06,
@@ -626,7 +686,198 @@ fn templates() -> &'static [MenuTemplate] {
                 footer_ratio: 0.1,
                 dim_percent: 0,
                 blur_px: 0,
-                decor: Decor::Frame { color: "#48CAE4" },
+                paper: false,
+                decor: Decor::Paper(Design::Departures),
+            },
+            // 1.3.9: templates after physical objects (owner's choice on
+            // 2026-12-07: «son unicas y no parecen IA»).
+            MenuTemplate {
+                id: MenuTemplateId::CinemaMarquee,
+                name: "Sala de cine",
+                description: "Telón rojo y una marquesina con lamparitas; la lista de episodios va en la marquesina.",
+                columns: 1,
+                rows: 6,
+                thumbnail: false,
+                style_kind: ButtonStyleKind::TextOnly,
+                shape_mask: ButtonShapeMask::Rectangle,
+                palette: palette([22, 6, 6], [255, 211, 107], [201, 162, 39]),
+                font_family: "Georgia",
+                font_size: 20,
+                font_weight: "normal",
+                text_color: "#F6E7C1",
+                title_color: "#FFD36B",
+                fill_color: "#1B1410",
+                shadow_color: "#000000",
+                margin_x: 0.32,
+                margin_y: 0.13,
+                gap: 0.012,
+                header_ratio: 0.1,
+                footer_ratio: 0.1,
+                dim_percent: 0,
+                blur_px: 0,
+                paper: false,
+                decor: Decor::Theater {
+                    curtain: "#8E1414",
+                    fold: "#4A0808",
+                    gold: "#C9A227",
+                    panel: "#1B1410",
+                    bulb: "#FFE9A8",
+                },
+            },
+            MenuTemplate {
+                id: MenuTemplateId::FilmReel,
+                name: "Rollo de película",
+                description: "Tira de película con fotogramas al costado y la lista en tono sepia.",
+                columns: 1,
+                rows: 6,
+                thumbnail: false,
+                style_kind: ButtonStyleKind::TextOnly,
+                shape_mask: ButtonShapeMask::Rectangle,
+                palette: palette([236, 224, 200], [139, 44, 31], [125, 98, 71]),
+                font_family: "Georgia",
+                font_size: 20,
+                font_weight: "normal",
+                text_color: "#3D2C1A",
+                title_color: "#3D2C1A",
+                fill_color: "#ECE0C8",
+                shadow_color: "#FFFFFF",
+                margin_x: 0.3,
+                margin_y: 0.12,
+                gap: 0.012,
+                header_ratio: 0.12,
+                footer_ratio: 0.1,
+                dim_percent: 0,
+                blur_px: 0,
+                paper: false,
+                decor: Decor::FilmReel {
+                    strip: "#1D1A17",
+                    paper: "#ECE0C8",
+                    rule: "#A88D6A",
+                },
+            },
+            MenuTemplate {
+                id: MenuTemplateId::CorkBoard,
+                name: "Fotos en el corcho",
+                description: "Fotos instantáneas clavadas con chinches en un corcho.",
+                columns: 3,
+                rows: 2,
+                thumbnail: true,
+                style_kind: ButtonStyleKind::ThumbnailCard,
+                shape_mask: ButtonShapeMask::Rectangle,
+                palette: palette([185, 138, 85], [255, 243, 107], [255, 255, 255]),
+                font_family: "Trebuchet MS",
+                font_size: 17,
+                font_weight: "normal",
+                text_color: "#333333",
+                title_color: "#FFFAF0",
+                fill_color: "#FBFAF5",
+                shadow_color: "#FFFFFF",
+                margin_x: 0.1,
+                margin_y: 0.08,
+                gap: 0.05,
+                header_ratio: 0.12,
+                footer_ratio: 0.1,
+                dim_percent: 0,
+                blur_px: 0,
+                paper: true,
+                decor: Decor::CorkBoard {
+                    dot: "#A37443",
+                    card: "#FBFAF5",
+                    pins: ["#DD3333", "#22AA77", "#3366CC", "#EE9900"],
+                },
+            },
+            MenuTemplate {
+                id: MenuTemplateId::BirthdayParty,
+                name: "Fiesta de cumpleaños",
+                description: "Banderines y globos de colores; miniaturas en tarjetas blancas.",
+                columns: 2,
+                rows: 2,
+                thumbnail: true,
+                style_kind: ButtonStyleKind::ThumbnailCard,
+                shape_mask: ButtonShapeMask::Rectangle,
+                palette: palette([255, 247, 234], [42, 157, 143], [230, 57, 70]),
+                font_family: "Trebuchet MS",
+                font_size: 19,
+                font_weight: "bold",
+                text_color: "#3D3D3D",
+                title_color: "#E63946",
+                fill_color: "#FFFFFF",
+                shadow_color: "#FFFFFF",
+                margin_x: 0.16,
+                margin_y: 0.1,
+                gap: 0.04,
+                header_ratio: 0.16,
+                footer_ratio: 0.1,
+                dim_percent: 0,
+                blur_px: 0,
+                paper: true,
+                decor: Decor::Bunting {
+                    string: "#8D6E63",
+                    colors: ["#E63946", "#F4A261", "#2A9D8F", "#E9C46A", "#457B9D"],
+                    card: "#FFFFFF",
+                },
+            },
+            MenuTemplate {
+                id: MenuTemplateId::Postcard,
+                name: "Postal de viaje",
+                description: "Papel de postal, una ruta punteada, un matasellos y miniaturas con borde de estampilla.",
+                columns: 2,
+                rows: 2,
+                thumbnail: true,
+                style_kind: ButtonStyleKind::ThumbnailCard,
+                shape_mask: ButtonShapeMask::Rectangle,
+                palette: palette([241, 230, 207], [181, 82, 59], [59, 49, 37]),
+                font_family: "Georgia",
+                font_size: 18,
+                font_weight: "normal",
+                text_color: "#3B3125",
+                title_color: "#3B3125",
+                fill_color: "#FFFFFF",
+                shadow_color: "#FFFFFF",
+                margin_x: 0.16,
+                margin_y: 0.1,
+                gap: 0.045,
+                header_ratio: 0.16,
+                footer_ratio: 0.1,
+                dim_percent: 0,
+                blur_px: 0,
+                paper: true,
+                decor: Decor::Postcard {
+                    line: "#E2D3B5",
+                    ink: "#B5523B",
+                    paper: "#F1E6CF",
+                },
+            },
+            MenuTemplate {
+                id: MenuTemplateId::WeddingCard,
+                name: "Boda clásica",
+                description: "Papel crema, marco doble dorado con adornos en las esquinas.",
+                columns: 2,
+                rows: 2,
+                thumbnail: true,
+                style_kind: ButtonStyleKind::ThumbnailCard,
+                shape_mask: ButtonShapeMask::Rectangle,
+                palette: palette([250, 245, 238], [176, 141, 87], [74, 59, 50]),
+                font_family: "Palatino Linotype",
+                font_size: 19,
+                font_weight: "normal",
+                text_color: "#4A3B32",
+                title_color: "#4A3B32",
+                fill_color: "#FFFFFF",
+                shadow_color: "#FFFFFF",
+                margin_x: 0.2,
+                margin_y: 0.13,
+                gap: 0.04,
+                header_ratio: 0.16,
+                footer_ratio: 0.1,
+                dim_percent: 0,
+                blur_px: 0,
+                paper: true,
+                decor: Decor::WeddingCard {
+                    gold: "#B08D57",
+                    card: "#FFFFFF",
+                    edge: "#E1D3BD",
+                },
             },
         ]
     })
@@ -874,8 +1125,10 @@ pub fn apply_template(
         if index > 0 {
             menu.items.clear();
         }
+        let rects = grid_rects(menu.canvas, &template, page_episodes.len(), page_count > 1);
         if bare {
-            menu.items.extend(backdrop_items(menu.canvas, &template));
+            menu.items
+                .extend(backdrop_items(menu.canvas, &template, &rects));
         }
         menu.items.extend(template_items(
             root,
@@ -888,7 +1141,6 @@ pub fn apply_template(
             menu.items.extend(custom_items.clone());
         }
         menu.buttons.clear();
-        let rects = grid_rects(menu.canvas, &template, page_episodes.len(), page_count > 1);
         for (slot, episode) in page_episodes.iter().enumerate() {
             let mut button = selected_episode_buttons
                 .iter()
@@ -1217,6 +1469,7 @@ fn default_episode_button(
         motion_preview: None,
         nav_override: NavOverride::default(),
         enabled: true,
+        paper: template.paper,
     }
 }
 
@@ -1235,6 +1488,7 @@ fn apply_template_button_style(
     button.text_color = template.text_color.to_string();
     button.shadow_color = template.shadow_color.to_string();
     button.fill_color = template.fill_color.to_string();
+    button.paper = template.paper;
     if button.name.trim().is_empty() {
         button.name = title.to_string();
     }
@@ -1284,7 +1538,11 @@ fn disc_title(project: &Project, root: &Menu) -> String {
 
 /// The template's own background colour and decoration, under the title.
 /// Skipped when the user chose a picture or video as the menu background.
-fn backdrop_items(canvas: CanvasSpec, template: &MenuTemplate) -> Vec<MenuItem> {
+fn backdrop_items(
+    canvas: CanvasSpec,
+    template: &MenuTemplate,
+    cells: &[LogicalRect],
+) -> Vec<MenuItem> {
     let width = f64::from(canvas.width);
     let height = f64::from(canvas.height);
     let rgb = template.palette.colors[0].rgb;
@@ -1413,8 +1671,494 @@ fn backdrop_items(canvas: CanvasSpec, template: &MenuTemplate) -> Vec<MenuItem> 
                 add(x, 0.0, stripe, height, color, None, 0.0);
             }
         }
+        Decor::Theater { .. }
+        | Decor::FilmReel { .. }
+        | Decor::CorkBoard { .. }
+        | Decor::Bunting { .. }
+        | Decor::Postcard { .. }
+        | Decor::WeddingCard { .. } => {
+            items.extend(object_decor(template.decor, width, height, unit, cells));
+        }
+        Decor::Paper(design) => {
+            items.extend(
+                crate::paper_decor::draw(design, canvas, cells)
+                    .into_iter()
+                    .map(MenuItem::Shape),
+            );
+        }
     }
     items
+}
+
+/// A decor shape with the 1.3.9 drawing options (see `ShapeItem`).
+fn decor(index: usize, x: f64, y: f64, w: f64, h: f64, fill: &str) -> ShapeItem {
+    ShapeItem::rect(
+        format!("tpl:decor-x{index}"),
+        LogicalRect::new(x.round(), y.round(), w.round().max(1.0), h.round().max(1.0)),
+        fill,
+    )
+}
+
+/// The smallest rectangle around every cell.
+fn cells_bounds(cells: &[LogicalRect]) -> Option<(f64, f64, f64, f64)> {
+    let first = cells.first()?;
+    let mut bounds = (first.x, first.y, first.x + first.w, first.y + first.h);
+    for cell in cells {
+        bounds.0 = bounds.0.min(cell.x);
+        bounds.1 = bounds.1.min(cell.y);
+        bounds.2 = bounds.2.max(cell.x + cell.w);
+        bounds.3 = bounds.3.max(cell.y + cell.h);
+    }
+    Some(bounds)
+}
+
+/// The occasion templates of 1.3.9, drawn after physical objects. Every
+/// shape is a `tpl:decor-x*` item, so the editor, the app's discs and the
+/// command line's discs draw the same thing (shapes.rs / shapes.ts).
+fn object_decor(
+    decor_kind: Decor,
+    width: f64,
+    height: f64,
+    unit: f64,
+    cells: &[LogicalRect],
+) -> Vec<MenuItem> {
+    let mut out: Vec<ShapeItem> = Vec::new();
+    let push = |shape: ShapeItem, out: &mut Vec<ShapeItem>| out.push(shape);
+    match decor_kind {
+        Decor::Theater {
+            curtain,
+            fold,
+            gold,
+            panel,
+            bulb,
+        } => {
+            let side = (width * 0.2).round();
+            for x in [0.0, width - side] {
+                let index = out.len();
+                push(
+                    ShapeItem {
+                        pattern: Some(ShapePattern::Stripes {
+                            color: fold.to_string(),
+                            period: (26.0 * unit) as f32,
+                            width: 0.0,
+                            vertical: true,
+                            soft: true,
+                            opacity: 0.85,
+                        }),
+                        ..decor(index, x, 0.0, side, height, curtain)
+                    },
+                    &mut out,
+                );
+            }
+            // Tall enough to hold the title band (18 to 54 px at 480 lines).
+            let valance = (58.0 * unit).round();
+            let index = out.len();
+            push(
+                ShapeItem {
+                    pattern: Some(ShapePattern::Stripes {
+                        color: fold.to_string(),
+                        period: (34.0 * unit) as f32,
+                        width: 0.0,
+                        vertical: true,
+                        soft: true,
+                        opacity: 0.7,
+                    }),
+                    shadow: Some(ShapeShadow {
+                        color: "#000000".into(),
+                        opacity: 0.6,
+                        blur: (8.0 * unit) as f32,
+                        dx: 0.0,
+                        dy: (3.0 * unit) as f32,
+                    }),
+                    ..decor(index, 0.0, 0.0, width, valance, curtain)
+                },
+                &mut out,
+            );
+            let index = out.len();
+            push(
+                decor(index, 0.0, valance, width, (2.0 * unit).max(2.0), gold),
+                &mut out,
+            );
+            if let Some((x0, y0, x1, y1)) = cells_bounds(cells) {
+                let pad = 16.0 * unit;
+                let (px, py, pw, ph) = (
+                    x0 - pad,
+                    y0 - pad * 1.6,
+                    x1 - x0 + pad * 2.0,
+                    y1 - y0 + pad * 3.2,
+                );
+                let index = out.len();
+                push(
+                    ShapeItem {
+                        stroke: Some(gold.to_string()),
+                        stroke_width: (3.0 * unit) as f32,
+                        radius: (4.0 * unit) as f32,
+                        ..decor(index, px, py, pw, ph, panel)
+                    },
+                    &mut out,
+                );
+                for y in [py + 5.0 * unit, py + ph - 13.0 * unit] {
+                    let index = out.len();
+                    push(
+                        ShapeItem {
+                            pattern: Some(ShapePattern::Dots {
+                                color: bulb.to_string(),
+                                spacing: (16.0 * unit) as f32,
+                                radius: (2.6 * unit) as f32,
+                                opacity: 1.0,
+                            }),
+                            ..decor(
+                                index,
+                                px + 8.0 * unit,
+                                y,
+                                pw - 16.0 * unit,
+                                8.0 * unit,
+                                "#00000000",
+                            )
+                        },
+                        &mut out,
+                    );
+                }
+            }
+        }
+        Decor::FilmReel { strip, paper, rule } => {
+            let (x, w) = ((width * 0.07).round(), (width * 0.17).round());
+            let index = out.len();
+            push(decor(index, x, 0.0, w, height, strip), &mut out);
+            let hole = (9.0 * unit).round().max(4.0);
+            for hx in [x + hole * 0.5, x + w - hole * 1.5] {
+                let index = out.len();
+                push(
+                    ShapeItem {
+                        pattern: Some(ShapePattern::Stripes {
+                            color: paper.to_string(),
+                            period: (24.0 * unit) as f32,
+                            width: (12.0 * unit) as f32,
+                            vertical: false,
+                            soft: false,
+                            opacity: 1.0,
+                        }),
+                        ..decor(index, hx, 0.0, hole, height, strip)
+                    },
+                    &mut out,
+                );
+            }
+            let frames = ["#9C8C7A", "#B39466", "#8C9A7E", "#9A8291"];
+            let frame_h = (height - 10.0 * unit * 5.0) / 4.0;
+            for (number, color) in frames.iter().enumerate() {
+                let index = out.len();
+                let y = 10.0 * unit + number as f64 * (frame_h + 10.0 * unit);
+                push(
+                    ShapeItem {
+                        fill_to: Some("#3B3026".into()),
+                        ..decor(index, x + hole * 2.2, y, w - hole * 4.4, frame_h, color)
+                    },
+                    &mut out,
+                );
+            }
+            for cell in cells {
+                let index = out.len();
+                push(
+                    ShapeItem {
+                        pattern: Some(ShapePattern::Dots {
+                            color: rule.to_string(),
+                            spacing: (6.0 * unit) as f32,
+                            radius: (0.9 * unit) as f32,
+                            opacity: 1.0,
+                        }),
+                        ..decor(
+                            index,
+                            cell.x,
+                            cell.y + cell.h - 2.0 * unit,
+                            cell.w,
+                            3.0 * unit,
+                            "#00000000",
+                        )
+                    },
+                    &mut out,
+                );
+            }
+        }
+        Decor::CorkBoard { dot, card, pins } => {
+            let index = out.len();
+            push(
+                ShapeItem {
+                    pattern: Some(ShapePattern::Dots {
+                        color: dot.to_string(),
+                        spacing: (13.0 * unit) as f32,
+                        radius: (2.4 * unit) as f32,
+                        opacity: 0.8,
+                    }),
+                    ..decor(index, 0.0, 0.0, width, height, "#00000000")
+                },
+                &mut out,
+            );
+            for (number, cell) in cells.iter().enumerate() {
+                let index = out.len();
+                push(
+                    ShapeItem {
+                        shadow: Some(ShapeShadow {
+                            color: "#000000".into(),
+                            opacity: 0.4,
+                            blur: (7.0 * unit) as f32,
+                            dx: (3.0 * unit) as f32,
+                            dy: (4.0 * unit) as f32,
+                        }),
+                        ..decor(index, cell.x, cell.y, cell.w, cell.h, card)
+                    },
+                    &mut out,
+                );
+                let pin = (13.0 * unit).round();
+                let index = out.len();
+                push(
+                    ShapeItem {
+                        outline: ShapeKind::Ellipse,
+                        shadow: Some(ShapeShadow {
+                            color: "#000000".into(),
+                            opacity: 0.45,
+                            blur: (2.0 * unit) as f32,
+                            dx: (1.5 * unit) as f32,
+                            dy: (2.0 * unit) as f32,
+                        }),
+                        ..decor(
+                            index,
+                            cell.x + cell.w / 2.0 - pin / 2.0,
+                            cell.y - pin * 0.85,
+                            pin,
+                            pin,
+                            pins[number % pins.len()],
+                        )
+                    },
+                    &mut out,
+                );
+            }
+        }
+        Decor::Bunting {
+            string,
+            colors,
+            card,
+        } => {
+            let index = out.len();
+            push(
+                decor(index, 0.0, 4.0 * unit, width, (1.5 * unit).max(1.0), string),
+                &mut out,
+            );
+            // Small enough to stay above the title band (18 px at 480 lines).
+            let flag_w = (18.0 * unit).round();
+            let step = (22.0 * unit).round();
+            let mut x = (8.0 * unit).round();
+            let mut number = 0;
+            while x + flag_w <= width {
+                let index = out.len();
+                push(
+                    ShapeItem {
+                        outline: ShapeKind::TriangleDown,
+                        ..decor(
+                            index,
+                            x,
+                            5.0 * unit,
+                            flag_w,
+                            12.0 * unit,
+                            colors[number % colors.len()],
+                        )
+                    },
+                    &mut out,
+                );
+                x += step;
+                number += 1;
+            }
+            for (fx, fy, number) in [
+                (0.04, 0.32, 0),
+                (0.08, 0.46, 2),
+                (0.9, 0.34, 3),
+                (0.94, 0.48, 4),
+            ] {
+                let (bw, bh) = ((26.0 * unit).round(), (32.0 * unit).round());
+                let (bx, by) = ((width * fx).round(), (height * fy).round());
+                let index = out.len();
+                push(
+                    decor(
+                        index,
+                        bx + bw / 2.0,
+                        by + bh,
+                        (1.0 * unit).max(1.0),
+                        40.0 * unit,
+                        string,
+                    ),
+                    &mut out,
+                );
+                let index = out.len();
+                push(
+                    ShapeItem {
+                        outline: ShapeKind::Ellipse,
+                        fill_to: Some("#00000033".into()),
+                        gradient_angle: 135.0,
+                        ..decor(index, bx, by, bw, bh, colors[number % colors.len()])
+                    },
+                    &mut out,
+                );
+            }
+            for cell in cells {
+                let index = out.len();
+                push(
+                    ShapeItem {
+                        shadow: Some(ShapeShadow {
+                            color: "#000000".into(),
+                            opacity: 0.18,
+                            blur: (8.0 * unit) as f32,
+                            dx: 0.0,
+                            dy: (3.0 * unit) as f32,
+                        }),
+                        ..decor(index, cell.x, cell.y, cell.w, cell.h, card)
+                    },
+                    &mut out,
+                );
+            }
+        }
+        Decor::Postcard { line, ink, paper } => {
+            let index = out.len();
+            push(
+                ShapeItem {
+                    pattern: Some(ShapePattern::Stripes {
+                        color: line.to_string(),
+                        period: (18.0 * unit) as f32,
+                        width: (1.0 * unit) as f32,
+                        vertical: false,
+                        soft: false,
+                        opacity: 0.6,
+                    }),
+                    ..decor(index, 0.0, 0.0, width, height, "#00000000")
+                },
+                &mut out,
+            );
+            let index = out.len();
+            push(
+                ShapeItem {
+                    outline: ShapeKind::Ellipse,
+                    stroke: Some(ink.to_string()),
+                    stroke_width: (1.5 * unit) as f32,
+                    dash: (6.0 * unit) as f32,
+                    opacity: 0.45,
+                    ..decor(
+                        index,
+                        width * 0.06,
+                        height * 0.24,
+                        width * 0.76,
+                        height * 0.62,
+                        "#00000000",
+                    )
+                },
+                &mut out,
+            );
+            let mark = (height * 0.15).round();
+            for (inset, line_width) in [(0.0, 2.0), (mark * 0.12, 1.0)] {
+                let index = out.len();
+                push(
+                    ShapeItem {
+                        outline: ShapeKind::Ellipse,
+                        stroke: Some(ink.to_string()),
+                        stroke_width: (line_width * unit) as f32,
+                        ..decor(
+                            index,
+                            width * 0.83 + inset,
+                            height * 0.06 + inset,
+                            mark - inset * 2.0,
+                            mark - inset * 2.0,
+                            "#00000000",
+                        )
+                    },
+                    &mut out,
+                );
+            }
+            for cell in cells {
+                let pad = 5.0 * unit;
+                let index = out.len();
+                push(
+                    ShapeItem {
+                        stroke: Some(paper.to_string()),
+                        stroke_width: (4.0 * unit) as f32,
+                        dash: (3.0 * unit) as f32,
+                        shadow: Some(ShapeShadow {
+                            color: "#000000".into(),
+                            opacity: 0.18,
+                            blur: (5.0 * unit) as f32,
+                            dx: 0.0,
+                            dy: (2.0 * unit) as f32,
+                        }),
+                        ..decor(
+                            index,
+                            cell.x - pad,
+                            cell.y - pad,
+                            cell.w + pad * 2.0,
+                            cell.h + pad * 2.0,
+                            "#FFFFFF",
+                        )
+                    },
+                    &mut out,
+                );
+            }
+        }
+        Decor::WeddingCard { gold, card, edge } => {
+            for (inset, line_width) in [(0.04, 2.0), (0.052, 1.0)] {
+                let (ix, iy) = ((width * inset).round(), (height * inset).round());
+                let index = out.len();
+                push(
+                    ShapeItem {
+                        stroke: Some(gold.to_string()),
+                        stroke_width: (line_width * unit) as f32,
+                        ..decor(
+                            index,
+                            ix,
+                            iy,
+                            width - ix * 2.0,
+                            height - iy * 2.0,
+                            "#00000000",
+                        )
+                    },
+                    &mut out,
+                );
+            }
+            let ring = (14.0 * unit).round();
+            let (ix, iy) = ((width * 0.04).round(), (height * 0.04).round());
+            for (cx, cy) in [
+                (ix, iy),
+                (width - ix, iy),
+                (ix, height - iy),
+                (width - ix, height - iy),
+            ] {
+                let index = out.len();
+                push(
+                    ShapeItem {
+                        outline: ShapeKind::Ellipse,
+                        stroke: Some(gold.to_string()),
+                        stroke_width: (2.0 * unit) as f32,
+                        ..decor(
+                            index,
+                            cx - ring / 2.0,
+                            cy - ring / 2.0,
+                            ring,
+                            ring,
+                            "#FAF5EE",
+                        )
+                    },
+                    &mut out,
+                );
+            }
+            for cell in cells {
+                let index = out.len();
+                push(
+                    ShapeItem {
+                        stroke: Some(edge.to_string()),
+                        stroke_width: (1.0 * unit) as f32,
+                        ..decor(index, cell.x, cell.y, cell.w, cell.h, card)
+                    },
+                    &mut out,
+                );
+            }
+        }
+        _ => {}
+    }
+    out.into_iter().map(MenuItem::Shape).collect()
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -1429,11 +2173,9 @@ fn shape(
     stroke_width: f64,
 ) -> MenuItem {
     MenuItem::Shape(ShapeItem {
-        id: id.to_string(),
-        rect: LogicalRect::new(x, y, w, h),
-        fill: fill.to_string(),
         stroke: stroke.map(str::to_string),
         stroke_width: stroke_width as f32,
+        ..ShapeItem::rect(id, LogicalRect::new(x, y, w, h), fill)
     })
 }
 
@@ -1676,6 +2418,7 @@ pub(crate) fn nav_button(
         motion_preview: None,
         nav_override: NavOverride::default(),
         enabled: true,
+        paper: false,
     }
 }
 

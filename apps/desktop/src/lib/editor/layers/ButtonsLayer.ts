@@ -2,7 +2,7 @@ import Konva from "konva";
 import { thumbnailKey } from "../thumbnailKey";
 import type { Menu_Serialize, MenuButton_Serialize, SubpicturePalette } from "../../api/bindings";
 import { buttonStyleLayout, type ButtonLayout } from "../buttonLayout";
-import { fittedButtonLabel, normalizeRect } from "../exportMenu";
+import { fittedButtonLabel, isLight, isPaper, normalizeRect } from "../exportMenu";
 import { hexToRgba } from "../../utils/color";
 
 export type PreviewState = "normal" | "highlight" | "select";
@@ -223,7 +223,8 @@ export class ButtonsLayer {
         node.listening(false);
       });
 
-      if (button.styleKind === "thumbnailCard") {
+      // The same plate rule as the disc (exportMenu.ts).
+      if (button.styleKind === "thumbnailCard" && !isPaper(button) && !isLight(button.fillColor)) {
         group.add(
           new Konva.Rect({
             name: "button-label-background",
@@ -395,14 +396,16 @@ function drawStyle(
       break;
     case "thumbnailCard": {
       nodes.push(
-        roundedRectNode({
-          width,
-          height,
-          radius,
-          fill: hexToRgba(button.fillColor, 0.82),
-          stroke: "rgba(148, 163, 184, 0.55)",
-          strokeWidth: 2,
-        }),
+        isPaper(button)
+          ? new Konva.Rect({ width, height, fill: hexToRgba(button.fillColor, 1) })
+          : roundedRectNode({
+              width,
+              height,
+              radius,
+              fill: hexToRgba(button.fillColor, 0.82),
+              stroke: "rgba(148, 163, 184, 0.55)",
+              strokeWidth: 2,
+            }),
       );
       if (layout.thumbnail) {
         if (thumbnailUrl && hasThumbnail) {
@@ -437,14 +440,16 @@ function drawStyle(
       break;
     case "classicFrame":
       nodes.push(
-        roundedRectNode({
-          width,
-          height,
-          radius,
-          fill: hexToRgba(button.fillColor, 0.55),
-          stroke: "rgba(226, 232, 240, 0.65)",
-          strokeWidth: 2,
-        }),
+        isPaper(button)
+          ? new Konva.Rect({ width, height, fill: hexToRgba(button.fillColor, 1) })
+          : roundedRectNode({
+              width,
+              height,
+              radius,
+              fill: hexToRgba(button.fillColor, 0.55),
+              stroke: "rgba(226, 232, 240, 0.65)",
+              strokeWidth: 2,
+            }),
       );
       if (layout.thumbnail && thumbnailUrl && hasThumbnail) {
         nodes.push(thumbnailNode(thumbnailUrl, layout.thumbnail, layer));

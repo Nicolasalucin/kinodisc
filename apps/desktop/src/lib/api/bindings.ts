@@ -44,6 +44,12 @@ export const commands = {
 	 */
 	mediaDetectScenes: (path: string, sensitivity: number | null, minGapMs: number, startMs: number, endMs: number | null, maxChapters: number) => typedError<number[], string>(__TAURI_INVOKE("media_detect_scenes", { path, sensitivity, minGapMs, startMs, endMs, maxChapters })),
 	/**
+	 *  Finds the intro and the credits the episodes share by their sound
+	 *  (1.3.9, item H). `episodes` in disc order; each is compared with its
+	 *  neighbour.
+	 */
+	mediaDetectRepeats: (episodes: RepeatSearch[]) => typedError<RepeatFound_Serialize[], string>(__TAURI_INVOKE("media_detect_repeats", { episodes })),
+	/**
 	 *  Black borders of a video (FFmpeg cropdetect on three short samples; the
 	 *  widest picture found wins, so no real picture is ever cut). `None` when
 	 *  the borders are under 4 px.
@@ -137,6 +143,13 @@ export const commands = {
 	 *  episode). Each part is rendered like a normal project.
 	 */
 	projectSplit: (project: Project_Deserialize, strategy: SplitStrategy) => typedError<SplitResult_Serialize, string>(__TAURI_INVOKE("project_split", { project, strategy })),
+	/**  Splits the project into exactly `discs` discs of about the same length. */
+	projectSplitEven: (project: Project_Deserialize, discs: number) => typedError<SplitResult_Serialize, string>(__TAURI_INVOKE("project_split_even", { project, discs })),
+	/**
+	 *  «¿En cuántos discos?» (1.3.9): the plan of the project split evenly
+	 *  into 1, 2, … `max` discs.
+	 */
+	planDiscCounts: (project: Project_Deserialize, max: number) => typedError<DiscCountOption[], string>(__TAURI_INVOKE("plan_disc_counts", { project, max })),
 	burnListDevices: () => typedError<OpticalDevice[], string>(__TAURI_INVOKE("burn_list_devices")),
 	/**
 	 *  What disc is in `device` and how much space it has left (owner,
@@ -765,6 +778,22 @@ export type DiscConfig_Serialize = {
 	audio: AudioDefaults,
 	/**  Target player; tightens limits and adds compatibility warnings. */
 	playerPreset: PlayerPreset,
+};
+
+/**
+ *  One answer to «¿En cuántos discos?»: the plan of every disc when the
+ *  project is split evenly into `discs`.
+ */
+export type DiscCountOption = {
+	discs: number,
+	/**  Every disc fits. */
+	feasible: boolean,
+	/**  The video rate of the disc that gets the least (kb/s). */
+	lowestVideoKbps: number,
+	/**  Video rate of each disc, in order (kb/s). */
+	videoKbps: number[],
+	/**  Episodes on each disc, in order. */
+	episodes: number[],
 };
 
 export type DiscInspection = DiscInspection_Serialize | DiscInspection_Deserialize;
@@ -1454,6 +1483,12 @@ export type MenuButton_Deserialize = {
 	motionPreview?: ButtonMotionConfig_Deserialize | null,
 	navOverride?: NavOverride_Deserialize,
 	enabled?: boolean,
+	/**
+	 *  A paper card (1.3.9): a thumbnail card drawn square, opaque and
+	 *  without the outline, on the paper the template draws around it.
+	 *  Only thumbnail cards use it.
+	 */
+	paper?: boolean,
 };
 
 export type MenuButton_Serialize = {
@@ -1475,6 +1510,12 @@ export type MenuButton_Serialize = {
 	motionPreview: ButtonMotionConfig_Serialize | null,
 	navOverride: NavOverride_Serialize,
 	enabled: boolean,
+	/**
+	 *  A paper card (1.3.9): a thumbnail card drawn square, opaque and
+	 *  without the outline, on the paper the template draws around it.
+	 *  Only thumbnail cards use it.
+	 */
+	paper: boolean,
 };
 
 export type MenuId = string;
@@ -1515,7 +1556,13 @@ export type MenuScaleMode = "cover" | "contain" | "stretch";
  */
 export type MenuTemplateId = "cinemaDark" | "multiPageTvGrid" | "classicCriterion" | "retroCrt" | "minimalist" | "wedding" | "birthday" | "travel" | "sports" | "holidays" | "oldFilm" | "nature" | "documentary" | "kids" | "elegant" | 
 /**  Text lists for long series (1.3): 12, 18 and 24 episodes a page. */
-"episodeList" | "seasonIndex" | "compactIndex";
+"episodeList" | "seasonIndex" | "compactIndex" | 
+/**
+ *  Occasion templates drawn after physical objects (1.3.9): a theatre
+ *  with curtains and a marquee, a film reel, a cork board with instant
+ *  photos, a birthday with bunting, a travel postcard, a wedding card.
+ */
+"cinemaMarquee" | "filmReel" | "corkBoard" | "birthdayParty" | "postcard" | "weddingCard";
 
 export type MenuTemplateInfo = {
 	id: MenuTemplateId,
@@ -1972,6 +2019,45 @@ export type RenderOutcome_Serialize = {
 	usage: DiscUsage,
 };
 
+/**
+ *  What was found in one episode (ms from the start of its video). `intro`
+ *  and `credits` are set only when cutting them is safe; `introLater` and
+ *  `creditsEarlier` report a shared passage that is not cut.
+ */
+export type RepeatFound = RepeatFound_Serialize | RepeatFound_Deserialize;
+
+/**
+ *  What was found in one episode (ms from the start of its video). `intro`
+ *  and `credits` are set only when cutting them is safe; `introLater` and
+ *  `creditsEarlier` report a shared passage that is not cut.
+ */
+export type RepeatFound_Deserialize = {
+	intro?: [number, number] | null,
+	credits?: [number, number] | null,
+	introLater?: [number, number] | null,
+	creditsEarlier?: [number, number] | null,
+};
+
+/**
+ *  What was found in one episode (ms from the start of its video). `intro`
+ *  and `credits` are set only when cutting them is safe; `introLater` and
+ *  `creditsEarlier` report a shared passage that is not cut.
+ */
+export type RepeatFound_Serialize = {
+	intro: [number, number] | null,
+	credits: [number, number] | null,
+	introLater: [number, number] | null,
+	creditsEarlier: [number, number] | null,
+};
+
+/**  One episode to search for a shared intro and credits. */
+export type RepeatSearch = {
+	path: string,
+	/**  Position of the audio track among the file's audio streams. */
+	audioIndex: number,
+	durationMs: number,
+};
+
 export type Rotation = "none" | "clockwise" | "half" | "counterClockwise";
 
 /**  One option to try on the sample, on top of the current settings. */
@@ -1996,6 +2082,24 @@ export type ShapeItem_Deserialize = {
 	fill: string,
 	stroke?: string | null,
 	strokeWidth?: number | null,
+	/**
+	 *  Outline of the shape (1.3.9; a plain rectangle before). Not `kind`:
+	 *  that is the tag of `MenuItem`.
+	 */
+	outline?: ShapeKind,
+	/**  Corner radius of a rectangle, in canvas pixels. */
+	radius?: number | null,
+	/**  Second colour of a linear gradient from `fill` to `fill_to`. */
+	fillTo?: string | null,
+	/**  Gradient direction in degrees: 0 top to bottom, 90 left to right. */
+	gradientAngle?: number | null,
+	/**  Length of the dashes of the stroke (0: a solid line). */
+	dash?: number | null,
+	/**  0 to 1 (1: opaque). */
+	opacity?: number | null,
+	shadow?: ShapeShadow_Deserialize | null,
+	/**  A texture drawn inside the shape, over the fill. */
+	pattern?: ShapePattern_Deserialize | null,
 };
 
 export type ShapeItem_Serialize = {
@@ -2004,6 +2108,96 @@ export type ShapeItem_Serialize = {
 	fill: string,
 	stroke: string | null,
 	strokeWidth: number | null,
+	/**
+	 *  Outline of the shape (1.3.9; a plain rectangle before). Not `kind`:
+	 *  that is the tag of `MenuItem`.
+	 */
+	outline: ShapeKind,
+	/**  Corner radius of a rectangle, in canvas pixels. */
+	radius: number | null,
+	/**  Second colour of a linear gradient from `fill` to `fill_to`. */
+	fillTo: string | null,
+	/**  Gradient direction in degrees: 0 top to bottom, 90 left to right. */
+	gradientAngle: number | null,
+	/**  Length of the dashes of the stroke (0: a solid line). */
+	dash: number | null,
+	/**  0 to 1 (1: opaque). */
+	opacity: number | null,
+	shadow: ShapeShadow_Serialize | null,
+	/**  A texture drawn inside the shape, over the fill. */
+	pattern: ShapePattern_Serialize | null,
+};
+
+export type ShapeKind = "rect" | "ellipse" | 
+/**  Point at the bottom (a pennant). */
+"triangleDown" | "triangleUp";
+
+/**
+ *  Simple textures, drawn by code (no picture files): curtain folds,
+ *  stripes, ruled lines and dots.
+ */
+export type ShapePattern = ShapePattern_Serialize | ShapePattern_Deserialize;
+
+/**
+ *  Simple textures, drawn by code (no picture files): curtain folds,
+ *  stripes, ruled lines and dots.
+ */
+export type ShapePattern_Deserialize = 
+/**
+ *  Bands of `color`, `width` wide every `period` pixels; `soft` shades
+ *  them like the folds of a curtain; `vertical` runs them top to bottom.
+ */
+{ kind: "stripes"; color: string; period: number | null; width: number | null; vertical?: boolean; soft?: boolean; opacity?: number | null } | 
+/**
+ *  Round dots of `radius` on a grid of `spacing`, every other row moved
+ *  half a step.
+ */
+{ kind: "dots"; color: string; spacing: number | null; radius: number | null; opacity?: number | null };
+
+/**
+ *  Simple textures, drawn by code (no picture files): curtain folds,
+ *  stripes, ruled lines and dots.
+ */
+export type ShapePattern_Serialize = 
+/**
+ *  Bands of `color`, `width` wide every `period` pixels; `soft` shades
+ *  them like the folds of a curtain; `vertical` runs them top to bottom.
+ */
+{ kind: "stripes"; color: string; period: number | null; width: number | null; vertical: boolean; soft: boolean; opacity: number | null } | 
+/**
+ *  Round dots of `radius` on a grid of `spacing`, every other row moved
+ *  half a step.
+ */
+{ kind: "dots"; color: string; spacing: number | null; radius: number | null; opacity: number | null };
+
+/**
+ *  A soft shadow under the shape: the same outline moved by `dx`/`dy` and
+ *  faded over `blur` pixels.
+ */
+export type ShapeShadow = ShapeShadow_Serialize | ShapeShadow_Deserialize;
+
+/**
+ *  A soft shadow under the shape: the same outline moved by `dx`/`dy` and
+ *  faded over `blur` pixels.
+ */
+export type ShapeShadow_Deserialize = {
+	color: string,
+	opacity?: number | null,
+	blur?: number | null,
+	dx?: number | null,
+	dy?: number | null,
+};
+
+/**
+ *  A soft shadow under the shape: the same outline moved by `dx`/`dy` and
+ *  faded over `blur` pixels.
+ */
+export type ShapeShadow_Serialize = {
+	color: string,
+	opacity: number | null,
+	blur: number | null,
+	dx: number | null,
+	dy: number | null,
 };
 
 export type SideFill = 

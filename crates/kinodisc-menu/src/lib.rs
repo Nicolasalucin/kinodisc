@@ -2,6 +2,7 @@
 //! spumux XML construction.
 
 pub mod chapters;
+mod paper_decor;
 pub mod setup;
 pub mod templates;
 
@@ -974,6 +975,7 @@ mod tests {
                 motion_preview: None,
                 nav_override: NavOverride::default(),
                 enabled: true,
+                paper: false,
             },
             MenuButton {
                 id: ButtonId::from_u128(2),
@@ -994,6 +996,7 @@ mod tests {
                 motion_preview: None,
                 nav_override: NavOverride::default(),
                 enabled: true,
+                paper: false,
             },
         ];
         resolve_navigation(

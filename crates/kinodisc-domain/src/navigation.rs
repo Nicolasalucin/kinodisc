@@ -598,6 +598,7 @@ mod tests {
             motion_preview: None,
             nav_override: NavOverride::default(),
             enabled: true,
+            paper: false,
         }
     }
 

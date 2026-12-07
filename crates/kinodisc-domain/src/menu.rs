@@ -128,6 +128,15 @@ pub enum MenuTemplateId {
     EpisodeList,
     SeasonIndex,
     CompactIndex,
+    /// Occasion templates drawn after physical objects (1.3.9): a theatre
+    /// with curtains and a marquee, a film reel, a cork board with instant
+    /// photos, a birthday with bunting, a travel postcard, a wedding card.
+    CinemaMarquee,
+    FilmReel,
+    CorkBoard,
+    BirthdayParty,
+    Postcard,
+    WeddingCard,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
@@ -323,6 +332,107 @@ pub struct ShapeItem {
     pub stroke: Option<String>,
     #[serde(default)]
     pub stroke_width: f32,
+    /// Outline of the shape (1.3.9; a plain rectangle before). Not `kind`:
+    /// that is the tag of `MenuItem`.
+    #[serde(default)]
+    pub outline: ShapeKind,
+    /// Corner radius of a rectangle, in canvas pixels.
+    #[serde(default)]
+    pub radius: f32,
+    /// Second colour of a linear gradient from `fill` to `fill_to`.
+    #[serde(default)]
+    pub fill_to: Option<String>,
+    /// Gradient direction in degrees: 0 top to bottom, 90 left to right.
+    #[serde(default)]
+    pub gradient_angle: f32,
+    /// Length of the dashes of the stroke (0: a solid line).
+    #[serde(default)]
+    pub dash: f32,
+    /// 0 to 1 (1: opaque).
+    #[serde(default = "default_opacity")]
+    pub opacity: f32,
+    #[serde(default)]
+    pub shadow: Option<ShapeShadow>,
+    /// A texture drawn inside the shape, over the fill.
+    #[serde(default)]
+    pub pattern: Option<ShapePattern>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, specta::Type)]
+#[serde(rename_all = "camelCase")]
+pub enum ShapeKind {
+    #[default]
+    Rect,
+    Ellipse,
+    /// Point at the bottom (a pennant).
+    TriangleDown,
+    TriangleUp,
+}
+
+/// A soft shadow under the shape: the same outline moved by `dx`/`dy` and
+/// faded over `blur` pixels.
+#[derive(Debug, Clone, Serialize, Deserialize, specta::Type)]
+#[serde(rename_all = "camelCase")]
+pub struct ShapeShadow {
+    pub color: String,
+    #[serde(default)]
+    pub opacity: f32,
+    #[serde(default)]
+    pub blur: f32,
+    #[serde(default)]
+    pub dx: f32,
+    #[serde(default)]
+    pub dy: f32,
+}
+
+/// Simple textures, drawn by code (no picture files): curtain folds,
+/// stripes, ruled lines and dots.
+#[derive(Debug, Clone, Serialize, Deserialize, specta::Type)]
+#[serde(rename_all = "camelCase", tag = "kind")]
+pub enum ShapePattern {
+    /// Bands of `color`, `width` wide every `period` pixels; `soft` shades
+    /// them like the folds of a curtain; `vertical` runs them top to bottom.
+    Stripes {
+        color: String,
+        period: f32,
+        width: f32,
+        #[serde(default)]
+        vertical: bool,
+        #[serde(default)]
+        soft: bool,
+        #[serde(default = "default_opacity")]
+        opacity: f32,
+    },
+    /// Round dots of `radius` on a grid of `spacing`, every other row moved
+    /// half a step.
+    Dots {
+        color: String,
+        spacing: f32,
+        radius: f32,
+        #[serde(default = "default_opacity")]
+        opacity: f32,
+    },
+}
+
+impl ShapeItem {
+    /// A plain filled rectangle (the shapes before 1.3.9).
+    pub fn rect(id: impl Into<String>, rect: LogicalRect, fill: impl Into<String>) -> Self {
+        Self {
+            id: id.into(),
+            rect,
+            fill: fill.into(),
+            stroke: None,
+            stroke_width: 0.0,
+            outline: ShapeKind::Rect,
+            radius: 0.0,
+            fill_to: None,
+            gradient_angle: 0.0,
+            dash: 0.0,
+            opacity: 1.0,
+            shadow: None,
+            pattern: None,
+        }
+    }
 }
 
 fn default_opacity() -> f32 {
@@ -364,6 +474,11 @@ pub struct MenuButton {
     pub nav_override: NavOverride,
     #[serde(default = "default_true")]
     pub enabled: bool,
+    /// A paper card (1.3.9): a thumbnail card or a framed row drawn square,
+    /// opaque and without the outline, on the paper the template draws
+    /// around it. Other styles ignore it.
+    #[serde(default)]
+    pub paper: bool,
 }
 
 fn default_font_family() -> String {
@@ -611,5 +726,41 @@ mod tests {
             serde_json::from_str::<ButtonAction>(r#"{"kind":"setAudioTrack","track":1}"#).unwrap(),
             ButtonAction::SetAudioTrack { track: 1 }
         ));
+    }
+
+    #[test]
+    fn old_shapes_open_and_new_shapes_keep_their_outline() {
+        let old = r##"{"kind":"shape","id":"tpl:bg","rect":{"x":0,"y":0,"w":10,"h":10},"fill":"#102030"}"##;
+        let MenuItem::Shape(shape) = serde_json::from_str::<MenuItem>(old).expect("old shape")
+        else {
+            panic!("not a shape");
+        };
+        assert_eq!(shape.outline, ShapeKind::Rect);
+        assert_eq!(shape.opacity, 1.0);
+        assert!(shape.pattern.is_none() && shape.shadow.is_none());
+        let new = MenuItem::Shape(ShapeItem {
+            outline: ShapeKind::Ellipse,
+            pattern: Some(ShapePattern::Dots {
+                color: "#ffffff".into(),
+                spacing: 8.0,
+                radius: 2.0,
+                opacity: 0.5,
+            }),
+            ..ShapeItem::rect(
+                "tpl:decor-dot",
+                LogicalRect::new(1.0, 2.0, 3.0, 4.0),
+                "#000000",
+            )
+        });
+        let text = serde_json::to_string(&new).expect("save");
+        assert!(
+            text.contains(r#""kind":"shape""#) && text.contains(r#""outline":"ellipse""#),
+            "{text}"
+        );
+        let MenuItem::Shape(back) = serde_json::from_str::<MenuItem>(&text).expect("load") else {
+            panic!("not a shape");
+        };
+        assert_eq!(back.outline, ShapeKind::Ellipse);
+        assert!(matches!(back.pattern, Some(ShapePattern::Dots { .. })));
     }
 }

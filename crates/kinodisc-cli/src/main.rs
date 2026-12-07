@@ -834,7 +834,7 @@ fn help_text() -> String {
     );
     let _ = writeln!(
         out,
-        "  kinodisc-cli split <project.json> [--per-episode]   (un proyecto por disco)"
+        "  kinodisc-cli split <project.json> [--per-episode | --discs N | --compare [N]]   (un proyecto por disco; --discs reparte en N discos parejos; --compare muestra la tasa con 1 a N discos)"
     );
     let _ = writeln!(
         out,

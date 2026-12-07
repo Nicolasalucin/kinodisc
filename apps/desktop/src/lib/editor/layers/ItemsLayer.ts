@@ -1,6 +1,7 @@
 import Konva from "konva";
 import type { Menu_Serialize } from "../../api/bindings";
 import { fittedTextSize, itemRect, textFont } from "../menuItems";
+import { renderShape } from "../shapes";
 
 export interface ItemsLayerOptions {
   selectedId: string | null;
@@ -66,15 +67,21 @@ export class ItemsLayer {
         );
         void textFont;
       } else if (item.kind === "shape") {
-        group.add(
-          new Konva.Rect({
-            width: rect.w,
-            height: rect.h,
-            fill: item.fill,
-            stroke: item.stroke ?? undefined,
-            strokeWidth: item.strokeWidth ?? 0,
-          }),
-        );
+        // Drawn once at its own size by the disc's formulas (shapes.ts).
+        const drawn = renderShape(item, rect.w, rect.h);
+        if (drawn) {
+          group.add(
+            new Konva.Image({
+              image: drawn.canvas,
+              x: -drawn.pad,
+              y: -drawn.pad,
+              width: drawn.canvas.width,
+              height: drawn.canvas.height,
+              listening: false,
+            }),
+          );
+        }
+        group.add(new Konva.Rect({ width: rect.w, height: rect.h, fill: "rgba(0,0,0,0)" }));
       } else {
         const url = options.images[item.asset];
         const image = url ? cachedImage(url, redraw) : null;

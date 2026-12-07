@@ -88,7 +88,8 @@ fn a_menu_less_disc_without_a_background_gets_one_with_the_template() {
 fn all_templates_paginate_1_6_12_24() {
     let templates = all_templates();
     // 15 until 1.2.6; 1.3 adds the 12/18/24-per-page lists.
-    assert_eq!(templates.len(), 18);
+    // 1.3.9 adds six occasion templates drawn after physical objects.
+    assert_eq!(templates.len(), 24);
     for template in templates {
         for count in [1usize, 6, 12, 24] {
             let project = project_with_episodes(count);

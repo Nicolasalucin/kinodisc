@@ -540,7 +540,7 @@ fn calculate_plan_for_format(
             "W_UNDERFILL",
             format!(
                 "El plan solo llena el {} % del disco; el contenido es demasiado corto para llenarlo sin superar el bitrate máximo.",
-                kinodisc_domain::decimal(fill_ppm as f64 / 10_000.0, 1)
+                fill_percent(fill_ppm)
             ),
         ));
     }
@@ -911,7 +911,7 @@ fn calculate_avchd_plan(
             "W_AVCHD_UNDERFILL",
             format!(
                 "El plan llena el {} % de {}; el contenido es demasiado corto para aprovecharlo.",
-                kinodisc_domain::decimal(fill_ppm as f64 / 10_000.0, 1),
+                fill_percent(fill_ppm),
                 capacity.label()
             ),
         ));
@@ -1196,6 +1196,13 @@ fn fixed_video_kbps(
         ));
     }
     Some(wanted.min(cap))
+}
+
+/// A fill for the underfill warnings: one decimal, two under 1 % so a
+/// short disc does not read «0,0 %» (F-1112).
+fn fill_percent(fill_ppm: u32) -> String {
+    let percent = f64::from(fill_ppm) / 10_000.0;
+    kinodisc_domain::decimal(percent, if percent < 1.0 { 2 } else { 1 })
 }
 
 /// `40000` as `40.000`: the thousands grouping of the app's Spanish

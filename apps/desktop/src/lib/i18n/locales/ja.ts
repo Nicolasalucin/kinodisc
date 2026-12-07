@@ -2084,13 +2084,14 @@ export const ja: Dictionary = {
   "Episodio {number}: {typed} kb/s pasa del máximo que acepta Kinodisc; queda en {max} kb/s.": "エピソード {number}: {typed} kb/s は Kinodisc の上限を超えています。{max} kb/s にしました。",
   "Episodio {number}: {typed} kb/s pasa del máximo de este disco; queda en {max} kb/s.": "エピソード {number}: {typed} kb/s はこのディスクの上限を超えています。{max} kb/s にしました。",
   "Episodio {number}: se quitó la tasa fija de {rate} kb/s; vuelve al reparto.": "エピソード {number}: {rate} kb/s の固定レートを解除しました。配分に戻ります。",
-  "Tasa fija: {rate} kb/s. Elegir una prioridad la quita y el episodio vuelve al reparto.": "固定レート: {rate} kb/s。優先度を選ぶと解除され、エピソードは配分に戻ります。",
   "Este disco admite hasta {max} kb/s para este episodio": "このディスクでは、このエピソードは最大 {max} kb/s です",
   "No se pudo poner la vista previa en pantalla completa; prueba de nuevo con un clic.": "プレビューを全画面にできませんでした。もう一度クリックしてください。",
   "hasta {rate} kb/s": "最大 {rate} kb/s",
   "Es el máximo que admite este disco para el episodio: un vídeo fácil de comprimir usa menos.": "このディスクでこのエピソードに使える上限です。圧縮しやすい動画ではもっと少なくなります。",
   "No se pudo poner el vídeo en pantalla completa; prueba de nuevo con un clic.": "動画を全画面にできませんでした。もう一度クリックしてください。",
-  "Reemplazan a los {before} capítulos anteriores; «Deshacer» los vuelve.": "前の {before} 個のチャプターを置き換えました。「元に戻す」で戻せます。",
+  "hasta {rate} kbps": "最大 {rate} kbps",
+  "Tasa fija: {rate} kbps. Elegir una prioridad la quita y el episodio vuelve al reparto.": "固定レート: {rate} kbps。優先度を選ぶと解除され、エピソードは配分に戻ります。",
+  "Reemplazan a los {before} capítulos anteriores; Deshacer (Ctrl+Z) los vuelve.": "前の {before} 個のチャプターを置き換えました。元に戻す (Ctrl+Z) で戻せます。",
 };
 
 export const DIAGNOSTIC_JA: Record<string, string> = {

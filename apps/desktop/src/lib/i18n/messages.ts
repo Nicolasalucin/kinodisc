@@ -1937,13 +1937,14 @@ export const es: Dictionary = {
   "Episodio {number}: {typed} kb/s pasa del máximo que acepta Kinodisc; queda en {max} kb/s.": "Episodio {number}: {typed} kb/s pasa del máximo que acepta Kinodisc; queda en {max} kb/s.",
   "Episodio {number}: {typed} kb/s pasa del máximo de este disco; queda en {max} kb/s.": "Episodio {number}: {typed} kb/s pasa del máximo de este disco; queda en {max} kb/s.",
   "Episodio {number}: se quitó la tasa fija de {rate} kb/s; vuelve al reparto.": "Episodio {number}: se quitó la tasa fija de {rate} kb/s; vuelve al reparto.",
-  "Tasa fija: {rate} kb/s. Elegir una prioridad la quita y el episodio vuelve al reparto.": "Tasa fija: {rate} kb/s. Elegir una prioridad la quita y el episodio vuelve al reparto.",
   "Este disco admite hasta {max} kb/s para este episodio": "Este disco admite hasta {max} kb/s para este episodio",
   "No se pudo poner la vista previa en pantalla completa; prueba de nuevo con un clic.": "No se pudo poner la vista previa en pantalla completa; prueba de nuevo con un clic.",
   "hasta {rate} kb/s": "hasta {rate} kb/s",
   "Es el máximo que admite este disco para el episodio: un vídeo fácil de comprimir usa menos.": "Es el máximo que admite este disco para el episodio: un vídeo fácil de comprimir usa menos.",
   "No se pudo poner el vídeo en pantalla completa; prueba de nuevo con un clic.": "No se pudo poner el vídeo en pantalla completa; prueba de nuevo con un clic.",
-  "Reemplazan a los {before} capítulos anteriores; «Deshacer» los vuelve.": "Reemplazan a los {before} capítulos anteriores; «Deshacer» los vuelve.",
+  "hasta {rate} kbps": "hasta {rate} kbps",
+  "Tasa fija: {rate} kbps. Elegir una prioridad la quita y el episodio vuelve al reparto.": "Tasa fija: {rate} kbps. Elegir una prioridad la quita y el episodio vuelve al reparto.",
+  "Reemplazan a los {before} capítulos anteriores; Deshacer (Ctrl+Z) los vuelve.": "Reemplazan a los {before} capítulos anteriores; Deshacer (Ctrl+Z) los vuelve.",
 };
 
 export const en: Dictionary = {
@@ -3963,11 +3964,12 @@ export const en: Dictionary = {
   "Episodio {number}: {typed} kb/s pasa del máximo que acepta Kinodisc; queda en {max} kb/s.": "Episode {number}: {typed} kb/s is above the most Kinodisc accepts; set to {max} kb/s.",
   "Episodio {number}: {typed} kb/s pasa del máximo de este disco; queda en {max} kb/s.": "Episode {number}: {typed} kb/s is above this disc's maximum; set to {max} kb/s.",
   "Episodio {number}: se quitó la tasa fija de {rate} kb/s; vuelve al reparto.": "Episode {number}: the fixed rate of {rate} kb/s was removed; it is back in the shared budget.",
-  "Tasa fija: {rate} kb/s. Elegir una prioridad la quita y el episodio vuelve al reparto.": "Fixed rate: {rate} kb/s. Choosing a priority removes it and puts the episode back in the shared budget.",
   "Este disco admite hasta {max} kb/s para este episodio": "This disc takes up to {max} kb/s for this episode",
   "No se pudo poner la vista previa en pantalla completa; prueba de nuevo con un clic.": "The preview could not go full screen; try again with a click.",
   "hasta {rate} kb/s": "up to {rate} kb/s",
   "Es el máximo que admite este disco para el episodio: un vídeo fácil de comprimir usa menos.": "This is the most this disc takes for the episode: a video that is easy to compress uses less.",
   "No se pudo poner el vídeo en pantalla completa; prueba de nuevo con un clic.": "The video could not go full screen; try again with a click.",
-  "Reemplazan a los {before} capítulos anteriores; «Deshacer» los vuelve.": "They replace the {before} chapters there were; «Undo» brings them back.",
+  "hasta {rate} kbps": "up to {rate} kbps",
+  "Tasa fija: {rate} kbps. Elegir una prioridad la quita y el episodio vuelve al reparto.": "Fixed rate: {rate} kbps. Choosing a priority removes it and puts the episode back in the shared budget.",
+  "Reemplazan a los {before} capítulos anteriores; Deshacer (Ctrl+Z) los vuelve.": "They replace the {before} chapters there were; Undo (Ctrl+Z) brings them back.",
 };

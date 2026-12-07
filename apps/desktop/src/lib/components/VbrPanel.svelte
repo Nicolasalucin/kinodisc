@@ -293,11 +293,11 @@
             {@const priority = priorityOf(episode.id)}
             <div class="flex flex-wrap items-center gap-2 rounded-lg border border-slate-800 px-2 py-1.5">
               <span class="font-mono text-[11px] text-cyan-300">E{episode.number}</span>
-              <span class="min-w-0 flex-1 truncate text-[11px] text-slate-300">{episode.title}</span>
+              <span class="min-w-0 flex-1 truncate text-[11px] text-slate-300" title={episode.title}>{episode.title}</span>
               <span class="font-mono text-[11px] text-slate-500">
                 {#if planned && planned.maxVideoKbps > 0 && planned.videoKbps >= planned.maxVideoKbps}
                   <!-- The disc's maximum: an easy video uses less (F-1033). -->
-                  <span title={t("Es el máximo que admite este disco para el episodio: un vídeo fácil de comprimir usa menos.")}>{t("hasta {rate} kb/s", { rate: planned.videoKbps.toLocaleString(i18n.locale) })}</span>
+                  <span title={t("Es el máximo que admite este disco para el episodio: un vídeo fácil de comprimir usa menos.")}>{t("hasta {rate} kbps", { rate: planned.videoKbps.toLocaleString(i18n.locale) })}</span>
                 {:else}
                   {planned ? `${planned.videoKbps.toLocaleString(i18n.locale)} kbps` : t("sin plan")}
                 {/if}
@@ -322,7 +322,7 @@
                 {/each}
               </div>
               {#if episode.encodeOverride?.videoKbps}
-                <p class="w-full text-[11px] text-slate-400">{t("Tasa fija: {rate} kb/s. Elegir una prioridad la quita y el episodio vuelve al reparto.", { rate: episode.encodeOverride.videoKbps.toLocaleString(i18n.locale) })}</p>
+                <p class="w-full text-[11px] text-slate-400">{t("Tasa fija: {rate} kbps. Elegir una prioridad la quita y el episodio vuelve al reparto.", { rate: episode.encodeOverride.videoKbps.toLocaleString(i18n.locale) })}</p>
               {/if}
             </div>
           {/each}

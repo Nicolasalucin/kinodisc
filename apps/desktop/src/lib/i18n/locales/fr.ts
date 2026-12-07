@@ -2085,13 +2085,14 @@ export const fr: Dictionary = {
   "Episodio {number}: {typed} kb/s pasa del máximo que acepta Kinodisc; queda en {max} kb/s.": "Épisode {number} : {typed} kb/s dépasse le maximum accepté par Kinodisc ; réglé à {max} kb/s.",
   "Episodio {number}: {typed} kb/s pasa del máximo de este disco; queda en {max} kb/s.": "Épisode {number} : {typed} kb/s dépasse le maximum de ce disque ; réglé à {max} kb/s.",
   "Episodio {number}: se quitó la tasa fija de {rate} kb/s; vuelve al reparto.": "Épisode {number} : le débit fixe de {rate} kb/s a été retiré ; il revient dans la répartition.",
-  "Tasa fija: {rate} kb/s. Elegir una prioridad la quita y el episodio vuelve al reparto.": "Débit fixe : {rate} kb/s. Choisir une priorité le retire et l'épisode revient dans la répartition.",
   "Este disco admite hasta {max} kb/s para este episodio": "Ce disque accepte jusqu'à {max} kb/s pour cet épisode",
   "No se pudo poner la vista previa en pantalla completa; prueba de nuevo con un clic.": "L'aperçu n'a pas pu passer en plein écran ; réessayez avec un clic.",
   "hasta {rate} kb/s": "jusqu'à {rate} kb/s",
   "Es el máximo que admite este disco para el episodio: un vídeo fácil de comprimir usa menos.": "C'est le maximum que ce disque accepte pour l'épisode : une vidéo facile à compresser en utilise moins.",
   "No se pudo poner el vídeo en pantalla completa; prueba de nuevo con un clic.": "La vidéo n'a pas pu passer en plein écran ; réessayez avec un clic.",
-  "Reemplazan a los {before} capítulos anteriores; «Deshacer» los vuelve.": "Ils remplacent les {before} chapitres précédents ; « Annuler » les rétablit.",
+  "hasta {rate} kbps": "jusqu'à {rate} kbps",
+  "Tasa fija: {rate} kbps. Elegir una prioridad la quita y el episodio vuelve al reparto.": "Débit fixe : {rate} kbps. Choisir une priorité le retire et l'épisode revient dans la répartition.",
+  "Reemplazan a los {before} capítulos anteriores; Deshacer (Ctrl+Z) los vuelve.": "Ils remplacent les {before} chapitres précédents ; Annuler (Ctrl+Z) les rétablit.",
 };
 
 export const DIAGNOSTIC_FR: Record<string, string> = {

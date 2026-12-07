@@ -1295,7 +1295,7 @@
                 {/each}
               </div>
               {#if episode.encodeOverride?.videoKbps}
-                <p class="ui-hint">{t("Tasa fija: {rate} kb/s. Elegir una prioridad la quita y el episodio vuelve al reparto.", { rate: episode.encodeOverride.videoKbps.toLocaleString(i18n.locale) })}</p>
+                <p class="ui-hint">{t("Tasa fija: {rate} kbps. Elegir una prioridad la quita y el episodio vuelve al reparto.", { rate: episode.encodeOverride.videoKbps.toLocaleString(i18n.locale) })}</p>
               {/if}
             {/if}
           </div>

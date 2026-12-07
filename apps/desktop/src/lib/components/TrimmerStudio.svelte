@@ -324,7 +324,7 @@
   // Chapters made by hand are replaced by an automatic set: say so, with
   // the way back (F-1025).
   function replacedNote(before: number, count: number): string {
-    return before > 1 && count > 0 ? " " + t("Reemplazan a los {before} capítulos anteriores; «Deshacer» los vuelve.", { before }) : "";
+    return before > 1 && count > 0 ? " " + t("Reemplazan a los {before} capítulos anteriores; Deshacer (Ctrl+Z) los vuelve.", { before }) : "";
   }
 
   function autoChapters(mode: "5min" | "10min" | "quarters") {

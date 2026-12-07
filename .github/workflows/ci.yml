@@ -52,13 +52,13 @@ jobs:
       # same step here so a type specta cannot export fails in CI, not at release.
       - name: Generate bindings
         working-directory: apps/desktop
-        run: npm run bindings
+        run: npm run bindings && git diff --exit-code -- src/lib/api/bindings.ts
 
       - name: Svelte/TypeScript check
         working-directory: apps/desktop
         run: npm run check
 
-      - name: Translations complete (6 languages + diagnostic codes)
+      - name: Translations complete (7 languages, diagnostic codes, log templates)
         working-directory: apps/desktop
         run: npm run i18n:check
 

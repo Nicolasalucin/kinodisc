@@ -78,6 +78,36 @@ project at launch.
 
 Always **Read the screenshot** after a step; judge what a person would see.
 
+### Press every control: the inventory (required in FIX CHECK and FINAL runs)
+
+The owner asked that QA touches every function (2026-12-07). The personas find
+friction; the inventory proves nothing was skipped. `scripts/inventory.mjs`:
+
+```bash
+node scripts/inventory.mjs snap  <run>/inventory.json <screen>     # on each screen and each open dialog
+node scripts/inventory.mjs click <run>/inventory.json "<key>"      # press one control by its key
+node scripts/inventory.mjs mark  <run>/inventory.json "<key>" ok|fail|na "<what happened / why n/a>"
+node scripts/inventory.mjs report <run>/inventory.json             # exit 1 while anything is untested
+```
+
+- Open every screen and dialog and `snap` it under a short screen name:
+  - modern interface: Welcome, NewProject, DiscSettings, Videos (EditScreen,
+    MediaColumn, EpisodeColumn), Media, Picture, Quality, Menu (MenuProps tabs,
+    Templates), Audio (SubtitlePreview), Space, Preview, Produce, Jobs, Tools,
+    Guide;
+  - the menu-bar dialogs: Slideshow, Join, DataDisc, EraseDisc, Cover,
+    DiscInspector, About, BundleImport;
+  - every app-bar menu (File, Edit, View, Disc, Help);
+  - the classic interface (View › Interface › Classic) the same way.
+  - Snap again after a control reveals more (a fold opened, a tab changed).
+- Press each control and `mark` it with what happened. `na` needs a reason
+  (refused by the QA build, needs a burner, destructive and covered by a
+  unit test…). A `fail` is a finding.
+- Do this in Spanish in both themes, windowed, fullscreen and after
+  switching. English and Japanese only on the screens that changed.
+- The report quotes the `report` table. Coverage below 100 % without a reason
+  for every control makes the run **Incomplete**.
+
 ## 3. Personas and tasks
 
 Run at least two personas per pass, in the interface language they would use.

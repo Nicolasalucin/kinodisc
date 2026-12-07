@@ -521,6 +521,7 @@ fn calculate_plan_for_format(
             stream_copy_note: (decision.code != "COPY_NOT_ASKED").then(|| decision.note.clone()),
             stream_copy_code: (decision.code != "COPY_NOT_ASKED")
                 .then(|| decision.code.to_string()),
+            max_video_kbps: max_for_audio.min(policy.max_video_kbps.max(1)).max(1),
         });
     }
 
@@ -867,6 +868,7 @@ fn calculate_avchd_plan(
             stream_copy: decision.is_some_and(|decision| decision.copy),
             stream_copy_note: decision.map(|decision| decision.note.clone()),
             stream_copy_code: decision.map(|decision| decision.code.to_string()),
+            max_video_kbps,
         });
     }
 

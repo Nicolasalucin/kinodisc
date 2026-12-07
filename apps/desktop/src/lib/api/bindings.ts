@@ -985,6 +985,11 @@ export type EpisodeBitrate_Deserialize = {
 	streamCopyNote?: string | null,
 	/**  Stable code of the stream-copy decision (`COPY_OK`, `COPY_CODEC`…). */
 	streamCopyCode?: string | null,
+	/**
+	 *  The most video rate this disc allows this episode (kb/s): a fixed
+	 *  rate above it is lowered to it (1.3.9, F-997).
+	 */
+	maxVideoKbps?: number,
 };
 
 export type EpisodeBitrate_Serialize = {
@@ -1000,6 +1005,11 @@ export type EpisodeBitrate_Serialize = {
 	streamCopyNote: string | null,
 	/**  Stable code of the stream-copy decision (`COPY_OK`, `COPY_CODEC`…). */
 	streamCopyCode: string | null,
+	/**
+	 *  The most video rate this disc allows this episode (kb/s): a fixed
+	 *  rate above it is lowered to it (1.3.9, F-997).
+	 */
+	maxVideoKbps: number,
 };
 
 export type EpisodeId = string;

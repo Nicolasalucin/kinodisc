@@ -2083,6 +2083,7 @@ export const ja: Dictionary = {
   "En alta definición se codifica un episodio a la vez en este modo; varios a la vez solo en definición estándar.": "HD ではこのモードは 1 話ずつエンコードします。複数同時は SD のときだけです。",
   "{typed} pasa del máximo: queda en {max} kb/s": "{typed} は上限を超えています: {max} kb/s にしました",
   "Episodio {number}: {typed} kb/s pasa del máximo que acepta Kinodisc; queda en {max} kb/s.": "エピソード {number}: {typed} kb/s は Kinodisc の上限を超えています。{max} kb/s にしました。",
+  "Episodio {number}: {typed} kb/s pasa del máximo de este disco; queda en {max} kb/s.": "エピソード {number}: {typed} kb/s はこのディスクの上限を超えています。{max} kb/s にしました。",
 };
 
 export const DIAGNOSTIC_JA: Record<string, string> = {

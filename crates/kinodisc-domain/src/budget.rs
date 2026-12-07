@@ -201,6 +201,10 @@ pub struct EpisodeBitrate {
     /// Stable code of the stream-copy decision (`COPY_OK`, `COPY_CODEC`…).
     #[serde(default)]
     pub stream_copy_code: Option<String>,
+    /// The most video rate this disc allows this episode (kb/s): a fixed
+    /// rate above it is lowered to it (1.3.9, F-997).
+    #[serde(default)]
+    pub max_video_kbps: u32,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, specta::Type)]

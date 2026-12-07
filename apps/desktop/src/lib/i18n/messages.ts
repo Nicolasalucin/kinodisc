@@ -1936,6 +1936,7 @@ export const es: Dictionary = {
   "En alta definición se codifica un episodio a la vez en este modo; varios a la vez solo en definición estándar.": "En alta definición se codifica un episodio a la vez en este modo; varios a la vez solo en definición estándar.",
   "{typed} pasa del máximo: queda en {max} kb/s": "{typed} pasa del máximo: queda en {max} kb/s",
   "Episodio {number}: {typed} kb/s pasa del máximo que acepta Kinodisc; queda en {max} kb/s.": "Episodio {number}: {typed} kb/s pasa del máximo que acepta Kinodisc; queda en {max} kb/s.",
+  "Episodio {number}: {typed} kb/s pasa del máximo de este disco; queda en {max} kb/s.": "Episodio {number}: {typed} kb/s pasa del máximo de este disco; queda en {max} kb/s.",
 };
 
 export const en: Dictionary = {
@@ -3954,4 +3955,5 @@ export const en: Dictionary = {
   "En alta definición se codifica un episodio a la vez en este modo; varios a la vez solo en definición estándar.": "In high definition this mode encodes one episode at a time; several at once only in standard definition.",
   "{typed} pasa del máximo: queda en {max} kb/s": "{typed} is above the maximum: set to {max} kb/s",
   "Episodio {number}: {typed} kb/s pasa del máximo que acepta Kinodisc; queda en {max} kb/s.": "Episode {number}: {typed} kb/s is above the most Kinodisc accepts; set to {max} kb/s.",
+  "Episodio {number}: {typed} kb/s pasa del máximo de este disco; queda en {max} kb/s.": "Episode {number}: {typed} kb/s is above this disc's maximum; set to {max} kb/s.",
 };

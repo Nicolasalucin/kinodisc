@@ -99,7 +99,7 @@
   }
 
   // A rate typed above the most Kinodisc accepts, kept to say so (F-980).
-  let tooHigh = $state<Record<string, number>>({});
+  let tooHigh = $state<Record<string, { typed: number; max: number }>>({});
 
   function rateFrom(input: HTMLInputElement): number | null {
     const value = Number(input.value);
@@ -183,17 +183,18 @@
                         onchange={(event) => {
                           const value = rateFrom(event.currentTarget);
                           if (value !== null) {
+                            // The most this disc takes for the episode
+                            // (F-997, F-999): the field keeps the rate the
+                            // disc will really use.
+                            const max = Math.min(FIXED_RATE_MAX_KBPS, planned?.maxVideoKbps || FIXED_RATE_MAX_KBPS);
                             const { [episode.id]: _, ...rest } = tooHigh;
-                            tooHigh = value > FIXED_RATE_MAX_KBPS ? { ...rest, [episode.id]: value } : rest;
-                            projectStore.setEpisodeFixedRate(episode.id, value);
+                            tooHigh = value > max ? { ...rest, [episode.id]: { typed: value, max } } : rest;
+                            projectStore.setEpisodeFixedRate(episode.id, Math.min(value, max));
                             event.currentTarget.value = String(fixedKbps(episode));
                           } else event.currentTarget.value = String(fixedKbps(episode));
                         }} />
                       <small>kb/s</small>
                     </span>
-                    {#if planned && planned.videoKbps !== fixedKbps(episode)}
-                      <small class="capped">{t("en el disco: {rate}", { rate: `${planned.videoKbps.toLocaleString(i18n.locale)} kb/s` })}</small>
-                    {/if}
                     </div>
                   {:else}
                     {planned ? `${planned.videoKbps.toLocaleString(i18n.locale)} kb/s` : t("sin plan")}
@@ -228,9 +229,9 @@
         <!-- A rate typed above the most Kinodisc takes, said under the table
              so the row keeps its layout (F-980, F-990). -->
         {#each episodes as episode (episode.id)}
-          {#if tooHigh[episode.id] && fixedKbps(episode) === FIXED_RATE_MAX_KBPS}
+          {#if tooHigh[episode.id] && fixedKbps(episode) === tooHigh[episode.id].max}
             <p class="m-note m-note-warn" role="status">
-              {t("Episodio {number}: {typed} kb/s pasa del máximo que acepta Kinodisc; queda en {max} kb/s.", { number: episode.number, typed: tooHigh[episode.id].toLocaleString(i18n.locale), max: FIXED_RATE_MAX_KBPS.toLocaleString(i18n.locale) })}
+              {t("Episodio {number}: {typed} kb/s pasa del máximo de este disco; queda en {max} kb/s.", { number: episode.number, typed: tooHigh[episode.id].typed.toLocaleString(i18n.locale), max: tooHigh[episode.id].max.toLocaleString(i18n.locale) })}
             </p>
           {/if}
         {/each}
@@ -379,13 +380,6 @@
   .fixed input {
     width: 84px;
     flex: none;
-  }
-  .capped {
-    display: block;
-    white-space: normal;
-    text-align: right;
-    color: var(--m-muted);
-    font-size: 11px;
   }
   .ep {
     display: grid;

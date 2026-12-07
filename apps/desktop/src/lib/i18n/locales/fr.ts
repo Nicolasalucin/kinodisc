@@ -2084,6 +2084,7 @@ export const fr: Dictionary = {
   "En alta definición se codifica un episodio a la vez en este modo; varios a la vez solo en definición estándar.": "En haute définition, ce mode encode un épisode à la fois ; plusieurs à la fois seulement en définition standard.",
   "{typed} pasa del máximo: queda en {max} kb/s": "{typed} dépasse le maximum : réglé à {max} kb/s",
   "Episodio {number}: {typed} kb/s pasa del máximo que acepta Kinodisc; queda en {max} kb/s.": "Épisode {number} : {typed} kb/s dépasse le maximum accepté par Kinodisc ; réglé à {max} kb/s.",
+  "Episodio {number}: {typed} kb/s pasa del máximo de este disco; queda en {max} kb/s.": "Épisode {number} : {typed} kb/s dépasse le maximum de ce disque ; réglé à {max} kb/s.",
 };
 
 export const DIAGNOSTIC_FR: Record<string, string> = {

@@ -1801,7 +1801,6 @@ export const ja: Dictionary = {
   "Cada miniatura de episodio, en todas las páginas, muestra 10 segundos de su episodio en bucle": "全ページのエピソードのサムネイルが、そのエピソードの 10 秒をループ再生します",
   "Acciones": "操作",
   "Aplicado a este episodio.": "このエピソードに適用しました。",
-  "Aplicado a todo el disco.": "ディスク全体に適用しました。",
   "Aplicado: se usa al producir este proyecto.": "適用しました：このプロジェクトの書き出しで使われます。",
   "Aplicar": "適用",
   "Bits para la misma calidad": "同じ画質に必要なビット",
@@ -2179,6 +2178,8 @@ export const ja: Dictionary = {
   "Importar del vídeo": "動画から読み込む",
   "Usa los capítulos que ya trae el archivo de vídeo (por ejemplo, un MKV o un MP4 con capítulos).": "動画ファイルにもともと入っているチャプターを使います (チャプター付きの MKV や MP4 など)。",
   "Este vídeo no trae capítulos propios dentro del tramo elegido.": "この動画には、選んだ範囲の中に独自のチャプターがありません。",
+  "Si el disco sale bien, la computadora se apaga 60 s después; hasta entonces puedes cancelarlo.": "ディスクが問題なくできると、60 秒後にコンピューターの電源が切れます。それまではキャンセルできます。",
+  "Aplicado a todo el disco. Se ve y se cambia en «Producir disco», en «Opciones avanzadas».": "ディスク全体に適用しました。「ディスク作成」の「詳細オプション」で確認・変更できます。",
 };
 
 export const DIAGNOSTIC_JA: Record<string, string> = {

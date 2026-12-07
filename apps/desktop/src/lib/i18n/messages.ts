@@ -1653,7 +1653,6 @@ export const es: Dictionary = {
   "Cada miniatura de episodio, en todas las páginas, muestra 10 segundos de su episodio en bucle": "Cada miniatura de episodio, en todas las páginas, muestra 10 segundos de su episodio en bucle",
   "Acciones": "Acciones",
   "Aplicado a este episodio.": "Aplicado a este episodio.",
-  "Aplicado a todo el disco.": "Aplicado a todo el disco.",
   "Aplicado: se usa al producir este proyecto.": "Aplicado: se usa al producir este proyecto.",
   "Aplicar": "Aplicar",
   "Bits para la misma calidad": "Bits para la misma calidad",
@@ -2034,6 +2033,8 @@ export const es: Dictionary = {
   "Importar del vídeo": "Importar del vídeo",
   "Usa los capítulos que ya trae el archivo de vídeo (por ejemplo, un MKV o un MP4 con capítulos).": "Usa los capítulos que ya trae el archivo de vídeo (por ejemplo, un MKV o un MP4 con capítulos).",
   "Este vídeo no trae capítulos propios dentro del tramo elegido.": "Este vídeo no trae capítulos propios dentro del tramo elegido.",
+  "Si el disco sale bien, la computadora se apaga 60 s después; hasta entonces puedes cancelarlo.": "Si el disco sale bien, la computadora se apaga 60 s después; hasta entonces puedes cancelarlo.",
+  "Aplicado a todo el disco. Se ve y se cambia en «Producir disco», en «Opciones avanzadas».": "Aplicado a todo el disco. Se ve y se cambia en «Producir disco», en «Opciones avanzadas».",
 };
 
 export const en: Dictionary = {
@@ -3769,7 +3770,6 @@ export const en: Dictionary = {
   "Cada miniatura de episodio, en todas las páginas, muestra 10 segundos de su episodio en bucle": "Every episode thumbnail, on every page, loops 10 seconds of its episode",
   "Acciones": "Actions",
   "Aplicado a este episodio.": "Applied to this episode.",
-  "Aplicado a todo el disco.": "Applied to the whole disc.",
   "Aplicado: se usa al producir este proyecto.": "Applied: it is used when this project is produced.",
   "Aplicar": "Apply",
   "Bits para la misma calidad": "Bits for the same quality",
@@ -4148,4 +4148,6 @@ export const en: Dictionary = {
   "Importar del vídeo": "Import from the video",
   "Usa los capítulos que ya trae el archivo de vídeo (por ejemplo, un MKV o un MP4 con capítulos).": "Uses the chapters the video file already has (for example, an MKV or MP4 with chapters).",
   "Este vídeo no trae capítulos propios dentro del tramo elegido.": "This video has no chapters of its own within the chosen part.",
+  "Si el disco sale bien, la computadora se apaga 60 s después; hasta entonces puedes cancelarlo.": "If the disc is made without errors, the computer shuts down 60 s later; until then you can cancel it.",
+  "Aplicado a todo el disco. Se ve y se cambia en «Producir disco», en «Opciones avanzadas».": "Applied to the whole disc. You see and change it in «Produce disc», under «Advanced options».",
 };

@@ -28,6 +28,9 @@ Fixes
 - «Data disc» says why spaces in the label turn into «_».
 - «Import from file» (chapters) is now «Import from the video»: it never opened a file, it takes the chapters the video already has; the message when there are none says so.
 - Classic interface: the disc settings pop-up and the menu templates drop-down close with Escape, and the templates drop-down has a close button.
+- The produce window remembers the H.264 encoder chosen in the advanced options (only «Maximum» compression was remembered; any other choice went back to «Automatic» when the window was opened again).
+- «Shut down the computer when done» says, once ticked, that the computer shuts down 60 s after a disc made without errors and that it can be cancelled until then.
+- The GOP (seconds between full pictures, HD discs) is chosen only in the produce window's advanced options: the classic properties panel had a second selector for it. «Try quality» can still apply a GOP it compared, and now says where it is changed.
 - «No free space left with the 4 px minimum gap» (adding or duplicating a menu button) now reads «There is no room on this menu for another button without touching the others».
 
 Not tested yet (this entry is completed after the QA rounds): the new and redrawn templates on a real player and a TV; the templates drawn by the app compared pixel by pixel with the command line's; intro detection on real series.

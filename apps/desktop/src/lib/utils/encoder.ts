@@ -137,3 +137,30 @@ export function rememberContent(
     // Not remembered this time.
   }
 }
+
+// The H.264 choice is remembered on this computer (F-1161: only «Máxima»
+// was, under the «Compresión» flag; any other choice went back to
+// «Automático» when the window was opened again). The old flag still reads.
+const ENCODER_KEY = "kinodisc_encoder_choice";
+const LEGACY_COMPRESSION_KEY = "kinodisc_compression";
+const CHOICES: readonly string[] = ["auto", "cpuFast", "cpuOnly", "cpuSlow", "cpuSlower", "cpuSlowest"];
+
+export function rememberedEncoderChoice(): EncoderChoice {
+  try {
+    const value = localStorage.getItem(ENCODER_KEY);
+    if (value && (CHOICES.includes(value) || value.startsWith("hw:"))) return value as EncoderChoice;
+    return localStorage.getItem(LEGACY_COMPRESSION_KEY) === "1" ? "cpuSlowest" : "auto";
+  } catch {
+    return "auto";
+  }
+}
+
+export function rememberEncoderChoice(choice: EncoderChoice): void {
+  try {
+    localStorage.removeItem(LEGACY_COMPRESSION_KEY);
+    if (choice === "auto") localStorage.removeItem(ENCODER_KEY);
+    else localStorage.setItem(ENCODER_KEY, choice);
+  } catch {
+    // Not remembered this time.
+  }
+}

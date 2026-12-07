@@ -1735,7 +1735,6 @@ export const pt: Dictionary = {
   "Cada miniatura de episodio, en todas las páginas, muestra 10 segundos de su episodio en bucle": "Cada miniatura de episódio, em todas as páginas, mostra 10 segundos do seu episódio em ciclo",
   "Acciones": "Ações",
   "Aplicado a este episodio.": "Aplicado a este episódio.",
-  "Aplicado a todo el disco.": "Aplicado a todo o disco.",
   "Aplicado: se usa al producir este proyecto.": "Aplicado: é usado ao produzir este projeto.",
   "Aplicar": "Aplicar",
   "Bits para la misma calidad": "Bits para a mesma qualidade",
@@ -2114,6 +2113,8 @@ export const pt: Dictionary = {
   "Importar del vídeo": "Importar do vídeo",
   "Usa los capítulos que ya trae el archivo de vídeo (por ejemplo, un MKV o un MP4 con capítulos).": "Usa os capítulos que o arquivo de vídeo já tem (por exemplo, um MKV ou MP4 com capítulos).",
   "Este vídeo no trae capítulos propios dentro del tramo elegido.": "Este vídeo não tem capítulos próprios dentro do trecho escolhido.",
+  "Si el disco sale bien, la computadora se apaga 60 s después; hasta entonces puedes cancelarlo.": "Se o disco sair bem, o computador desliga 60 s depois; até lá você pode cancelar.",
+  "Aplicado a todo el disco. Se ve y se cambia en «Producir disco», en «Opciones avanzadas».": "Aplicado ao disco inteiro. Você vê e muda em «Produzir disco», em «Opções avançadas».",
 };
 
 export const DIAGNOSTIC_PT: Record<string, string> = {

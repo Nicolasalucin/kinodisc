@@ -216,7 +216,7 @@
       notice = t("Aplicado: se usa al producir este proyecto.");
     } else if (option.kind === "gop") {
       projectStore.setGopSeconds(option.seconds);
-      notice = t("Aplicado a todo el disco.");
+      notice = t("Aplicado a todo el disco. Se ve y se cambia en «Producir disco», en «Opciones avanzadas».");
     }
   }
 

@@ -1312,22 +1312,7 @@
                 class="accent-cyan-500"
               />
             </label>
-          {:else if project?.disc.video.kind === "avchd"}
-            <label
-              class="flex items-center justify-between gap-2 rounded-lg border border-slate-800 px-2.5 py-1.5 text-[11px] text-slate-400"
-              title={t("Cada cuánto va una imagen completa. Más segundos dan más calidad a bitrate bajo; adelantar salta de a esa distancia.")}
-            >
-              <span>{t("GOP")}</span>
-              <select
-                class="ui-input ui-input-sm w-auto"
-                value={String(project.disc.video.gopSeconds ?? 1)}
-                onchange={(event) => projectStore.setGopSeconds(Number(event.currentTarget.value))}
-              >
-                <option value="1">{t("1 s (norma Blu-ray)")}</option>
-                <option value="2">{t("2 s: ~5 % menos bits en película, ~15 % en animación")}</option>
-                <option value="3">{t("3 s: ~7 % menos bits en película, ~20 % en animación (experimental: se vio bien en una PS4)")}</option>
-              </select>
-            </label>
+          <!-- The GOP is chosen in «Producir» only (owner, 2026-12-07). -->
           {/if}
         {/if}
 

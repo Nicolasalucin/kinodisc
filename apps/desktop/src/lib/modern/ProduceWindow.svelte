@@ -46,6 +46,8 @@
     rememberFilmPulldown,
     rememberedContent,
     rememberedFilmPulldown,
+    rememberedEncoderChoice,
+    rememberEncoderChoice,
     type EncoderChoice,
   } from "../utils/encoder";
 
@@ -113,7 +115,6 @@
   }
   // The simple choice: "max" is the slowest CPU setting, remembered on this
   // computer; anything else picked in the advanced list is "custom".
-  const COMPRESSION_KEY = "kinodisc_compression";
   const ADVANCED_KEY = "kinodisc_production_advanced";
   function rememberedFlag(key: string): boolean {
     try {
@@ -130,7 +131,7 @@
       // Not remembered this time.
     }
   }
-  let encoderChoice = $state<EncoderChoice>(rememberedFlag(COMPRESSION_KEY) ? "cpuSlowest" : "auto");
+  let encoderChoice = $state<EncoderChoice>(rememberedEncoderChoice());
   const compression = $derived<"normal" | "max" | "custom">(
     encoderChoice === "auto" ? "normal" : encoderChoice === "cpuSlowest" ? "max" : "custom",
   );
@@ -139,7 +140,7 @@
     else if (value === "normal") encoderChoice = "auto";
   }
   $effect(() => {
-    rememberFlag(COMPRESSION_KEY, encoderChoice === "cpuSlowest");
+    rememberEncoderChoice(encoderChoice);
   });
   let advancedOpen = $state(rememberedFlag(ADVANCED_KEY));
   $effect(() => {
@@ -1226,6 +1227,10 @@
                   {t("Apagar la computadora al terminar")}
                 </label>
               </div>
+              {#if ui.shutdownWhenDone}
+                <!-- F-1163: say what the box does once it is on. -->
+                <p class="m-hint">{t("Si el disco sale bien, la computadora se apaga 60 s después; hasta entonces puedes cancelarlo.")}</p>
+              {/if}
             </div>
           </section>
 

@@ -1370,7 +1370,7 @@
           {/if}
         </div>
 
-        <aside class="space-y-3">
+        <div class="space-y-3">
           {#if needsBurn}
             <div class="rounded-md border border-slate-700 p-3">
               <div class="flex items-center justify-between">
@@ -1503,7 +1503,7 @@
               </ul>
             </div>
           {/if}
-        </aside>
+        </div>
       </div>
     </div>
 

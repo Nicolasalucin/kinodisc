@@ -24,6 +24,9 @@ Uso:
         [--background <imagen|vídeo>] [--music <audio>] [--title <texto>]
         [--idle wait|play-all|intro] [--idle-seconds <N>]
         [--animate on|off]   (miniaturas de los episodios en movimiento)
+  kinodisc-cli project menu <proyecto.json> --none
+        (sin menú: el disco empieza solo y reproduce los episodios seguidos;
+         --template le vuelve a poner menú)
         (las plantillas: kinodisc-cli template --list; la de 24 episodios por
          página es compact-index)
   kinodisc-cli project intro <proyecto.json> <vídeo> [--no-skip] [--idle-only]
@@ -915,10 +918,11 @@ fn is_image(path: &Path) -> bool {
 }
 
 async fn menu(args: &[String]) -> Result<(), String> {
-    let (positional, options) = parse(args, &[])?;
+    let (positional, options) = parse(args, &["none"])?;
     reject_unknown(
         &options,
         &[
+            "none",
             "template",
             "background",
             "music",
@@ -935,6 +939,25 @@ async fn menu(args: &[String]) -> Result<(), String> {
         return Err(format!("No se pidió ningún cambio.\n\n{USAGE}"));
     }
     let mut project = load(project_path)?;
+    // A disc without a menu: it starts by itself and plays the episodes in a
+    // row (DVD, AVCHD and Blu-ray). `--template` gives it a menu again.
+    if option(&options, "none").is_some() {
+        if options.len() > 1 {
+            return Err(
+                "--none va solo: un disco sin menú no tiene fondo, música ni título.".to_string(),
+            );
+        }
+        project.menus.clear();
+        save(&project, project_path)?;
+        println!("Sin menú: el disco empieza solo y reproduce los episodios seguidos.");
+        return Ok(());
+    }
+    if project.menus.is_empty() && option(&options, "template").is_none() {
+        return Err(
+            "El disco no tiene menú: ponle uno con --template <plantilla> (kinodisc-cli template --list)."
+                .to_string(),
+        );
+    }
     let stamp = now();
     if let Some(name) = option(&options, "template") {
         apply_template_keeping_choices(&mut project, template_id(name)?)?;

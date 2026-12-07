@@ -250,6 +250,7 @@ kinodisc-cli project subtitles disco.json subs/      # .srt emparejados por nomb
 kinodisc-cli project gop disco.json 2                # GOP de AVCHD/Blu-ray (1, 2 o 3 s)
 kinodisc-cli project passes disco.json full          # DVD: primera pasada más lenta (por defecto: rápida)
 kinodisc-cli project bitrate disco.json 3 4500       # tasa de vídeo fija para el episodio 3 (auto: reparto)
+kinodisc-cli project menu disco.json --none         # sin menú: el disco empieza solo y sigue de corrido
 kinodisc-cli split proyecto.json --per-episode       # un proyecto por disco
 kinodisc-cli scenes proyecto.json                    # menús de escenas desde los capítulos
 kinodisc-cli template proyecto.json multi-page-tv-grid  # plantilla de menú (--list)

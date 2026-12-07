@@ -2220,12 +2220,22 @@ export type TemplateApplyResult_Deserialize = {
 	menus: Menu_Deserialize[],
 	rootMenu: MenuId,
 	diagnostics: Diagnostic_Deserialize[],
+	/**
+	 *  Assets the caller adds to the project: the empty starting background
+	 *  when a disc without menus had none (F-1020).
+	 */
+	newAssets?: MediaAsset_Deserialize[],
 };
 
 export type TemplateApplyResult_Serialize = {
 	menus: Menu_Serialize[],
 	rootMenu: MenuId,
 	diagnostics: Diagnostic_Serialize[],
+	/**
+	 *  Assets the caller adds to the project: the empty starting background
+	 *  when a disc without menus had none (F-1020).
+	 */
+	newAssets: MediaAsset_Serialize[],
 };
 
 export type TextAlign = "left" | "center" | "right";

@@ -3281,6 +3281,8 @@ class ProjectStore {
     try {
       const result = await unwrap(commands.menuApplyTemplate(project, templateId));
       localizeGeneratedMenus(result.menus);
+      // The empty background a menu-less project may lack (F-1020).
+      project.assets.push(...result.newAssets);
       project.menus = result.menus;
       project.rootMenu = result.rootMenu;
       this.selectedMenuId = result.rootMenu;

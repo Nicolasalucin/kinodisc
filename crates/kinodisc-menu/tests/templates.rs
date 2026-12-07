@@ -49,6 +49,42 @@ fn a_disc_without_menus_gets_one_back_from_a_template() {
 }
 
 #[test]
+fn a_menu_less_disc_without_a_background_gets_one_with_the_template() {
+    // F-1020: without the empty starting background the new main menu
+    // pointed at an asset that was not in the project.
+    let mut project = project_with_episodes(2);
+    project.menus.clear();
+    project.assets.retain(|asset| !asset.is_placeholder());
+    let result = apply_template(&project, MenuTemplateId::CinemaDark).expect("template");
+    assert_eq!(result.new_assets.len(), 1);
+    assert!(result.new_assets[0].is_placeholder());
+    project.assets.extend(result.new_assets);
+    project.menus = result.menus;
+    project.root_menu = result.root_menu;
+    // The helper gives the episodes new ids; play-all follows them.
+    project.play_all.order = project.episodes.iter().map(|episode| episode.id).collect();
+    let errors: Vec<_> = project
+        .validate()
+        .into_iter()
+        .filter(|diagnostic| diagnostic.severity == kinodisc_domain::Severity::Error)
+        .map(|diagnostic| diagnostic.code)
+        .collect();
+    assert!(errors.is_empty(), "{errors:?}");
+    // With the background already there, nothing is added.
+    let mut again = project_with_episodes(2);
+    again.menus.clear();
+    again
+        .assets
+        .push(kinodisc_domain::MediaAsset::placeholder_background(
+            String::new(),
+        ));
+    assert!(apply_template(&again, MenuTemplateId::CinemaDark)
+        .unwrap()
+        .new_assets
+        .is_empty());
+}
+
+#[test]
 fn all_templates_paginate_1_6_12_24() {
     let templates = all_templates();
     // 15 until 1.2.6; 1.3 adds the 12/18/24-per-page lists.

@@ -112,6 +112,7 @@ pub fn run(args: &[String]) -> ExitCode {
     for diagnostic in &result.diagnostics {
         println!("Aviso {}: {}", diagnostic.code, diagnostic.message);
     }
+    project.assets.extend(result.new_assets);
     project.menus = result.menus;
     project.root_menu = result.root_menu;
     // The same check the app runs before saving: never write a broken project.

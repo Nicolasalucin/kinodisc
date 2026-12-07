@@ -29,6 +29,10 @@ pub struct TemplateApplyResult {
     pub menus: Vec<Menu>,
     pub root_menu: MenuId,
     pub diagnostics: Vec<Diagnostic>,
+    /// Assets the caller adds to the project: the empty starting background
+    /// when a disc without menus had none (F-1020).
+    #[serde(default)]
+    pub new_assets: Vec<kinodisc_domain::MediaAsset>,
 }
 
 #[derive(Debug, Clone, Error)]
@@ -650,8 +654,22 @@ pub fn apply_template(
     // A disc without menus (1.3.9) gets a blank main menu first, so a
     // template gives it a menu again (F-970).
     let with_root;
+    let mut new_assets = Vec::new();
     let project = if project.menus.is_empty() {
         let mut copy = project.clone();
+        // Its background is the project's empty starting background; a
+        // project that has none gets one, or the menu would point at an
+        // asset that is not there (F-1020).
+        if !copy
+            .assets
+            .iter()
+            .any(kinodisc_domain::MediaAsset::is_placeholder)
+        {
+            let asset =
+                kinodisc_domain::MediaAsset::placeholder_background(copy.modified_at.clone());
+            copy.assets.push(asset.clone());
+            new_assets.push(asset);
+        }
         let root = blank_root_menu(&copy);
         copy.root_menu = root.id;
         copy.menus.push(root);
@@ -987,6 +1005,7 @@ pub fn apply_template(
         menus,
         root_menu: root_id,
         diagnostics,
+        new_assets,
     })
 }
 

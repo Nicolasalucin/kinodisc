@@ -530,6 +530,8 @@
       } else {
         await element.requestFullscreen();
       }
+      // An earlier failure is not the news any more (F-1019).
+      if (notice === t("No se pudo poner la vista previa en pantalla completa; prueba de nuevo con un clic.")) notice = null;
     } catch {
       // The browser's own text («Permissions check failed») says nothing
       // to the person (F-1016).

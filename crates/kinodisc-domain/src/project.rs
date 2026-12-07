@@ -539,6 +539,32 @@ pub struct MediaAsset {
 }
 
 impl MediaAsset {
+    /// A new empty starting background (see [`MediaAsset::is_placeholder`]).
+    pub fn placeholder_background(imported_at: String) -> Self {
+        Self {
+            id: AssetId::new(),
+            display_name: "background.png".to_string(),
+            source: AssetSource::Project,
+            relative_path: Some("assets/background.png".to_string()),
+            sha256: "0".repeat(64),
+            bytes: 0,
+            kind: MediaKind::Image,
+            probe: MediaProbe {
+                format_name: "png".to_string(),
+                duration_ms: None,
+                size_bytes: None,
+                bitrate_bps: None,
+                video: None,
+                audio: Vec::new(),
+                subtitle_streams: 0,
+                subtitle_tracks: Vec::new(),
+                chapters: Vec::new(),
+            },
+            proxy: None,
+            imported_at,
+        }
+    }
+
     /// The empty background a new project starts with (no file on disk, size
     /// 0, all-zero hash): the menu is drawn on its background colour instead.
     /// Never read, packaged or reported as missing.

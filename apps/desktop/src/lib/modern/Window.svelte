@@ -38,12 +38,19 @@
   onMount(() => {
     // The control that opened the window gets the focus back when it closes.
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    // The first control of the body; the close button when there is none.
+    // The first control in view at the top of the body; the body itself
+    // when none is (F-1017: a control further down got an unseen focus);
+    // the close button when there is no body. Without scrolling: the
+    // window opens at its top (F-1015).
     const items = focusable();
-    const control = (item: HTMLElement) => !item.classList.contains("m-x") && !item.classList.contains("m-scroll");
-    // Without scrolling: the first control may be far down the body, and
-    // the window has to open at its top (F-1015).
-    (items.find(control) ?? items[0])?.focus({ preventScroll: true });
+    const body = win?.querySelector<HTMLElement>(".m-scroll");
+    const bottom = body ? body.getBoundingClientRect().bottom : Infinity;
+    const control = (item: HTMLElement) =>
+      !item.classList.contains("m-x") &&
+      !item.classList.contains("m-scroll") &&
+      item.getClientRects().length > 0 &&
+      (!body || !body.contains(item) || item.getBoundingClientRect().bottom <= bottom);
+    (items.find(control) ?? body ?? items[0])?.focus({ preventScroll: true });
     const keepTabInside = (event: KeyboardEvent) => {
       if (event.key !== "Tab" || !win) return;
       const list = focusable();

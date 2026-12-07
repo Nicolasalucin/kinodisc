@@ -186,6 +186,7 @@ pub fn apply_setup_menu(project: &Project) -> Result<TemplateApplyResult, Templa
             menus,
             root_menu: project.root_menu,
             diagnostics: Vec::new(),
+            new_assets: Vec::new(),
         });
     };
 
@@ -271,6 +272,7 @@ pub fn apply_setup_menu(project: &Project) -> Result<TemplateApplyResult, Templa
         menus,
         root_menu: project.root_menu,
         diagnostics,
+        new_assets: Vec::new(),
     })
 }
 

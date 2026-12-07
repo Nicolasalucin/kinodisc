@@ -515,6 +515,25 @@
       projectStore.lastIso = null;
     }
     void prepareDefaults();
+    // The window takes the focus, on its first control in view (F-1018: it
+    // stayed on the button that opened it, behind the window).
+    void tick().then(() => {
+      const box = dialogBox;
+      if (!box || box.contains(document.activeElement)) return;
+      const bottom = box.getBoundingClientRect().bottom;
+      const first = [
+        ...box.querySelectorAll<HTMLElement>(
+          'button, [href], input, select, textarea, summary, [tabindex]:not([tabindex="-1"])',
+        ),
+      ].find(
+        (item) =>
+          !item.hasAttribute("disabled") &&
+          !item.classList.contains("m-x") &&
+          item.getClientRects().length > 0 &&
+          item.getBoundingClientRect().bottom <= bottom,
+      );
+      first?.focus({ preventScroll: true });
+    });
   });
 
   // Closing gives the focus back to the control that opened the window

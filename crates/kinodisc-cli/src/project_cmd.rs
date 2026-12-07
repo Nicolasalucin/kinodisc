@@ -346,6 +346,7 @@ fn apply_template_keeping_choices(
     for diagnostic in &result.diagnostics {
         println!("Aviso {}: {}", diagnostic.code, diagnostic.message);
     }
+    project.assets.extend(result.new_assets);
     project.menus = result.menus;
     project.root_menu = result.root_menu;
     if let Some(old) = old_root.filter(|old| old.template.is_some()) {

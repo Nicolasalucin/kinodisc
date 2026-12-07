@@ -149,6 +149,7 @@ pub fn apply_chapter_menus(project: &Project) -> Result<TemplateApplyResult, Tem
             menus,
             root_menu: project.root_menu,
             diagnostics: Vec::new(),
+            new_assets: Vec::new(),
         });
     }
 
@@ -260,6 +261,7 @@ pub fn apply_chapter_menus(project: &Project) -> Result<TemplateApplyResult, Tem
         menus,
         root_menu: project.root_menu,
         diagnostics,
+        new_assets: Vec::new(),
     })
 }
 

@@ -930,7 +930,7 @@ fn bitrate(args: &[String]) -> Result<(), String> {
         None => println!("Episodio {number}: tasa automática (reparto del disco)."),
         Some(fixed) => println!(
             "Episodio {number}: {} kbps de vídeo fijos{}.",
-            fixed.video_kbps.unwrap_or_default(),
+            kinodisc_plan::grouped(fixed.video_kbps.unwrap_or_default()),
             fixed
                 .maxrate_kbps
                 .map_or(String::new(), |peak| format!(", pico {peak} kbps"))

@@ -856,7 +856,7 @@ fn calculate_avchd_plan(
     {
         warnings.push(Diagnostic::info(
             "I_SUGGEST_720P",
-            "Con tan poca tasa de vídeo, 720p se ve mejor que 1080p: en las pruebas (dos clips de 60 s, x264), a 1000 kb/s 720p sacó 0,8 y 2,8 puntos VMAF más; a 2000 kb/s ya no. Cambiar la resolución es opcional.",
+            "Con tan poca tasa de vídeo, 720p se ve mejor que 1080p: en las pruebas (dos clips de 60 s, x264), a 1000 kbps 720p sacó 0,8 y 2,8 puntos VMAF más; a 2000 kbps ya no. Cambiar la resolución es opcional.",
         ));
     }
 

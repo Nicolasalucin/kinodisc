@@ -2580,7 +2580,7 @@ async fn render_avchd_project(
                         index + 1,
                         total,
                         title,
-                        request.video_kbps
+                        kinodisc_plan::grouped(request.video_kbps)
                     ),
                 )
                 .await;
@@ -4678,7 +4678,7 @@ async fn encode_episodes(
                         index + 1,
                         total,
                         title,
-                        kbps
+                        kinodisc_plan::grouped(kbps)
                     )
                 },
             )

@@ -2131,6 +2131,7 @@ export const DIAGNOSTIC_PT: Record<string, string> = {
   W_STRUCTURE_VERIFY_WARN: "A verificação da imagem do disco encontrou avisos.",
   W_SUBTITLE_DROP: "Uma faixa de legenda fica sem linhas após o corte e é ignorada.",
   W_SUBTITLE_FACE_MISSING: "Algumas linhas de legenda estão em itálico ou negrito, mas a fonte não tem essa variante neste computador: são desenhadas na letra normal.",
+  W_ENCODE_OVERRIDE_CAPPED: "Um episódio pede uma taxa de vídeo fixa acima do máximo do disco: ela é reduzida ao máximo.",
   W_SUBTITLE_OVERFLOW: "Uma linha de legenda é longa demais e foi dividida ou cortada.",
   W_SUBTITLE_SOURCE_FORMAT: "Um formato de arquivo de legenda não é suportado.",
   W_SUBTITLE_STREAM_SOURCE: "As legendas de texto internas serão extraídas do vídeo com o FFmpeg.",

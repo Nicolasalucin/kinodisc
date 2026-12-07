@@ -2069,7 +2069,7 @@ async fn render_avchd_project(
                 trim_out_ms: episode.trim_end_ms.unwrap_or(duration_ms),
                 fps: config.frame_rate,
                 scale_mode: episode.scale_mode,
-                maxrate_kbps: config.vbv_maxrate_kbps,
+                maxrate_kbps: episode_peak_cap(episode, config.vbv_maxrate_kbps),
                 // Whether this disc carries subtitles changes the episode MKV
                 // (QA 1.1.3: an MKV made without them was reused on a disc
                 // that needed them, so the Blu-ray lost its subtitles).
@@ -2146,6 +2146,17 @@ async fn render_avchd_project(
         } else {
             Vec::new()
         };
+        let hd_maxrate_kbps = episode_peak_cap(
+            episode,
+            if project.disc.capacity.is_blu_ray() {
+                config
+                    .vbv_maxrate_kbps
+                    .min(kinodisc_avchd::BLURAY_MAX_VIDEO_KBPS)
+            } else {
+                kinodisc_avchd::AVCHD_MAX_VIDEO_KBPS
+            },
+        )
+        .max(planned_kbps);
         let request = AvchdEncodeRequest {
             input,
             output_dir: episodes_dir.clone(),
@@ -2154,14 +2165,7 @@ async fn render_avchd_project(
             disc_capacity: project.disc.capacity,
             aspect: project.disc.aspect,
             video_kbps: planned_kbps,
-            maxrate_kbps: if project.disc.capacity.is_blu_ray() {
-                config
-                    .vbv_maxrate_kbps
-                    .min(kinodisc_avchd::BLURAY_MAX_VIDEO_KBPS)
-                    .max(planned_kbps)
-            } else {
-                kinodisc_avchd::AVCHD_MAX_VIDEO_KBPS
-            },
+            maxrate_kbps: hd_maxrate_kbps,
             vbv_bufsize_kbps: if project.disc.capacity.is_blu_ray() {
                 config.vbv_bufsize_kbps.clamp(
                     kinodisc_avchd::BLURAY_VBV_MIN_KBITS,
@@ -2204,6 +2208,7 @@ async fn render_avchd_project(
             key_parts,
             cap: max_video_cap,
             video_copy,
+            fixed_rate: has_fixed_rate(episode),
             audio_kbps: plan_entry.map_or(0, |entry| entry.audio_kbps),
             plan_bytes: plan_entry.map_or(0, |entry| entry.estimated_bytes),
             weight: episode.encoding_priority.weight(),
@@ -2312,8 +2317,16 @@ async fn render_avchd_project(
             (
                 audio * (proportional + audio_extra) + ts_fixed,
                 duration / 8.0 * proportional,
-                (item.planned_kbps / 2).clamp(1, item.cap),
-                item.cap,
+                if item.fixed_rate {
+                    item.planned_kbps
+                } else {
+                    (item.planned_kbps / 2).clamp(1, item.cap)
+                },
+                if item.fixed_rate {
+                    item.planned_kbps
+                } else {
+                    item.cap
+                },
             )
         };
         let state = match &item.cached {
@@ -4123,7 +4136,7 @@ async fn encode_episodes(
         // Peaks of at least 8 Mb/s when the audio leaves room (the DVD limit
         // is `cap`): with video + 3 Mb/s the encoder stayed 3.7 % under a
         // 3,000 kb/s target and lost quality on hard scenes (QA 1.3.2, `m-132`).
-        let maxrate_kbps = dvd_maxrate_kbps(video_kbps, cap);
+        let maxrate_kbps = dvd_maxrate_kbps(video_kbps, episode_peak_cap(episode, cap));
         let source_interlaced = is_interlaced(probe);
         let interlaced = picture::keeps_interlacing(&episode.filters, source_interlaced);
         let film = film_pulldown && is_film_source(project.disc.standard, probe, source_interlaced);
@@ -4189,7 +4202,7 @@ async fn encode_episodes(
                 aspect: project.disc.aspect,
                 picture: pre_filter.clone(),
                 target_profile,
-                cap,
+                cap: episode_peak_cap(episode, cap),
             })
         } else {
             None
@@ -4291,7 +4304,11 @@ async fn encode_episodes(
                     ),
                 )
                 .await;
-                set_dvd_rate(&mut item.request, kbps, item.cap);
+                set_dvd_rate(
+                    &mut item.request,
+                    kbps,
+                    episode_peak_cap(item.episode, item.cap),
+                );
                 item.cache_key = Some(key);
                 item.cached = Some(path);
                 break;
@@ -4309,6 +4326,8 @@ async fn encode_episodes(
             let (min_kbps, max_kbps, video_fixed, bytes_per_kbps) = if item.copy {
                 let video = f64::from(item.planned) * duration / 8.0 * mux_factor;
                 (item.planned, item.planned, video, 0.0)
+            } else if has_fixed_rate(item.episode) {
+                (item.planned, item.planned, 0.0, duration / 8.0 * mux_factor)
             } else {
                 (
                     (item.planned / 2).clamp(1, item.cap),
@@ -4510,7 +4529,11 @@ async fn encode_episodes(
                 controller.allocation()[position].max(1)
             };
             controller.start(position, kbps);
-            set_dvd_rate(&mut item.request, kbps, item.cap);
+            set_dvd_rate(
+                &mut item.request,
+                kbps,
+                episode_peak_cap(item.episode, item.cap),
+            );
             item.cache_key = item
                 .key_parts
                 .as_ref()
@@ -4737,6 +4760,8 @@ struct PreparedHdEpisode {
     key_parts: Option<HdKeyParts>,
     cap: u32,
     video_copy: bool,
+    /// A fixed video rate set on the episode: the fill keeps it.
+    fixed_rate: bool,
     audio_kbps: u32,
     /// The plan's M2TS estimate (copied episodes keep their size).
     plan_bytes: u64,
@@ -6128,6 +6153,27 @@ fn is_top_field_first(probe: &MediaProbe) -> bool {
 /// 8 Mb/s, inside the disc's limit.
 pub(crate) fn dvd_maxrate_kbps(video_kbps: u32, cap: u32) -> u32 {
     (video_kbps + 3_000).max(8_000).min(cap).max(video_kbps)
+}
+
+/// The peak an episode may use: the disc's `cap`, or less when the episode
+/// sets its own (`encode_override.maxrate_kbps`).
+pub(crate) fn episode_peak_cap(episode: &Episode, cap: u32) -> u32 {
+    episode
+        .encode_override
+        .as_ref()
+        .and_then(|fixed| fixed.maxrate_kbps)
+        .filter(|peak| *peak > 0)
+        .map_or(cap, |peak| peak.min(cap))
+}
+
+/// The episode keeps its own video rate (`encode_override.video_kbps`):
+/// the disc-wide fill after the first pass does not move it.
+pub(crate) fn has_fixed_rate(episode: &Episode) -> bool {
+    episode
+        .encode_override
+        .as_ref()
+        .and_then(|fixed| fixed.video_kbps)
+        .is_some_and(|kbps| kbps > 0)
 }
 
 /// The slow first pass of a DVD project (an option since 1.3.1).

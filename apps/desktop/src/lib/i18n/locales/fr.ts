@@ -2197,6 +2197,7 @@ export const DIAGNOSTIC_FR: Record<string, string> = {
   W_STRUCTURE_VERIFY_WARN: "La vérification de l'image disque a trouvé des avertissements.",
   W_SUBTITLE_DROP: "Une piste de sous-titres n'a plus de lignes après la découpe et est ignorée.",
   W_SUBTITLE_FACE_MISSING: "Certaines lignes de sous-titres sont en italique ou en gras, mais la police n'a pas cette variante sur cet ordinateur : elles sont dessinées en style normal.",
+  W_ENCODE_OVERRIDE_CAPPED: "Un épisode demande un débit vidéo fixe supérieur au maximum du disque : il est ramené au maximum.",
   W_SUBTITLE_OVERFLOW: "Une ligne de sous-titre est trop longue et a été coupée ou divisée.",
   W_SUBTITLE_SOURCE_FORMAT: "Un format de fichier de sous-titres n'est pas pris en charge.",
   W_SUBTITLE_STREAM_SOURCE: "Les sous-titres texte internes seront extraits de la vidéo avec FFmpeg.",

@@ -149,6 +149,7 @@ export const DIAGNOSTIC_EN: Record<string, string> = {
   W_STRUCTURE_VERIFY_WARN: "The disc image check found warnings.",
   W_SUBTITLE_DROP: "A subtitle track has no lines after trimming and is skipped.",
   W_SUBTITLE_FACE_MISSING: "Some subtitle lines are italic or bold, but the font has no such face on this computer: they are drawn in the regular face.",
+  W_ENCODE_OVERRIDE_CAPPED: "An episode asks for a fixed video rate above the disc's maximum: it is lowered to the maximum.",
   W_SUBTITLE_OVERFLOW: "A subtitle line is too long and was split or cut.",
   W_SUBTITLE_SOURCE_FORMAT: "A subtitle file format is not supported.",
   W_SUBTITLE_STREAM_SOURCE: "Internal text subtitles will be extracted from the video with FFmpeg.",

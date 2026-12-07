@@ -2196,6 +2196,7 @@ export const DIAGNOSTIC_JA: Record<string, string> = {
   W_STRUCTURE_VERIFY_WARN: "ディスクイメージのチェックで警告が見つかりました。",
   W_SUBTITLE_DROP: "カット後に字幕トラックの行がなくなったため、省略されます。",
   W_SUBTITLE_FACE_MISSING: "一部の字幕行は斜体または太字ですが、このパソコンのフォントにはその書体がないため、通常の書体で描画します。",
+  W_ENCODE_OVERRIDE_CAPPED: "エピソードがディスクの上限を超える固定ビデオビットレートを指定しています。上限まで下げます。",
   W_SUBTITLE_OVERFLOW: "字幕の行が長すぎるため、分割または切り詰めました。",
   W_SUBTITLE_SOURCE_FORMAT: "字幕ファイルの形式に対応していません。",
   W_SUBTITLE_STREAM_SOURCE: "動画内のテキスト字幕を FFmpeg で取り出します。",

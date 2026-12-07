@@ -2196,6 +2196,7 @@ export const DIAGNOSTIC_DE: Record<string, string> = {
   W_STRUCTURE_VERIFY_WARN: "Die Prüfung des Disc-Images hat Warnungen gefunden.",
   W_SUBTITLE_DROP: "Eine Untertitelspur hat nach dem Schnitt keine Zeilen mehr und wird übersprungen.",
   W_SUBTITLE_FACE_MISSING: "Einige Untertitelzeilen sind kursiv oder fett, aber die Schrift hat diesen Schnitt auf diesem Computer nicht: Sie werden normal gezeichnet.",
+  W_ENCODE_OVERRIDE_CAPPED: "Eine Episode verlangt eine feste Videorate über dem Maximum der Disc: Sie wird auf das Maximum gesenkt.",
   W_SUBTITLE_OVERFLOW: "Eine Untertitelzeile ist zu lang und wurde geteilt oder gekürzt.",
   W_SUBTITLE_SOURCE_FORMAT: "Ein Untertitel-Dateiformat wird nicht unterstützt.",
   W_SUBTITLE_STREAM_SOURCE: "Interne Text-Untertitel werden mit FFmpeg aus dem Video extrahiert.",

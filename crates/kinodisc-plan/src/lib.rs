@@ -307,6 +307,9 @@ fn calculate_plan_for_format(
 
     let mut episodes = Vec::with_capacity(project.episodes.len());
     let mut copies: Vec<CopyDecision> = Vec::with_capacity(project.episodes.len());
+    // A fixed video rate set on the episode (encode_override): like a copy,
+    // it leaves the shared budget.
+    let mut fixed: Vec<Option<u32>> = Vec::with_capacity(project.episodes.len());
     let mut audio_total = 0u64;
     let mut subtitle_total = 0u64;
     let mut total_duration_ms = 0u64;
@@ -345,6 +348,11 @@ fn calculate_plan_for_format(
                 copy_fallback_message(episode.number, &decision.note),
             ));
         }
+        let cap = DVD_MAX_TOTAL_KBPS
+            .saturating_sub(audio_kbps)
+            .saturating_sub(100)
+            .min(policy.max_video_kbps.max(1));
+        fixed.push(fixed_video_kbps(episode, cap, &mut warnings));
         copies.push(decision);
         audio_total = audio_total.saturating_add(bytes_for(duration_ms, audio_kbps));
         subtitle_total = subtitle_total.saturating_add(bytes_for(duration_ms, subtitle_kbps));
@@ -372,28 +380,27 @@ fn calculate_plan_for_format(
 
     // Copied MPEG-2 (only on «Copiar»): its size is fixed; the rest of the
     // video budget is shared by the episodes that are encoded.
-    let split =
-        |copies: &[CopyDecision]| -> u64 {
-            let (copied_bytes, copied_ms) = episodes.iter().zip(copies).fold(
-                (0u64, 0u64),
-                |(bytes, ms), (episode, decision)| match decision
-                    .video_kbps
-                    .filter(|_| decision.copy)
-                {
-                    Some(kbps) => (
-                        bytes.saturating_add(bytes_for(episode.duration_ms, kbps)),
-                        ms.saturating_add(episode.duration_ms),
-                    ),
-                    None => (bytes, ms),
-                },
-            );
-            let encoded_ms = total_duration_ms.saturating_sub(copied_ms);
-            if encoded_ms == 0 {
-                return u64::from(policy.max_video_kbps.max(1));
-            }
-            (video_budget_bytes.saturating_sub(copied_bytes) as u128 * 8 / encoded_ms as u128)
-                as u64
-        };
+    let split = |copies: &[CopyDecision]| -> u64 {
+        let (copied_bytes, copied_ms) = episodes.iter().zip(copies).zip(&fixed).fold(
+            (0u64, 0u64),
+            |(bytes, ms), ((episode, decision), fixed)| match decision
+                .video_kbps
+                .filter(|_| decision.copy)
+                .or(*fixed)
+            {
+                Some(kbps) => (
+                    bytes.saturating_add(bytes_for(episode.duration_ms, kbps)),
+                    ms.saturating_add(episode.duration_ms),
+                ),
+                None => (bytes, ms),
+            },
+        );
+        let encoded_ms = total_duration_ms.saturating_sub(copied_ms);
+        if encoded_ms == 0 {
+            return u64::from(policy.max_video_kbps.max(1));
+        }
+        (video_budget_bytes.saturating_sub(copied_bytes) as u128 * 8 / encoded_ms as u128) as u64
+    };
     let mut raw_video_kbps = split(&copies);
     // A DVD title set has one picture size: when the disc falls to half
     // resolution, full-size copies cannot join it and are encoded.
@@ -465,12 +472,14 @@ fn calculate_plan_for_format(
     let allocated = priority_video_kbps(&episodes, video_kbps, max_video_kbps);
     let mut per_episode = Vec::with_capacity(episodes.len());
     let mut estimated_total = fixed_bytes;
-    for ((episode, allocated_kbps), decision) in episodes.iter().zip(allocated).zip(&copies) {
+    for (((episode, allocated_kbps), decision), fixed_kbps) in
+        episodes.iter().zip(allocated).zip(&copies).zip(&fixed)
+    {
         let max_for_audio = DVD_MAX_TOTAL_KBPS
             .saturating_sub(episode.audio_kbps)
             .saturating_sub(100);
         let copied = decision.video_kbps.filter(|_| decision.copy);
-        let allocated_kbps = copied.unwrap_or(allocated_kbps);
+        let allocated_kbps = copied.or(*fixed_kbps).unwrap_or(allocated_kbps);
         let episode_video_kbps = allocated_kbps.min(max_for_audio).max(1);
         if episode_video_kbps < allocated_kbps {
             // The DVD mux limit is applied by design; this is a note, not a
@@ -661,6 +670,7 @@ fn calculate_avchd_plan(
 
     let mut episodes = Vec::with_capacity(project.episodes.len());
     let mut copy_decisions: HashMap<EpisodeId, CopyDecision> = HashMap::new();
+    let mut fixed: HashMap<EpisodeId, u32> = HashMap::new();
     let mut audio_total = 0u64;
     let mut total_duration_ms = 0u64;
     for episode in &project.episodes {
@@ -678,6 +688,9 @@ fn calculate_avchd_plan(
             ));
         }
         copy_decisions.insert(episode.id, decision);
+        if let Some(kbps) = fixed_video_kbps(episode, max_video_kbps, &mut warnings) {
+            fixed.insert(episode.id, kbps);
+        }
         let duration_ms = episode_duration_ms(episode, probe, project.disc.standard.frame_rate())
             .ok_or(PlanError::MissingEpisodeDuration {
             episode: episode.id,
@@ -731,11 +744,13 @@ fn calculate_avchd_plan(
     }
     // Copied streams have a fixed size; the rest of the budget is shared by
     // the episodes that are re-encoded.
+    // ...and so do episodes with a fixed rate (encode_override).
     let copied = |episode: &EpisodeInput| {
         copy_decisions
             .get(&episode.id)
             .filter(|decision| decision.copy)
             .and_then(|decision| decision.video_kbps)
+            .or_else(|| fixed.get(&episode.id).copied())
     };
     let copied_bytes: u64 = episodes
         .iter()
@@ -1089,6 +1104,32 @@ fn bytes_for(duration_ms: u64, kbps: u32) -> u64 {
 
 /// Reparte el presupuesto de vídeo manteniendo el promedio global. Una
 /// prioridad alta recibe más bits y una baja menos, sin cambiar el total.
+/// The fixed video rate set on an episode (`encode_override.video_kbps`),
+/// limited to `cap`, the most this disc allows for it; a warning says when
+/// it was lowered. `None`: the episode takes its share of the budget.
+fn fixed_video_kbps(
+    episode: &kinodisc_domain::Episode,
+    cap: u32,
+    warnings: &mut Vec<Diagnostic>,
+) -> Option<u32> {
+    let wanted = episode
+        .encode_override
+        .as_ref()
+        .and_then(|fixed| fixed.video_kbps)
+        .filter(|kbps| *kbps > 0)?;
+    let cap = cap.max(1);
+    if wanted > cap {
+        warnings.push(Diagnostic::warning(
+            "W_ENCODE_OVERRIDE_CAPPED",
+            format!(
+                "El episodio {} pide {wanted} kbps de vídeo fijos; se limita a {cap} kbps, el máximo de este disco.",
+                episode.number
+            ),
+        ));
+    }
+    Some(wanted.min(cap))
+}
+
 fn priority_video_kbps(episodes: &[EpisodeInput], average_kbps: u32, max_kbps: u32) -> Vec<u32> {
     let total_duration: u64 = episodes.iter().map(|episode| episode.duration_ms).sum();
     let weighted_duration: f64 = episodes
@@ -1163,6 +1204,86 @@ mod tests {
                 .expect("plan");
         assert_eq!(dvd_r.capacity_bytes, 4_707_319_808);
         assert!(dvd_r.target_bytes > standard.target_bytes);
+    }
+
+    /// Two episodes on the same 2 h asset; the first one with a fixed rate.
+    fn two_episodes_first_fixed(mut project: Project, fixed_kbps: Option<u32>) -> Project {
+        if project.episodes.len() < 2 {
+            let mut second = project.episodes[0].clone();
+            second.id = kinodisc_domain::EpisodeId::new();
+            second.number = 2;
+            project.episodes.push(second);
+        }
+        project.episodes[0].encode_override =
+            fixed_kbps.map(|kbps| kinodisc_domain::EncodeOverride {
+                video_kbps: Some(kbps),
+                maxrate_kbps: None,
+            });
+        project
+    }
+
+    #[test]
+    fn a_fixed_episode_rate_leaves_the_shared_budget_on_dvd() {
+        let mut base = fixture();
+        set_duration(&mut base, 7_200_000);
+        let shared = calculate_bitrate_plan(
+            &two_episodes_first_fixed(base.clone(), None),
+            &HashMap::new(),
+        )
+        .expect("plan");
+        let fixed = calculate_bitrate_plan(
+            &two_episodes_first_fixed(base, Some(2_000)),
+            &HashMap::new(),
+        )
+        .expect("plan");
+        assert_eq!(fixed.per_episode[0].video_kbps, 2_000);
+        // The second episode gets what the first one gave up.
+        assert!(
+            fixed.per_episode[1].video_kbps > shared.per_episode[1].video_kbps,
+            "{} vs {}",
+            fixed.per_episode[1].video_kbps,
+            shared.per_episode[1].video_kbps
+        );
+        assert!(!fixed
+            .warnings
+            .iter()
+            .any(|w| w.code == "W_ENCODE_OVERRIDE_CAPPED"));
+    }
+
+    #[test]
+    fn a_fixed_rate_above_the_disc_cap_is_lowered_and_said() {
+        let mut base = fixture();
+        set_duration(&mut base, 7_200_000);
+        let plan = calculate_bitrate_plan(
+            &two_episodes_first_fixed(base, Some(50_000)),
+            &HashMap::new(),
+        )
+        .expect("plan");
+        assert!(plan.per_episode[0].video_kbps <= 9_800);
+        assert!(plan
+            .warnings
+            .iter()
+            .any(|w| w.code == "W_ENCODE_OVERRIDE_CAPPED"));
+    }
+
+    #[test]
+    fn a_fixed_episode_rate_leaves_the_shared_budget_on_avchd() {
+        let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../fixtures/projects/avchd-dvd5.json");
+        let base = load_project(path).expect("avchd fixture must load");
+        let shared = calculate_bitrate_plan(
+            &two_episodes_first_fixed(base.clone(), None),
+            &HashMap::new(),
+        )
+        .expect("plan");
+        let fixed_kbps = shared.per_episode[0].video_kbps / 2;
+        let fixed = calculate_bitrate_plan(
+            &two_episodes_first_fixed(base, Some(fixed_kbps)),
+            &HashMap::new(),
+        )
+        .expect("plan");
+        assert_eq!(fixed.per_episode[0].video_kbps, fixed_kbps);
+        assert!(fixed.per_episode[1].video_kbps >= shared.per_episode[1].video_kbps);
     }
 
     #[test]

@@ -1188,7 +1188,7 @@ fn fixed_video_kbps(
         warnings.push(Diagnostic::warning(
             "W_ENCODE_OVERRIDE_CAPPED",
             format!(
-                "El episodio {} pide {} kb/s de vídeo fijos; se limita a {} kb/s, el máximo de este disco.",
+                "El episodio {} pide {} kbps de vídeo fijos; se limita a {} kbps, el máximo de este disco.",
                 episode.number,
                 grouped(wanted),
                 grouped(cap)
@@ -1199,9 +1199,13 @@ fn fixed_video_kbps(
 }
 
 /// `40000` as `40.000`: the thousands grouping of the app's Spanish
-/// numbers, so the warning matches the rates on screen (F-995).
-fn grouped(value: u32) -> String {
+/// numbers, so the warning matches the rates on screen (F-995). Spanish
+/// groups from five digits on, so `9788` stays as it is (F-1096).
+pub fn grouped(value: u32) -> String {
     let digits = value.to_string();
+    if digits.len() < 5 {
+        return digits;
+    }
     let mut out = String::with_capacity(digits.len() + digits.len() / 3);
     for (index, digit) in digits.chars().enumerate() {
         if index > 0 && (digits.len() - index).is_multiple_of(3) {
@@ -1785,7 +1789,7 @@ mod grouped_tests {
     #[test]
     fn thousands_are_grouped_like_the_app() {
         assert_eq!(super::grouped(300), "300");
-        assert_eq!(super::grouped(9_788), "9.788");
+        assert_eq!(super::grouped(9_788), "9788");
         assert_eq!(super::grouped(40_000), "40.000");
     }
 }

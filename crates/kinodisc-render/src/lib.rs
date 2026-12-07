@@ -1887,9 +1887,13 @@ async fn render_avchd_project(
     // Hardware H.264 encoders write progressive frames only: 1080i and PsF
     // stay on x264, or a 1080i disc would carry 1080p25 (not a Blu-ray
     // format). QA 1.1.3. The cache key follows this choice.
-    let hardware_encoder =
-        resolve_hardware_encoder(options.hardware_encoding, &hardware_capabilities)
-            .filter(|_| !config.resolution.interlaced() && config.scan() != HdScan::Psf);
+    let progressive_only = config.resolution.interlaced() || config.scan() == HdScan::Psf;
+    let card = resolve_hardware_encoder(options.hardware_encoding, &hardware_capabilities);
+    if card.is_some() && progressive_only {
+        // Say why the card is not used (F-1099: the log named x264 only).
+        log(&events, "Codificación H.264 por CPU en lugar de la placa de video: la placa solo escribe imágenes progresivas y este disco es entrelazado.".to_string()).await;
+    }
+    let hardware_encoder = card.filter(|_| !progressive_only);
     // «Automático» keeps a low-rate disc on x264 (F-966): the graphics card's
     // encoder missed the asked rate by up to +66 % at 1000-2000 kb/s, while
     // x264 in two passes stayed within 1 % (QA m-139c, AMD). A card chosen
@@ -2638,6 +2642,22 @@ async fn render_avchd_project(
             ),
         )
         .await;
+    }
+    // x264's two-pass statistics are work files: they do not stay in the
+    // output folder (F-1098).
+    for item in &prepared_hd {
+        if let Some(passlog) = &item.request.passlog {
+            for suffix in [
+                "-0.log",
+                "-0.log.mbtree",
+                "-0.log.temp",
+                "-0.log.mbtree.temp",
+            ] {
+                let mut name = passlog.as_os_str().to_owned();
+                name.push(suffix);
+                let _ = std::fs::remove_file(std::path::PathBuf::from(name));
+            }
+        }
     }
     for (position, item) in prepared_hd.iter().enumerate() {
         let stream_mkv = if let Some(path) = &item.cached {

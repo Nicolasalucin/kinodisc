@@ -256,6 +256,14 @@ async fn new(args: &[String]) -> Result<(), String> {
     if capacity.is_blu_ray() && mode == AuthoringMode::DvdVideo {
         return Err("Un Blu-ray se crea con --mode avchd.".to_string());
     }
+    // A DVD's picture size comes from its standard: a resolution given for
+    // one was dropped in silence (F-1103).
+    if mode == AuthoringMode::DvdVideo && option(&options, "resolution").is_some() {
+        return Err(
+            "--resolution es para AVCHD y Blu-ray; un DVD usa la imagen de su norma (720x480 en NTSC, 720x576 en PAL)."
+                .to_string(),
+        );
+    }
     let resolution = match option(&options, "resolution") {
         None if capacity.is_blu_ray() => Some(AvchdResolution::R1080p),
         None => None,

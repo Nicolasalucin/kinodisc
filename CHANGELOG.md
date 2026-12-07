@@ -6,26 +6,29 @@ Discs without a menu on DVD too, a fixed rate per episode, seasons with differen
 
 Discs
 - **No menu.** A DVD can now have no menu, like AVCHD and Blu-ray: the disc starts the first episode by itself (after the intro, if there is one), plays the episodes one after another and stops after the last. «Disc menu: With a menu / No menu» in the disc settings (and the classic header); `project menu <json> --none` on the command line, `--template` to give it a menu again.
-- **Fixed rate per episode.** «Fixed» next to Low/Medium/High in Space and quality gives an episode its own video rate in kb/s; the other episodes share what is left of the disc. A rate above the disc's maximum is lowered and said. Command line: `project bitrate <json> <N> <kbps>|auto [--peak <kbps>]`. The project file already had a place for it, but nothing read it.
+- **Fixed rate per episode.** «Fixed» next to Low/Medium/High in Space and quality gives an episode its own video rate in kb/s (like every rate, a ceiling: a video that is easy to compress uses less); the other episodes share what is left of the disc. A rate above the disc's maximum is lowered and said. Command line: `project bitrate <json> <N> <kbps>|auto [--peak <kbps>]`. The project file already had a place for it, but nothing read it.
 - **Blu-ray and AVCHD subtitles go by position**, like the audio already did: each episode's first subtitle track goes to the disc's first subtitle stream, and so on; an episode without a track there leaves the stream empty while it plays. Until now the subtitles were left out of the whole disc unless every episode had the same tracks, and which episode came first changed the result. A stream whose episodes use different languages is named after the first one, with a warning.
 - A new HD project asked for in PAL stays PAL (25 frames per second; 50 for 720p). The command line used to make it NTSC without saying so; it now refuses 480i in PAL and 576i in NTSC.
 
 Encoding
 - **Suggestions with a button, never a change by itself.** On an HD disc that limits the quality (or whose episodes have a low fixed rate), the produce window suggests a full picture every 2 or 3 s instead of every 1 s (in earlier tests about 5 % and 7 % fewer bits on film, 15 % and 20 % on animation, for the same quality; both are outside the Blu-ray standard, 3 s is experimental). Under 1300 kb/s on 1080 lines it suggests 720p: with x264 on two 60-second clips (anime and CG), 720p scored 0.8 and 2.8 VMAF points more at 1000 kb/s; at 2000 kb/s 1080p was 1.5 points ahead on the anime clip and the two were even on the CG clip (0.01 points). Single runs.
 - **«Automatic» encoder on low-rate HD discs.** On the test PC's graphics card (AMD) the H.264 encoder landed 9 % under to 66 % over the asked rate at 1000-2000 kb/s, and 6 to 7 % under at 3500-8000 kb/s; x264 in two passes stayed within 1 %. «Automatic» now keeps a disc whose episodes get less than 3500 kb/s on x264, and the log says so. A graphics card chosen by name is still used. Other graphics cards (NVIDIA, Intel) were not measured.
-- The command line prints which H.264 encoder made the disc.
+- The command line prints which H.264 encoder made the disc, and why the graphics card was not used when it was not (a low rate, a full disc or fixed rates, or an interlaced disc, which the card cannot write).
+- `plan` prints the average rate the episodes really get (it printed the disc's maximum when every episode had a fixed rate), and `project bitrate` says at once when a rate is above the disc's maximum.
+- `project new --mode dvd` refuses `--resolution` (it was dropped without a word: a DVD's picture size comes from NTSC or PAL).
+- x264's two-pass statistics files no longer stay in the output folder of an HD disc.
 
 Picture and slideshows
 - **«VHS tape / old camcorder»** in the picture window and `project picture <json> <N|all> --preset vhs`: keeps the interlacing, light noise reduction, at least 8 lines cropped at the bottom (head-switching noise) and high priority. These are existing settings chosen together; it is not measured to improve the picture.
 - **Moving photos in slideshows** (off by default): a slow zoom and pan on each photo, gentle (8 %) or strong (18 %), always the same way for the same photo order. `slideshow … --motion soft|strong`.
 
 Messages
-- A Blu-ray is called Blu-ray, not AVCHD, in the produce result, the plan, the preview, the map and the command line.
+- A Blu-ray is called Blu-ray, not AVCHD, in the produce result, the plan, the preview, the map and the command line's plan and render. A disc read from outside (`inspect`, `verify`, the disc inspector) still says «Blu-ray o AVCHD»: both use the same structure.
 - The log says at the encode step when «Copy» was refused for an episode (the reason stays in the plan's warning).
 - A subtitle line in italic or bold whose font has no such face on the computer is drawn regular, now with a warning.
 - `verify --strict` says that a warning is what made it fail.
 - The produce window's average video rate, the quality word and the classic panels count each episode's real rate, fixed ones included (a disc of 1000 kb/s episodes read 38,000 kb/s).
-- Space and quality says «up to N kb/s» for an episode at the disc's maximum: an easy video uses less (a short test disc read 9,788 kb/s in the table and measured 5,535 and 1,353 kb/s).
+- Space and quality says «up to N kb/s» for an episode at the disc's maximum: an easy video uses less (on a short test disc the table used to show the maximum as if it were the episode's rate).
 - Full-screen and thumbnail messages in plain words: «Thumbnail» on the last frame of a video takes that frame instead of failing, and a refused full screen says so in the app's language instead of the browser's English text.
 - Importing a video that is already in the project, from its own folder, no longer adds it twice; an automatic set of chapters says how many chapters it replaced and that Undo brings them back.
 - Accessibility: windows open at the top and give the focus to a control in view, section headings are in order, and dialogs no longer repeat the page's banner and footer landmarks.

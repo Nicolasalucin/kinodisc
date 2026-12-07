@@ -2027,6 +2027,7 @@ export const pt: Dictionary = {
   "hasta {rate} kbps": "até {rate} kbps",
   "Tasa fija: {rate} kbps. Elegir una prioridad la quita y el episodio vuelve al reparto.": "Taxa fixa: {rate} kbps. Escolher uma prioridade a remove e o episódio volta à divisão.",
   "Reemplazan a los {before} capítulos anteriores; Deshacer (Ctrl+Z) los vuelve.": "Substituem os {before} capítulos anteriores; Desfazer (Ctrl+Z) os traz de volta.",
+  "Codificación H.264 por CPU en lugar de la placa de video: la placa solo escribe imágenes progresivas y este disco es entrelazado.": "H.264 pela CPU em vez da placa de vídeo: a placa só grava imagens progressivas e este disco é entrelaçado.",
 };
 
 export const DIAGNOSTIC_PT: Record<string, string> = {

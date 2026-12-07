@@ -1945,6 +1945,7 @@ export const es: Dictionary = {
   "hasta {rate} kbps": "hasta {rate} kbps",
   "Tasa fija: {rate} kbps. Elegir una prioridad la quita y el episodio vuelve al reparto.": "Tasa fija: {rate} kbps. Elegir una prioridad la quita y el episodio vuelve al reparto.",
   "Reemplazan a los {before} capítulos anteriores; Deshacer (Ctrl+Z) los vuelve.": "Reemplazan a los {before} capítulos anteriores; Deshacer (Ctrl+Z) los vuelve.",
+  "Codificación H.264 por CPU en lugar de la placa de video: la placa solo escribe imágenes progresivas y este disco es entrelazado.": "Codificación H.264 por CPU en lugar de la placa de video: la placa solo escribe imágenes progresivas y este disco es entrelazado.",
 };
 
 export const en: Dictionary = {
@@ -3972,4 +3973,5 @@ export const en: Dictionary = {
   "hasta {rate} kbps": "up to {rate} kbps",
   "Tasa fija: {rate} kbps. Elegir una prioridad la quita y el episodio vuelve al reparto.": "Fixed rate: {rate} kbps. Choosing a priority removes it and puts the episode back in the shared budget.",
   "Reemplazan a los {before} capítulos anteriores; Deshacer (Ctrl+Z) los vuelve.": "They replace the {before} chapters there were; Undo (Ctrl+Z) brings them back.",
+  "Codificación H.264 por CPU en lugar de la placa de video: la placa solo escribe imágenes progresivas y este disco es entrelazado.": "H.264 on the CPU instead of the graphics card: the card writes progressive pictures only, and this disc is interlaced.",
 };

@@ -129,6 +129,8 @@ def main():
                                          "--standard", "pal", "--resolution", "1080i"], "ok", None),
         ("project new 480i pal refused", ["project", "new", work / "pal-480.json", clip, "--mode", "avchd",
                                           "--standard", "pal", "--resolution", "480i"], "fail", None),
+        ("project new dvd with a resolution refused", ["project", "new", work / "dvd-576.json", clip, "--mode", "dvd",
+                                                       "--standard", "ntsc", "--resolution", "576i"], "fail", None),
         ("plan missing file", ["plan", work / "nope.json"], "fail", None),
         ("probe missing file", ["probe", work / "nope.mp4"], "fail", None),
         ("render bad mode", ["render", newp, "--mode", "laserdisc"], "fail", newp),

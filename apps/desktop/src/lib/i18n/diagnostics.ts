@@ -180,6 +180,10 @@ const LOG_TEMPLATES: Array<[string, string]> = [
     "Codificación H.264 por CPU en lugar de la placa de video: el disco usa {} kbps de vídeo, y por debajo de {} kbps el codificador de la placa no respeta la tasa pedida.",
     "Codificación H.264 por CPU en lugar de la placa de video: el disco usa {kbps} kbps de vídeo, y por debajo de {min} kbps el codificador de la placa no respeta la tasa pedida.",
   ],
+  [
+    "Codificación H.264 por CPU en lugar de la placa de video: la placa solo escribe imágenes progresivas y este disco es entrelazado.",
+    "Codificación H.264 por CPU en lugar de la placa de video: la placa solo escribe imágenes progresivas y este disco es entrelazado.",
+  ],
   ["«{}»: el vídeo se copia sin recodificar.", "«{title}»: el vídeo se copia sin recodificar."],
   [
     "«{}»: el vídeo no se puede copiar sin recodificar y se codifica (el motivo está en el aviso del plan).",

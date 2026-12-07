@@ -147,7 +147,20 @@ pub fn print_plan_summary(plan: &BitratePlan, project: &kinodisc_domain::Project
             }
         ),
     }
-    println!("  Vídeo: hasta {} kbps", plan.video_kbps);
+    // The rate the episodes really get, averaged by length: with every
+    // episode fixed, `video_kbps` is the disc's maximum (F-1100).
+    let total_ms: u64 = plan.per_episode.iter().map(|entry| entry.duration_ms).sum();
+    let average_kbps = plan
+        .per_episode
+        .iter()
+        .map(|entry| u64::from(entry.video_kbps) * entry.duration_ms)
+        .sum::<u64>()
+        .checked_div(total_ms)
+        .unwrap_or(u64::from(plan.video_kbps));
+    println!(
+        "  Vídeo: hasta {} kbps de promedio",
+        kinodisc_plan::grouped(average_kbps as u32)
+    );
     println!(
         "  Llenado previsto: hasta {} % del disco (objetivo {} %)",
         kinodisc_domain::decimal(plan.fill_ppm as f64 / 10_000.0, 1),

@@ -11,6 +11,10 @@ at any time for the guided tour.
   keeps them in your user folder.
 - **Linux, macOS, FreeBSD:** install `ffmpeg` and `dvdauthor` with your package
   manager (see the README).
+- **macOS, the first time:** macOS blocks Kinodisc because it is not signed by
+  Apple yet. Unblock it once in **System Settings › Privacy & Security › Open
+  Anyway** (macOS 14 or earlier: right-click the app › **Open**). The full
+  steps are in the README.
 - The status bar (bottom right) says **Tools ready** or **Tools missing**;
   click it to see each program and install what is missing.
 

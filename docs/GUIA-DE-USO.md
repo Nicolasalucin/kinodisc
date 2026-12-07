@@ -11,6 +11,10 @@ Pulsa **F1** en cualquier momento para ver la guía interactiva.
   su SHA-256 y los guarda en tu carpeta de usuario.
 - **Linux, macOS, FreeBSD:** instala `ffmpeg` y `dvdauthor` con tu gestor de
   paquetes (ver el README).
+- **macOS, la primera vez:** macOS bloquea Kinodisc porque todavía no está
+  firmado por Apple. Destrábalo una vez en **Ajustes del Sistema › Privacidad y
+  seguridad › Abrir igualmente** (en macOS 14 o anterior: clic derecho sobre la
+  app › **Abrir**). Los pasos completos están en el README.
 - La barra de estado (abajo a la derecha) dice **Herramientas listas** o
   **Faltan herramientas**; haz clic para ver cada programa e instalar lo que falte.
 

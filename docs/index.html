@@ -336,8 +336,8 @@
       </div>
     </div>
     <p class="small" style="margin-top:16px">
-      <span lang="es">Cada versión trae <code>SHA256SUMS.txt</code> para comprobar las descargas. En Windows, la primera vez Kinodisc ofrece bajar FFmpeg y DVDAuthor (unos 120 MB), comprobados. En Linux y macOS se instalan con el gestor de paquetes (ver <a href="#preguntas">preguntas</a>).</span>
-      <span lang="en">Each release includes <code>SHA256SUMS.txt</code> to check the downloads. On Windows, the first time Kinodisc offers to download FFmpeg and DVDAuthor (about 120 MB), checked. On Linux and macOS install them with the package manager (see the <a href="#preguntas">FAQ</a>).</span>
+      <span lang="es">Cada versión trae <code>SHA256SUMS.txt</code> para comprobar las descargas. En Windows, la primera vez Kinodisc ofrece bajar FFmpeg y DVDAuthor (unos 120 MB), comprobados. En Linux y macOS se instalan con el gestor de paquetes (ver <a href="#preguntas">preguntas</a>). En macOS, la primera vez hay que destrabar la app: <a href="#macos">cómo hacerlo</a>.</span>
+      <span lang="en">Each release includes <code>SHA256SUMS.txt</code> to check the downloads. On Windows, the first time Kinodisc offers to download FFmpeg and DVDAuthor (about 120 MB), checked. On Linux and macOS install them with the package manager (see the <a href="#preguntas">FAQ</a>). On macOS the app has to be unblocked the first time: <a href="#macos">how</a>.</span>
     </p>
   </div>
 </section>
@@ -489,6 +489,11 @@
     <h2><span lang="es">Preguntas frecuentes</span><span lang="en">Questions</span></h2>
     <p class="sub"><span lang="es">Lo que más se pregunta. Si no está acá, abre un <a href="https://github.com/Nicolasalucin/kinodisc/issues">issue en GitHub</a>.</span><span lang="en">The most common questions. If yours is not here, open an <a href="https://github.com/Nicolasalucin/kinodisc/issues">issue on GitHub</a>.</span></p>
     <div class="faq">
+      <details id="macos">
+        <summary><span lang="es">En macOS dice que no se puede abrir o que «está dañada»</span><span lang="en">On macOS it says it cannot be opened, or that it "is damaged"</span></summary>
+        <p><span lang="es">Kinodisc todavía no está firmado por Apple, así que macOS lo bloquea la primera vez (no está dañado). Se destraba una sola vez. <strong>macOS 15 o más nuevo:</strong> abre Kinodisc, cierra el aviso y ve a Ajustes del Sistema › Privacidad y seguridad › <strong>Abrir igualmente</strong>. <strong>macOS 14 o anterior:</strong> clic derecho (o Control + clic) sobre Kinodisc en Aplicaciones › <strong>Abrir</strong>, y otra vez <strong>Abrir</strong>. <strong>Si dice que está dañado:</strong> en la Terminal, <code>xattr -dr com.apple.quarantine /Applications/Kinodisc.app</code>.</span>
+        <span lang="en">Kinodisc is not signed by Apple yet, so macOS blocks it the first time (it is not damaged). You unblock it once. <strong>macOS 15 or later:</strong> open Kinodisc, close the message and go to System Settings › Privacy &amp; Security › <strong>Open Anyway</strong>. <strong>macOS 14 or earlier:</strong> right-click (or Control-click) Kinodisc in Applications › <strong>Open</strong>, then <strong>Open</strong> again. <strong>If it says it is damaged:</strong> in Terminal, <code>xattr -dr com.apple.quarantine /Applications/Kinodisc.app</code>.</span></p>
+      </details>
       <details>
         <summary><span lang="es">¿Cuesta algo? ¿Tiene publicidad o marca de agua?</span><span lang="en">Does it cost anything? Ads or watermarks?</span></summary>
         <p><span lang="es">No. Es gratis, de código abierto (GPL-3.0) y no pone marcas en tus discos.</span><span lang="en">No. It is free, open source (GPL-3.0) and puts no marks on your discs.</span></p>

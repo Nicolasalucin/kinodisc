@@ -189,6 +189,20 @@ Descarga el instalador para tu sistema en la
 
 Cada versión incluye `SHA256SUMS.txt` para comprobar las descargas.
 
+### macOS: abrirla la primera vez
+
+Kinodisc todavía no está firmado por Apple, así que macOS lo bloquea la primera
+vez que lo abres: dice que no puede verificar al desarrollador, o incluso que la
+app «está dañada» (no lo está). Se destraba una sola vez:
+
+- **macOS 15 (Sequoia) o más nuevo:** abre Kinodisc, cierra el aviso y ve a
+  **Ajustes del Sistema › Privacidad y seguridad**; abajo pulsa
+  **Abrir igualmente** y confirma.
+- **macOS 14 o anterior:** en Aplicaciones, haz clic derecho (o Control + clic)
+  sobre Kinodisc, elige **Abrir** y en el aviso vuelve a pulsar **Abrir**.
+- **Si dice que está dañada:** en la Terminal escribe
+  `xattr -dr com.apple.quarantine /Applications/Kinodisc.app` y vuelve a abrirlo.
+
 ### Herramientas de vídeo
 
 - **Windows:** no hay que instalar nada. Al empezar, Kinodisc ofrece descargar

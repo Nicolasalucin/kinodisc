@@ -182,6 +182,20 @@ Download the installer for your system from the
 
 Each release includes `SHA256SUMS.txt` to check the downloads.
 
+### macOS: opening it the first time
+
+Kinodisc is not signed by Apple yet, so macOS blocks it the first time you open
+it: it says the developer cannot be verified, or even that the app "is damaged"
+(it is not). You unblock it once:
+
+- **macOS 15 (Sequoia) or later:** open Kinodisc, close the message and go to
+  **System Settings › Privacy & Security**; at the bottom press
+  **Open Anyway** and confirm.
+- **macOS 14 or earlier:** in Applications, right-click (or Control-click)
+  Kinodisc, choose **Open**, and press **Open** again in the message.
+- **If it says the app is damaged:** in Terminal type
+  `xattr -dr com.apple.quarantine /Applications/Kinodisc.app` and open it again.
+
 ### Video tools
 
 - **Windows:** nothing to install. On first start Kinodisc offers to download

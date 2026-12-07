@@ -3533,7 +3533,13 @@ class ProjectStore {
    * keeps its resolution, frame rate and menus, and only gets the higher
    * Blu-ray bitrate limits (or the AVCHD ones back on DVD media).
    */
-  setDiscCapacity(capacity: "dvd5" | "dvd9" | "bd25" | "bd50"): void {
+  /**
+   * `restoreFormat`: the classic capacity select, where a Blu-ray size is
+   * the only way to a Blu-ray; going back to a DVD size returns to the
+   * format the project had (F-1134). The modern disc settings choose the
+   * format themselves and leave it false.
+   */
+  setDiscCapacity(capacity: "dvd5" | "dvd9" | "bd25" | "bd50", restoreFormat = false): void {
     const project = this.project;
     if (!project || project.disc.capacity === capacity) return;
     const bluRay = capacity === "bd25" || capacity === "bd50";
@@ -3544,7 +3550,7 @@ class ProjectStore {
       // DVD capacity makes it DVD-Video again (F-1134: it stayed AVCHD).
       this.modeBeforeBluRay = project.disc.mode;
       this.setDiscMode("avchd");
-    } else if (!bluRay && wasBluRay && this.modeBeforeBluRay === "dvdVideo") {
+    } else if (restoreFormat && !bluRay && wasBluRay && this.modeBeforeBluRay === "dvdVideo") {
       this.modeBeforeBluRay = null;
       this.setDiscMode("dvdVideo");
     }

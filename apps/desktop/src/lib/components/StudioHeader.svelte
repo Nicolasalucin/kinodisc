@@ -215,7 +215,7 @@
         </select>
         <span class="ui-label mb-0">{t("Capacidad")}</span>
 <select class="ui-input" value={project.disc.capacity} aria-label={t("Capacidad del disco")} title={t("Capacidad del disco")}
-          onchange={(event) => projectStore.setDiscCapacity(event.currentTarget.value as "dvd5" | "dvd9" | "bd25" | "bd50")}>
+          onchange={(event) => projectStore.setDiscCapacity(event.currentTarget.value as "dvd5" | "dvd9" | "bd25" | "bd50", true)}>
           <option value="dvd5">{t("DVD-5 · 4,7 GB")}</option>
           <option value="dvd9">{t("DVD-9 · 8,5 GB")}</option>
           <option value="bd25">{t("BD-25 · 25 GB")}</option>

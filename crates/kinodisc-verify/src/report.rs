@@ -100,7 +100,12 @@ impl VerifyReport {
                 diagnostics.push(Diagnostic::warning(check.id.clone(), check.message.clone()));
             }
         }
-        let verdict = if checks.iter().any(|check| check.status == CheckStatus::Fail) {
+        // A data disc (no VIDEO_TS or BDMV, every other check sound) is not a
+        // failed video disc: the verdict follows the burn rule (F-1135).
+        let blocking = |check: &&VerifyCheck| {
+            check.status == CheckStatus::Fail && check.id != "PROFILE-UNKNOWN"
+        };
+        let verdict = if checks.iter().any(|check| blocking(&check)) {
             VerifyVerdict::Fail
         } else if checks.iter().any(|check| check.status == CheckStatus::Warn) {
             VerifyVerdict::Warn

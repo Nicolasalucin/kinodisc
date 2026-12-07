@@ -464,7 +464,7 @@
               </div>
             </div>
             <p class="mt-1.5 text-[12px] font-medium text-slate-100">{t(layout.title)}</p>
-            <p class="text-[11px] text-slate-500">{t(layout.hint)}</p>
+            <p class="text-[11px] text-slate-400">{t(layout.hint)}</p>
           </button>
         {/each}
       </div>
@@ -508,7 +508,7 @@
               {/if}
             </div>
             <p class="mt-1.5 text-[12px] font-medium text-slate-100">{t(style.title)}</p>
-            <p class="text-[11px] text-slate-500">{t(style.hint)}</p>
+            <p class="text-[11px] text-slate-400">{t(style.hint)}</p>
           </button>
         {/each}
       </div>

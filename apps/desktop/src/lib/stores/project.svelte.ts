@@ -3545,14 +3545,18 @@ class ProjectStore {
     const bluRay = capacity === "bd25" || capacity === "bd50";
     const wasBluRay = project.disc.capacity === "bd25" || project.disc.capacity === "bd50";
     project.disc.capacity = capacity;
-    if (bluRay && project.disc.mode !== "avchd") {
+    if (bluRay && !wasBluRay) {
       // A Blu-ray is HD: a DVD-Video project becomes HD, and going back to a
       // DVD capacity makes it DVD-Video again (F-1134: it stayed AVCHD).
       this.modeBeforeBluRay = project.disc.mode;
-      this.setDiscMode("avchd");
-    } else if (restoreFormat && !bluRay && wasBluRay && this.modeBeforeBluRay === "dvdVideo") {
+      if (project.disc.mode !== "avchd") this.setDiscMode("avchd");
+    } else if (!bluRay && wasBluRay) {
+      // Leaving the Blu-ray sizes always forgets the remembered format, so a
+      // later trip (modern DVD → Blu-ray → AVCHD, then classic BD-25 → DVD-5)
+      // cannot restore a stale one (F-1140).
+      const before = this.modeBeforeBluRay;
       this.modeBeforeBluRay = null;
-      this.setDiscMode("dvdVideo");
+      if (restoreFormat && before === "dvdVideo") this.setDiscMode("dvdVideo");
     }
     const video = project.disc.video;
     if (project.disc.mode === "avchd" && video.kind === "avchd") {

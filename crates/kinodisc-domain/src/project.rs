@@ -1494,7 +1494,16 @@ impl Project {
                     "El First Play referencia un asset inexistente.",
                 ));
             }
-            if self.menu(first_play.target_menu).is_none() {
+            if self.menus.is_empty() {
+                // Without menus a DVD plays the intro and then the episodes;
+                // the HD path has nowhere to hang it yet.
+                if is_avchd {
+                    diagnostics.push(Diagnostic::error(
+                        "E_HD_INTRO_NEEDS_MENU",
+                        "En Blu-ray y AVCHD sin menú no hay intro: quítala o ponle un menú al disco.",
+                    ));
+                }
+            } else if self.menu(first_play.target_menu).is_none() {
                 diagnostics.push(Diagnostic::error(
                     "E_FIRST_PLAY_MENU_MISSING",
                     "El First Play apunta a un menú inexistente.",
@@ -2195,6 +2204,37 @@ mod tests {
             burn_in: false,
             style: SubtitleStyle::default(),
         }
+    }
+
+    #[test]
+    fn a_disc_without_menus_is_valid_and_keeps_its_intro_on_dvd() {
+        let errors = |project: &Project| -> Vec<String> {
+            project
+                .validate()
+                .into_iter()
+                .filter(Diagnostic::is_error)
+                .map(|diagnostic| diagnostic.code.to_string())
+                .collect()
+        };
+        let mut dvd = minimal_project();
+        dvd.menus.clear();
+        assert!(errors(&dvd).is_empty(), "{:?}", errors(&dvd));
+        let intro = FirstPlay {
+            asset: dvd.episodes[0].video,
+            trim: None,
+            audio: None,
+            target_menu: dvd.root_menu,
+            skippable: true,
+            encode_override: None,
+            at_start: true,
+        };
+        dvd.first_play = Some(intro.clone());
+        assert!(errors(&dvd).is_empty(), "{:?}", errors(&dvd));
+        let mut hd = avchd_project();
+        hd.menus.clear();
+        assert!(errors(&hd).is_empty(), "{:?}", errors(&hd));
+        hd.first_play = Some(intro);
+        assert_eq!(errors(&hd), vec!["E_HD_INTRO_NEEDS_MENU".to_string()]);
     }
 
     #[test]

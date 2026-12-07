@@ -2103,6 +2103,7 @@ export const DIAGNOSTIC_JA: Record<string, string> = {
   E_EPISODE_VIDEO_MISSING: "エピソードが存在しない動画を使っています。",
   E_FIRST_PLAY_ASSET_MISSING: "オープニング（First Play）が存在しないファイルを使っています。",
   E_FIRST_PLAY_MENU_MISSING: "オープニング（First Play）が存在しないメニューを指しています。",
+  E_HD_INTRO_NEEDS_MENU: "メニューのない Blu-ray と AVCHD ディスクにはまだイントロを入れられません。イントロを外すか、ディスクにメニューを付けてください。",
   E_GPRM_RANGE: "モード用 GPRM レジスタは 0〜15 にしてください。",
   E_MENU_AUDIO_ASSET: "メニュー音楽が存在しないファイルを使っています。",
   E_MENU_BACKGROUND_ASSET: "メニューの背景が存在しないファイルを使っています。",

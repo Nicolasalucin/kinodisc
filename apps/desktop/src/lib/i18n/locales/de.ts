@@ -2103,6 +2103,7 @@ export const DIAGNOSTIC_DE: Record<string, string> = {
   E_EPISODE_VIDEO_MISSING: "Die Episode verwendet ein Video, das nicht mehr existiert.",
   E_FIRST_PLAY_ASSET_MISSING: "Das Intro (First Play) verwendet eine Datei, die nicht mehr existiert.",
   E_FIRST_PLAY_MENU_MISSING: "Das Intro (First Play) verweist auf ein Menü, das nicht mehr existiert.",
+  E_HD_INTRO_NEEDS_MENU: "Blu-ray- und AVCHD-Discs ohne Menü können noch kein Intro haben: Entferne es oder gib der Disc ein Menü.",
   E_GPRM_RANGE: "Das Modus-GPRM-Register muss zwischen 0 und 15 liegen.",
   E_MENU_AUDIO_ASSET: "Die Menümusik verwendet eine Datei, die nicht mehr existiert.",
   E_MENU_BACKGROUND_ASSET: "Der Menühintergrund verwendet eine Datei, die nicht mehr existiert.",

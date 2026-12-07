@@ -37,6 +37,7 @@ export const DIAGNOSTIC_EN: Record<string, string> = {
   E_EPISODE_VIDEO_MISSING: "The episode uses a video file that no longer exists.",
   E_FIRST_PLAY_ASSET_MISSING: "The intro (First Play) uses a file that no longer exists.",
   E_FIRST_PLAY_MENU_MISSING: "The intro (First Play) points to a menu that no longer exists.",
+  E_HD_INTRO_NEEDS_MENU: "Blu-ray and AVCHD discs without a menu cannot have an intro yet: remove it or give the disc a menu.",
   E_GPRM_RANGE: "The mode GPRM register must be between 0 and 15.",
   E_MENU_AUDIO_ASSET: "The menu music uses a file that no longer exists.",
   E_MENU_BACKGROUND_ASSET: "The menu background uses a file that no longer exists.",

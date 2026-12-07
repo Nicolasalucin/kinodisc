@@ -228,7 +228,6 @@
                 </td>
                 <td class="r num rate">
                   {#if fixedKbps(episode) !== null}
-                    <div class="fixed-cell">
                     <span class="fixed">
                       <input class="m-field m-num" type="text" inputmode="numeric" autocomplete="off"
                         value={rateText(fixedKbps(episode))}
@@ -248,7 +247,6 @@
                         }} />
                       <small>kb/s</small>
                     </span>
-                    </div>
                   {:else}
                     {planned ? `${planned.videoKbps.toLocaleString(i18n.locale)} kb/s` : t("sin plan")}
                   {/if}
@@ -406,6 +404,7 @@
   }
   .eps td {
     padding: 4px 10px;
+    vertical-align: middle;
   }
   .r {
     text-align: right;
@@ -424,16 +423,12 @@
     flex-wrap: nowrap;
     white-space: nowrap;
   }
-  .fixed-cell {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 2px;
-  }
+  /* The field sits in the middle of its row and never past it (F-1011). */
   .fixed {
     display: inline-flex;
     align-items: center;
     gap: 4px;
+    vertical-align: middle;
   }
   .fixed input {
     width: 84px;

@@ -928,6 +928,21 @@ fn bitrate(args: &[String]) -> Result<(), String> {
                 .map_or(String::new(), |peak| format!(", pico {peak} kbps"))
         ),
     }
+    // Above this disc's maximum: say it now, as the help promises, not only
+    // in the plan (F-1094).
+    if let Ok(plan) =
+        kinodisc_plan::calculate_bitrate_plan(&project, &std::collections::HashMap::new())
+    {
+        let prefix = format!("El episodio {number} ");
+        for warning in plan
+            .warnings
+            .iter()
+            .filter(|warning| warning.code == "W_ENCODE_OVERRIDE_CAPPED")
+            .filter(|warning| warning.message.starts_with(&prefix))
+        {
+            println!("Aviso {}: {}", warning.code, warning.message);
+        }
+    }
     Ok(())
 }
 

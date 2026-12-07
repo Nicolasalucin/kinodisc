@@ -1990,7 +1990,6 @@ export const pt: Dictionary = {
   "Fija": "Fixa",
   "Tasa de vídeo fija: no entra en el reparto; los demás episodios se reparten lo que queda": "Taxa de vídeo fixa: fica fora da divisão; os outros episódios dividem o que sobra",
   "Tasa de vídeo fija del episodio {number} en kb/s": "Taxa de vídeo fixa do episódio {number} em kb/s",
-  "en el disco: {rate}": "no disco: {rate}",
   "«Fija» le da una tasa propia; los demás se reparten lo que queda.": "“Fixa” dá a ele uma taxa própria; os outros dividem o que sobra.",
   "«{title}»: el vídeo no se puede copiar sin recodificar y se codifica (el motivo está en el aviso del plan).": "“{title}”: o vídeo não pode ser copiado sem recodificar e é codificado (o motivo está no aviso do plano).",
   "Menú del disco": "Menu do disco",
@@ -2019,6 +2018,8 @@ export const pt: Dictionary = {
   "{typed} pasa del máximo: queda en {max} kb/s": "{typed} passa do máximo: fica em {max} kb/s",
   "Episodio {number}: {typed} kb/s pasa del máximo que acepta Kinodisc; queda en {max} kb/s.": "Episódio {number}: {typed} kb/s passa do máximo que o Kinodisc aceita; fica em {max} kb/s.",
   "Episodio {number}: {typed} kb/s pasa del máximo de este disco; queda en {max} kb/s.": "Episódio {number}: {typed} kb/s passa do máximo deste disco; fica em {max} kb/s.",
+  "Episodio {number}: se quitó la tasa fija de {rate} kb/s; vuelve al reparto.": "Episódio {number}: a taxa fixa de {rate} kb/s foi removida; volta à divisão.",
+  "Tasa fija: {rate} kb/s. Elegir una prioridad la quita y el episodio vuelve al reparto.": "Taxa fixa: {rate} kb/s. Escolher uma prioridade a remove e o episódio volta à divisão.",
 };
 
 export const DIAGNOSTIC_PT: Record<string, string> = {

@@ -1285,7 +1285,7 @@
                     type="button"
                     onclick={() => projectStore.setEpisodePriority(episode.id, priority.id)}
                     class={`flex-1 rounded px-1 py-1 text-[11px] font-semibold transition ${
-                      episode.encodingPriority === priority.id
+                      episode.encodingPriority === priority.id && !episode.encodeOverride?.videoKbps
                         ? "bg-cyan-500/20 text-cyan-200"
                         : "text-slate-500 hover:text-slate-200"
                     }`}
@@ -1294,6 +1294,9 @@
                   </button>
                 {/each}
               </div>
+              {#if episode.encodeOverride?.videoKbps}
+                <p class="ui-hint">{t("Tasa fija: {rate} kb/s. Elegir una prioridad la quita y el episodio vuelve al reparto.", { rate: episode.encodeOverride.videoKbps.toLocaleString(i18n.locale) })}</p>
+              {/if}
             {/if}
           </div>
           {#if project?.disc.video.kind === "dvd"}

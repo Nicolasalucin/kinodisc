@@ -1908,7 +1908,6 @@ export const es: Dictionary = {
   "Fija": "Fija",
   "Tasa de vídeo fija: no entra en el reparto; los demás episodios se reparten lo que queda": "Tasa de vídeo fija: no entra en el reparto; los demás episodios se reparten lo que queda",
   "Tasa de vídeo fija del episodio {number} en kb/s": "Tasa de vídeo fija del episodio {number} en kb/s",
-  "en el disco: {rate}": "en el disco: {rate}",
   "«Fija» le da una tasa propia; los demás se reparten lo que queda.": "«Fija» le da una tasa propia; los demás se reparten lo que queda.",
   "«{title}»: el vídeo no se puede copiar sin recodificar y se codifica (el motivo está en el aviso del plan).": "«{title}»: el vídeo no se puede copiar sin recodificar y se codifica (el motivo está en el aviso del plan).",
   "Menú del disco": "Menú del disco",
@@ -1937,6 +1936,8 @@ export const es: Dictionary = {
   "{typed} pasa del máximo: queda en {max} kb/s": "{typed} pasa del máximo: queda en {max} kb/s",
   "Episodio {number}: {typed} kb/s pasa del máximo que acepta Kinodisc; queda en {max} kb/s.": "Episodio {number}: {typed} kb/s pasa del máximo que acepta Kinodisc; queda en {max} kb/s.",
   "Episodio {number}: {typed} kb/s pasa del máximo de este disco; queda en {max} kb/s.": "Episodio {number}: {typed} kb/s pasa del máximo de este disco; queda en {max} kb/s.",
+  "Episodio {number}: se quitó la tasa fija de {rate} kb/s; vuelve al reparto.": "Episodio {number}: se quitó la tasa fija de {rate} kb/s; vuelve al reparto.",
+  "Tasa fija: {rate} kb/s. Elegir una prioridad la quita y el episodio vuelve al reparto.": "Tasa fija: {rate} kb/s. Elegir una prioridad la quita y el episodio vuelve al reparto.",
 };
 
 export const en: Dictionary = {
@@ -3927,7 +3928,6 @@ export const en: Dictionary = {
   "Fija": "Fixed",
   "Tasa de vídeo fija: no entra en el reparto; los demás episodios se reparten lo que queda": "Fixed video rate: left out of the sharing; the other episodes share what is left",
   "Tasa de vídeo fija del episodio {number} en kb/s": "Fixed video rate of episode {number} in kb/s",
-  "en el disco: {rate}": "on the disc: {rate}",
   "«Fija» le da una tasa propia; los demás se reparten lo que queda.": "“Fixed” gives it its own rate; the others share what is left.",
   "«{title}»: el vídeo no se puede copiar sin recodificar y se codifica (el motivo está en el aviso del plan).": "“{title}”: the video cannot be copied without re-encoding, so it is encoded (the reason is in the plan's warning).",
   "Menú del disco": "Disc menu",
@@ -3956,4 +3956,6 @@ export const en: Dictionary = {
   "{typed} pasa del máximo: queda en {max} kb/s": "{typed} is above the maximum: set to {max} kb/s",
   "Episodio {number}: {typed} kb/s pasa del máximo que acepta Kinodisc; queda en {max} kb/s.": "Episode {number}: {typed} kb/s is above the most Kinodisc accepts; set to {max} kb/s.",
   "Episodio {number}: {typed} kb/s pasa del máximo de este disco; queda en {max} kb/s.": "Episode {number}: {typed} kb/s is above this disc's maximum; set to {max} kb/s.",
+  "Episodio {number}: se quitó la tasa fija de {rate} kb/s; vuelve al reparto.": "Episode {number}: the fixed rate of {rate} kb/s was removed; it is back in the shared budget.",
+  "Tasa fija: {rate} kb/s. Elegir una prioridad la quita y el episodio vuelve al reparto.": "Fixed rate: {rate} kb/s. Choosing a priority removes it and puts the episode back in the shared budget.",
 };

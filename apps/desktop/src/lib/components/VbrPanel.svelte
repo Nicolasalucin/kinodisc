@@ -307,7 +307,7 @@
                     onclick={() => void setPriority(episode.id, option.id)}
                     title={t(option.hint)}
                     class={`rounded px-1.5 py-0.5 text-[11px] font-semibold transition ${
-                      priority === option.id
+                      priority === option.id && !episode.encodeOverride?.videoKbps
                         ? "bg-cyan-500/20 text-cyan-200"
                         : "text-slate-500 hover:text-slate-200"
                     }`}
@@ -316,6 +316,9 @@
                   </button>
                 {/each}
               </div>
+              {#if episode.encodeOverride?.videoKbps}
+                <p class="w-full text-[11px] text-slate-400">{t("Tasa fija: {rate} kb/s. Elegir una prioridad la quita y el episodio vuelve al reparto.", { rate: episode.encodeOverride.videoKbps.toLocaleString(i18n.locale) })}</p>
+              {/if}
             </div>
           {/each}
           {#if episodes.length === 0}

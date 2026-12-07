@@ -11,7 +11,7 @@
   import { copyNote } from "../i18n/copyNotes";
   import { localizeDiagnostic } from "../i18n/diagnostics";
   import { formatPercent, i18n, t } from "../i18n/index.svelte";
-  import { FIXED_RATE_MAX_KBPS, FIXED_RATE_MIN_KBPS, projectStore } from "../stores/project.svelte";
+  import { FIXED_RATE_MAX_KBPS, projectStore } from "../stores/project.svelte";
   import { formatBytes, formatDuration } from "../utils/format";
   import { CAPACITY_NAME } from "./discFormat";
   import { pictureRate, pictureSize } from "./media";
@@ -101,9 +101,31 @@
   // A rate typed above the most Kinodisc accepts, kept to say so (F-980).
   let tooHigh = $state<Record<string, { typed: number; max: number }>>({});
 
+  // The field shows the rate grouped like the rest of the screen («16.000»,
+  // F-1003), so it reads whatever separators the person types.
   function rateFrom(input: HTMLInputElement): number | null {
-    const value = Number(input.value);
-    return Number.isFinite(value) && input.value.trim() !== "" ? value : null;
+    const digits = input.value.replace(/[^0-9]/g, "");
+    const value = Number(digits);
+    return digits !== "" && Number.isFinite(value) ? value : null;
+  }
+
+  function rateText(kbps: number | null): string {
+    return kbps === null ? "" : kbps.toLocaleString(i18n.locale);
+  }
+
+  // A priority puts a fixed-rate episode back in the shared budget; say so
+  // (F-1005) until the person fixes a rate again.
+  let released = $state<Record<string, number>>({});
+
+  function choosePriority(episode: (typeof episodes)[number], priority: EncodingPriority) {
+    const fixed = fixedKbps(episode);
+    const { [episode.id]: _, ...rest } = released;
+    released = fixed !== null ? { ...rest, [episode.id]: fixed } : rest;
+    if (fixed !== null) {
+      const { [episode.id]: _gone, ...left } = tooHigh;
+      tooHigh = left;
+    }
+    projectStore.setEpisodePriority(episode.id, priority);
   }
 </script>
 
@@ -166,19 +188,19 @@
                   <div class="m-seg" role="group" aria-label={t("Prioridad del episodio {number}", { number: episode.number })}>
                     {#each priorities as option (option.id)}
                       <button type="button" title={t(option.hint)} aria-pressed={fixedKbps(episode) === null && episode.encodingPriority === option.id}
-                        onclick={() => projectStore.setEpisodePriority(episode.id, option.id)}>{t(option.label)}</button>
+                        onclick={() => choosePriority(episode, option.id)}>{t(option.label)}</button>
                     {/each}
                     <button type="button" title={t("Tasa de vídeo fija: no entra en el reparto; los demás episodios se reparten lo que queda")}
                       aria-pressed={fixedKbps(episode) !== null}
-                      onclick={() => fixRate(episode, planned?.videoKbps)}>{t("Fija")}</button>
+                      onclick={() => { const { [episode.id]: _, ...rest } = released; released = rest; fixRate(episode, planned?.videoKbps); }}>{t("Fija")}</button>
                   </div>
                 </td>
                 <td class="r num rate">
                   {#if fixedKbps(episode) !== null}
                     <div class="fixed-cell">
                     <span class="fixed">
-                      <input class="m-field m-num" type="number" step="100" min={FIXED_RATE_MIN_KBPS} max={FIXED_RATE_MAX_KBPS}
-                        value={fixedKbps(episode)}
+                      <input class="m-field m-num" type="text" inputmode="numeric" autocomplete="off"
+                        value={rateText(fixedKbps(episode))}
                         aria-label={t("Tasa de vídeo fija del episodio {number} en kb/s", { number: episode.number })}
                         onchange={(event) => {
                           const value = rateFrom(event.currentTarget);
@@ -190,8 +212,8 @@
                             const { [episode.id]: _, ...rest } = tooHigh;
                             tooHigh = value > max ? { ...rest, [episode.id]: { typed: value, max } } : rest;
                             projectStore.setEpisodeFixedRate(episode.id, Math.min(value, max));
-                            event.currentTarget.value = String(fixedKbps(episode));
-                          } else event.currentTarget.value = String(fixedKbps(episode));
+                            event.currentTarget.value = rateText(fixedKbps(episode));
+                          } else event.currentTarget.value = rateText(fixedKbps(episode));
                         }} />
                       <small>kb/s</small>
                     </span>
@@ -232,6 +254,11 @@
           {#if tooHigh[episode.id] && fixedKbps(episode) === tooHigh[episode.id].max}
             <p class="m-note m-note-warn" role="status">
               {t("Episodio {number}: {typed} kb/s pasa del máximo de este disco; queda en {max} kb/s.", { number: episode.number, typed: tooHigh[episode.id].typed.toLocaleString(i18n.locale), max: tooHigh[episode.id].max.toLocaleString(i18n.locale) })}
+            </p>
+          {/if}
+          {#if released[episode.id] !== undefined && fixedKbps(episode) === null}
+            <p class="m-note" role="status">
+              {t("Episodio {number}: se quitó la tasa fija de {rate} kb/s; vuelve al reparto.", { number: episode.number, rate: released[episode.id].toLocaleString(i18n.locale) })}
             </p>
           {/if}
         {/each}

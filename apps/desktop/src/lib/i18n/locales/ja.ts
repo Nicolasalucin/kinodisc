@@ -2055,7 +2055,6 @@ export const ja: Dictionary = {
   "Fija": "固定",
   "Tasa de vídeo fija: no entra en el reparto; los demás episodios se reparten lo que queda": "固定ビデオビットレート: 配分の対象外になり、残りを他のエピソードで分け合います",
   "Tasa de vídeo fija del episodio {number} en kb/s": "エピソード {number} の固定ビデオビットレート (kb/s)",
-  "en el disco: {rate}": "ディスク上: {rate}",
   "«Fija» le da una tasa propia; los demás se reparten lo que queda.": "「固定」にすると独自のビットレートになり、残りを他のエピソードで分け合います。",
   "«{title}»: el vídeo no se puede copiar sin recodificar y se codifica (el motivo está en el aviso del plan).": "「{title}」: ビデオは再エンコードなしでコピーできないため、エンコードします (理由は計画の警告にあります)。",
   "Menú del disco": "ディスクメニュー",
@@ -2084,6 +2083,8 @@ export const ja: Dictionary = {
   "{typed} pasa del máximo: queda en {max} kb/s": "{typed} は上限を超えています: {max} kb/s にしました",
   "Episodio {number}: {typed} kb/s pasa del máximo que acepta Kinodisc; queda en {max} kb/s.": "エピソード {number}: {typed} kb/s は Kinodisc の上限を超えています。{max} kb/s にしました。",
   "Episodio {number}: {typed} kb/s pasa del máximo de este disco; queda en {max} kb/s.": "エピソード {number}: {typed} kb/s はこのディスクの上限を超えています。{max} kb/s にしました。",
+  "Episodio {number}: se quitó la tasa fija de {rate} kb/s; vuelve al reparto.": "エピソード {number}: {rate} kb/s の固定レートを解除しました。配分に戻ります。",
+  "Tasa fija: {rate} kb/s. Elegir una prioridad la quita y el episodio vuelve al reparto.": "固定レート: {rate} kb/s。優先度を選ぶと解除され、エピソードは配分に戻ります。",
 };
 
 export const DIAGNOSTIC_JA: Record<string, string> = {

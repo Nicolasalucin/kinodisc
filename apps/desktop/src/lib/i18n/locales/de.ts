@@ -2055,7 +2055,6 @@ export const de: Dictionary = {
   "Fija": "Fest",
   "Tasa de vídeo fija: no entra en el reparto; los demás episodios se reparten lo que queda": "Feste Videorate: nicht in der Aufteilung; die anderen Episoden teilen sich den Rest",
   "Tasa de vídeo fija del episodio {number} en kb/s": "Feste Videorate von Episode {number} in kb/s",
-  "en el disco: {rate}": "auf der Disc: {rate}",
   "«Fija» le da una tasa propia; los demás se reparten lo que queda.": "„Fest“ gibt ihr eine eigene Rate; die anderen teilen sich den Rest.",
   "«{title}»: el vídeo no se puede copiar sin recodificar y se codifica (el motivo está en el aviso del plan).": "„{title}“: Das Video kann nicht ohne Neukodierung kopiert werden und wird kodiert (der Grund steht in der Warnung des Plans).",
   "Menú del disco": "Disc-Menü",
@@ -2084,6 +2083,8 @@ export const de: Dictionary = {
   "{typed} pasa del máximo: queda en {max} kb/s": "{typed} liegt über dem Maximum: auf {max} kb/s gesetzt",
   "Episodio {number}: {typed} kb/s pasa del máximo que acepta Kinodisc; queda en {max} kb/s.": "Folge {number}: {typed} kb/s liegt über dem Maximum, das Kinodisc annimmt; auf {max} kb/s gesetzt.",
   "Episodio {number}: {typed} kb/s pasa del máximo de este disco; queda en {max} kb/s.": "Folge {number}: {typed} kb/s liegt über dem Maximum dieser Disc; auf {max} kb/s gesetzt.",
+  "Episodio {number}: se quitó la tasa fija de {rate} kb/s; vuelve al reparto.": "Folge {number}: Die feste Rate von {rate} kb/s wurde entfernt; sie ist wieder in der Aufteilung.",
+  "Tasa fija: {rate} kb/s. Elegir una prioridad la quita y el episodio vuelve al reparto.": "Feste Rate: {rate} kb/s. Eine Priorität zu wählen entfernt sie, und die Folge kommt wieder in die Aufteilung.",
 };
 
 export const DIAGNOSTIC_DE: Record<string, string> = {

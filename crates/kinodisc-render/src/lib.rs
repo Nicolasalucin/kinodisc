@@ -1848,7 +1848,7 @@ async fn render_avchd_project(
         log(
             &events,
             format!(
-                "Codificación AVCHD con aceleración hardware: {}",
+                "Codificación H.264 con aceleración hardware: {}",
                 encoder.label()
             ),
         )
@@ -1858,7 +1858,7 @@ async fn render_avchd_project(
         log(
             &events,
             format!(
-                "Codificación AVCHD por CPU: x264, preset {}.",
+                "Codificación H.264 por CPU: x264, preset {}.",
                 options.hardware_encoding.x264_preset()
             ),
         )
@@ -2020,7 +2020,7 @@ async fn render_avchd_project(
             None => audio_layout = Some(current_audio_layout.clone()),
             Some(existing) if existing != &current_audio_layout => {
                 return Err(RenderError::Author(
-                    "Las pistas de audio no tienen el mismo orden e idiomas en todos los episodios; AVCHD no puede concatenar layouts distintos.".to_string(),
+                    "Las pistas de audio no tienen el mismo orden e idiomas en todos los episodios; un disco AVCHD o Blu-ray no puede unir episodios con pistas distintas.".to_string(),
                 ));
             }
             Some(_) => {}
@@ -3035,7 +3035,8 @@ async fn render_avchd_project(
     let _ = events
         .send(JobEventKind::Completed {
             summary: format!(
-                "ISO AVCHD/Blu-ray generado: {} ({} bytes, UDF {}, {})",
+                "ISO {} generado: {} ({} bytes, UDF {}, {})",
+                project.disc.format_name(),
                 final_iso_path.display(),
                 final_iso_size,
                 kinodisc_avchd::AVCHD_UDF_REVISION,

@@ -2046,6 +2046,12 @@ export const ja: Dictionary = {
   "El plan solo llena el {percent} % del disco; el contenido es demasiado corto para llenarlo sin superar el bitrate máximo.": "計画ではディスクの {percent} % しか使いません。最大ビットレートを超えずに埋めるには内容が短すぎます。",
   "El plan llena el {percent} % de {capacity}; el contenido es demasiado corto para aprovecharlo.": "計画では {capacity} の {percent} % を使います。容量を使い切るには内容が短すぎます。",
   "Las pistas de subtítulos bitmap que no son PGS (VobSub/DVB) todavía no se multiplexan en AVCHD/Blu-ray; el texto se renderiza a PGS y las pistas PGS se copian directamente.": "PGS 以外のビットマップ字幕（VobSub/DVB）は、AVCHD/Blu-ray にはまだ多重化されません。テキストは PGS に描画し、PGS トラックはそのままコピーします。",
+  "Codificación H.264 con aceleración hardware: {encoder}": "ハードウェアアクセラレーションによる H.264 エンコード: {encoder}",
+  "Codificación H.264 por CPU: x264, preset {preset}.": "CPU による H.264 エンコード: x264、プリセット {preset}。",
+  "ISO {format} generado: {path} ({size}, UDF {udf}, capítulos: {chapters})": "{format} ISO を作成しました: {path}（{size}、UDF {udf}、チャプター: {chapters}）",
+  "Sin menú: reproducción continua": "メニューなし: 連続再生",
+  "Este proyecto no tiene menús: el disco reproduce los episodios seguidos. Añade un menú para que se puedan elegir.": "このプロジェクトにはメニューがありません。ディスクはエピソードを続けて再生します。選べるようにするにはメニューを追加してください。",
+  "El plan del disco HD supera el presupuesto del disco.": "HD ディスクの計画がディスクに収まりません。",
 };
 
 export const DIAGNOSTIC_JA: Record<string, string> = {
@@ -2057,7 +2063,7 @@ export const DIAGNOSTIC_JA: Record<string, string> = {
   E_AVCHD_FRAME_RATE: "ハイビジョンのフレームレートが無効です。",
   E_AVCHD_KEYINT: "キーフレーム間隔を 0 にはできません。",
   E_AVCHD_LEVEL: "このディスクでは使えない H.264 レベルです（AVCHD は 4.1、Blu-ray は 4.1 または 4.2）。",
-  E_AVCHD_PLAN_INFEASIBLE: "AVCHD の計画がディスクに収まりません。",
+  E_AVCHD_PLAN_INFEASIBLE: "HD ディスクの計画がディスクに収まりません。",
   E_AVCHD_VBV_BUFSIZE: "AVCHD の VBV バッファーは 1〜24,000 kbps にしてください。",
   E_AVCHD_VBV_MAXRATE: "VBV 最大レートがこのディスクの範囲外です。",
   E_BD_REQUIRES_HD: "BD-25/BD-50 には AVCHD/Blu-ray HD モードが必要です。",

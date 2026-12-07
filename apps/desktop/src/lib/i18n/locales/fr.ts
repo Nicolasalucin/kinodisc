@@ -2047,6 +2047,12 @@ export const fr: Dictionary = {
   "El plan solo llena el {percent} % del disco; el contenido es demasiado corto para llenarlo sin superar el bitrate máximo.": "Le plan ne remplit que {percent} % du disque ; le contenu est trop court pour le remplir sans dépasser le débit maximal.",
   "El plan llena el {percent} % de {capacity}; el contenido es demasiado corto para aprovecharlo.": "Le plan remplit {percent} % de {capacity} ; le contenu est trop court pour l'exploiter.",
   "Las pistas de subtítulos bitmap que no son PGS (VobSub/DVB) todavía no se multiplexan en AVCHD/Blu-ray; el texto se renderiza a PGS y las pistas PGS se copian directamente.": "Les pistes de sous-titres bitmap non PGS (VobSub/DVB) ne sont pas encore multiplexées en AVCHD/Blu-ray ; le texte est rendu en PGS et les pistes PGS sont copiées telles quelles.",
+  "Codificación H.264 con aceleración hardware: {encoder}": "Encodage H.264 avec accélération matérielle : {encoder}",
+  "Codificación H.264 por CPU: x264, preset {preset}.": "Encodage H.264 par le CPU : x264, préréglage {preset}.",
+  "ISO {format} generado: {path} ({size}, UDF {udf}, capítulos: {chapters})": "ISO {format} créée : {path} ({size}, UDF {udf}, chapitres : {chapters})",
+  "Sin menú: reproducción continua": "Sans menu : lecture continue",
+  "Este proyecto no tiene menús: el disco reproduce los episodios seguidos. Añade un menú para que se puedan elegir.": "Ce projet n'a pas de menu : le disque lit les épisodes à la suite. Ajoutez un menu pour pouvoir les choisir.",
+  "El plan del disco HD supera el presupuesto del disco.": "Le plan du disque HD ne tient pas sur le disque.",
 };
 
 export const DIAGNOSTIC_FR: Record<string, string> = {
@@ -2058,7 +2064,7 @@ export const DIAGNOSTIC_FR: Record<string, string> = {
   E_AVCHD_FRAME_RATE: "La fréquence d'images haute définition n'est pas valide.",
   E_AVCHD_KEYINT: "L'intervalle d'images clés ne peut pas être nul.",
   E_AVCHD_LEVEL: "Niveau H.264 non pris en charge pour ce disque (AVCHD exige 4.1 ; le Blu-ray accepte 4.1 ou 4.2).",
-  E_AVCHD_PLAN_INFEASIBLE: "Le plan AVCHD ne tient pas sur le disque.",
+  E_AVCHD_PLAN_INFEASIBLE: "Le plan du disque HD ne tient pas sur le disque.",
   E_AVCHD_VBV_BUFSIZE: "Le tampon VBV AVCHD doit être compris entre 1 et 24 000 kbps.",
   E_AVCHD_VBV_MAXRATE: "Le débit maximal VBV est hors limites pour ce disque.",
   E_BD_REQUIRES_HD: "Les BD-25/BD-50 nécessitent le mode AVCHD/Blu-ray HD.",

@@ -1,6 +1,6 @@
 use crate::joblog::JobLog;
 use chrono::Utc;
-use kinodisc_domain::{AuthoringMode, JobId, Project};
+use kinodisc_domain::{JobId, Project};
 use kinodisc_jobs::{JobEvent, JobEventKind, LogLevel};
 use kinodisc_render::{render_project_with_options, RenderError, RenderOptions, RenderOutcome};
 use kinodisc_store::{NewJobHistory, Store};
@@ -327,7 +327,7 @@ pub async fn render_start(
     log.line(format!(
         "Proyecto «{}»: {} {}, {} episodios; codificador {}; procesador {}; contenido {}",
         project.name,
-        mode_label(project.disc.mode),
+        project.disc.format_name(),
         disc_kind,
         project.episodes.len(),
         encoder_label(hardware_encoding),
@@ -544,13 +544,6 @@ fn log_event(log: &mut JobLog, kind: &JobEventKind) {
         | JobEventKind::Artifact { .. }
         | JobEventKind::Completed { .. }
         | JobEventKind::Cancelled { .. } => {}
-    }
-}
-
-fn mode_label(mode: AuthoringMode) -> &'static str {
-    match mode {
-        AuthoringMode::DvdVideo => "DVD-Video",
-        AuthoringMode::Avchd => "AVCHD/Blu-ray",
     }
 }
 

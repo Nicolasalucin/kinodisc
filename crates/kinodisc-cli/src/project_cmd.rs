@@ -289,11 +289,7 @@ async fn new(args: &[String]) -> Result<(), String> {
     save(&project, path)?;
     println!(
         "Proyecto creado: {path} ({}, {}, {added} episodio(s), {} página(s) de menú)",
-        if mode == AuthoringMode::DvdVideo {
-            "DVD-Video"
-        } else {
-            "AVCHD/Blu-ray"
-        },
+        project.disc.format_name(),
         capacity.label(),
         project.menus.len()
     );

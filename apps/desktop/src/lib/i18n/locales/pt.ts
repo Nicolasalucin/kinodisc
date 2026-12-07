@@ -1981,6 +1981,12 @@ export const pt: Dictionary = {
   "El plan solo llena el {percent} % del disco; el contenido es demasiado corto para llenarlo sin superar el bitrate máximo.": "O plano ocupa só {percent} % do disco; o conteúdo é curto demais para enchê-lo sem passar da taxa máxima.",
   "El plan llena el {percent} % de {capacity}; el contenido es demasiado corto para aprovecharlo.": "O plano ocupa {percent} % de {capacity}; o conteúdo é curto demais para aproveitá-lo.",
   "Las pistas de subtítulos bitmap que no son PGS (VobSub/DVB) todavía no se multiplexan en AVCHD/Blu-ray; el texto se renderiza a PGS y las pistas PGS se copian directamente.": "As faixas de legenda bitmap que não são PGS (VobSub/DVB) ainda não são multiplexadas em AVCHD/Blu-ray; o texto é renderizado em PGS e as faixas PGS são copiadas diretamente.",
+  "Codificación H.264 con aceleración hardware: {encoder}": "Codificação H.264 com aceleração de hardware: {encoder}",
+  "Codificación H.264 por CPU: x264, preset {preset}.": "Codificação H.264 na CPU: x264, preset {preset}.",
+  "ISO {format} generado: {path} ({size}, UDF {udf}, capítulos: {chapters})": "ISO {format} criada: {path} ({size}, UDF {udf}, capítulos: {chapters})",
+  "Sin menú: reproducción continua": "Sem menu: reprodução contínua",
+  "Este proyecto no tiene menús: el disco reproduce los episodios seguidos. Añade un menú para que se puedan elegir.": "Este projeto não tem menus: o disco reproduz os episódios em sequência. Adicione um menu para que possam ser escolhidos.",
+  "El plan del disco HD supera el presupuesto del disco.": "O plano do disco HD não cabe no disco.",
 };
 
 export const DIAGNOSTIC_PT: Record<string, string> = {
@@ -1992,7 +1998,7 @@ export const DIAGNOSTIC_PT: Record<string, string> = {
   E_AVCHD_FRAME_RATE: "A taxa de quadros de alta definição não é válida.",
   E_AVCHD_KEYINT: "O intervalo de quadros-chave não pode ser zero.",
   E_AVCHD_LEVEL: "Nível H.264 não suportado para este disco (AVCHD exige 4.1; Blu-ray aceita 4.1 ou 4.2).",
-  E_AVCHD_PLAN_INFEASIBLE: "O plano AVCHD não cabe no disco.",
+  E_AVCHD_PLAN_INFEASIBLE: "O plano do disco HD não cabe no disco.",
   E_AVCHD_VBV_BUFSIZE: "O buffer VBV AVCHD deve estar entre 1 e 24.000 kbps.",
   E_AVCHD_VBV_MAXRATE: "A taxa máxima VBV está fora do intervalo para este disco.",
   E_BD_REQUIRES_HD: "BD-25/BD-50 exigem o modo AVCHD/Blu-ray HD.",

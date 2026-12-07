@@ -1899,6 +1899,12 @@ export const es: Dictionary = {
   "El plan solo llena el {percent} % del disco; el contenido es demasiado corto para llenarlo sin superar el bitrate máximo.": "El plan solo llena el {percent} % del disco; el contenido es demasiado corto para llenarlo sin superar el bitrate máximo.",
   "El plan llena el {percent} % de {capacity}; el contenido es demasiado corto para aprovecharlo.": "El plan llena el {percent} % de {capacity}; el contenido es demasiado corto para aprovecharlo.",
   "Las pistas de subtítulos bitmap que no son PGS (VobSub/DVB) todavía no se multiplexan en AVCHD/Blu-ray; el texto se renderiza a PGS y las pistas PGS se copian directamente.": "Las pistas de subtítulos bitmap que no son PGS (VobSub/DVB) todavía no se multiplexan en AVCHD/Blu-ray; el texto se renderiza a PGS y las pistas PGS se copian directamente.",
+  "Codificación H.264 con aceleración hardware: {encoder}": "Codificación H.264 con aceleración hardware: {encoder}",
+  "Codificación H.264 por CPU: x264, preset {preset}.": "Codificación H.264 por CPU: x264, preset {preset}.",
+  "ISO {format} generado: {path} ({size}, UDF {udf}, capítulos: {chapters})": "ISO {format} generado: {path} ({size}, UDF {udf}, capítulos: {chapters})",
+  "Sin menú: reproducción continua": "Sin menú: reproducción continua",
+  "Este proyecto no tiene menús: el disco reproduce los episodios seguidos. Añade un menú para que se puedan elegir.": "Este proyecto no tiene menús: el disco reproduce los episodios seguidos. Añade un menú para que se puedan elegir.",
+  "El plan del disco HD supera el presupuesto del disco.": "El plan del disco HD supera el presupuesto del disco.",
 };
 
 export const en: Dictionary = {
@@ -3880,4 +3886,10 @@ export const en: Dictionary = {
   "El plan solo llena el {percent} % del disco; el contenido es demasiado corto para llenarlo sin superar el bitrate máximo.": "The plan fills only {percent} % of the disc; the content is too short to fill it without exceeding the maximum bitrate.",
   "El plan llena el {percent} % de {capacity}; el contenido es demasiado corto para aprovecharlo.": "The plan fills {percent} % of {capacity}; the content is too short to use all of it.",
   "Las pistas de subtítulos bitmap que no son PGS (VobSub/DVB) todavía no se multiplexan en AVCHD/Blu-ray; el texto se renderiza a PGS y las pistas PGS se copian directamente.": "Bitmap subtitle tracks that are not PGS (VobSub/DVB) are not muxed on AVCHD/Blu-ray yet; text is rendered to PGS and PGS tracks are copied as they are.",
+  "Codificación H.264 con aceleración hardware: {encoder}": "H.264 encoding with hardware acceleration: {encoder}",
+  "Codificación H.264 por CPU: x264, preset {preset}.": "H.264 encoding on the CPU: x264, preset {preset}.",
+  "ISO {format} generado: {path} ({size}, UDF {udf}, capítulos: {chapters})": "{format} ISO created: {path} ({size}, UDF {udf}, chapters: {chapters})",
+  "Sin menú: reproducción continua": "No menu: continuous playback",
+  "Este proyecto no tiene menús: el disco reproduce los episodios seguidos. Añade un menú para que se puedan elegir.": "This project has no menus: the disc plays the episodes one after another. Add a menu so they can be chosen.",
+  "El plan del disco HD supera el presupuesto del disco.": "The HD disc plan does not fit on the disc.",
 };

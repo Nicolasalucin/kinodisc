@@ -90,7 +90,7 @@ const PATTERNS: PatternRule[] = [
 
 const FIXED: Record<string, string> = {
   E_PLAN_INFEASIBLE: "El plan no es viable con el perfil y presupuesto actuales.",
-  E_AVCHD_PLAN_INFEASIBLE: "El plan AVCHD supera el presupuesto del disco.",
+  E_AVCHD_PLAN_INFEASIBLE: "El plan del disco HD supera el presupuesto del disco.",
   W_AVCHD_SUBTITLES_IGNORED:
     "Las pistas de subtítulos bitmap que no son PGS (VobSub/DVB) todavía no se multiplexan en AVCHD/Blu-ray; el texto se renderiza a PGS y las pistas PGS se copian directamente.",
   W_AVCHD_SD_RECOMMENDED:
@@ -170,8 +170,8 @@ export function localizeError(message: string): string {
  */
 const LOG_TEMPLATES: Array<[string, string]> = [
   ["Menús compuestos sin el editor: {count}.", "Menús compuestos sin el editor: {count}."],
-  ["Codificación AVCHD con aceleración hardware: {}", "Codificación AVCHD con aceleración hardware: {encoder}"],
-  ["Codificación AVCHD por CPU: x264, preset {}.", "Codificación AVCHD por CPU: x264, preset {preset}."],
+  ["Codificación H.264 con aceleración hardware: {}", "Codificación H.264 con aceleración hardware: {encoder}"],
+  ["Codificación H.264 por CPU: x264, preset {}.", "Codificación H.264 por CPU: x264, preset {preset}."],
   ["«{}»: el vídeo se copia sin recodificar.", "«{title}»: el vídeo se copia sin recodificar."],
   ["«{}»: ya estaba codificado en un render anterior; se reutiliza.", "«{title}»: ya estaba codificado en un render anterior; se reutiliza."],
   ["Reanudación: {reused_episodes} episodio(s) ya codificados en un render anterior se reutilizaron; solo se codificó lo que faltaba.", "Reanudación: {count} episodio(s) ya codificados en un render anterior se reutilizaron; solo se codificó lo que faltaba."],
@@ -348,13 +348,15 @@ export function localizeRenderError(message: string): string {
 export function localizeJobSummary(summary: string): string {
   const dvd = /^ISO generado: (.+) \((\d+) bytes\)$/.exec(summary);
   if (dvd) return t("ISO generado: {path} ({size})", { path: dvd[1], size: formatBytes(Number(dvd[2])) });
-  const hd = /^ISO AVCHD\/Blu-ray generado: (.+) \((\d+) bytes, UDF ([^,]+), (\d+) capítulos\)$/.exec(summary);
+  // "ISO AVCHD generado" or "ISO Blu-ray generado"; "1 capítulo" in the singular.
+  const hd = /^ISO (AVCHD|Blu-ray) generado: (.+) \((\d+) bytes, UDF ([^,]+), (\d+) capítulos?\)$/.exec(summary);
   if (hd) {
-    return t("ISO AVCHD/Blu-ray generado: {path} ({size}, UDF {udf}, {chapters} capítulos)", {
-      path: hd[1],
-      size: formatBytes(Number(hd[2])),
-      udf: hd[3],
-      chapters: hd[4],
+    return t("ISO {format} generado: {path} ({size}, UDF {udf}, capítulos: {chapters})", {
+      format: hd[1],
+      path: hd[2],
+      size: formatBytes(Number(hd[3])),
+      udf: hd[4],
+      chapters: hd[5],
     });
   }
   if (i18n.has(summary)) return t(summary);

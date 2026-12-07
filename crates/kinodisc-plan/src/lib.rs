@@ -766,7 +766,9 @@ fn calculate_avchd_plan(
             ),
         )
     });
+    // Blu-ray has no SD resolution to switch to.
     if total_duration_ms > 5 * 3_600_000
+        && !capacity.is_blu_ray()
         && !matches!(
             config.resolution,
             kinodisc_domain::AvchdResolution::Sd480i | kinodisc_domain::AvchdResolution::Sd576i
@@ -849,7 +851,7 @@ fn calculate_avchd_plan(
     if !feasible {
         warnings.push(Diagnostic::error(
             "E_AVCHD_PLAN_INFEASIBLE",
-            "El plan AVCHD supera el presupuesto del disco.",
+            "El plan del disco HD supera el presupuesto del disco.",
         ));
     }
     let fallback = overflow.then(|| PlanFallback::SplitAcrossDiscs {

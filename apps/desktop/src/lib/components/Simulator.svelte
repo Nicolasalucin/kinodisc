@@ -739,7 +739,7 @@
       {/if}
       {#if isAvchd}
         <span class="ui-chip ui-chip-accent">
-          {t(isContinuousAvchd ? "AVCHD continuo" : "Blu-ray/AVCHD HD")}
+          {isContinuousAvchd ? t("Sin menú: reproducción continua") : discLabel}
         </span>
       {/if}
     </div>
@@ -801,7 +801,7 @@
           {:else}
             <div class="flex flex-1 items-center justify-center rounded-lg border border-slate-800 p-6 text-center">
               <div class="max-w-md">
-                <p class="text-sm font-semibold text-cyan-100">{t("Reproducción continua AVCHD")}</p>
+                <p class="text-sm font-semibold text-cyan-100">{t("Sin menú: reproducción continua")}</p>
                 <p class="mt-2 text-xs leading-5 text-slate-500">
                   {t("Los episodios se reproducen en orden. No hay menú interactivo; usa la lista para empezar y los capítulos se respetan dentro de cada episodio.")}
                 </p>

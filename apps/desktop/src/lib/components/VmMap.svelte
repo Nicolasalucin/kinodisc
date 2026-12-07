@@ -28,6 +28,7 @@
 
   const project = $derived(projectStore.project);
   const isAvchd = $derived(project?.disc.mode === "avchd");
+  const isBluRay = $derived(project?.disc.capacity === "bd25" || project?.disc.capacity === "bd50");
   const isContinuousAvchd = $derived(isAvchd && (project?.menus.length ?? 0) === 0);
   const rootMenu = $derived(project?.menus.find((menu) => menu.id === project?.rootMenu) ?? null);
   let selectedId = $state<string | null>(null);
@@ -322,7 +323,7 @@
       </span>
       {#if isAvchd}
         <span class="rounded-full border border-slate-800 px-2 py-0.5 text-[11px] text-slate-400">
-          {t(isContinuousAvchd ? "AVCHD continuo" : "Blu-ray/AVCHD HD")}
+          {isContinuousAvchd ? t("Sin menú: reproducción continua") : isBluRay ? "Blu-ray" : "AVCHD"}
         </span>
       {/if}
     </div>

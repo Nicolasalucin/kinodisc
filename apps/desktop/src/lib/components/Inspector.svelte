@@ -1133,7 +1133,7 @@
 
         {#if isAvchd && menus.length === 0}
           <p class="rounded-lg border border-cyan-500/20 bg-cyan-500/10 px-2.5 py-2 text-[12px] leading-5 text-cyan-100/80">
-            {t("Este proyecto AVCHD no tiene menús y se reproduce en continuo. Añade un menú para compilar Interactive Graphics HDMV.")}
+            {t("Este proyecto no tiene menús: el disco reproduce los episodios seguidos. Añade un menú para que se puedan elegir.")}
           </p>
         {/if}
       </section>

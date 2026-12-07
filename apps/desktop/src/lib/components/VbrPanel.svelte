@@ -9,6 +9,7 @@
   const plan = $derived(projectStore.plan);
   const episodes = $derived(projectStore.episodes);
   const isAvchd = $derived(project?.disc.mode === "avchd");
+  const isBluRay = $derived(project?.disc.capacity === "bd25" || project?.disc.capacity === "bd50");
   const dvdVideo = $derived(project?.disc.video.kind === "dvd" ? project.disc.video : null);
   const totalMs = $derived(plan?.totalDurationMs ?? 0);
   const capacityBytes = $derived(
@@ -443,7 +444,7 @@
           </div>
           <div class="flex justify-between gap-2">
             <dt class="text-slate-500">{t("Escalado")}</dt>
-            <dd class="text-slate-300">{isAvchd ? "AVCHD/Blu-ray HD" : "DVD-Video"}</dd>
+            <dd class="text-slate-300">{isAvchd ? (isBluRay ? "Blu-ray" : "AVCHD") : "DVD-Video"}</dd>
           </div>
         </dl>
       </div>

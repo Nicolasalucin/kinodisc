@@ -129,6 +129,19 @@ pub struct DiscConfig {
     pub player_preset: crate::presets::PlayerPreset,
 }
 
+impl DiscConfig {
+    /// The disc's format as people know it: "DVD-Video", "AVCHD" (HD on a DVD
+    /// blank) or "Blu-ray". `AuthoringMode::Avchd` covers the last two, so
+    /// messages must not say "AVCHD" for a Blu-ray project.
+    pub const fn format_name(&self) -> &'static str {
+        match self.mode {
+            AuthoringMode::DvdVideo => "DVD-Video",
+            AuthoringMode::Avchd if self.capacity.is_blu_ray() => "Blu-ray",
+            AuthoringMode::Avchd => "AVCHD",
+        }
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, specta::Type)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum VideoConfig {

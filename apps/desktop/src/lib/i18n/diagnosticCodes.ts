@@ -16,7 +16,7 @@ export const DIAGNOSTIC_EN: Record<string, string> = {
   E_AVCHD_FRAME_RATE: "The high-definition frame rate is not valid.",
   E_AVCHD_KEYINT: "The keyframe interval cannot be zero.",
   E_AVCHD_LEVEL: "Unsupported H.264 level for this disc (AVCHD needs 4.1; Blu-ray allows 4.1 or 4.2).",
-  E_AVCHD_PLAN_INFEASIBLE: "The AVCHD plan does not fit on the disc.",
+  E_AVCHD_PLAN_INFEASIBLE: "The HD disc plan does not fit on the disc.",
   E_AVCHD_VBV_BUFSIZE: "The AVCHD VBV buffer must be between 1 and 24,000 kbps.",
   E_AVCHD_VBV_MAXRATE: "The VBV max rate is out of range for this disc.",
   E_BD_REQUIRES_HD: "BD-25/BD-50 require the AVCHD/Blu-ray HD authoring mode.",

@@ -659,7 +659,7 @@
     <header class="m-head">
       <span>{t("Vista previa")}</span>
       {#if isContinuousAvchd}
-        <span class="m-chip m-chip-blue">{t("AVCHD continuo")}</span>
+        <span class="m-chip m-chip-blue">{t("Sin menú: reproducción continua")}</span>
       {:else if currentMenu}
         <span class="m-chip">{currentMenu.name}</span>
       {/if}
@@ -688,7 +688,7 @@
             {@render player()}
           {:else}
             <div class="idle">
-              <b>{t("Reproducción continua AVCHD")}</b>
+              <b>{t("Sin menú: reproducción continua")}</b>
               <span>{t("Los episodios se reproducen en orden. No hay menú interactivo; usa la lista para empezar y los capítulos se respetan dentro de cada episodio.")}</span>
               <button type="button" class="m-btn m-btn-go" disabled={episodes.length === 0 || playbackSupport?.supported === false}
                 onclick={() => void startQueue(episodes.map((episode) => ({ episodeId: episode.id })))}>{t("Reproducir todo")}</button>

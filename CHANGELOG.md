@@ -4,6 +4,8 @@
 
 New menu templates and every older one redrawn, a choice of how many discs a project goes on, and finding the intro and the credits a season repeats.
 
+A new app icon (a disc with a film strip), in the app, the installers and the website.
+
 Menu templates
 - **Six new templates after real objects**: a cinema with curtains and a marquee, a film strip, photos pinned on a cork board, a birthday with bunting and balloons, a travel postcard, and wedding stationery.
 - **The eighteen older templates are redrawn**, each after an object instead of dark rounded cards: cinema tickets, a TV guide page, a book's contents, a teletext page, a Swiss poster, an envelope with a wax seal, sprinkles, a map with luggage tags, a football pitch, a beach, a silent-film intertitle, a field notebook, a newspaper, a chalkboard, art deco, a cassette label, a library card and a station departures board. Their names, columns and rows are the same as before, so projects that use them open as they were; applying one again gives the new look.

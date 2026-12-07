@@ -2,12 +2,12 @@
 //! of a series share (1.3.9, item H). FFmpeg only decodes the sound (mono,
 //! 11 025 Hz); no other library is needed.
 //!
-//! Two kinds of print (one is kept after QA m-139fw3 measures both on a real
-//! series; `KINODISC_INTRO_PRINTS=chromaprint` picks the second meanwhile):
-//! - Kinodisc's own (below);
-//! - Chromaprint's method, rewritten in Rust (`chroma_print`).
+//! Chromaprint's method was written in Rust and measured against these
+//! prints on a real series (QA m-139fw3, Food Wars, 14 episodes): it found
+//! the same passages but ended every intro 1.5 to 2.2 s late and offered
+//! one credits cut 3 s early, so these prints are kept.
 //!
-//! Own prints: every 25 ms the energy of 17 bands between 300 and 2 000 Hz gives a
+//! Every 25 ms the energy of 17 bands between 300 and 2 000 Hz gives a
 //! 16-bit print: bit `b` says whether the difference between bands `b` and
 //! `b + 1` grew since the previous step (the Haitsma–Kalker idea). Two
 //! episodes share a passage where their prints agree, frame after frame,
@@ -78,17 +78,8 @@ pub const OWN: Scale = Scale {
     span_samples: HOP,
 };
 
-/// Chromaprint's 32-bit prints (about 8 per second). The threshold is the
-/// same share of bits as the own prints' (4.5 of 16).
-pub const CHROMA: Scale = Scale {
-    hop: crate::chroma_print::HOP,
-    per_second: 8,
-    max_errors: 9.0,
-    span_samples: crate::chroma_print::SPAN_SAMPLES,
-};
-
 /// In-place radix-2 FFT (`re`/`im` of a power-of-two length).
-pub(crate) fn fft(re: &mut [f32], im: &mut [f32]) {
+fn fft(re: &mut [f32], im: &mut [f32]) {
     let n = re.len();
     let mut j = 0;
     for i in 1..n {
@@ -475,20 +466,13 @@ pub struct EpisodeSound {
     pub duration_ms: u64,
 }
 
-/// Turns decoded sound into prints.
-type PrintsOf = fn(&[f32]) -> Vec<u32>;
-
 /// Finds the intro and the credits of every episode (in order, as on the
 /// disc), comparing each with its neighbour.
 pub async fn detect_repeats(episodes: &[EpisodeSound]) -> Result<Vec<Repeats>, MediaError> {
     let mut heads = Vec::with_capacity(episodes.len());
     let mut tails = Vec::with_capacity(episodes.len());
     let mut tail_starts = Vec::with_capacity(episodes.len());
-    let (scale, prints): (Scale, PrintsOf) = if chromaprint_chosen() {
-        (CHROMA, crate::chroma_print::prints)
-    } else {
-        (OWN, |samples| widen(&fingerprint_samples(samples)))
-    };
+    let prints = |samples: &[f32]| widen(&fingerprint_samples(samples));
     for episode in episodes {
         // In a short video the two parts would overlap and the intro would
         // also be found as the "credits": each gets at most half.
@@ -508,14 +492,7 @@ pub async fn detect_repeats(episodes: &[EpisodeSound]) -> Result<Vec<Repeats>, M
         tails.push(prints(&tail));
         tail_starts.push(tail_start);
     }
-    Ok(repeats_with(&heads, &tails, &tail_starts, &scale))
-}
-
-/// Chromaprint's prints instead of the own ones, while both are measured
-/// (QA m-139fw3). Internal: not in the help.
-fn chromaprint_chosen() -> bool {
-    std::env::var("KINODISC_INTRO_PRINTS")
-        .is_ok_and(|value| value.eq_ignore_ascii_case("chromaprint"))
+    Ok(repeats_with(&heads, &tails, &tail_starts, &OWN))
 }
 
 #[cfg(test)]
@@ -598,32 +575,6 @@ mod tests {
         let length = frame_ms(shared.frames);
         assert!(start_a.abs_diff(20_017) <= 1_000, "{start_a}");
         assert!(length.abs_diff(60_000) <= 2_000, "{length}");
-    }
-
-    #[test]
-    fn chromaprint_prints_find_the_theme_and_nothing_else() {
-        let theme = music(40.0, 7);
-        let mut a = music(20.017, 1);
-        a.extend(&theme);
-        a.extend(music(30.0, 2));
-        let mut b = theme.clone();
-        b.extend(music(50.0, 3));
-        let pa = crate::chroma_print::prints(&a);
-        let pb = crate::chroma_print::prints(&b);
-        let shared = longest_shared_with(&pa, &pb, &CHROMA).expect("shared theme");
-        let start_a = CHROMA.ms(shared.start_a);
-        let length = CHROMA.ms(shared.frames - 1) + CHROMA.span_ms();
-        assert!(start_a.abs_diff(20_017) <= 1_500, "{start_a}");
-        assert!(length.abs_diff(40_000) <= 3_000, "{length}");
-        let other = crate::chroma_print::prints(&music(60.0, 12));
-        assert_eq!(
-            longest_shared_with(
-                &crate::chroma_print::prints(&music(60.0, 11)),
-                &other,
-                &CHROMA
-            ),
-            None
-        );
     }
 
     #[test]

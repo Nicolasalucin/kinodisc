@@ -1,6 +1,6 @@
 # Kinodisc Roadmap
 
-Last updated: 2026-12-06.
+Last updated: 2026-12-07.
 
 - **Stable:** 1.3.7 (2026-12-01).
 - **Nightly:** 1.3.8 (2026-12-04): burning on Windows reads the disc in the
@@ -16,16 +16,42 @@ shipped; each version's notes are in the changelog.
 Versions are small and frequent: patches 1.3.x instead of one big 1.4.0. A
 **nightly** gets new work first; it becomes **stable** after a full test round.
 
-## Next: 1.3.9
+## Next: 1.3.9 nightlies, then 1.4.0 stable
 
-Fixes found while testing 1.3.8. None of them breaks a disc.
+1.3.9 comes out as several nightlies, each one tested on its own; 1.4.0 is the
+stable version that gathers them after the owner's tests on a burner, a PS4 and
+a DVD player. Every nightly is checked against a fixed set of reference discs
+(DVD NTSC and PAL, DVD-9, MPEG-2 copy, AVCHD 720p and 1080i, Blu-ray with and
+without nested menus) and a run of every command-line option, and the app test
+presses every control.
 
-- A per-episode video bitrate stored in a project (`encodeOverride`) is never
-  read by the planner or the render: either use it or remove it.
-- A Blu-ray project can still show AVCHD wording in a warning about unused
-  space and in the "ISO AVCHD/Blu-ray" label.
-- One log translation template in the app no longer matches any engine line.
-- Smaller wording and layout issues from the 1.3.8 test rounds.
+**nightly.1** (in progress)
+- A disc without a menu on DVD too: it starts by itself and plays on.
+- A fixed video rate per episode (the `encodeOverride` the planner never read).
+- Blu-ray and AVCHD subtitles by position, so seasons with different tracks
+  keep them.
+- Suggest 720p or a longer GOP when the video rate is low, once the thresholds
+  are measured.
+- A «VHS tape / old camcorder» picture preset; slow zoom and pan in photo
+  slideshows.
+- Fixes from the 1.3.8 test rounds (Blu-ray wording, log translation
+  templates, PAL HD projects from the command line, smaller messages).
+
+**nightly.2**
+- Menu templates: the 18 redrawn and about ten new ones, shown first as a
+  sample sheet.
+- «On how many discs?»: the plan and a short sample for 1, 2, … discs.
+- Find the intro and the credits shared by the episodes of a series and offer
+  to cut them.
+
+**nightly.3**
+- An optional pop-up menu on Blu-ray and AVCHD (off by default; to be tried
+  on a PS4).
+- A Flatpak package built by CI (Flathub after 1.4.0).
+
+**nightly.4**
+- Kinodisc's own DVD authoring, optional and experimental; DVDAuthor stays the
+  default until it is tried on a PS4 and a DVD player.
 
 ## Ideas being considered
 
@@ -33,9 +59,6 @@ Not promised and without dates. An idea becomes work only after its benefit is
 measured: an option is offered only if it really saves space or time, and the
 saving is shown next to it.
 
-- **Own DVD authoring.** Replace DVDAuthor and spumux with Kinodisc's own code,
-  so FFmpeg is the only outside tool left (burning tools on Linux stay
-  external).
 - **Partial smart rendering on DVD.** Re-encode only the GOPs around a cut and
   copy the rest of a DVD-ready MPEG-2.
 - **Automatic frame rate on AVCHD and Blu-ray**, chosen from the source.

@@ -1940,6 +1940,10 @@ export const es: Dictionary = {
   "Tasa fija: {rate} kb/s. Elegir una prioridad la quita y el episodio vuelve al reparto.": "Tasa fija: {rate} kb/s. Elegir una prioridad la quita y el episodio vuelve al reparto.",
   "Este disco admite hasta {max} kb/s para este episodio": "Este disco admite hasta {max} kb/s para este episodio",
   "No se pudo poner la vista previa en pantalla completa; prueba de nuevo con un clic.": "No se pudo poner la vista previa en pantalla completa; prueba de nuevo con un clic.",
+  "hasta {rate} kb/s": "hasta {rate} kb/s",
+  "Es el máximo que admite este disco para el episodio: un vídeo fácil de comprimir usa menos.": "Es el máximo que admite este disco para el episodio: un vídeo fácil de comprimir usa menos.",
+  "No se pudo poner el vídeo en pantalla completa; prueba de nuevo con un clic.": "No se pudo poner el vídeo en pantalla completa; prueba de nuevo con un clic.",
+  "Reemplazan a los {before} capítulos anteriores; «Deshacer» los vuelve.": "Reemplazan a los {before} capítulos anteriores; «Deshacer» los vuelve.",
 };
 
 export const en: Dictionary = {
@@ -3962,4 +3966,8 @@ export const en: Dictionary = {
   "Tasa fija: {rate} kb/s. Elegir una prioridad la quita y el episodio vuelve al reparto.": "Fixed rate: {rate} kb/s. Choosing a priority removes it and puts the episode back in the shared budget.",
   "Este disco admite hasta {max} kb/s para este episodio": "This disc takes up to {max} kb/s for this episode",
   "No se pudo poner la vista previa en pantalla completa; prueba de nuevo con un clic.": "The preview could not go full screen; try again with a click.",
+  "hasta {rate} kb/s": "up to {rate} kb/s",
+  "Es el máximo que admite este disco para el episodio: un vídeo fácil de comprimir usa menos.": "This is the most this disc takes for the episode: a video that is easy to compress uses less.",
+  "No se pudo poner el vídeo en pantalla completa; prueba de nuevo con un clic.": "The video could not go full screen; try again with a click.",
+  "Reemplazan a los {before} capítulos anteriores; «Deshacer» los vuelve.": "They replace the {before} chapters there were; «Undo» brings them back.",
 };

@@ -909,7 +909,7 @@
   ></button>
 
   <div bind:this={dialogBox} class="ui-dialog max-h-[92vh] w-full max-w-4xl" role="dialog" aria-modal="true" aria-labelledby="production-title">
-    <header class="ui-dialog-header">
+    <div class="ui-dialog-header">
       <div>
         <h2 id="production-title" class="text-[16px] font-semibold text-slate-50">{t("Generar y grabar disco")}</h2>
         <p class="ui-hint mt-0.5">
@@ -934,7 +934,7 @@
         class="ui-btn ui-btn-sm ui-btn-ghost ui-btn-icon"
         aria-label={t("Cerrar")}
       ><Icon name="close" size={15} /></button>
-    </header>
+    </div>
 
     <div class="min-h-0 flex-1 overflow-y-auto px-5 py-4">
       {#if projectStore.burnError && !localError && !projectStore.renderError}
@@ -1534,7 +1534,7 @@
         </div>
       </div>
     {/if}
-    <footer class="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-slate-800 px-5 py-3">
+    <div class="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-slate-800 px-5 py-3">
       <div class="flex items-center gap-2">
         {#if busy}
           <button
@@ -1575,6 +1575,6 @@
           {startLabel}
         </button>
       </div>
-    </footer>
+    </div>
   </div>
 </div>

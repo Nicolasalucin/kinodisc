@@ -110,7 +110,7 @@
 
 <section class="rounded-xl border border-slate-800 p-2.5" aria-labelledby="picture-title">
   <div class="mb-2 flex items-center justify-between">
-    <h3 id="picture-title" class="ui-section-title">{t("Imagen")}</h3>
+    <h2 id="picture-title" class="ui-section-title">{t("Imagen")}</h2>
     <div class="flex items-center gap-1">
       {#if !neutral}
         <button type="button" class="ui-btn ui-btn-sm ui-btn-ghost" onclick={() => set(defaultVideoFilters())}>

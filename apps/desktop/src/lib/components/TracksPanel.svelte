@@ -533,7 +533,7 @@
         </div>
       </div>
 
-      <aside class="flex min-h-0 flex-col gap-2">
+      <div class="flex min-h-0 flex-col gap-2">
         <div class="rounded-lg border border-slate-800 p-3">
           <h2 class="ui-section-title">{t("Resumen")}</h2>
           <dl class="mt-2 space-y-1 text-[11px]">
@@ -596,7 +596,7 @@
             {/each}
           </ul>
         </div>
-      </aside>
+      </div>
     </div>
   {/if}
 </section>

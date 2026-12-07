@@ -60,14 +60,14 @@
 <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
   <button type="button" aria-label={t("Cerrar")} class="ui-backdrop" onclick={() => !working && onclose()}></button>
   <div class="ui-dialog max-h-[90vh] w-full max-w-xl" role="dialog" aria-modal="true" aria-labelledby="join-title">
-    <header class="ui-dialog-header">
+    <div class="ui-dialog-header">
       <div>
         <h2 id="join-title" class="ui-title">{t("Unir vídeos")}</h2>
         <p class="ui-hint mt-0.5">
           {t("Varios vídeos se convierten en un solo episodio, con un capítulo al principio de cada uno.")}
         </p>
       </div>
-    </header>
+    </div>
 
     <div class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-5 py-4">
       <label class="block">
@@ -111,11 +111,11 @@
       {/if}
     </div>
 
-    <footer class="ui-dialog-footer">
+    <div class="ui-dialog-footer">
       <button type="button" class="ui-btn ui-btn-ghost" onclick={onclose} disabled={working}>{t("Cancelar")}</button>
       <button type="button" class="ui-btn ui-btn-primary" onclick={join} disabled={!canJoin}>
         {working ? t("Uniendo…") : t("Unir y añadir")}
       </button>
-    </footer>
+    </div>
   </div>
 </div>

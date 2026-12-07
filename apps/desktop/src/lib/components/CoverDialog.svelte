@@ -134,7 +134,7 @@
 <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
   <button type="button" aria-label={t("Cerrar")} class="ui-backdrop" onclick={() => !busy && onclose()}></button>
   <div class="ui-dialog w-full max-w-5xl" role="dialog" aria-modal="true" aria-labelledby="cover-title">
-    <header class="ui-dialog-header">
+    <div class="ui-dialog-header">
       <div>
         <h2 id="cover-title" class="ui-title">{t("Carátula y etiqueta")}</h2>
         <p class="ui-hint mt-0.5">{t("Para imprimir a tamaño real, con los colores y la letra del menú.")}</p>
@@ -143,7 +143,7 @@
         <button type="button" aria-pressed={kind === "cover"} onclick={() => (kind = "cover")}>{t("Carátula")}</button>
         <button type="button" aria-pressed={kind === "label"} onclick={() => (kind = "label")}>{t("Etiqueta del disco")}</button>
       </div>
-    </header>
+    </div>
 
     <div class="grid min-h-0 gap-4 overflow-y-auto px-5 py-4 md:grid-cols-[minmax(0,1fr)_260px]">
       <div class="flex min-h-[260px] items-center justify-center rounded-md border border-slate-800 bg-slate-950 p-3">
@@ -183,12 +183,12 @@
       </div>
     </div>
 
-    <footer class="ui-dialog-footer">
+    <div class="ui-dialog-footer">
       <button type="button" class="ui-btn ui-btn-ghost" onclick={onclose} disabled={busy}>{t("Cerrar")}</button>
       <button type="button" class="ui-btn" onclick={printIt} disabled={busy || !preview}>{t("Imprimir…")}</button>
       <button type="button" class="ui-btn ui-btn-primary" onclick={savePng} disabled={busy || !preview}>
         <Icon name="save" size={14} />{t("Guardar PNG…")}
       </button>
-    </footer>
+    </div>
   </div>
 </div>

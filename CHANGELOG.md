@@ -11,8 +11,8 @@ Discs
 - A new HD project asked for in PAL stays PAL (25 frames per second; 50 for 720p). The command line used to make it NTSC without saying so; it now refuses 480i in PAL and 576i in NTSC.
 
 Encoding
-- **Suggestions with a button, never a change by itself.** On an HD disc that limits the quality, the produce window suggests a full picture every 2 or 3 s instead of every 1 s (in earlier tests about 5 % and 7 % fewer bits on film, 15 % and 20 % on animation, for the same quality; both are outside the Blu-ray standard, 3 s is experimental). Under 1300 kb/s on 1080 lines it suggests 720p: with x264 on two 60-second clips (anime and CG), 720p scored 0.8 and 2.8 VMAF points more at 1000 kb/s, and no longer won at 2000 kb/s. Single runs.
-- **«Automatic» encoder on low-rate HD discs.** On the test PC's graphics card (AMD) the H.264 encoder landed 9 % under to 66 % over the asked rate at 1000-2000 kb/s, and about 6 % under at 3500-8000 kb/s; x264 in two passes stayed within 1 %. «Automatic» now keeps a disc whose episodes get less than 3500 kb/s on x264, and the log says so. A graphics card chosen by name is still used. Other graphics cards (NVIDIA, Intel) were not measured.
+- **Suggestions with a button, never a change by itself.** On an HD disc that limits the quality, the produce window suggests a full picture every 2 or 3 s instead of every 1 s (in earlier tests about 5 % and 7 % fewer bits on film, 15 % and 20 % on animation, for the same quality; both are outside the Blu-ray standard, 3 s is experimental). Under 1300 kb/s on 1080 lines it suggests 720p: with x264 on two 60-second clips (anime and CG), 720p scored 0.8 and 2.8 VMAF points more at 1000 kb/s; at 2000 kb/s 1080p was 1.5 points ahead on the anime clip and the two were even on the CG clip (0.01 points). Single runs.
+- **«Automatic» encoder on low-rate HD discs.** On the test PC's graphics card (AMD) the H.264 encoder landed 9 % under to 66 % over the asked rate at 1000-2000 kb/s, and 6 to 7 % under at 3500-8000 kb/s; x264 in two passes stayed within 1 %. «Automatic» now keeps a disc whose episodes get less than 3500 kb/s on x264, and the log says so. A graphics card chosen by name is still used. Other graphics cards (NVIDIA, Intel) were not measured.
 - The command line prints which H.264 encoder made the disc.
 
 Picture and slideshows
@@ -24,6 +24,10 @@ Messages
 - The log says at the encode step when «Copy» was refused for an episode (the reason stays in the plan's warning).
 - A subtitle line in italic or bold whose font has no such face on the computer is drawn regular, now with a warning.
 - `verify --strict` says that a warning is what made it fail.
+- Space and quality says «up to N kb/s» for an episode at the disc's maximum: an easy video uses less (a short test disc read 9,788 kb/s in the table and measured 5,535 and 1,353 kb/s).
+- Full-screen and thumbnail messages in plain words: «Thumbnail» on the last frame of a video takes that frame instead of failing, and a refused full screen says so in the app's language instead of the browser's English text.
+- Importing a video that is already in the project, from its own folder, no longer adds it twice; an automatic set of chapters says how many chapters it replaced and that Undo brings them back.
+- Accessibility: windows open at the top and give the focus to a control in view, section headings are in order, and dialogs no longer repeat the page's banner and footer landmarks.
 - The 1.3.8 note on log translations counted the lines seen on six test discs; a check now compares every translation template with the lines the engine can write, in both directions, and runs with the translation check.
 
 Not tested yet (this entry is completed after the QA rounds): every item above on a real player; the slideshow motion's speed and look; subtitles by position on a PS4.

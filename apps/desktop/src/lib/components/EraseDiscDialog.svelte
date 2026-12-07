@@ -73,7 +73,7 @@
 <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
   <button type="button" class="ui-backdrop" onclick={() => !working && onclose()} aria-label={t("Cerrar")}></button>
   <div class="ui-dialog max-w-lg" role="dialog" aria-modal="true" tabindex="-1" use:focusOnOpen aria-labelledby="erase-disc-title">
-    <header class="flex items-start gap-3 border-b border-slate-800 px-5 py-4">
+    <div class="flex items-start gap-3 border-b border-slate-800 px-5 py-4">
       <Icon name="disc" size={20} class="mt-0.5 text-cyan-400" />
       <div>
         <h2 id="erase-disc-title" class="text-[15px] font-semibold text-slate-100">{t("Borrar disco regrabable")}</h2>
@@ -81,7 +81,7 @@
           {t("Deja un DVD-RW, DVD+RW o BD-RE listo para volver a grabarlo. Los DVD-R y DVD+R no se pueden borrar.")}
         </p>
       </div>
-    </header>
+    </div>
 
     <div class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-5 py-4">
       <div>
@@ -132,11 +132,11 @@
       {/if}
     </div>
 
-    <footer class="ui-dialog-footer">
+    <div class="ui-dialog-footer">
       <button type="button" class="ui-btn ui-btn-ghost" onclick={onclose} disabled={working}>{t("Cerrar")}</button>
       <button type="button" class="ui-btn ui-btn-primary" onclick={erase} disabled={working || !device}>
         {working ? t("Borrando…") : t("Borrar disco")}
       </button>
-    </footer>
+    </div>
   </div>
 </div>

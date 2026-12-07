@@ -983,35 +983,18 @@ pub async fn media_extract_frame(
         output.clone()
     };
     let seconds = format!("{:.3}", timestamp_ms as f64 / 1000.0);
-    let args = build_frame_args(&input, &target, &seconds);
-    let output_result = match tokio::time::timeout(
-        FRAME_TIMEOUT,
-        Command::from(kinodisc_toolchain::background_command(ffmpeg_binary()))
-            .args(&args)
-            .stdin(Stdio::null())
-            .kill_on_drop(true)
-            .output(),
-    )
-    .await
-    {
-        Ok(result) => result.map_err(|error| format!("No se pudo ejecutar FFmpeg: {error}"))?,
-        Err(_) => {
-            // FFmpeg may have written a partial PNG before the deadline.
-            let _ = std::fs::remove_file(&target);
-            return Err("FFmpeg agotó el tiempo al extraer el fotograma.".to_string());
-        }
-    };
-    if !output_result.status.success() {
-        let _ = std::fs::remove_file(&target);
-        let stderr = String::from_utf8_lossy(&output_result.stderr);
-        return Err(format!(
-            "FFmpeg no pudo extraer el fotograma: {}",
-            stderr.trim()
-        ));
+    run_frame_ffmpeg(&build_frame_args(&input, &target, &seconds), &target).await?;
+    // At (or past) the very end of a video there is no frame after the
+    // position: take the last one instead (F-1023, «Miniatura» at the end).
+    if !target.is_file() && timestamp_ms > 0 {
+        run_frame_ffmpeg(&build_last_frame_args(&input, &target), &target).await?;
     }
     if !target.is_file() {
         let _ = std::fs::remove_file(&target);
-        return Err("FFmpeg terminó sin generar la imagen solicitada.".to_string());
+        return Err(
+            "No se pudo sacar una imagen en ese punto del vídeo; prueba con otro cuadro."
+                .to_string(),
+        );
     }
     if cached {
         if let Err(error) = std::fs::rename(&target, &output) {
@@ -1309,6 +1292,56 @@ fn image_mime(bytes: &[u8]) -> Option<&'static str> {
     } else {
         None
     }
+}
+
+/// Runs one FFmpeg frame extraction with the frame deadline.
+async fn run_frame_ffmpeg(args: &[String], target: &Path) -> Result<(), String> {
+    let output_result = match tokio::time::timeout(
+        FRAME_TIMEOUT,
+        Command::from(kinodisc_toolchain::background_command(ffmpeg_binary()))
+            .args(args)
+            .stdin(Stdio::null())
+            .kill_on_drop(true)
+            .output(),
+    )
+    .await
+    {
+        Ok(result) => result.map_err(|error| format!("No se pudo ejecutar FFmpeg: {error}"))?,
+        Err(_) => {
+            // FFmpeg may have written a partial PNG before the deadline.
+            let _ = std::fs::remove_file(target);
+            return Err("FFmpeg agotó el tiempo al extraer el fotograma.".to_string());
+        }
+    };
+    if !output_result.status.success() {
+        let _ = std::fs::remove_file(target);
+        let stderr = String::from_utf8_lossy(&output_result.stderr);
+        return Err(format!(
+            "FFmpeg no pudo extraer el fotograma: {}",
+            stderr.trim()
+        ));
+    }
+    Ok(())
+}
+
+/// The last frame of the video: the final second is decoded and each frame
+/// overwrites the image, so the last one stays.
+fn build_last_frame_args(input: &Path, output: &Path) -> Vec<String> {
+    vec![
+        "-hide_banner".to_string(),
+        "-y".to_string(),
+        "-sseof".to_string(),
+        "-1".to_string(),
+        "-protocol_whitelist".to_string(),
+        MEDIA_PROTOCOL_WHITELIST.to_string(),
+        "-i".to_string(),
+        input.display().to_string(),
+        "-update".to_string(),
+        "1".to_string(),
+        "-q:v".to_string(),
+        "2".to_string(),
+        output.display().to_string(),
+    ]
 }
 
 fn build_frame_args(input: &Path, output: &Path, seconds: &str) -> Vec<String> {

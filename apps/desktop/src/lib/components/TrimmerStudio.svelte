@@ -245,8 +245,10 @@
       } else {
         await videoEl.requestFullscreen();
       }
-    } catch (cause) {
-      localError = messageOf(cause);
+      if (localError === t("No se pudo poner el vídeo en pantalla completa; prueba de nuevo con un clic.")) localError = null;
+    } catch {
+      // Not the browser's own English text (F-1032).
+      localError = t("No se pudo poner el vídeo en pantalla completa; prueba de nuevo con un clic.");
     }
   }
 
@@ -319,13 +321,20 @@
     }
   }
 
+  // Chapters made by hand are replaced by an automatic set: say so, with
+  // the way back (F-1025).
+  function replacedNote(before: number, count: number): string {
+    return before > 1 && count > 0 ? " " + t("Reemplazan a los {before} capítulos anteriores; «Deshacer» los vuelve.", { before }) : "";
+  }
+
   function autoChapters(mode: "5min" | "10min" | "quarters") {
     if (!episode) return;
+    const before = episode.chapters.length;
     const count = projectStore.autoChapters(episode.id, mode);
     localError = null;
     notice =
       count > 0
-        ? t("{count} capítulos generados.", { count })
+        ? t("{count} capítulos generados.", { count }) + replacedNote(before, count)
         : t("El vídeo dura menos de {minutes} min: los capítulos no cambiaron.", {
             minutes: mode === "10min" ? 10 : 5,
           });
@@ -337,10 +346,11 @@
     if (!episode || detectingScenes) return;
     detectingScenes = true;
     localError = null;
+    const before = episode.chapters.length;
     try {
       const count = await projectStore.sceneChapters(episode.id);
       if (count !== null && count <= 1) notice = t("No se encontraron cambios de escena claros; prueba «Cada 5 min» o añádelos a mano.");
-      else if (count !== null) notice = t("{count} capítulos en los cambios de escena.", { count });
+      else if (count !== null) notice = t("{count} capítulos en los cambios de escena.", { count }) + replacedNote(before, count);
       else if (projectStore.error) showStoreError();
     } finally {
       detectingScenes = false;
@@ -806,7 +816,7 @@
         <PictureFixes {episode} timeMs={currentTimeMs} />
       </div>
 
-      <aside class="flex min-h-0 flex-col gap-2">
+      <div class="flex min-h-0 flex-col gap-2">
         <div class="flex min-h-0 flex-1 flex-col rounded-lg border border-slate-800 p-3">
           <div class="flex items-center justify-between">
             <h2 class="ui-section-title">
@@ -887,7 +897,7 @@
             {/each}
           </ul>
         </div>
-      </aside>
+      </div>
     </div>
   {/if}
 </section>

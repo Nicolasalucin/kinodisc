@@ -104,12 +104,12 @@
     aria-modal="true"
     aria-labelledby="slideshow-title"
   >
-    <header class="border-b border-slate-800 px-5 py-4">
+    <div class="border-b border-slate-800 px-5 py-4">
       <h2 id="slideshow-title" class="text-base font-semibold text-white">{t("Presentación de fotos")}</h2>
       <p class="mt-1 text-xs text-slate-400">
         {t("Las fotos se convierten en un vídeo con fundidos y se añade como episodio.")}
       </p>
-    </header>
+    </div>
 
     <div class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 py-4 text-sm text-slate-200">
       <label class="flex flex-col gap-1">
@@ -188,7 +188,7 @@
       {/if}
     </div>
 
-    <footer class="flex justify-end gap-2 border-t border-slate-800 px-5 py-3">
+    <div class="flex justify-end gap-2 border-t border-slate-800 px-5 py-3">
       <button type="button" class="ui-btn ui-btn-ghost" onclick={onclose} disabled={working}>{t("Cancelar")}</button>
       <button
         type="button"
@@ -196,6 +196,6 @@
         onclick={create}
         disabled={!canCreate}
       >{working ? t("Creando…") : t("Crear y añadir")}</button>
-    </footer>
+    </div>
   </div>
 </div>

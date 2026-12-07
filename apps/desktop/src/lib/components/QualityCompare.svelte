@@ -231,14 +231,14 @@
 <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
   <button type="button" aria-label={t("Cerrar")} class="ui-backdrop" onclick={() => !comparing && onclose()}></button>
   <div class="ui-dialog w-full max-w-4xl" role="dialog" aria-modal="true" aria-labelledby="quality-title">
-    <header class="ui-dialog-header">
+    <div class="ui-dialog-header">
       <div>
         <h2 id="quality-title" class="ui-title">{t("Probar calidad")} · {episode.title}</h2>
         <p class="ui-hint mt-0.5">
           {t("10 segundos codificados exactamente como en el disco, a {kbps} kbps.", { kbps: kbps.toLocaleString(i18n.locale) })}
         </p>
       </div>
-    </header>
+    </div>
 
     <div class="max-h-[75vh] overflow-y-auto px-5 py-4">
       {#if error}
@@ -359,8 +359,8 @@
       {/if}
     </div>
 
-    <footer class="ui-dialog-footer">
+    <div class="ui-dialog-footer">
       <button type="button" class="ui-btn ui-btn-primary" onclick={onclose} disabled={comparing}>{t("Cerrar")}</button>
-    </footer>
+    </div>
   </div>
 </div>

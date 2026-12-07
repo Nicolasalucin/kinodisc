@@ -1172,12 +1172,23 @@ class ProjectStore {
   ): string {
     if (!this.project) throw new Error(t("No hay proyecto abierto."));
     // Picking a file that is already in the library reuses it instead of
-    // adding a second copy (Windows paths compare without case).
-    const same = (other: string) =>
-      /^[a-z]:[\\/]|^[\\/]{2}/i.test(path) ? other.toLowerCase() === path.toLowerCase() : other === path;
-    const existing = this.project.assets.find((asset) => {
+    // adding a second copy (Windows paths compare without case and with
+    // either slash; a file inside the project folder is stored relative to
+    // it, F-1024).
+    const windows = /^[a-z]:[\\/]|^[\\/]{2}/i.test(path);
+    const norm = (value: string) => {
+      const slashes = value.replace(/\\/g, "/");
+      return windows ? slashes.toLowerCase() : slashes;
+    };
+    const folder = this.projectPath ? this.projectPath.replace(/[\\/][^\\/]*$/, "") : null;
+    const absolute = (asset: MediaAsset_Serialize): string | null => {
       const other = this.assetPath(asset);
-      return asset.kind === kind && other !== null && same(other);
+      if (other === null || asset.source.kind === "external" || !folder) return other;
+      return `${folder}/${other}`;
+    };
+    const existing = this.project.assets.find((asset) => {
+      const other = absolute(asset);
+      return asset.kind === kind && other !== null && norm(other) === norm(path);
     });
     if (existing) {
       existing.probe = probe;

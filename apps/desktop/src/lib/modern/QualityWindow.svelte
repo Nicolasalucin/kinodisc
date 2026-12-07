@@ -201,7 +201,7 @@
       {#if notice}<p class="m-note m-note-ok" role="status">{notice}</p>{/if}
     </div>
 
-    <aside class="filters" aria-label={t("Filtros")}>
+    <div role="group" class="filters" aria-label={t("Filtros")}>
       <h3>{t("Filtros que se prueban juntos")}</h3>
       <div class="m-rows">
         <div class="m-row">
@@ -272,7 +272,7 @@
           </ul>
         {/if}
       </details>
-    </aside>
+    </div>
   </div>
 
   {#snippet footer()}

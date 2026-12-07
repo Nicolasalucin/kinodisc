@@ -193,7 +193,7 @@
       {/if}
     </div>
 
-    <aside class="side">
+    <div class="side" role="group" aria-label={t("Así queda")}>
       <h3>{t("Así queda")}</h3>
       {#if template}
         <div class="big">
@@ -247,7 +247,7 @@
       {#each projectStore.templateDiagnostics as diagnostic, index (index)}
         <p class="m-note m-note-warn">{t(diagnostic)}</p>
       {/each}
-    </aside>
+    </div>
   </div>
 </Window>
 

@@ -194,7 +194,7 @@
     aria-modal="true"
     aria-labelledby="batch-title"
   >
-    <header class="flex items-start justify-between gap-4 border-b border-slate-800 px-5 py-4">
+    <div class="flex items-start justify-between gap-4 border-b border-slate-800 px-5 py-4">
       <div>
         <h2 id="batch-title" class="text-lg font-semibold text-white">{t("Cola de discos")}</h2>
         <p class="mt-0.5 text-[12px] text-slate-500">
@@ -210,7 +210,7 @@
       >
         ✕
       </button>
-    </header>
+    </div>
 
     <div class="flex flex-wrap gap-2 border-b border-slate-800 px-5 py-3">
       <button
@@ -277,7 +277,7 @@
       {/if}
     </div>
 
-    <footer class="flex items-center justify-between gap-2 border-t border-slate-800 px-5 py-3">
+    <div class="flex items-center justify-between gap-2 border-t border-slate-800 px-5 py-3">
       <span class="flex items-center gap-3 text-[12px] text-slate-500">
         {t("{count} en espera", { count: pending })}
         <label class="flex items-center gap-1.5 text-slate-300">
@@ -303,6 +303,6 @@
           {t("Generar todo")}
         </button>
       {/if}
-    </footer>
+    </div>
   </div>
 </div>

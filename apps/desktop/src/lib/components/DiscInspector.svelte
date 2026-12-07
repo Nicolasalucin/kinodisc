@@ -91,12 +91,12 @@
     aria-modal="true"
     aria-labelledby="inspector-title"
   >
-    <header class="border-b border-slate-800 px-5 py-4">
+    <div class="border-b border-slate-800 px-5 py-4">
       <h2 id="inspector-title" class="text-base font-semibold text-white">{t("Inspeccionar disco")}</h2>
       <p class="mt-1 text-xs text-slate-400">
         {t("Mira qué hay en una imagen ISO o en una carpeta VIDEO_TS/BDMV y, si no está cifrado, impórtalo como episodios.")}
       </p>
-    </header>
+    </div>
 
     <div class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 py-4 text-sm text-slate-200">
       <div class="flex flex-wrap gap-2">
@@ -155,7 +155,7 @@
       {#if error}<p class="rounded-md bg-rose-500/10 px-3 py-2 text-xs text-rose-200" role="alert">{error}</p>{/if}
     </div>
 
-    <footer class="flex justify-end gap-2 border-t border-slate-800 px-5 py-3">
+    <div class="flex justify-end gap-2 border-t border-slate-800 px-5 py-3">
       <button type="button" class="ui-btn ui-btn-ghost" onclick={onclose} disabled={working}>{t("Cerrar")}</button>
       <button
         type="button"
@@ -163,6 +163,6 @@
         onclick={importTitles}
         disabled={working || !importable || !projectStore.project}
       >{t("Importar como episodios…")}</button>
-    </footer>
+    </div>
   </div>
 </div>

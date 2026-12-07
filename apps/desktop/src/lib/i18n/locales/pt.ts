@@ -2022,6 +2022,10 @@ export const pt: Dictionary = {
   "Tasa fija: {rate} kb/s. Elegir una prioridad la quita y el episodio vuelve al reparto.": "Taxa fixa: {rate} kb/s. Escolher uma prioridade a remove e o episódio volta à divisão.",
   "Este disco admite hasta {max} kb/s para este episodio": "Este disco aceita até {max} kb/s para este episódio",
   "No se pudo poner la vista previa en pantalla completa; prueba de nuevo con un clic.": "Não foi possível pôr a pré-visualização em tela cheia; tente de novo com um clique.",
+  "hasta {rate} kb/s": "até {rate} kb/s",
+  "Es el máximo que admite este disco para el episodio: un vídeo fácil de comprimir usa menos.": "É o máximo que este disco aceita para o episódio: um vídeo fácil de comprimir usa menos.",
+  "No se pudo poner el vídeo en pantalla completa; prueba de nuevo con un clic.": "Não foi possível pôr o vídeo em tela cheia; tente de novo com um clique.",
+  "Reemplazan a los {before} capítulos anteriores; «Deshacer» los vuelve.": "Substituem os {before} capítulos anteriores; «Desfazer» os traz de volta.",
 };
 
 export const DIAGNOSTIC_PT: Record<string, string> = {

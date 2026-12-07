@@ -166,7 +166,7 @@
   ></button>
 
   <div class="ui-dialog max-h-[92vh] w-full max-w-2xl" role="dialog" aria-modal="true" aria-labelledby="new-project-title">
-    <header class="ui-dialog-header">
+    <div class="ui-dialog-header">
       <div>
         <h2 id="new-project-title" class="text-[16px] font-semibold text-slate-50">{t("Nuevo proyecto")}</h2>
         <p class="ui-hint mt-0.5">
@@ -180,7 +180,7 @@
         class="ui-btn ui-btn-sm ui-btn-ghost ui-btn-icon"
         aria-label={t("Cerrar")}
       ><Icon name="close" size={15} /></button>
-    </header>
+    </div>
 
     <div class="min-h-0 flex-1 overflow-y-auto px-5 py-4">
       {#if localError}
@@ -324,7 +324,7 @@
       </div>
     </div>
 
-    <footer class="ui-dialog-footer justify-between">
+    <div class="ui-dialog-footer justify-between">
       <button
         type="button"
         onclick={openProject}
@@ -351,6 +351,6 @@
           {busy ? t("Creando…") : t("Crear proyecto")}
         </button>
       </div>
-    </footer>
+    </div>
   </div>
 </div>

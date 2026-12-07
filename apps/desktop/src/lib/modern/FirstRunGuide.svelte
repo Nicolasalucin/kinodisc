@@ -165,7 +165,8 @@
   }
 
   function onKey(event: KeyboardEvent) {
-    const target = event.target as HTMLElement | null;
+    // A key sent to the page itself has no element target (F-1027).
+    const target = event.target instanceof Element ? event.target : null;
     if (target?.closest("input, select, textarea")) return;
     if (event.key === "ArrowRight" && !last) {
       event.preventDefault();

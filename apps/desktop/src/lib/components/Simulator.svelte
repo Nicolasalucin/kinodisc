@@ -520,8 +520,10 @@
       } else {
         await element.requestFullscreen();
       }
-    } catch (cause) {
-      notice = messageOf(cause);
+      if (notice === t("No se pudo poner la vista previa en pantalla completa; prueba de nuevo con un clic.")) notice = null;
+    } catch {
+      // Not the browser's own English text (F-1016, F-1032).
+      notice = t("No se pudo poner la vista previa en pantalla completa; prueba de nuevo con un clic.");
     }
   }
 
@@ -820,7 +822,7 @@
         </div>
         {#if tvFullscreen}{@render tvRemoteOverlay()}{/if}
       </div>
-      <aside class="flex min-h-0 flex-col rounded-xl border border-slate-800 p-3">
+      <div class="flex min-h-0 flex-col rounded-xl border border-slate-800 p-3">
         <h2 class="ui-section-title">
           {t("Episodios")} · {episodes.length}
         </h2>
@@ -847,7 +849,7 @@
             </li>
           {/each}
         </ul>
-      </aside>
+      </div>
     </div>
   {:else if currentMenu}
     <div class="grid min-h-0 flex-1 gap-3 overflow-hidden p-3 xl:grid-cols-[minmax(0,1fr)_260px]">
@@ -880,7 +882,7 @@
         {#if tvFullscreen}{@render tvRemoteOverlay()}{/if}
       </div>
 
-      <aside class="flex min-h-0 flex-col gap-2 overflow-y-auto pr-0.5">
+      <div class="flex min-h-0 flex-col gap-2 overflow-y-auto pr-0.5">
         <div class="rounded-[1.75rem] border border-slate-700/80 bg-slate-800 p-3">
           <div class="flex items-center justify-between">
             <h2 class="ui-section-title">{t("Mando")}</h2>
@@ -978,7 +980,7 @@
             </ul>
           </div>
         {/if}
-      </aside>
+      </div>
     </div>
   {:else}
     <div class="flex flex-1 items-center justify-center p-6 text-center">

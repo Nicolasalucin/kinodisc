@@ -131,7 +131,7 @@
     aria-modal="true"
     aria-labelledby="toolchain-doctor-title"
   >
-    <header class="flex shrink-0 items-start justify-between gap-4 border-b border-slate-800 px-5 py-4">
+    <div class="flex shrink-0 items-start justify-between gap-4 border-b border-slate-800 px-5 py-4">
       <div>
         <h2 id="toolchain-doctor-title" class="text-[16px] font-semibold text-slate-50">{t("Herramientas de disco")}</h2>
         <p class="mt-0.5 text-[12px] text-slate-500">
@@ -147,7 +147,7 @@
       >
         ✕
       </button>
-    </header>
+    </div>
 
     <!-- The list scrolls: keyboard users reach it with Tab (axe scrollable-region-focusable). -->
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
@@ -294,7 +294,7 @@
       {/if}
     </div>
 
-    <footer class="flex shrink-0 items-center justify-between gap-2 border-t border-slate-800 px-5 py-3">
+    <div class="flex shrink-0 items-center justify-between gap-2 border-t border-slate-800 px-5 py-3">
       <button
         type="button"
         onclick={() => void projectStore.refreshToolsDoctor()}
@@ -310,6 +310,6 @@
       >
         {t("Cerrar")}
       </button>
-    </footer>
+    </div>
   </div>
 </div>

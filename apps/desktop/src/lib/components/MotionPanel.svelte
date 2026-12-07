@@ -315,7 +315,7 @@
         </div>
       </div>
 
-      <aside class="flex min-h-0 flex-col gap-2">
+      <div class="flex min-h-0 flex-col gap-2">
         <div class="rounded-lg border border-slate-800 p-3">
           <h2 class="ui-section-title">{t("Bucle del menú")}</h2>
           {#if motion}
@@ -524,7 +524,7 @@
             {t("La duración del menú se sincroniza con el proyecto. La composición combina el fondo, la música y los fragmentos de vídeo de los botones.")}
           </p>
         </div>
-      </aside>
+      </div>
     </div>
   {/if}
 </section>

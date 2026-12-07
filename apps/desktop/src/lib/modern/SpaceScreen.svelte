@@ -29,6 +29,17 @@
   const dvdVideo = $derived(project?.disc.video.kind === "dvd" ? project.disc.video : null);
   const capacityBytes = $derived(plan?.capacityBytes ?? 0);
   const totalMs = $derived(episodes.reduce((sum, episode) => sum + projectStore.episodeEffectiveDuration(episode), 0));
+  // An episode at the disc's maximum gets «up to» that rate: an easy video
+  // uses less (F-1033: the table read 9.788 where the disc had 5.535).
+  type PlannedEpisode = NonNullable<typeof plan>["perEpisode"][number];
+  function atMax(entry: PlannedEpisode): boolean {
+    return entry.maxVideoKbps > 0 && entry.videoKbps >= entry.maxVideoKbps;
+  }
+  const allAtMax = $derived((plan?.perEpisode.length ?? 0) > 0 && (plan?.perEpisode ?? []).every(atMax));
+  function rateLabel(kbps: number, upTo: boolean): string {
+    const rate = kbps.toLocaleString(i18n.locale);
+    return upTo ? t("hasta {rate} kb/s", { rate }) : `${rate} kb/s`;
+  }
   const averageKbps = $derived.by(() => {
     const entries = plan?.perEpisode ?? [];
     const total = entries.reduce((sum, entry) => sum + entry.durationMs, 0);
@@ -171,7 +182,7 @@
       <span class="m-sub">{t("{count}, {length} en total", { count: episodes.length, length: formatDuration(totalMs) })}</span>
       <span class="m-grow"></span>
       {#if plan}
-        <span class="m-chip m-chip-blue">{averageKbps.toLocaleString(i18n.locale)} kb/s {t("promedio")}</span>
+        <span class="m-chip m-chip-blue" title={allAtMax ? t("Es el máximo que admite este disco para el episodio: un vídeo fácil de comprimir usa menos.") : ""}>{allAtMax ? rateLabel(averageKbps, true) : `${averageKbps.toLocaleString(i18n.locale)} kb/s ${t("promedio")}`}</span>
         <span class={`m-chip ${plan.feasible ? "m-chip-ok" : "m-chip-bad"}`}>{t(plan.feasible ? "Viable" : "No viable")}</span>
       {/if}
       <span class="m-sub">{projectStore.planBusy ? t("Calculando plan…") : t("Plan automático")}</span>
@@ -249,7 +260,7 @@
                       <small>kb/s</small>
                     </span>
                   {:else}
-                    {planned ? `${planned.videoKbps.toLocaleString(i18n.locale)} kb/s` : t("sin plan")}
+                    {#if planned}<span title={atMax(planned) ? t("Es el máximo que admite este disco para el episodio: un vídeo fácil de comprimir usa menos.") : undefined}>{rateLabel(planned.videoKbps, atMax(planned))}</span>{:else}{t("sin plan")}{/if}
                   {/if}
                 </td>
                 <td class="r num">{planned ? `${planned.audioKbps.toLocaleString(i18n.locale)} kb/s` : "—"}</td>
@@ -270,7 +281,7 @@
                 <td><b>{t("Total")}</b></td>
                 <td class="r num">{formatDuration(totalMs)}</td>
                 <td></td>
-                <td class="r num">{averageKbps.toLocaleString(i18n.locale)} kb/s</td>
+                <td class="r num">{rateLabel(averageKbps, allAtMax)}</td>
                 <td></td>
                 <td class="r num">{formatBytes(estimatedTotal)}</td>
                 <td></td>

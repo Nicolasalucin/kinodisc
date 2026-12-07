@@ -295,7 +295,12 @@
               <span class="font-mono text-[11px] text-cyan-300">E{episode.number}</span>
               <span class="min-w-0 flex-1 truncate text-[11px] text-slate-300">{episode.title}</span>
               <span class="font-mono text-[11px] text-slate-500">
-                {planned ? `${planned.videoKbps.toLocaleString(i18n.locale)} kbps` : t("sin plan")}
+                {#if planned && planned.maxVideoKbps > 0 && planned.videoKbps >= planned.maxVideoKbps}
+                  <!-- The disc's maximum: an easy video uses less (F-1033). -->
+                  <span title={t("Es el máximo que admite este disco para el episodio: un vídeo fácil de comprimir usa menos.")}>{t("hasta {rate} kb/s", { rate: planned.videoKbps.toLocaleString(i18n.locale) })}</span>
+                {:else}
+                  {planned ? `${planned.videoKbps.toLocaleString(i18n.locale)} kbps` : t("sin plan")}
+                {/if}
               </span>
               <span class="font-mono text-[11px] text-slate-500">
                 {formatDuration(projectStore.episodeEffectiveDuration(episode))}
@@ -352,7 +357,7 @@
       </div>
     </div>
 
-    <aside class="flex min-h-0 flex-col gap-2">
+    <div class="flex min-h-0 flex-col gap-2">
       <div class="rounded-lg border border-slate-800 p-3">
         <h2 class="ui-section-title">{t("Presupuesto")}</h2>
         <dl class="mt-2 space-y-1 text-[11px]">
@@ -451,6 +456,6 @@
           </div>
         </dl>
       </div>
-    </aside>
+    </div>
   </div>
 </section>

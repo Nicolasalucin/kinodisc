@@ -2070,6 +2070,7 @@ export const ja: Dictionary = {
   "Suave (acercamiento lento)": "穏やか (ゆっくりズーム)",
   "Marcado": "強め",
   "Cada foto se acerca o se desplaza despacio mientras está en pantalla. Tarda más en crearse.": "各写真が画面に表示されている間、ゆっくりズームまたは移動します。作成に時間がかかります。",
+  "En Blu-ray y AVCHD las pistas van por posición: la primera pista de audio o de subtítulos de cada episodio va a la primera del disco, y así. Si una temporada tiene otro idioma, ponlo en el mismo lugar; un episodio sin esa pista la deja vacía mientras se reproduce.": "Blu-ray と AVCHD ではトラックは位置で決まります。各エピソードの最初の音声または字幕トラックがディスクの最初のトラックになり、以下同様です。シーズンごとに言語が違う場合は同じ位置に置いてください。そのトラックがないエピソードでは、再生中そのトラックは空になります。",
 };
 
 export const DIAGNOSTIC_JA: Record<string, string> = {

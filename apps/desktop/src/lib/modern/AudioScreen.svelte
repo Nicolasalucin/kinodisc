@@ -288,6 +288,9 @@
 
         <p class="m-say small">{t("Desfase: de −10 000 a 10 000 ms. Con un número positivo la pista llega más tarde que la imagen; con uno negativo, antes.")}</p>
         {#if clampNote}<p class="m-note m-note-warn" role="status">{clampNote}</p>{/if}
+        {#if isAvchd}
+          <p class="m-say small">{t("En Blu-ray y AVCHD las pistas van por posición: la primera pista de audio o de subtítulos de cada episodio va a la primera del disco, y así. Si una temporada tiene otro idioma, ponlo en el mismo lugar; un episodio sin esa pista la deja vacía mientras se reproduce.")}</p>
+        {/if}
         {#if anyBurned}
           <p class="m-say small">{t("Los subtítulos marcados «En la imagen» se dibujan en el vídeo de todos los episodios: se ven en cualquier reproductor, también en una PS4, pero no se pueden apagar ni cambiar de idioma.")}</p>
         {/if}

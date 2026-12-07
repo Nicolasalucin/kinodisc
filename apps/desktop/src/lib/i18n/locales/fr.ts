@@ -2071,6 +2071,7 @@ export const fr: Dictionary = {
   "Suave (acercamiento lento)": "Doux (zoom lent)",
   "Marcado": "Prononcé",
   "Cada foto se acerca o se desplaza despacio mientras está en pantalla. Tarda más en crearse.": "Chaque photo se rapproche ou se déplace lentement pendant qu'elle est à l'écran. La création prend plus de temps.",
+  "En Blu-ray y AVCHD las pistas van por posición: la primera pista de audio o de subtítulos de cada episodio va a la primera del disco, y así. Si una temporada tiene otro idioma, ponlo en el mismo lugar; un episodio sin esa pista la deja vacía mientras se reproduce.": "En Blu-ray et AVCHD, les pistes vont par position : la première piste audio ou de sous-titres de chaque épisode va dans la première du disque, et ainsi de suite. Si une saison a une autre langue, mettez-la au même endroit ; un épisode sans cette piste la laisse vide pendant sa lecture.",
 };
 
 export const DIAGNOSTIC_FR: Record<string, string> = {

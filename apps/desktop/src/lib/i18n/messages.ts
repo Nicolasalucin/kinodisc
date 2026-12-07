@@ -1923,6 +1923,7 @@ export const es: Dictionary = {
   "Suave (acercamiento lento)": "Suave (acercamiento lento)",
   "Marcado": "Marcado",
   "Cada foto se acerca o se desplaza despacio mientras está en pantalla. Tarda más en crearse.": "Cada foto se acerca o se desplaza despacio mientras está en pantalla. Tarda más en crearse.",
+  "En Blu-ray y AVCHD las pistas van por posición: la primera pista de audio o de subtítulos de cada episodio va a la primera del disco, y así. Si una temporada tiene otro idioma, ponlo en el mismo lugar; un episodio sin esa pista la deja vacía mientras se reproduce.": "En Blu-ray y AVCHD las pistas van por posición: la primera pista de audio o de subtítulos de cada episodio va a la primera del disco, y así. Si una temporada tiene otro idioma, ponlo en el mismo lugar; un episodio sin esa pista la deja vacía mientras se reproduce.",
 };
 
 export const en: Dictionary = {
@@ -3928,4 +3929,5 @@ export const en: Dictionary = {
   "Suave (acercamiento lento)": "Gentle (slow zoom)",
   "Marcado": "Strong",
   "Cada foto se acerca o se desplaza despacio mientras está en pantalla. Tarda más en crearse.": "Each photo zooms or pans slowly while it is on screen. It takes longer to create.",
+  "En Blu-ray y AVCHD las pistas van por posición: la primera pista de audio o de subtítulos de cada episodio va a la primera del disco, y así. Si una temporada tiene otro idioma, ponlo en el mismo lugar; un episodio sin esa pista la deja vacía mientras se reproduce.": "On Blu-ray and AVCHD tracks go by position: each episode's first audio or subtitle track goes to the disc's first one, and so on. If a season has another language, put it in the same place; an episode without that track leaves it empty while it plays.",
 };

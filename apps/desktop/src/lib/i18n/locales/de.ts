@@ -2070,6 +2070,7 @@ export const de: Dictionary = {
   "Suave (acercamiento lento)": "Sanft (langsamer Zoom)",
   "Marcado": "Deutlich",
   "Cada foto se acerca o se desplaza despacio mientras está en pantalla. Tarda más en crearse.": "Jedes Foto zoomt oder schwenkt langsam, solange es zu sehen ist. Das Erstellen dauert länger.",
+  "En Blu-ray y AVCHD las pistas van por posición: la primera pista de audio o de subtítulos de cada episodio va a la primera del disco, y así. Si una temporada tiene otro idioma, ponlo en el mismo lugar; un episodio sin esa pista la deja vacía mientras se reproduce.": "Bei Blu-ray und AVCHD gehen die Spuren nach Position: Die erste Audio- oder Untertitelspur jeder Episode kommt in die erste der Disc und so weiter. Hat eine Staffel eine andere Sprache, setze sie an dieselbe Stelle; eine Episode ohne diese Spur lässt sie während der Wiedergabe leer.",
 };
 
 export const DIAGNOSTIC_DE: Record<string, string> = {

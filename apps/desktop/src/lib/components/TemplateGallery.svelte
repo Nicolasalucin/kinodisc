@@ -147,7 +147,8 @@
               <span class="truncate text-[12px] font-medium text-slate-100">{t(template.name)}</span>
               <span class="ui-chip font-mono">{template.columns}×{template.rows}</span>
             </div>
-            <p class="mt-0.5 line-clamp-2 text-[12px] leading-5 text-slate-500">{t(template.description)}</p>
+            <!-- F-1216: the full description (two lines cut 9 of 24 at «…»). -->
+            <p class="mt-0.5 text-[12px] leading-5 text-slate-500">{t(template.description)}</p>
             {#if applying === template.id}<p class="mt-1 text-[11px] text-cyan-300">{t("Aplicando…")}</p>{/if}
           </button>
         {/each}

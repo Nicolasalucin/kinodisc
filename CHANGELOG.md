@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.3.9 nightly.2 — not published yet
+
+New menu templates and every older one redrawn, a choice of how many discs a project goes on, and finding the intro and the credits a season repeats.
+
+Menu templates
+- **Six new templates after real objects**: a cinema with curtains and a marquee, a film strip, photos pinned on a cork board, a birthday with bunting and balloons, a travel postcard, and wedding stationery.
+- **The eighteen older templates are redrawn**, each after an object instead of dark rounded cards: cinema tickets, a TV guide page, a book's contents, a teletext page, a Swiss poster, an envelope with a wax seal, sprinkles, a map with luggage tags, a football pitch, a beach, a silent-film intertitle, a field notebook, a newspaper, a chalkboard, art deco, a cassette label, a library card and a station departures board. Their names, columns and rows are the same as before, so projects that use them open as they were; applying one again gives the new look.
+- Menu shapes can now be ellipses and triangles, with rounded corners, a gradient, a stripe or dot texture, a dashed outline, a soft shadow and transparency. The app, its discs and the command line draw them with the same rules.
+- «Paper» cards: a template can draw its episode cards square, opaque and without the grey outline. Projects made before keep their cards as they were.
+
+Discs
+- **«On how many discs?»** In the produce window, «Choose how many» lists the plan for 1, 2, 3… discs, with the video rate each one gets, and splits the episodes evenly. Command line: `split <json> --discs N` and `split <json> --compare [N]`.
+
+Episodes
+- **Intro and credits.** «Intro and credits…» (in Videos, and in the classic trim panel) compares the sound of each episode with the next one and lists the passages they share. The intro is offered for cutting when it starts in the first 15 s of the episode, and the credits when they end less than 90 s before its end; anything else is only shown. Nothing is cut until you press «Cut the marked ones», and Undo brings it back. Command line: `project detect-intro <json> [--apply]`. It uses its own sound fingerprint (no Chromaprint). Measured once, on three test clips made of noise with the same 60-second intro and 50-second credits: it found the intro at 4.9 to 65.0 s (it was at 5 to 65 s) and the credits within 0.2 s, in about 7 seconds. Not measured on real episodes yet.
+
+Not tested yet (this entry is completed after the QA rounds): the new and redrawn templates on a real player and a TV; the templates drawn by the app compared pixel by pixel with the command line's; intro detection on real series.
+
 ## 1.3.9 nightly.1 — 2026-12-07
 
 Discs without a menu on DVD too, a fixed rate per episode, seasons with different subtitle tracks on Blu-ray and AVCHD, moving photo slideshows and a picture preset for tapes.

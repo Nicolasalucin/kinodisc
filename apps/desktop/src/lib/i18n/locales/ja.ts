@@ -2071,8 +2071,9 @@ export const ja: Dictionary = {
   "Marcado": "強め",
   "Cada foto se acerca o se desplaza despacio mientras está en pantalla. Tarda más en crearse.": "各写真が画面に表示されている間、ゆっくりズームまたは移動します。作成に時間がかかります。",
   "En Blu-ray y AVCHD las pistas van por posición: la primera pista de audio o de subtítulos de cada episodio va a la primera del disco, y así. Si una temporada tiene otro idioma, ponlo en el mismo lugar; un episodio sin esa pista la deja vacía mientras se reproduce.": "Blu-ray と AVCHD ではトラックは位置で決まります。各エピソードの最初の音声または字幕トラックがディスクの最初のトラックになり、以下同様です。シーズンごとに言語が違う場合は同じ位置に置いてください。そのトラックがないエピソードでは、再生中そのトラックは空になります。",
-  "Sugerencia: este disco limita la calidad. Con un GOP de 2 s la misma calidad necesita menos bits (en las pruebas, ~5 % en película y ~15 % en animación).": "提案: このディスクでは画質が制限されます。GOP を 2 秒にすると、同じ画質に必要なビットが減ります (テストでは映画で約 5 %、アニメで約 15 %)。",
   "Usar 2 s": "2 秒にする",
+  "Sugerencia: este disco limita la calidad. Con una imagen completa cada 2 o 3 s en lugar de cada 1 s, la misma calidad necesita menos bits (en las pruebas: 2 s, ~5 % en película y ~15 % en animación; 3 s, ~7 % y ~20 %). Las dos salen de la norma Blu-ray (1 s); 3 s es experimental y se vio bien en una PS4.": "提案: このディスクでは画質が制限されます。完全な画像を 1 秒ごとではなく 2 秒または 3 秒ごとにすると、同じ画質に必要なビットが減ります (テストでは 2 秒で映画約 5 %、アニメ約 15 %、3 秒で約 7 % と約 20 %)。どちらも Blu-ray 規格 (1 秒) の外です。3 秒は実験的で、PS4 では問題なく再生されました。",
+  "Usar 3 s": "3 秒にする",
 };
 
 export const DIAGNOSTIC_JA: Record<string, string> = {

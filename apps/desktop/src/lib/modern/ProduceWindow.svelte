@@ -1336,8 +1336,9 @@
                     </div>
                     {#if (project.disc.video.gopSeconds ?? 1) === 1 && projectStore.plan?.warnings.some((warning) => warning.code === "I_SUGGEST_GOP_2")}
                       <p class="m-note suggest" role="status">
-                        <span>{t("Sugerencia: este disco limita la calidad. Con un GOP de 2 s la misma calidad necesita menos bits (en las pruebas, ~5 % en película y ~15 % en animación).")}</span>
+                        <span>{t("Sugerencia: este disco limita la calidad. Con una imagen completa cada 2 o 3 s en lugar de cada 1 s, la misma calidad necesita menos bits (en las pruebas: 2 s, ~5 % en película y ~15 % en animación; 3 s, ~7 % y ~20 %). Las dos salen de la norma Blu-ray (1 s); 3 s es experimental y se vio bien en una PS4.")}</span>
                         <button type="button" class="m-btn m-btn-sm" disabled={busy} onclick={() => projectStore.setGopSeconds(2)}>{t("Usar 2 s")}</button>
+                        <button type="button" class="m-btn m-btn-sm" disabled={busy} onclick={() => projectStore.setGopSeconds(3)}>{t("Usar 3 s")}</button>
                       </p>
                     {/if}
                     {#if (project.disc.video.gopSeconds ?? 1) === 2}

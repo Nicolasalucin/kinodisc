@@ -2071,8 +2071,9 @@ export const it: Dictionary = {
   "Marcado": "Marcato",
   "Cada foto se acerca o se desplaza despacio mientras está en pantalla. Tarda más en crearse.": "Ogni foto si avvicina o scorre lentamente mentre è sullo schermo. Richiede più tempo per essere creata.",
   "En Blu-ray y AVCHD las pistas van por posición: la primera pista de audio o de subtítulos de cada episodio va a la primera del disco, y así. Si una temporada tiene otro idioma, ponlo en el mismo lugar; un episodio sin esa pista la deja vacía mientras se reproduce.": "In Blu-ray e AVCHD le tracce vanno per posizione: la prima traccia audio o di sottotitoli di ogni episodio va nella prima del disco, e così via. Se una stagione ha un'altra lingua, mettila nello stesso posto; un episodio senza quella traccia la lascia vuota mentre viene riprodotto.",
-  "Sugerencia: este disco limita la calidad. Con un GOP de 2 s la misma calidad necesita menos bits (en las pruebas, ~5 % en película y ~15 % en animación).": "Suggerimento: questo disco limita la qualità. Con un GOP di 2 s la stessa qualità richiede meno bit (nei test, ~5 % sui film e ~15 % sull'animazione).",
   "Usar 2 s": "Usa 2 s",
+  "Sugerencia: este disco limita la calidad. Con una imagen completa cada 2 o 3 s en lugar de cada 1 s, la misma calidad necesita menos bits (en las pruebas: 2 s, ~5 % en película y ~15 % en animación; 3 s, ~7 % y ~20 %). Las dos salen de la norma Blu-ray (1 s); 3 s es experimental y se vio bien en una PS4.": "Suggerimento: questo disco limita la qualità. Con un'immagine completa ogni 2 o 3 s invece di ogni secondo, la stessa qualità richiede meno bit (nei test: 2 s, ~5 % sui film e ~15 % sull'animazione; 3 s, ~7 % e ~20 %). Entrambi escono dallo standard Blu-ray (1 s); 3 s è sperimentale e si è visto bene su una PS4.",
+  "Usar 3 s": "Usa 3 s",
 };
 
 export const DIAGNOSTIC_IT: Record<string, string> = {

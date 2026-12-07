@@ -808,7 +808,7 @@ fn calculate_avchd_plan(
     {
         warnings.push(Diagnostic::info(
             "I_SUGGEST_GOP_2",
-            "Con una imagen completa cada 2 s en lugar de cada 1 s, la misma calidad necesita menos bits: en las pruebas, alrededor de 5 % menos en película y 15 % en animación (clips de 60 s).",
+            "Con una imagen completa cada 2 o 3 s en lugar de cada 1 s, la misma calidad necesita menos bits: en las pruebas, alrededor de 5 % y 7 % menos en película, 15 % y 20 % en animación (clips de 60 s). Las dos salen de la norma Blu-ray (1 s); 3 s es experimental.",
         ));
     }
 

@@ -1,9 +1,5 @@
 <p align="center">
-  <img src="docs/screenshots/02-menu-editor.png" alt="Editor de menús de Kinodisc" width="100%" />
-</p>
-
-<p align="center">
-  <img src="apps/desktop/src-tauri/icons/128x128.png" alt="" width="96" />
+  <img src="docs/site/banner.jpg" alt="Kinodisc" width="100%" />
 </p>
 
 <h1 align="center">Kinodisc</h1>
@@ -26,6 +22,10 @@
   <img alt="Windows x86_64 e i686" src="https://img.shields.io/badge/Windows-x86__64%20%7C%20i686-1a1b1e?style=flat-square&logo=windows" />
   <img alt="Linux x86_64 e i686" src="https://img.shields.io/badge/Linux-x86__64%20%7C%20i686-1a1b1e?style=flat-square&logo=linux" />
   <img alt="macOS" src="https://img.shields.io/badge/macOS-arm64%20%7C%20x86__64-1a1b1e?style=flat-square&logo=apple" />
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/02-menu-editor.png" alt="Editor de menús de Kinodisc" width="100%" />
 </p>
 
 ---

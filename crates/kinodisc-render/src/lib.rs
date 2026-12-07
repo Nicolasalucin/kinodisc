@@ -2644,14 +2644,14 @@ async fn render_avchd_project(
             // A short disc in MB: «unos 0,03 GB» said little (F-1111).
             if expected < 1_000_000_000 {
                 format!(
-                    "Espacio previsto en el disco: unos {} MB de {} GB ({} %).",
+                    "Espacio previsto en el disco tras la primera pasada: unos {} MB de {} GB ({} %).",
                     kinodisc_domain::decimal(expected as f64 / 1e6, 1),
                     kinodisc_domain::decimal(base as f64 / 1e9, 2),
                     kinodisc_domain::decimal(expected as f64 * 100.0 / base.max(1) as f64, 2)
                 )
             } else {
                 format!(
-                    "Espacio previsto en el disco: unos {} GB de {} GB ({} %).",
+                    "Espacio previsto en el disco tras la primera pasada: unos {} GB de {} GB ({} %).",
                     kinodisc_domain::decimal(expected as f64 / 1e9, 2),
                     kinodisc_domain::decimal(base as f64 / 1e9, 2),
                     kinodisc_domain::decimal(expected as f64 * 100.0 / base.max(1) as f64, 2)
@@ -4755,14 +4755,14 @@ async fn encode_episodes(
             // A short disc in MB, like the HD line (F-1111, F-1119).
             if expected < 1_000_000_000 {
                 format!(
-                    "Espacio previsto en el disco: unos {} MB de {} GB ({} %).",
+                    "Espacio previsto en el disco tras la primera pasada: unos {} MB de {} GB ({} %).",
                     kinodisc_domain::decimal(expected as f64 / 1e6, 1),
                     total,
                     percent
                 )
             } else {
                 format!(
-                    "Espacio previsto en el disco: unos {} GB de {} GB ({} %).",
+                    "Espacio previsto en el disco tras la primera pasada: unos {} GB de {} GB ({} %).",
                     kinodisc_domain::decimal(expected as f64 / 1e9, 2),
                     total,
                     percent

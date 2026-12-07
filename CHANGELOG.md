@@ -26,6 +26,7 @@ Fixes
 - The queue named a project saved as `name.kinodisc` `name.kinodisc.iso`; it is `name.iso` now, as for `.json` projects.
 - «Join videos» says that added videos are sorted by name and that the arrows change the order; on a DVD project, «Join videos» and «Photo slideshow» say the video is made in HD and converted when the disc is produced.
 - «Data disc» says why spaces in the label turn into «_».
+- The size lines of a render say where each figure comes from: «Expected space on the disc after the first pass: about …» at the start, and at the end the command line's «the plan, worked out before encoding, expected …» (it said «up to», but on a tiny disc encoded on the CPU the image came out 1 to 5 % bigger than the plan).
 - «Import from file» (chapters) is now «Import from the video»: it never opened a file, it takes the chapters the video already has; the message when there are none says so.
 - Classic interface: the disc settings pop-up and the menu templates drop-down close with Escape, and the templates drop-down has a close button.
 - The produce window remembers the H.264 encoder chosen in the advanced options (only «Maximum» compression was remembered; any other choice went back to «Automatic» when the window was opened again).

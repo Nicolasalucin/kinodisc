@@ -1886,7 +1886,6 @@ export const es: Dictionary = {
   "Comprobando si el vídeo del episodio {index}/{total} se puede copiar sin recodificar: {title}": "Comprobando si el vídeo del episodio {index}/{total} se puede copiar sin recodificar: {title}",
   "«{title}»: copiado sin recodificar.": "«{title}»: copiado sin recodificar.",
   "«{title}»: no se puede copiar sin recodificar porque {reason}; se codifica.": "«{title}»: no se puede copiar sin recodificar porque {reason}; se codifica.",
-  "Espacio previsto en el disco: unos {used} GB de {total} GB ({percent} %).": "Espacio previsto en el disco: unos {used} GB de {total} GB ({percent} %).",
   "Episodios que siguen con el próximo: {next}; que vuelven al menú al terminar: {menu} (título 1: «siguiente capítulo» pasa de episodio)": "Episodios que siguen con el próximo: {next}; que vuelven al menú al terminar: {menu} (título 1: «siguiente capítulo» pasa de episodio)",
   "Intro HD en el objeto {object}: una vez al poner el disco y vuelta al menú raíz": "Intro HD en el objeto {object}: una vez al poner el disco y vuelta al menú raíz",
   "Intro HD en el objeto {object}: solo si nadie elige nada y vuelta al menú raíz": "Intro HD en el objeto {object}: solo si nadie elige nada y vuelta al menú raíz",
@@ -1944,7 +1943,6 @@ export const es: Dictionary = {
   "Tasa fija: {rate} kbps. Elegir una prioridad la quita y el episodio vuelve al reparto.": "Tasa fija: {rate} kbps. Elegir una prioridad la quita y el episodio vuelve al reparto.",
   "Reemplazan a los {before} capítulos anteriores; Deshacer (Ctrl+Z) los vuelve.": "Reemplazan a los {before} capítulos anteriores; Deshacer (Ctrl+Z) los vuelve.",
   "Codificación H.264 por CPU en lugar de la placa de video: la placa solo escribe imágenes progresivas y este disco es entrelazado.": "Codificación H.264 por CPU en lugar de la placa de video: la placa solo escribe imágenes progresivas y este disco es entrelazado.",
-  "Espacio previsto en el disco: unos {used} MB de {total} GB ({percent} %).": "Espacio previsto en el disco: unos {used} MB de {total} GB ({percent} %).",
   "Sala de cine": "Sala de cine",
   "Telón rojo y una marquesina con lamparitas; la lista de episodios va en la marquesina.": "Telón rojo y una marquesina con lamparitas; la lista de episodios va en la marquesina.",
   "Rollo de película": "Rollo de película",
@@ -2038,6 +2036,8 @@ export const es: Dictionary = {
   "hasta {rate} kb/s en el disco que menos recibe": "hasta {rate} kb/s en el disco que menos recibe",
   "Se creará una imagen .iso por disco, lista para grabar con cualquier herramienta del sistema.": "Se creará una imagen .iso por disco, lista para grabar con cualquier herramienta del sistema.",
   "Solo se ofrece recortar una intro que empieza en los primeros 15 s, y los créditos que terminan a menos de 4 minutos del final: se recortan desde ahí hasta el final, con el avance del episodio siguiente. Los tiempos son del vídeo completo.": "Solo se ofrece recortar una intro que empieza en los primeros 15 s, y los créditos que terminan a menos de 4 minutos del final: se recortan desde ahí hasta el final, con el avance del episodio siguiente. Los tiempos son del vídeo completo.",
+  "Espacio previsto en el disco tras la primera pasada: unos {used} GB de {total} GB ({percent} %).": "Espacio previsto en el disco tras la primera pasada: unos {used} GB de {total} GB ({percent} %).",
+  "Espacio previsto en el disco tras la primera pasada: unos {used} MB de {total} GB ({percent} %).": "Espacio previsto en el disco tras la primera pasada: unos {used} MB de {total} GB ({percent} %).",
 };
 
 export const en: Dictionary = {
@@ -4004,7 +4004,6 @@ export const en: Dictionary = {
   "Comprobando si el vídeo del episodio {index}/{total} se puede copiar sin recodificar: {title}": "Checking whether the video of episode {index}/{total} can be copied without re-encoding: {title}",
   "«{title}»: copiado sin recodificar.": "“{title}”: copied without re-encoding.",
   "«{title}»: no se puede copiar sin recodificar porque {reason}; se codifica.": "“{title}”: cannot be copied without re-encoding because {reason}; it is encoded.",
-  "Espacio previsto en el disco: unos {used} GB de {total} GB ({percent} %).": "Expected space on the disc: about {used} GB of {total} GB ({percent} %).",
   "Episodios que siguen con el próximo: {next}; que vuelven al menú al terminar: {menu} (título 1: «siguiente capítulo» pasa de episodio)": "Episodes that go on to the next one: {next}; that return to the menu when done: {menu} (title 1: “next chapter” moves to the next episode)",
   "Intro HD en el objeto {object}: una vez al poner el disco y vuelta al menú raíz": "HD intro in object {object}: once when the disc is inserted, then back to the root menu",
   "Intro HD en el objeto {object}: solo si nadie elige nada y vuelta al menú raíz": "HD intro in object {object}: only if nobody chooses anything, then back to the root menu",
@@ -4062,7 +4061,6 @@ export const en: Dictionary = {
   "Tasa fija: {rate} kbps. Elegir una prioridad la quita y el episodio vuelve al reparto.": "Fixed rate: {rate} kbps. Choosing a priority removes it and puts the episode back in the shared budget.",
   "Reemplazan a los {before} capítulos anteriores; Deshacer (Ctrl+Z) los vuelve.": "They replace the {before} chapters there were; Undo (Ctrl+Z) brings them back.",
   "Codificación H.264 por CPU en lugar de la placa de video: la placa solo escribe imágenes progresivas y este disco es entrelazado.": "H.264 on the CPU instead of the graphics card: the card writes progressive pictures only, and this disc is interlaced.",
-  "Espacio previsto en el disco: unos {used} MB de {total} GB ({percent} %).": "Expected space on the disc: about {used} MB of {total} GB ({percent} %).",
   "Sala de cine": "Movie theatre",
   "Telón rojo y una marquesina con lamparitas; la lista de episodios va en la marquesina.": "Red curtains and a marquee with light bulbs; the episode list sits on the marquee.",
   "Rollo de película": "Film reel",
@@ -4156,4 +4154,6 @@ export const en: Dictionary = {
   "hasta {rate} kb/s en el disco que menos recibe": "up to {rate} kb/s on the disc that gets the least",
   "Se creará una imagen .iso por disco, lista para grabar con cualquier herramienta del sistema.": "One .iso image per disc will be created, ready to burn with any tool of your system.",
   "Solo se ofrece recortar una intro que empieza en los primeros 15 s, y los créditos que terminan a menos de 4 minutos del final: se recortan desde ahí hasta el final, con el avance del episodio siguiente. Los tiempos son del vídeo completo.": "Cutting is only offered for an intro that starts within the first 15 s, and for credits that end less than 4 minutes before the end: they are cut from there to the end, with the preview of the next episode. Times are from the whole video.",
+  "Espacio previsto en el disco tras la primera pasada: unos {used} GB de {total} GB ({percent} %).": "Expected space on the disc after the first pass: about {used} GB of {total} GB ({percent} %).",
+  "Espacio previsto en el disco tras la primera pasada: unos {used} MB de {total} GB ({percent} %).": "Expected space on the disc after the first pass: about {used} MB of {total} GB ({percent} %).",
 };

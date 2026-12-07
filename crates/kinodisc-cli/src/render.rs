@@ -242,7 +242,7 @@ pub(crate) async fn render(args: &RenderArgs) -> Result<PathBuf, String> {
     let usage = outcome.usage;
     let in_mb = usage.image_bytes.max(usage.planned_bytes) < 1_000_000_000;
     println!(
-        "Ocupación real: {} de {} GB ({} %); el plan preveía hasta {}",
+        "Ocupación real: {} de {} GB ({} %); el plan, calculado antes de codificar, preveía {}",
         // Both sizes in one unit: MB when both are under 1 GB (F-1111, F-1119).
         kinodisc_domain::size_text(usage.image_bytes, in_mb),
         kinodisc_domain::decimal(usage.capacity_bytes as f64 / 1e9, 2),

@@ -2032,7 +2032,6 @@ export const fr: Dictionary = {
   "Comprobando si el vídeo del episodio {index}/{total} se puede copiar sin recodificar: {title}": "Vérification de la copie sans réencodage de la vidéo de l’épisode {index}/{total} : {title}",
   "«{title}»: copiado sin recodificar.": "« {title} » : copié sans réencodage.",
   "«{title}»: no se puede copiar sin recodificar porque {reason}; se codifica.": "« {title} » : ne peut pas être copié sans réencodage car {reason} ; il est encodé.",
-  "Espacio previsto en el disco: unos {used} GB de {total} GB ({percent} %).": "Espace prévu sur le disque : environ {used} Go sur {total} Go ({percent} %).",
   "Episodios que siguen con el próximo: {next}; que vuelven al menú al terminar: {menu} (título 1: «siguiente capítulo» pasa de episodio)": "Épisodes qui enchaînent sur le suivant : {next} ; qui reviennent au menu à la fin : {menu} (titre 1 : « chapitre suivant » passe d’épisode)",
   "Intro HD en el objeto {object}: una vez al poner el disco y vuelta al menú raíz": "Intro HD dans l’objet {object} : une fois à l’insertion du disque, puis retour au menu racine",
   "Intro HD en el objeto {object}: solo si nadie elige nada y vuelta al menú raíz": "Intro HD dans l’objet {object} : seulement si personne ne choisit rien, puis retour au menu racine",
@@ -2090,7 +2089,6 @@ export const fr: Dictionary = {
   "Tasa fija: {rate} kbps. Elegir una prioridad la quita y el episodio vuelve al reparto.": "Débit fixe : {rate} kbps. Choisir une priorité le retire et l'épisode revient dans la répartition.",
   "Reemplazan a los {before} capítulos anteriores; Deshacer (Ctrl+Z) los vuelve.": "Ils remplacent les {before} chapitres précédents ; Annuler (Ctrl+Z) les rétablit.",
   "Codificación H.264 por CPU en lugar de la placa de video: la placa solo escribe imágenes progresivas y este disco es entrelazado.": "H.264 par le processeur au lieu de la carte graphique : la carte n'écrit que des images progressives et ce disque est entrelacé.",
-  "Espacio previsto en el disco: unos {used} MB de {total} GB ({percent} %).": "Espace prévu sur le disque : environ {used} Mo sur {total} Go ({percent} %).",
   "Sala de cine": "Salle de cinéma",
   "Telón rojo y una marquesina con lamparitas; la lista de episodios va en la marquesina.": "Rideau rouge et une marquise à ampoules ; la liste des épisodes est sur la marquise.",
   "Rollo de película": "Bobine de film",
@@ -2184,6 +2182,8 @@ export const fr: Dictionary = {
   "hasta {rate} kb/s en el disco que menos recibe": "jusqu’à {rate} kb/s sur le disque qui en reçoit le moins",
   "Se creará una imagen .iso por disco, lista para grabar con cualquier herramienta del sistema.": "Une image .iso par disque sera créée, prête à graver avec n’importe quel outil du système.",
   "Solo se ofrece recortar una intro que empieza en los primeros 15 s, y los créditos que terminan a menos de 4 minutos del final: se recortan desde ahí hasta el final, con el avance del episodio siguiente. Los tiempos son del vídeo completo.": "La coupe n’est proposée que pour un générique de début qui commence dans les 15 premières secondes, et pour un générique de fin qui se termine moins de 4 minutes avant la fin : il est coupé de là jusqu’à la fin, avec la bande-annonce de l’épisode suivant. Les temps sont ceux de la vidéo entière.",
+  "Espacio previsto en el disco tras la primera pasada: unos {used} GB de {total} GB ({percent} %).": "Espace prévu sur le disque après la première passe : environ {used} Go sur {total} Go ({percent} %).",
+  "Espacio previsto en el disco tras la primera pasada: unos {used} MB de {total} GB ({percent} %).": "Espace prévu sur le disque après la première passe : environ {used} Mo sur {total} Go ({percent} %).",
 };
 
 export const DIAGNOSTIC_FR: Record<string, string> = {

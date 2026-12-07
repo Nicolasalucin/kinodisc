@@ -2031,7 +2031,6 @@ export const ja: Dictionary = {
   "Comprobando si el vídeo del episodio {index}/{total} se puede copiar sin recodificar: {title}": "エピソード {index}/{total} の映像を再エンコードせずにコピーできるか確認中: {title}",
   "«{title}»: copiado sin recodificar.": "「{title}」: 再エンコードせずにコピーしました。",
   "«{title}»: no se puede copiar sin recodificar porque {reason}; se codifica.": "「{title}」: {reason} ため再エンコードせずにコピーできません。エンコードします。",
-  "Espacio previsto en el disco: unos {used} GB de {total} GB ({percent} %).": "ディスクの予定使用量: 約 {used} GB / {total} GB（{percent} %）",
   "Episodios que siguen con el próximo: {next}; que vuelven al menú al terminar: {menu} (título 1: «siguiente capítulo» pasa de episodio)": "次へ続くエピソード: {next}、終了時にメニューへ戻るエピソード: {menu}（タイトル 1:「次のチャプター」でエピソードを移動）",
   "Intro HD en el objeto {object}: una vez al poner el disco y vuelta al menú raíz": "HD イントロ（オブジェクト {object}）: ディスク挿入時に 1 回、その後ルートメニューへ",
   "Intro HD en el objeto {object}: solo si nadie elige nada y vuelta al menú raíz": "HD イントロ（オブジェクト {object}）: 何も選ばれない場合のみ、その後ルートメニューへ",
@@ -2089,7 +2088,6 @@ export const ja: Dictionary = {
   "Tasa fija: {rate} kbps. Elegir una prioridad la quita y el episodio vuelve al reparto.": "固定レート: {rate} kbps。優先度を選ぶと解除され、エピソードは配分に戻ります。",
   "Reemplazan a los {before} capítulos anteriores; Deshacer (Ctrl+Z) los vuelve.": "前の {before} 個のチャプターを置き換えました。元に戻す (Ctrl+Z) で戻せます。",
   "Codificación H.264 por CPU en lugar de la placa de video: la placa solo escribe imágenes progresivas y este disco es entrelazado.": "グラフィックカードではなく CPU で H.264 をエンコード: カードはプログレッシブ画像しか書けず、このディスクはインターレースです。",
-  "Espacio previsto en el disco: unos {used} MB de {total} GB ({percent} %).": "ディスクの予定使用量: 約 {used} MB / {total} GB（{percent} %）",
   "Sala de cine": "映画館",
   "Telón rojo y una marquesina con lamparitas; la lista de episodios va en la marquesina.": "赤い幕と電球の付いた看板。エピソード一覧は看板の中に入ります。",
   "Rollo de película": "フィルムリール",
@@ -2183,6 +2181,8 @@ export const ja: Dictionary = {
   "hasta {rate} kb/s en el disco que menos recibe": "最も少ないディスクで最大 {rate} kb/s",
   "Se creará una imagen .iso por disco, lista para grabar con cualquier herramienta del sistema.": "ディスクごとに .iso イメージを作成します。システムのどのツールでも書き込めます。",
   "Solo se ofrece recortar una intro que empieza en los primeros 15 s, y los créditos que terminan a menos de 4 minutos del final: se recortan desde ahí hasta el final, con el avance del episodio siguiente. Los tiempos son del vídeo completo.": "カットを提案するのは、最初の 15 秒以内に始まるオープニングと、終わりの 4 分以内に終わるエンディングだけです。エンディングはそこから最後まで、次回予告も含めてカットします。時間は動画全体のものです。",
+  "Espacio previsto en el disco tras la primera pasada: unos {used} GB de {total} GB ({percent} %).": "1 回目のパス後のディスク予定使用量: 約 {used} GB / {total} GB（{percent} %）",
+  "Espacio previsto en el disco tras la primera pasada: unos {used} MB de {total} GB ({percent} %).": "1 回目のパス後のディスク予定使用量: 約 {used} MB / {total} GB（{percent} %）",
 };
 
 export const DIAGNOSTIC_JA: Record<string, string> = {

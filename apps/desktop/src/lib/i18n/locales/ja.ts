@@ -2180,6 +2180,9 @@ export const ja: Dictionary = {
   "Este vídeo no trae capítulos propios dentro del tramo elegido.": "この動画には、選んだ範囲の中に独自のチャプターがありません。",
   "Si el disco sale bien, la computadora se apaga 60 s después; hasta entonces puedes cancelarlo.": "ディスクが問題なくできると、60 秒後にコンピューターの電源が切れます。それまではキャンセルできます。",
   "Aplicado a todo el disco. Se ve y se cambia en «Producir disco», en «Opciones avanzadas».": "ディスク全体に適用しました。「ディスク作成」の「詳細オプション」で確認・変更できます。",
+  "Esto es el proyecto en un solo disco; cada disco calcula su propio plan al producirlo.": "これは 1 枚のディスクにまとめた場合の計画です。各ディスクは作成時にそれぞれの計画を計算します。",
+  "hasta {rate} kb/s en el disco que menos recibe": "最も少ないディスクで最大 {rate} kb/s",
+  "Se creará una imagen .iso por disco, lista para grabar con cualquier herramienta del sistema.": "ディスクごとに .iso イメージを作成します。システムのどのツールでも書き込めます。",
 };
 
 export const DIAGNOSTIC_JA: Record<string, string> = {

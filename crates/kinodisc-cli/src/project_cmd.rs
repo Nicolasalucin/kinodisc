@@ -904,7 +904,7 @@ async fn detect_intro(args: &[String]) -> Result<(), String> {
                     changed += 1;
                 }
                 format!(
-                    "créditos desde {} s{}",
+                    "créditos desde {} s hasta el final del vídeo{}",
                     seconds(start),
                     if apply { " (recortados)" } else { "" }
                 )

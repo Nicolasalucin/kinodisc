@@ -3,7 +3,7 @@
 //! decodes the sound (mono, 11 025 Hz); Chromaprint is not needed, since not
 //! every FFmpeg build has it.
 //!
-//! Every 0.1 s the energy of 17 bands between 300 and 2 000 Hz gives a
+//! Every 25 ms the energy of 17 bands between 300 and 2 000 Hz gives a
 //! 16-bit print: bit `b` says whether the difference between bands `b` and
 //! `b + 1` grew since the previous step (the Haitsma–Kalker idea). Two
 //! episodes share a passage where their prints agree, frame after frame,
@@ -21,14 +21,23 @@ use crate::MediaError;
 
 /// Samples per second of the decoded sound.
 pub const RATE: u32 = 11_025;
-/// One print every `HOP` samples (0.1 s).
-pub const HOP: usize = 1_102;
+/// One print every `HOP` samples (25 ms). With 0.1 s two episodes could be
+/// out of step by up to 50 ms, which flipped enough bits to split or miss a
+/// real opening (QA m-139fw, Food Wars: 5 of 11 found whole).
+pub const HOP: usize = 276;
+/// Prints per second (about 40).
+const PER_SECOND: usize = 40;
 const WINDOW: usize = 2_048;
 const BANDS: usize = 17;
-/// Shortest shared passage that counts as an intro or credits (frames).
-const MIN_FRAMES: usize = 150;
+/// Shortest shared passage that counts as an intro or credits (15 s).
+const MIN_FRAMES: usize = 15 * PER_SECOND;
 /// Frames averaged when deciding whether two passages agree (2 s).
-const SMOOTH: usize = 20;
+const SMOOTH: usize = 2 * PER_SECOND;
+/// A break in the agreement this short (a sound effect over the song) does
+/// not end the passage (3 s).
+const MAX_GAP: usize = 3 * PER_SECOND;
+/// Offsets (best voted, at least 1 s apart) checked in full.
+const OFFSETS_CHECKED: usize = 8;
 /// Mean differing bits per print under which two frames agree (of 16).
 const MAX_BIT_ERRORS: f32 = 4.5;
 
@@ -154,7 +163,7 @@ pub fn longest_shared(a: &[u16], b: &[u16]) -> Option<SharedPassage> {
     for (j, print) in b.iter().enumerate() {
         if let Some(positions) = index.get(print) {
             // Very common prints (silence) say nothing about the offset.
-            if positions.len() > 64 {
+            if positions.len() > 256 {
                 continue;
             }
             for i in positions {
@@ -164,11 +173,32 @@ pub fn longest_shared(a: &[u16], b: &[u16]) -> Option<SharedPassage> {
     }
     let mut ranked: Vec<(isize, u32)> = votes.into_iter().collect();
     ranked.sort_by(|x, y| y.1.cmp(&x.1).then(x.0.cmp(&y.0)));
+    // The best voted offsets, one per second of offset (neighbouring offsets
+    // are the same passage), each also tried one frame either side.
+    let mut chosen: Vec<isize> = Vec::new();
+    for (offset, _) in ranked {
+        if chosen.len() == OFFSETS_CHECKED {
+            break;
+        }
+        if chosen
+            .iter()
+            .all(|other| other.abs_diff(offset) >= PER_SECOND)
+        {
+            chosen.push(offset);
+        }
+    }
+    let candidates: Vec<isize> = chosen
+        .iter()
+        .flat_map(|offset| [*offset - 1, *offset, *offset + 1])
+        .collect();
     let mut best: Option<SharedPassage> = None;
-    for (offset, _) in ranked.into_iter().take(5) {
+    for offset in candidates {
         let first_b = if offset < 0 { (-offset) as usize } else { 0 };
         let first_a = (first_b as isize + offset) as usize;
-        let length = (a.len() - first_a).min(b.len().saturating_sub(first_b));
+        if first_a >= a.len() || first_b >= b.len() {
+            continue;
+        }
+        let length = (a.len() - first_a).min(b.len() - first_b);
         if length < MIN_FRAMES {
             continue;
         }
@@ -188,18 +218,43 @@ pub fn longest_shared(a: &[u16], b: &[u16]) -> Option<SharedPassage> {
                 (prefix[from + window] - prefix[from]) / window as f32 <= MAX_BIT_ERRORS
             })
             .collect();
-        let mut run_start = 0;
-        for k in 0..=length {
-            if agree.get(k) != Some(&true) {
-                let run = k - run_start;
-                if run >= MIN_FRAMES && best.is_none_or(|best| run > best.frames) {
-                    best = Some(SharedPassage {
-                        start_a: first_a + run_start,
-                        start_b: first_b + run_start,
-                        frames: run,
-                    });
+        // Runs of agreeing frames, joined across short breaks.
+        let mut runs: Vec<(usize, usize)> = Vec::new();
+        let mut k = 0;
+        while k < length {
+            if agree[k] {
+                let start = k;
+                while k < length && agree[k] {
+                    k += 1;
                 }
-                run_start = k + 1;
+                match runs.last_mut() {
+                    Some(last) if start - last.1 <= MAX_GAP => last.1 = k,
+                    _ => runs.push((start, k)),
+                }
+            } else {
+                k += 1;
+            }
+        }
+        // The 2 s average starts a run late and ends it early: move each
+        // edge out while the next quarter second still agrees.
+        let edge = PER_SECOND / 4;
+        let mean = |from: usize, to: usize| (prefix[to] - prefix[from]) / (to - from) as f32;
+        for (start, end) in runs.iter_mut() {
+            while *start >= edge && mean(*start - edge, *start) <= MAX_BIT_ERRORS {
+                *start -= edge;
+            }
+            while *end + edge <= length && mean(*end, *end + edge) <= MAX_BIT_ERRORS {
+                *end += edge;
+            }
+        }
+        for (start, end) in runs {
+            let run = end - start;
+            if run >= MIN_FRAMES && best.is_none_or(|best| run > best.frames) {
+                best = Some(SharedPassage {
+                    start_a: first_a + start,
+                    start_b: first_b + start,
+                    frames: run,
+                });
             }
         }
     }
@@ -246,19 +301,27 @@ pub fn repeats_of(heads: &[Vec<u16>], tails: &[Vec<u16>], tail_starts: &[u64]) -
     if count < 2 {
         return out;
     }
+    // Each episode is compared with the one before and the one after; the
+    // longer passage wins (one neighbour can differ: a recap, a special
+    // ending; QA m-139fw).
+    let longest = |parts: &[Vec<u16>], index: usize| {
+        [
+            index.checked_sub(1),
+            Some(index + 1).filter(|next| *next < count),
+        ]
+        .into_iter()
+        .flatten()
+        .filter_map(|other| longest_shared(&parts[index], &parts[other]))
+        .max_by_key(|shared| (shared.frames, usize::MAX - shared.start_a))
+    };
     for index in 0..count {
-        let other = if index + 1 < count {
-            index + 1
-        } else {
-            index - 1
-        };
-        if let Some(shared) = longest_shared(&heads[index], &heads[other]) {
+        if let Some(shared) = longest(heads, index) {
             out[index].intro = Some((
                 frame_ms(shared.start_a),
                 frame_ms(shared.start_a + shared.frames),
             ));
         }
-        if let Some(shared) = longest_shared(&tails[index], &tails[other]) {
+        if let Some(shared) = longest(tails, index) {
             let base = tail_starts[index];
             out[index].credits = Some((
                 base + frame_ms(shared.start_a),
@@ -424,6 +487,31 @@ mod tests {
         assert!((19_000..=21_500).contains(&start_a), "{start_a}");
         assert!(start_b <= 1_500, "{start_b}");
         assert!((36_000..=41_000).contains(&length), "{length}");
+    }
+
+    #[test]
+    fn a_theme_out_of_step_and_with_a_break_is_found_whole() {
+        // The theme starts 17 ms off any print boundary in A, and 1 s of it
+        // is covered by another sound. (Noise is not added: this synthetic
+        // music leaves most bands silent, which real music does not.)
+        let theme = music(60.0, 31);
+        let mut a = music(20.017, 4);
+        let mut covered = theme.clone();
+        let from = (30.0 * RATE as f32) as usize;
+        for (i, sample) in music(1.0, 99).into_iter().enumerate() {
+            covered[from + i] = sample;
+        }
+        a.extend(&covered);
+        a.extend(music(20.0, 5));
+        let mut b = music(7.0, 6);
+        b.extend(&theme);
+        b.extend(music(15.0, 7));
+        let shared =
+            longest_shared(&fingerprint_samples(&a), &fingerprint_samples(&b)).expect("theme");
+        let start_a = frame_ms(shared.start_a);
+        let length = frame_ms(shared.frames);
+        assert!(start_a.abs_diff(20_017) <= 1_000, "{start_a}");
+        assert!(length.abs_diff(60_000) <= 2_000, "{length}");
     }
 
     #[test]

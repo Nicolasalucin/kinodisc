@@ -2035,6 +2035,9 @@ export const es: Dictionary = {
   "Este vídeo no trae capítulos propios dentro del tramo elegido.": "Este vídeo no trae capítulos propios dentro del tramo elegido.",
   "Si el disco sale bien, la computadora se apaga 60 s después; hasta entonces puedes cancelarlo.": "Si el disco sale bien, la computadora se apaga 60 s después; hasta entonces puedes cancelarlo.",
   "Aplicado a todo el disco. Se ve y se cambia en «Producir disco», en «Opciones avanzadas».": "Aplicado a todo el disco. Se ve y se cambia en «Producir disco», en «Opciones avanzadas».",
+  "Esto es el proyecto en un solo disco; cada disco calcula su propio plan al producirlo.": "Esto es el proyecto en un solo disco; cada disco calcula su propio plan al producirlo.",
+  "hasta {rate} kb/s en el disco que menos recibe": "hasta {rate} kb/s en el disco que menos recibe",
+  "Se creará una imagen .iso por disco, lista para grabar con cualquier herramienta del sistema.": "Se creará una imagen .iso por disco, lista para grabar con cualquier herramienta del sistema.",
 };
 
 export const en: Dictionary = {
@@ -4150,4 +4153,7 @@ export const en: Dictionary = {
   "Este vídeo no trae capítulos propios dentro del tramo elegido.": "This video has no chapters of its own within the chosen part.",
   "Si el disco sale bien, la computadora se apaga 60 s después; hasta entonces puedes cancelarlo.": "If the disc is made without errors, the computer shuts down 60 s later; until then you can cancel it.",
   "Aplicado a todo el disco. Se ve y se cambia en «Producir disco», en «Opciones avanzadas».": "Applied to the whole disc. You see and change it in «Produce disc», under «Advanced options».",
+  "Esto es el proyecto en un solo disco; cada disco calcula su propio plan al producirlo.": "This is the project on a single disc; each disc works out its own plan when it is produced.",
+  "hasta {rate} kb/s en el disco que menos recibe": "up to {rate} kb/s on the disc that gets the least",
+  "Se creará una imagen .iso por disco, lista para grabar con cualquier herramienta del sistema.": "One .iso image per disc will be created, ready to burn with any tool of your system.",
 };

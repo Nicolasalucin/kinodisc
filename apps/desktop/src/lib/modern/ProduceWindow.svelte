@@ -223,6 +223,10 @@
     return kbps >= 7_000 ? t("Excelente") : kbps >= 4_500 ? t("Buena") : t("Básica");
   }
   let discSplit = $state<DiscSplit>(rememberedSplit());
+  // F-1232: the Plan box follows the number of discs chosen.
+  const chosenDiscs = $derived(
+    discSplit === "even" ? (discOptions?.find((option) => option.discs === evenDiscs) ?? null) : null,
+  );
   $effect(() => {
     try {
       // Only non-default choices are kept (no key per project forever).
@@ -1547,7 +1551,14 @@
               </div>
             {/if}
             <div class="m-rows">
-              {#if projectStore.plan}
+              {#if chosenDiscs && chosenDiscs.discs > 1}
+                <div class="m-row"><span class="m-label">{t("Discos")}</span><span class="read">{t("{count} discos", { count: chosenDiscs.discs })} · {t("episodios por disco: {list}", { list: chosenDiscs.episodes.join(" + ") })}</span></div>
+                <div class="m-row"><span class="m-label">{t("Vídeo")}</span><span class="read" class:bad={!chosenDiscs.feasible}>{chosenDiscs.feasible ? t("hasta {rate} kb/s en el disco que menos recibe", { rate: chosenDiscs.lowestVideoKbps.toLocaleString(i18n.locale) }) : t("No entra")}</span></div>
+                <div class="m-row"><span class="m-label">{t("Calidad")}</span><span class="read">{chosenDiscs.feasible ? rateWord(chosenDiscs.lowestVideoKbps) : "—"}</span></div>
+              {:else if projectStore.plan}
+                {#if discSplit === "fitToDisc" || discSplit === "perEpisode"}
+                  <p class="m-say small">{t("Esto es el proyecto en un solo disco; cada disco calcula su propio plan al producirlo.")}</p>
+                {/if}
                 <div class="m-row"><span class="m-label">{t("Ocupación")}</span><span class="read" class:bad={!projectStore.plan.feasible}>{projectStore.planIsCeiling ? t("hasta {size}", { size: formatPercent(projectStore.planPercent) }) : formatPercent(projectStore.planPercent)}</span></div>
                 <div class="m-row" title={t("Es el promedio: cada episodio recibe su propia tasa según lo difícil que sea.")}><span class="m-label">{t("Vídeo (promedio)")}</span><span class="read">{projectStore.planVideoKbps.toLocaleString(i18n.locale)} kb/s</span></div>
                 <div class="m-row"><span class="m-label">{t("Calidad")}</span><span class="read">{projectStore.qualityLabel}</span></div>
@@ -1566,7 +1577,9 @@
               <p class="m-say small">
                 {mode === "folder"
                   ? t("Se creará una carpeta con VIDEO_TS (DVD) o BDMV (Blu-ray), lista para copiarla a un USB, un reproductor multimedia o Kodi.")
-                  : t("Se creará una imagen .iso lista para grabar con cualquier herramienta del sistema.")}
+                  : discSplit === "single" || (chosenDiscs?.discs ?? 2) === 1
+                    ? t("Se creará una imagen .iso lista para grabar con cualquier herramienta del sistema.")
+                    : t("Se creará una imagen .iso por disco, lista para grabar con cualquier herramienta del sistema.")}
               </p>
             {/if}
           </section>

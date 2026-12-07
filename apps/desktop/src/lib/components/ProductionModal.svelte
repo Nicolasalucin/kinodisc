@@ -194,6 +194,10 @@
     }
   }
   let discSplit = $state<DiscSplit>(rememberedSplit());
+  // F-1232: the Plan box follows the number of discs chosen.
+  const chosenDiscs = $derived(
+    discSplit === "even" ? (discOptions?.find((option) => option.discs === evenDiscs) ?? null) : null,
+  );
   $effect(() => {
     try {
       // Only non-default choices are kept (no key per project forever).
@@ -1507,8 +1511,10 @@
               <p class="mt-1.5 text-[12px] leading-5 text-slate-500">
                 {#if mode === "folder"}
                   {t("Se creará una carpeta con VIDEO_TS (DVD) o BDMV (Blu-ray), lista para copiarla a un USB, un reproductor multimedia o Kodi.")}
-                {:else}
+                {:else if discSplit === "single" || (chosenDiscs?.discs ?? 2) === 1}
                   {t("Se creará una imagen .iso lista para grabar con cualquier herramienta del sistema.")}
+                {:else}
+                  {t("Se creará una imagen .iso por disco, lista para grabar con cualquier herramienta del sistema.")}
                 {/if}
               </p>
             </div>
@@ -1516,7 +1522,19 @@
 
           <div class="rounded-md border border-slate-700 p-3">
             <p class="ui-section-title">{t("Plan")}</p>
-            {#if projectStore.plan}
+            {#if chosenDiscs && chosenDiscs.discs > 1}
+              <div class="mt-1.5 flex items-center justify-between gap-2 text-[11px]">
+                <span class="text-slate-500">{t("Discos")}</span>
+                <span class="text-right text-slate-300">{t("{count} discos", { count: chosenDiscs.discs })} · {t("episodios por disco: {list}", { list: chosenDiscs.episodes.join(" + ") })}</span>
+              </div>
+              <div class="mt-1 flex items-center justify-between gap-2 text-[11px]">
+                <span class="text-slate-500">{t("Objetivo de vídeo")}</span>
+                <span class={chosenDiscs.feasible ? "text-right font-mono text-slate-300" : "text-right font-mono text-rose-300"}>{chosenDiscs.feasible ? t("hasta {rate} kb/s en el disco que menos recibe", { rate: chosenDiscs.lowestVideoKbps.toLocaleString(i18n.locale) }) : t("No entra")}</span>
+              </div>
+            {:else if projectStore.plan}
+              {#if discSplit === "fitToDisc" || discSplit === "perEpisode"}
+                <p class="mt-1.5 text-[11px] leading-4 text-slate-500">{t("Esto es el proyecto en un solo disco; cada disco calcula su propio plan al producirlo.")}</p>
+              {/if}
               <div class="mt-1.5 flex items-center justify-between text-[11px]">
                 <span class="text-slate-500">{t("Ocupación")}</span>
                 <span class={projectStore.plan.feasible ? "font-mono text-emerald-300" : "font-mono text-rose-300"}>

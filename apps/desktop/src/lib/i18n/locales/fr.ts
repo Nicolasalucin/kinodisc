@@ -2181,6 +2181,9 @@ export const fr: Dictionary = {
   "Este vídeo no trae capítulos propios dentro del tramo elegido.": "Cette vidéo n’a pas de chapitres à elle dans la partie choisie.",
   "Si el disco sale bien, la computadora se apaga 60 s después; hasta entonces puedes cancelarlo.": "Si le disque est réussi, l’ordinateur s’éteint 60 s plus tard ; d’ici là, vous pouvez annuler.",
   "Aplicado a todo el disco. Se ve y se cambia en «Producir disco», en «Opciones avanzadas».": "Appliqué à tout le disque. Vous le voyez et le changez dans «Produire le disque», sous «Options avancées».",
+  "Esto es el proyecto en un solo disco; cada disco calcula su propio plan al producirlo.": "Ceci est le projet sur un seul disque ; chaque disque calcule son propre plan à la production.",
+  "hasta {rate} kb/s en el disco que menos recibe": "jusqu’à {rate} kb/s sur le disque qui en reçoit le moins",
+  "Se creará una imagen .iso por disco, lista para grabar con cualquier herramienta del sistema.": "Une image .iso par disque sera créée, prête à graver avec n’importe quel outil du système.",
 };
 
 export const DIAGNOSTIC_FR: Record<string, string> = {

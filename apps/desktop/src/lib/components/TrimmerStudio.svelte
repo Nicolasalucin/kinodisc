@@ -521,9 +521,14 @@
         </button>
         <button
           type="button"
-          onclick={() => (repeatsOpen = true)}
-          disabled={projectStore.episodes.length < 2}
-          title={t("Busca la intro y los créditos que se repiten entre episodios para recortarlos")}
+          onclick={() => {
+                if (projectStore.episodes.length < 2) {
+                  localError = null;
+                  notice = t("Hacen falta al menos dos episodios con sonido: la intro se reconoce porque se repite.");
+                } else repeatsOpen = true;
+              }}
+              aria-disabled={projectStore.episodes.length < 2}
+          title={projectStore.episodes.length < 2 ? t("Hacen falta al menos dos episodios con sonido: la intro se reconoce porque se repite.") : t("Busca la intro y los créditos que se repiten entre episodios para recortarlos")}
           class="ui-btn ui-btn-sm"
         >
           {t("Intro y créditos…")}

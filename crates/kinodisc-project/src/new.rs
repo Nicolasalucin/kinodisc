@@ -96,7 +96,8 @@ pub fn new_project(
         }
         AuthoringMode::Avchd => {
             let resolution = avchd_resolution.unwrap_or(AvchdResolution::R720p);
-            let frame_rate = avchd_frame_rate.unwrap_or_else(|| default_avchd_fps(resolution));
+            let frame_rate =
+                avchd_frame_rate.unwrap_or_else(|| default_avchd_fps(resolution, standard));
             let mut config = AvchdVideoConfig {
                 resolution,
                 frame_rate,
@@ -219,11 +220,17 @@ pub fn new_project(
     })
 }
 
-fn default_avchd_fps(resolution: AvchdResolution) -> FrameRate {
-    match resolution {
-        AvchdResolution::R1080p | AvchdResolution::R720p => FrameRate::FPS_23_976,
-        AvchdResolution::R1080i | AvchdResolution::Sd480i => FrameRate::FPS_29_97,
-        AvchdResolution::Sd576i => FrameRate::PAL,
+/// The frame rate of a new HD project: the requested TV standard is kept
+/// (F-965: a PAL request used to get NTSC rates). PAL HD is 25 fps (1080i
+/// and 1080p, as the app) or 50 (720p, which has no 25).
+fn default_avchd_fps(resolution: AvchdResolution, standard: TvStandard) -> FrameRate {
+    match (resolution, standard) {
+        (AvchdResolution::Sd480i, _) => FrameRate::FPS_29_97,
+        (AvchdResolution::Sd576i, _) => FrameRate::PAL,
+        (AvchdResolution::R720p, TvStandard::Pal) => FrameRate::FPS_50,
+        (AvchdResolution::R1080i | AvchdResolution::R1080p, TvStandard::Pal) => FrameRate::PAL,
+        (AvchdResolution::R1080p | AvchdResolution::R720p, _) => FrameRate::FPS_23_976,
+        (AvchdResolution::R1080i, _) => FrameRate::FPS_29_97,
     }
 }
 
@@ -288,4 +295,50 @@ fn ascii_letter(character: char) -> String {
         _ => "",
     };
     plain.to_string()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn hd(standard: TvStandard, resolution: AvchdResolution) -> Project {
+        new_project(
+            "Prueba".to_string(),
+            standard,
+            AspectRatio::SixteenNine,
+            AuthoringMode::Avchd,
+            Some(resolution),
+            None,
+            "2026-12-07T00:00:00Z",
+            "test",
+        )
+        .expect("project")
+    }
+
+    #[test]
+    fn a_pal_hd_project_stays_pal() {
+        for (resolution, rate) in [
+            (AvchdResolution::R1080i, FrameRate::PAL),
+            (AvchdResolution::R1080p, FrameRate::PAL),
+            (AvchdResolution::R720p, FrameRate::FPS_50),
+        ] {
+            let project = hd(TvStandard::Pal, resolution);
+            assert_eq!(project.disc.standard, TvStandard::Pal, "{resolution:?}");
+            let VideoConfig::Avchd(config) = &project.disc.video else {
+                panic!("not HD");
+            };
+            assert_eq!(config.frame_rate, rate, "{resolution:?}");
+        }
+    }
+
+    #[test]
+    fn an_ntsc_hd_project_keeps_its_film_and_video_rates() {
+        let project = hd(TvStandard::Ntsc, AvchdResolution::R1080i);
+        assert_eq!(project.disc.standard, TvStandard::Ntsc);
+        let project = hd(TvStandard::Ntsc, AvchdResolution::R720p);
+        let VideoConfig::Avchd(config) = &project.disc.video else {
+            panic!("not HD");
+        };
+        assert_eq!(config.frame_rate, FrameRate::FPS_23_976);
+    }
 }

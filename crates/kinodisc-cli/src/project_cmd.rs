@@ -276,6 +276,24 @@ async fn new(args: &[String]) -> Result<(), String> {
         &now(),
         env!("CARGO_PKG_VERSION"),
     )?;
+    // The standard asked for is kept, never changed in silence (F-965):
+    // 480i is NTSC only and 576i PAL only.
+    if option(&options, "standard").is_some() && project.disc.standard != standard {
+        return Err(format!(
+            "La resolución {} no existe en {}: usa {}.",
+            option(&options, "resolution").unwrap_or_default(),
+            if standard == TvStandard::Pal {
+                "PAL"
+            } else {
+                "NTSC"
+            },
+            if standard == TvStandard::Pal {
+                "576i"
+            } else {
+                "480i"
+            }
+        ));
+    }
     project.disc.capacity = capacity;
     // The rates the editor sets for each medium (AVCHD on DVD: 18 Mb/s).
     if let VideoConfig::Avchd(config) = &mut project.disc.video {

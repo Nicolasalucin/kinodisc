@@ -68,12 +68,12 @@
 <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
   <button type="button" aria-label={t("Cerrar")} class="ui-backdrop" onclick={() => !searching && onclose()}></button>
   <div class="ui-dialog max-h-[90vh] w-full max-w-2xl" role="dialog" aria-modal="true" aria-labelledby="repeats-title">
-    <header class="border-b border-slate-800 px-5 py-4">
+    <div class="border-b border-slate-800 px-5 py-4">
       <h2 id="repeats-title" class="text-base font-semibold text-white">{t("Intro y créditos")}</h2>
       <p class="mt-1 text-xs text-slate-400">
         {t("Kinodisc compara el sonido de cada episodio con el siguiente: la intro y los créditos que se repiten se pueden recortar. Revisa la lista antes de recortar.")}
       </p>
-    </header>
+    </div>
 
     <div class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-5 py-4 text-sm text-slate-200">
       {#if error}
@@ -135,7 +135,7 @@
       {/if}
     </div>
 
-    <footer class="flex flex-wrap justify-end gap-2 border-t border-slate-800 px-5 py-3">
+    <div class="flex flex-wrap justify-end gap-2 border-t border-slate-800 px-5 py-3">
       <!-- Not `disabled` while searching: the pressed button would drop the focus to the page. -->
       <button type="button" class="ui-btn mr-auto aria-disabled:cursor-not-allowed aria-disabled:opacity-40" onclick={search} disabled={withSound < 2} aria-disabled={searching}>
         {searching ? t("Buscando…") : rows ? t("Buscar de nuevo") : t("Buscar")}
@@ -144,6 +144,6 @@
       <button type="button" class="ui-btn ui-btn-primary" onclick={apply} disabled={!rows || marked === 0 || searching}>
         {t("Recortar lo marcado")}
       </button>
-    </footer>
+    </div>
   </div>
 </div>

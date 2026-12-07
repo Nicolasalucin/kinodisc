@@ -2082,6 +2082,7 @@ export const it: Dictionary = {
   "{format} prioriza la primera pista AC-3. Mantén una pista como predeterminada y usa desfases de ±10 s para corregir desincronizaciones.": "{format} privilegia la prima traccia AC-3. Mantieni una traccia come predefinita e usa ritardi di ±10 s per correggere la desincronizzazione.",
   "En alta definición se codifica un episodio a la vez en este modo; varios a la vez solo en definición estándar.": "In alta definizione questa modalità codifica un episodio alla volta; più episodi insieme solo in definizione standard.",
   "{typed} pasa del máximo: queda en {max} kb/s": "{typed} supera il massimo: impostato a {max} kb/s",
+  "Episodio {number}: {typed} kb/s pasa del máximo que acepta Kinodisc; queda en {max} kb/s.": "Episodio {number}: {typed} kb/s supera il massimo accettato da Kinodisc; impostato a {max} kb/s.",
 };
 
 export const DIAGNOSTIC_IT: Record<string, string> = {

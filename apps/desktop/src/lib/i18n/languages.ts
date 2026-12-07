@@ -67,9 +67,7 @@ export function languageLabel(
               : locale === "ja"
                 ? entry.nameJa
                 : entry.nameEn;
-  const aliases =
-    entry.iso3Bibliographic !== entry.iso3
-      ? `${entry.iso2} / ${entry.iso3} / ${entry.iso3Bibliographic}`
-      : `${entry.iso2} / ${entry.iso3}`;
+  // Each code once: «und», not «und / und» (F-991).
+  const aliases = [...new Set([entry.iso2, entry.iso3, entry.iso3Bibliographic])].join(" / ");
   return `${name} (${aliases})`;
 }

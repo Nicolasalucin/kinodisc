@@ -2082,6 +2082,7 @@ export const ja: Dictionary = {
   "{format} prioriza la primera pista AC-3. Mantén una pista como predeterminada y usa desfases de ±10 s para corregir desincronizaciones.": "{format} は最初の AC-3 トラックを優先します。1 本をデフォルトにし、ずれは ±10 秒の遅延で直してください。",
   "En alta definición se codifica un episodio a la vez en este modo; varios a la vez solo en definición estándar.": "HD ではこのモードは 1 話ずつエンコードします。複数同時は SD のときだけです。",
   "{typed} pasa del máximo: queda en {max} kb/s": "{typed} は上限を超えています: {max} kb/s にしました",
+  "Episodio {number}: {typed} kb/s pasa del máximo que acepta Kinodisc; queda en {max} kb/s.": "エピソード {number}: {typed} kb/s は Kinodisc の上限を超えています。{max} kb/s にしました。",
 };
 
 export const DIAGNOSTIC_JA: Record<string, string> = {

@@ -2017,6 +2017,7 @@ export const pt: Dictionary = {
   "{format} prioriza la primera pista AC-3. Mantén una pista como predeterminada y usa desfases de ±10 s para corregir desincronizaciones.": "{format} prioriza a primeira faixa AC-3. Mantenha uma faixa como padrão e use atrasos de ±10 s para corrigir dessincronizações.",
   "En alta definición se codifica un episodio a la vez en este modo; varios a la vez solo en definición estándar.": "Em alta definição, este modo codifica um episódio de cada vez; vários ao mesmo tempo só em definição padrão.",
   "{typed} pasa del máximo: queda en {max} kb/s": "{typed} passa do máximo: fica em {max} kb/s",
+  "Episodio {number}: {typed} kb/s pasa del máximo que acepta Kinodisc; queda en {max} kb/s.": "Episódio {number}: {typed} kb/s passa do máximo que o Kinodisc aceita; fica em {max} kb/s.",
 };
 
 export const DIAGNOSTIC_PT: Record<string, string> = {

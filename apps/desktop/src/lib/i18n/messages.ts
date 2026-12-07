@@ -100,7 +100,7 @@ export const es: Dictionary = {
   "Burns an image that already exists": "Burns an image that already exists",
   "Buscar idioma…": "Buscar idioma…",
   "Buscar medios…": "Buscar medios…",
-  "Buzón (heredado)": "Buzón (heredado)",
+  "Buzón (heredado)": "Barras negras (heredado)",
   "Bytes": "Bytes",
   "Básica": "Básica",
   "Cada 10 min": "Cada 10 min",
@@ -1935,6 +1935,7 @@ export const es: Dictionary = {
   "{format} prioriza la primera pista AC-3. Mantén una pista como predeterminada y usa desfases de ±10 s para corregir desincronizaciones.": "{format} prioriza la primera pista AC-3. Mantén una pista como predeterminada y usa desfases de ±10 s para corregir desincronizaciones.",
   "En alta definición se codifica un episodio a la vez en este modo; varios a la vez solo en definición estándar.": "En alta definición se codifica un episodio a la vez en este modo; varios a la vez solo en definición estándar.",
   "{typed} pasa del máximo: queda en {max} kb/s": "{typed} pasa del máximo: queda en {max} kb/s",
+  "Episodio {number}: {typed} kb/s pasa del máximo que acepta Kinodisc; queda en {max} kb/s.": "Episodio {number}: {typed} kb/s pasa del máximo que acepta Kinodisc; queda en {max} kb/s.",
 };
 
 export const en: Dictionary = {
@@ -3952,4 +3953,5 @@ export const en: Dictionary = {
   "{format} prioriza la primera pista AC-3. Mantén una pista como predeterminada y usa desfases de ±10 s para corregir desincronizaciones.": "{format} prioritizes the first AC-3 track. Keep one track as default and use ±10 s delays to fix sync issues.",
   "En alta definición se codifica un episodio a la vez en este modo; varios a la vez solo en definición estándar.": "In high definition this mode encodes one episode at a time; several at once only in standard definition.",
   "{typed} pasa del máximo: queda en {max} kb/s": "{typed} is above the maximum: set to {max} kb/s",
+  "Episodio {number}: {typed} kb/s pasa del máximo que acepta Kinodisc; queda en {max} kb/s.": "Episode {number}: {typed} kb/s is above the most Kinodisc accepts; set to {max} kb/s.",
 };

@@ -191,9 +191,6 @@
                         }} />
                       <small>kb/s</small>
                     </span>
-                    {#if tooHigh[episode.id] && fixedKbps(episode) === FIXED_RATE_MAX_KBPS}
-                      <small class="capped">{t("{typed} pasa del máximo: queda en {max} kb/s", { typed: tooHigh[episode.id].toLocaleString(i18n.locale), max: FIXED_RATE_MAX_KBPS.toLocaleString(i18n.locale) })}</small>
-                    {/if}
                     {#if planned && planned.videoKbps !== fixedKbps(episode)}
                       <small class="capped">{t("en el disco: {rate}", { rate: `${planned.videoKbps.toLocaleString(i18n.locale)} kb/s` })}</small>
                     {/if}
@@ -228,6 +225,15 @@
             </tfoot>
           {/if}
         </table>
+        <!-- A rate typed above the most Kinodisc takes, said under the table
+             so the row keeps its layout (F-980, F-990). -->
+        {#each episodes as episode (episode.id)}
+          {#if tooHigh[episode.id] && fixedKbps(episode) === FIXED_RATE_MAX_KBPS}
+            <p class="m-note m-note-warn" role="status">
+              {t("Episodio {number}: {typed} kb/s pasa del máximo que acepta Kinodisc; queda en {max} kb/s.", { number: episode.number, typed: tooHigh[episode.id].toLocaleString(i18n.locale), max: FIXED_RATE_MAX_KBPS.toLocaleString(i18n.locale) })}
+            </p>
+          {/if}
+        {/each}
       {/if}
 
       {#if episodes.length > 1}
@@ -352,7 +358,12 @@
   /* The fixed-rate field stays in its own column (F-979): the field on top,
      what the disc gets under it. */
   .eps .rate {
-    min-width: 170px;
+    min-width: 150px;
+  }
+  /* Baja, Media, Alta and Fija stay on one line (F-990). */
+  .eps .m-seg {
+    flex-wrap: nowrap;
+    white-space: nowrap;
   }
   .fixed-cell {
     display: flex;

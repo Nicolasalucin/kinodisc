@@ -160,7 +160,7 @@
               <th title={t("La pista predeterminada suena al empezar y pasa a ser la primera del disco.")}>{t("Al empezar")}</th>
               <th>{t("Forzado")}</th>
               {#if isAvchd}
-                <th title={t("Dibuja el subtítulo en la imagen: se ve en cualquier reproductor y no se puede apagar.")}>{t("En la imagen (todos los episodios)")}</th>
+                <th title={`${t("En la imagen (todos los episodios)")}. ${t("Dibuja el subtítulo en la imagen: se ve en cualquier reproductor y no se puede apagar.")}`}>{t("En la imagen")}</th>
               {/if}
               <th><span class="sr">{t("Eliminar")}</span></th>
             </tr>
@@ -459,9 +459,9 @@
     min-width: 0;
     width: 100%;
   }
-  /* Wide enough for «Indeterminado (und)» and «192 kb/s» (F-983). */
+  /* Wide enough for «Indeterminado / Original (und)» and «192 kb/s» (F-983, F-991). */
   .tracks select.lang {
-    min-width: 170px;
+    min-width: 230px;
   }
   .tracks select.rate {
     min-width: 104px;

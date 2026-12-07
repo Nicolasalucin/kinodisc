@@ -76,7 +76,15 @@ struct Area {
 }
 
 /// `buttonStyleLayout` from `buttonLayout.ts`.
-fn button_layout(style: ButtonStyleKind, width: f32, height: f32, has_thumbnail: bool) -> Layout {
+/// `scale`: canvas height / 480 (at least 1), so a card's label strip keeps
+/// its size on an HD menu (F-996).
+fn button_layout(
+    style: ButtonStyleKind,
+    width: f32,
+    height: f32,
+    has_thumbnail: bool,
+    scale: f32,
+) -> Layout {
     let area = |x: f32, y: f32, w: f32, h: f32| Area {
         x,
         y,
@@ -95,7 +103,7 @@ fn button_layout(style: ButtonStyleKind, width: f32, height: f32, has_thumbnail:
             left: false,
         },
         ButtonStyleKind::ThumbnailCard => {
-            let label_height = CARD_LABEL_HEIGHT.min((height * 0.22).max(16.0));
+            let label_height = (CARD_LABEL_HEIGHT * scale).min((height * 0.22).max(16.0));
             let inner = (width - PADDING * 2.0).max(8.0);
             let max_thumb_h = (height - PADDING * 3.0 - label_height).max(8.0);
             let thumb_w = inner.min((max_thumb_h * 16.0 / 9.0).round()).max(8.0);
@@ -351,7 +359,8 @@ impl<'a> Composer<'a> {
                 self.asset_image(thumb.asset, frame_ms(thumb.in_frame, thumb.fps))
             })
         };
-        let layout = button_layout(button.style_kind, width, height, thumbnail.is_some());
+        let scale = (canvas.height() as f32 / 480.0).max(1.0);
+        let layout = button_layout(button.style_kind, width, height, thumbnail.is_some(), scale);
         let fill = parse_hex(&button.fill_color).unwrap_or([17, 24, 39, 255]);
         let text = parse_hex(&button.text_color).unwrap_or([255, 255, 255, 255]);
         let whole = Area {
@@ -1095,7 +1104,7 @@ mod tests {
     fn card_layout_matches_the_editor() {
         // buttonStyleLayout("thumbnailCard", 302, 200, true) in the editor:
         // label 28 px, thumbnail max 148 px high -> 263x148, centred at 20.
-        let layout = button_layout(ButtonStyleKind::ThumbnailCard, 302.0, 200.0, true);
+        let layout = button_layout(ButtonStyleKind::ThumbnailCard, 302.0, 200.0, true, 1.0);
         let thumb = layout.thumbnail.expect("thumbnail");
         assert_eq!(
             (thumb.x, thumb.y, thumb.w, thumb.h),

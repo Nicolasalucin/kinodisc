@@ -9,6 +9,7 @@ Menu templates
 - **The eighteen older templates are redrawn**, each after an object instead of dark rounded cards: cinema tickets, a TV guide page, a book's contents, a teletext page, a Swiss poster, an envelope with a wax seal, sprinkles, a map with luggage tags, a football pitch, a beach, a silent-film intertitle, a field notebook, a newspaper, a chalkboard, art deco, a cassette label, a library card and a station departures board. Their names, columns and rows are the same as before, so projects that use them open as they were; applying one again gives the new look.
 - Menu shapes can now be ellipses and triangles, with rounded corners, a gradient, a stripe or dot texture, a dashed outline, a soft shadow and transparency. The app, its discs and the command line draw them with the same rules.
 - «Paper» cards: a template can draw its episode cards square, opaque and without the grey outline. Projects made before keep their cards as they were.
+- On HD menus the name under a thumbnail had a strip sized for a DVD menu, so long names shrank to small text; the strip now grows with the menu's height (DVD menus are unchanged).
 
 Discs
 - **«On how many discs?»** In the produce window, «Choose how many» lists the plan for 1, 2, 3… discs, with the video rate each one gets, and splits the episodes evenly. Command line: `split <json> --discs N` and `split <json> --compare [N]`.

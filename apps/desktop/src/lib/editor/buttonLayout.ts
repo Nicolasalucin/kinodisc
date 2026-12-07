@@ -26,6 +26,8 @@ export function buttonStyleLayout(
   width: number,
   height: number,
   hasThumbnail: boolean,
+  /** Canvas height / 480 (at least 1): the card label keeps its size on HD menus (F-996). */
+  scale = 1,
 ): ButtonLayout {
   if (style === "thumbnailCard") {
     if (!hasThumbnail) {
@@ -40,7 +42,7 @@ export function buttonStyleLayout(
         align: "center",
       };
     }
-    const labelHeight = Math.min(CARD_LABEL_HEIGHT, Math.max(16, height * 0.22));
+    const labelHeight = Math.min(CARD_LABEL_HEIGHT * scale, Math.max(16, height * 0.22));
     const innerWidth = Math.max(8, width - PADDING * 2);
     const maxThumbHeight = Math.max(8, height - PADDING * 3 - labelHeight);
     const thumbWidth = Math.max(

@@ -122,6 +122,7 @@ export async function exportMenu(
       buttonWidth,
       buttonHeight,
       image !== undefined,
+      Math.max(1, height / 480),
     );
     context.save();
     context.translate(rect.x0, rect.y0);
@@ -235,6 +236,7 @@ export async function exportMotionMenu(
       buttonWidth,
       buttonHeight,
       image !== undefined,
+      Math.max(1, height / 480),
     );
     labelsContext.save();
     labelsContext.translate(rect.x0, rect.y0);

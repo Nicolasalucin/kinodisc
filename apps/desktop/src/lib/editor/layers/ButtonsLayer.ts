@@ -208,7 +208,7 @@ export class ButtonsLayer {
       group.add(hit);
 
       const hasThumbnail = thumbnailUrl !== null;
-      const layout = buttonStyleLayout(button.styleKind, width, height, hasThumbnail);
+      const layout = buttonStyleLayout(button.styleKind, width, height, hasThumbnail, Math.max(1, menu.canvas.height / 480));
       const styleNodes = drawStyle(
         group,
         button,

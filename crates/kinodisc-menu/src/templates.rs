@@ -2358,15 +2358,15 @@ pub(crate) fn add_navigation(
 
 /// Size of the page buttons at 480 lines (scaled by [`nav_scale`]).
 const NAV_WIDTH: f64 = 180.0;
-const NAV_HEIGHT: f64 = 34.0;
+pub(crate) const NAV_HEIGHT: f64 = 34.0;
 
-fn nav_scale(canvas: CanvasSpec) -> f64 {
+pub(crate) fn nav_scale(canvas: CanvasSpec) -> f64 {
     (f64::from(canvas.height) / 480.0).max(1.0)
 }
 
 /// Distance of the page buttons from the bottom and side edges: the
 /// action-safe margin plus a little air, rounded up to even pixels.
-fn nav_bottom_inset(canvas: CanvasSpec) -> f64 {
+pub(crate) fn nav_bottom_inset(canvas: CanvasSpec) -> f64 {
     let safe = f64::from(canvas.safe_margin_px);
     ((safe + 4.0) / 2.0).ceil() * 2.0
 }

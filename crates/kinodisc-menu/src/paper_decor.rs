@@ -188,10 +188,13 @@ pub(crate) fn draw(design: Design, canvas: CanvasSpec, cells: &[LogicalRect]) ->
     let u = p.u;
     match design {
         Design::Tickets => {
+            let nav_h = crate::templates::NAV_HEIGHT * crate::templates::nav_scale(canvas);
+            let nav_top = h - crate::templates::nav_bottom_inset(canvas) - nav_h;
             p.rect(0.0, 0.0, w, h, CLEAR).pattern = dots("#3A2722", 14.0, 1.6, 0.9, u);
             for (x, y, bw, bh) in [
                 (w * 0.22, 10.0 * u, w * 0.56, 48.0 * u),
-                (w * 0.04, h - 60.0 * u, w * 0.92, 46.0 * u),
+                // Behind the page buttons, wherever they sit on this canvas.
+                (w * 0.04, nav_top - 6.0 * u, w * 0.92, nav_h + 12.0 * u),
             ] {
                 let board = p.rect(x, y, bw, bh, "#EFE8DA");
                 board.pattern = stripes("#D6CCB8", 6.0, 1.5, false, false, 1.0, u);
@@ -512,15 +515,18 @@ pub(crate) fn draw(design: Design, canvas: CanvasSpec, cells: &[LogicalRect]) ->
             p.rect(w * 0.05, 12.0 * u, w * 0.9, u, ink);
             p.rect(w * 0.05, 60.0 * u, w * 0.9, 3.0 * u, ink);
             p.rect(w * 0.05, 66.0 * u, w * 0.9, u, ink);
-            p.rect(w * 0.05, h - 60.0 * u, w * 0.9, u, ink);
+            // The closing rule goes under the last title (its height depends
+            // on the canvas and on the page buttons).
+            let bottom = bounds(cells).map_or(h - 60.0 * u, |(_, _, _, y1)| y1 + 6.0 * u);
+            p.rect(w * 0.05, bottom, w * 0.9, u, ink);
             for x in [w * 0.22, w * 0.78] {
-                p.rect(x, 76.0 * u, u, h - 142.0 * u, ink).opacity = 0.6;
+                p.rect(x, 76.0 * u, u, bottom - 82.0 * u, ink).opacity = 0.6;
             }
             let lengths = scatter(3, 60);
             for (column, x) in [w * 0.05, w * 0.8].iter().enumerate() {
                 let mut y = 80.0 * u;
                 let mut index = column * 30;
-                while y + 3.0 * u < h - 70.0 * u {
+                while y + 3.0 * u < bottom - 10.0 * u {
                     let share = 0.7 + lengths[index % lengths.len()] * 0.3;
                     p.rect(*x, y, w * 0.15 * share, 3.0 * u, "#9A958C");
                     y += 9.0 * u;

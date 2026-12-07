@@ -11,7 +11,7 @@
   import { copyNote } from "../i18n/copyNotes";
   import { localizeDiagnostic } from "../i18n/diagnostics";
   import { formatPercent, i18n, t } from "../i18n/index.svelte";
-  import { projectStore } from "../stores/project.svelte";
+  import { FIXED_RATE_MAX_KBPS, FIXED_RATE_MIN_KBPS, projectStore } from "../stores/project.svelte";
   import { formatBytes, formatDuration } from "../utils/format";
   import { CAPACITY_NAME } from "./discFormat";
   import { pictureRate, pictureSize } from "./media";
@@ -88,6 +88,20 @@
     if (plan?.profile === "halfD1") return t("MPEG-2 · media resolución (Half-D1)");
     return plan?.profile ?? "—";
   }
+
+  // "Fixed": the episode keeps its own rate, out of the shared budget.
+  function fixedKbps(episode: (typeof episodes)[number]): number | null {
+    return episode.encodeOverride?.videoKbps ?? null;
+  }
+
+  function fixRate(episode: (typeof episodes)[number], plannedKbps: number | undefined) {
+    projectStore.setEpisodeFixedRate(episode.id, plannedKbps ?? plan?.videoKbps ?? (isAvchd ? 8_000 : 5_000));
+  }
+
+  function rateFrom(input: HTMLInputElement): number | null {
+    const value = Number(input.value);
+    return Number.isFinite(value) && input.value.trim() !== "" ? value : null;
+  }
 </script>
 
 {#if testing && testEpisode}
@@ -148,12 +162,34 @@
                 <td>
                   <div class="m-seg" role="group" aria-label={t("Prioridad del episodio {number}", { number: episode.number })}>
                     {#each priorities as option (option.id)}
-                      <button type="button" title={t(option.hint)} aria-pressed={episode.encodingPriority === option.id}
+                      <button type="button" title={t(option.hint)} aria-pressed={fixedKbps(episode) === null && episode.encodingPriority === option.id}
                         onclick={() => projectStore.setEpisodePriority(episode.id, option.id)}>{t(option.label)}</button>
                     {/each}
+                    <button type="button" title={t("Tasa de vídeo fija: no entra en el reparto; los demás episodios se reparten lo que queda")}
+                      aria-pressed={fixedKbps(episode) !== null}
+                      onclick={() => fixRate(episode, planned?.videoKbps)}>{t("Fija")}</button>
                   </div>
                 </td>
-                <td class="r num">{planned ? `${planned.videoKbps.toLocaleString(i18n.locale)} kb/s` : t("sin plan")}</td>
+                <td class="r num">
+                  {#if fixedKbps(episode) !== null}
+                    <span class="fixed">
+                      <input class="m-field m-num" type="number" step="100" min={FIXED_RATE_MIN_KBPS} max={FIXED_RATE_MAX_KBPS}
+                        value={fixedKbps(episode)}
+                        aria-label={t("Tasa de vídeo fija del episodio {number} en kb/s", { number: episode.number })}
+                        onchange={(event) => {
+                          const value = rateFrom(event.currentTarget);
+                          if (value !== null) projectStore.setEpisodeFixedRate(episode.id, value);
+                          else event.currentTarget.value = String(fixedKbps(episode));
+                        }} />
+                      <small>kb/s</small>
+                    </span>
+                    {#if planned && planned.videoKbps !== fixedKbps(episode)}
+                      <small class="capped">{t("en el disco: {rate}", { rate: `${planned.videoKbps.toLocaleString(i18n.locale)} kb/s` })}</small>
+                    {/if}
+                  {:else}
+                    {planned ? `${planned.videoKbps.toLocaleString(i18n.locale)} kb/s` : t("sin plan")}
+                  {/if}
+                </td>
                 <td class="r num">{planned ? `${planned.audioKbps.toLocaleString(i18n.locale)} kb/s` : "—"}</td>
                 <td class="r num">{planned ? formatBytes(planned.estimatedBytes) : "—"}</td>
                 <td>
@@ -183,7 +219,7 @@
       {/if}
 
       {#if episodes.length > 1}
-        <p class="m-say small">{t("Subir la prioridad de un episodio le da más bits y se los quita a los demás: el total del disco no cambia.")}</p>
+        <p class="m-say small">{t("Subir la prioridad de un episodio le da más bits y se los quita a los demás: el total del disco no cambia.")} {t("«Fija» le da una tasa propia; los demás se reparten lo que queda.")}</p>
       {/if}
       {#if plan && !plan.feasible}
         <p class="m-note m-note-bad" role="alert">{t("Buffer underflow probable: reduce la prioridad de los episodios largos o cambia a Half-D1 / DVD-9.")}</p>
@@ -300,6 +336,19 @@
   .num {
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
+  }
+  .fixed {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .fixed input {
+    width: 84px;
+  }
+  .capped {
+    display: block;
+    color: var(--m-muted);
+    font-size: 11px;
   }
   .ep {
     display: grid;

@@ -2052,6 +2052,11 @@ export const it: Dictionary = {
   "Sin menú: reproducción continua": "Senza menu: riproduzione continua",
   "Este proyecto no tiene menús: el disco reproduce los episodios seguidos. Añade un menú para que se puedan elegir.": "Questo progetto non ha menu: il disco riproduce gli episodi uno dopo l'altro. Aggiungi un menu per poterli scegliere.",
   "El plan del disco HD supera el presupuesto del disco.": "Il piano del disco HD non entra nel disco.",
+  "Fija": "Fissa",
+  "Tasa de vídeo fija: no entra en el reparto; los demás episodios se reparten lo que queda": "Bitrate video fisso: fuori dalla ripartizione; gli altri episodi si dividono il resto",
+  "Tasa de vídeo fija del episodio {number} en kb/s": "Bitrate video fisso dell'episodio {number} in kb/s",
+  "en el disco: {rate}": "sul disco: {rate}",
+  "«Fija» le da una tasa propia; los demás se reparten lo que queda.": "«Fissa» gli dà un bitrate proprio; gli altri si dividono il resto.",
 };
 
 export const DIAGNOSTIC_IT: Record<string, string> = {

@@ -103,6 +103,9 @@ const AVCHD_BUDGET = {
 };
 /** Concurrent ffmpeg frame extractions for UI thumbnails. */
 const THUMBNAIL_CONCURRENCY = 3;
+/** The range of a fixed episode rate, as `kinodisc-cli project bitrate`. */
+export const FIXED_RATE_MIN_KBPS = 300;
+export const FIXED_RATE_MAX_KBPS = 40_000;
 const DVD_BUDGET = {
   targetFillPpm: 999_000,
   headerMarginPpm: 0,
@@ -1923,6 +1926,26 @@ class ProjectStore {
     const episode = this.project?.episodes.find((item) => item.id === episodeId);
     if (!episode) return;
     episode.encodingPriority = priority;
+    // A priority puts the episode back in the shared budget.
+    episode.encodeOverride = null;
+    this.plan = null;
+    this.touch();
+  }
+
+  /**
+   * A fixed video rate for one episode (kb/s), out of the shared budget; the
+   * other episodes share what is left. `null` puts it back in the budget.
+   * The plan lowers a rate above the disc's cap and says so.
+   */
+  setEpisodeFixedRate(episodeId: string, kbps: number | null): void {
+    const episode = this.project?.episodes.find((item) => item.id === episodeId);
+    if (!episode) return;
+    if (kbps === null || !Number.isFinite(kbps)) {
+      episode.encodeOverride = null;
+    } else {
+      const videoKbps = Math.round(Math.min(FIXED_RATE_MAX_KBPS, Math.max(FIXED_RATE_MIN_KBPS, kbps)));
+      episode.encodeOverride = { videoKbps, maxrateKbps: episode.encodeOverride?.maxrateKbps ?? null };
+    }
     this.plan = null;
     this.touch();
   }

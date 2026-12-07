@@ -1905,6 +1905,11 @@ export const es: Dictionary = {
   "Sin menú: reproducción continua": "Sin menú: reproducción continua",
   "Este proyecto no tiene menús: el disco reproduce los episodios seguidos. Añade un menú para que se puedan elegir.": "Este proyecto no tiene menús: el disco reproduce los episodios seguidos. Añade un menú para que se puedan elegir.",
   "El plan del disco HD supera el presupuesto del disco.": "El plan del disco HD supera el presupuesto del disco.",
+  "Fija": "Fija",
+  "Tasa de vídeo fija: no entra en el reparto; los demás episodios se reparten lo que queda": "Tasa de vídeo fija: no entra en el reparto; los demás episodios se reparten lo que queda",
+  "Tasa de vídeo fija del episodio {number} en kb/s": "Tasa de vídeo fija del episodio {number} en kb/s",
+  "en el disco: {rate}": "en el disco: {rate}",
+  "«Fija» le da una tasa propia; los demás se reparten lo que queda.": "«Fija» le da una tasa propia; los demás se reparten lo que queda.",
 };
 
 export const en: Dictionary = {
@@ -3892,4 +3897,9 @@ export const en: Dictionary = {
   "Sin menú: reproducción continua": "No menu: continuous playback",
   "Este proyecto no tiene menús: el disco reproduce los episodios seguidos. Añade un menú para que se puedan elegir.": "This project has no menus: the disc plays the episodes one after another. Add a menu so they can be chosen.",
   "El plan del disco HD supera el presupuesto del disco.": "The HD disc plan does not fit on the disc.",
+  "Fija": "Fixed",
+  "Tasa de vídeo fija: no entra en el reparto; los demás episodios se reparten lo que queda": "Fixed video rate: left out of the sharing; the other episodes share what is left",
+  "Tasa de vídeo fija del episodio {number} en kb/s": "Fixed video rate of episode {number} in kb/s",
+  "en el disco: {rate}": "on the disc: {rate}",
+  "«Fija» le da una tasa propia; los demás se reparten lo que queda.": "“Fixed” gives it its own rate; the others share what is left.",
 };

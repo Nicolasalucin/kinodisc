@@ -2052,6 +2052,11 @@ export const ja: Dictionary = {
   "Sin menú: reproducción continua": "メニューなし: 連続再生",
   "Este proyecto no tiene menús: el disco reproduce los episodios seguidos. Añade un menú para que se puedan elegir.": "このプロジェクトにはメニューがありません。ディスクはエピソードを続けて再生します。選べるようにするにはメニューを追加してください。",
   "El plan del disco HD supera el presupuesto del disco.": "HD ディスクの計画がディスクに収まりません。",
+  "Fija": "固定",
+  "Tasa de vídeo fija: no entra en el reparto; los demás episodios se reparten lo que queda": "固定ビデオビットレート: 配分の対象外になり、残りを他のエピソードで分け合います",
+  "Tasa de vídeo fija del episodio {number} en kb/s": "エピソード {number} の固定ビデオビットレート (kb/s)",
+  "en el disco: {rate}": "ディスク上: {rate}",
+  "«Fija» le da una tasa propia; los demás se reparten lo que queda.": "「固定」にすると独自のビットレートになり、残りを他のエピソードで分け合います。",
 };
 
 export const DIAGNOSTIC_JA: Record<string, string> = {

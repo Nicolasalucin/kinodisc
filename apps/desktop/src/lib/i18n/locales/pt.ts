@@ -1987,6 +1987,11 @@ export const pt: Dictionary = {
   "Sin menú: reproducción continua": "Sem menu: reprodução contínua",
   "Este proyecto no tiene menús: el disco reproduce los episodios seguidos. Añade un menú para que se puedan elegir.": "Este projeto não tem menus: o disco reproduz os episódios em sequência. Adicione um menu para que possam ser escolhidos.",
   "El plan del disco HD supera el presupuesto del disco.": "O plano do disco HD não cabe no disco.",
+  "Fija": "Fixa",
+  "Tasa de vídeo fija: no entra en el reparto; los demás episodios se reparten lo que queda": "Taxa de vídeo fixa: fica fora da divisão; os outros episódios dividem o que sobra",
+  "Tasa de vídeo fija del episodio {number} en kb/s": "Taxa de vídeo fixa do episódio {number} em kb/s",
+  "en el disco: {rate}": "no disco: {rate}",
+  "«Fija» le da una tasa propia; los demás se reparten lo que queda.": "“Fixa” dá a ele uma taxa própria; os outros dividem o que sobra.",
 };
 
 export const DIAGNOSTIC_PT: Record<string, string> = {

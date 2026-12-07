@@ -41,3 +41,22 @@ Kinodisc's output matches them byte for byte.
 The typeface of the modern interface (1.3.7). The font files are shipped
 unchanged inside the application, so that the interface has the same sizes on
 every system.
+
+## Chromaprint
+
+- Project: Chromaprint, <https://github.com/acoustid/chromaprint>.
+- License: MIT (Chromaprint's own source code). A copy is in `LICENSES/MIT-Chromaprint.txt`.
+- Copyright: 2010-2016 Lukas Lalinsky.
+
+The search for an intro and credits shared by episodes
+(`crates/kinodisc-media/src/chroma_print.rs`) computes Chromaprint's audio
+fingerprint in Kinodisc's own Rust code, so no extra library is needed: the
+frame and step sizes, the 28-3520 Hz chroma, the smoothing coefficients and
+the 16 classifiers with their filter shapes and thresholds (its default
+«TEST2» configuration) are taken from Chromaprint's `fingerprinter.cpp`,
+`fingerprinter_configuration.cpp`, `chroma.cpp`, `chroma_filter.cpp`,
+`filter_utils.h`, `quantizer.h` and `fingerprint_calculator.cpp`. Kinodisc
+changed it: it is written again in another language, it decodes the sound
+with FFmpeg, and the prints are compared with Kinodisc's own matching.
+No code from the parts of Chromaprint under the LGPL (its copy of FFmpeg's
+resampler) is used.

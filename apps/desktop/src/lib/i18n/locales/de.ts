@@ -2127,7 +2127,6 @@ export const de: Dictionary = {
   "Recortar desde {time}": "Ab {time} schneiden",
   "Recortar lo marcado": "Markiertes schneiden",
   "Recortar {span}": "{span} schneiden",
-  "Solo se ofrece recortar una intro que empieza en los primeros 15 s y unos créditos que terminan a menos de 90 s del final. Los tiempos son del vídeo completo.": "Geschnitten werden nur ein Vorspann, der in den ersten 15 s beginnt, und ein Abspann, der weniger als 90 s vor dem Ende endet. Die Zeiten beziehen sich auf das ganze Video.",
   "Tramos repetidos por episodio": "Wiederholte Passagen je Folge",
   "{count} episodios con sonido": "{count} Folgen mit Ton",
   "{count} recortes hechos. Se deshacen con Deshacer.": "{count} Schnitte gemacht. Rückgängig macht sie ungeschehen.",
@@ -2183,6 +2182,7 @@ export const de: Dictionary = {
   "Esto es el proyecto en un solo disco; cada disco calcula su propio plan al producirlo.": "Das ist das Projekt auf einer einzigen Disc; jede Disc berechnet beim Erstellen ihren eigenen Plan.",
   "hasta {rate} kb/s en el disco que menos recibe": "bis {rate} kb/s auf der Disc, die am wenigsten bekommt",
   "Se creará una imagen .iso por disco, lista para grabar con cualquier herramienta del sistema.": "Pro Disc wird ein .iso-Abbild erstellt, bereit zum Brennen mit jedem Werkzeug des Systems.",
+  "Solo se ofrece recortar una intro que empieza en los primeros 15 s, y los créditos que terminan a menos de 4 minutos del final: se recortan desde ahí hasta el final, con el avance del episodio siguiente. Los tiempos son del vídeo completo.": "Schneiden wird nur für einen Vorspann angeboten, der in den ersten 15 s beginnt, und für einen Abspann, der weniger als 4 Minuten vor dem Ende endet: Er wird von dort bis zum Ende geschnitten, mit der Vorschau auf die nächste Folge. Die Zeiten beziehen sich auf das ganze Video.",
 };
 
 export const DIAGNOSTIC_DE: Record<string, string> = {

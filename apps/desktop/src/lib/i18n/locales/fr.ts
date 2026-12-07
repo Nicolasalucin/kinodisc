@@ -2128,7 +2128,6 @@ export const fr: Dictionary = {
   "Recortar desde {time}": "Couper à partir de {time}",
   "Recortar lo marcado": "Couper la sélection",
   "Recortar {span}": "Couper {span}",
-  "Solo se ofrece recortar una intro que empieza en los primeros 15 s y unos créditos que terminan a menos de 90 s del final. Los tiempos son del vídeo completo.": "La coupe n'est proposée que pour un générique de début qui commence dans les 15 premières secondes et un générique de fin qui se termine à moins de 90 s de la fin. Les temps sont ceux de la vidéo complète.",
   "Tramos repetidos por episodio": "Passages répétés par épisode",
   "{count} episodios con sonido": "{count} épisodes avec du son",
   "{count} recortes hechos. Se deshacen con Deshacer.": "{count} coupes faites. Annuler les défait.",
@@ -2184,6 +2183,7 @@ export const fr: Dictionary = {
   "Esto es el proyecto en un solo disco; cada disco calcula su propio plan al producirlo.": "Ceci est le projet sur un seul disque ; chaque disque calcule son propre plan à la production.",
   "hasta {rate} kb/s en el disco que menos recibe": "jusqu’à {rate} kb/s sur le disque qui en reçoit le moins",
   "Se creará una imagen .iso por disco, lista para grabar con cualquier herramienta del sistema.": "Une image .iso par disque sera créée, prête à graver avec n’importe quel outil du système.",
+  "Solo se ofrece recortar una intro que empieza en los primeros 15 s, y los créditos que terminan a menos de 4 minutos del final: se recortan desde ahí hasta el final, con el avance del episodio siguiente. Los tiempos son del vídeo completo.": "La coupe n’est proposée que pour un générique de début qui commence dans les 15 premières secondes, et pour un générique de fin qui se termine moins de 4 minutes avant la fin : il est coupé de là jusqu’à la fin, avec la bande-annonce de l’épisode suivant. Les temps sont ceux de la vidéo entière.",
 };
 
 export const DIAGNOSTIC_FR: Record<string, string> = {

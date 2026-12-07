@@ -1,9 +1,13 @@
 //! Audio fingerprints to find the intro and the credits that the episodes
-//! of a series share (1.3.9, item H). Kinodisc's own code: FFmpeg only
-//! decodes the sound (mono, 11 025 Hz); Chromaprint is not needed, since not
-//! every FFmpeg build has it.
+//! of a series share (1.3.9, item H). FFmpeg only decodes the sound (mono,
+//! 11 025 Hz); no other library is needed.
 //!
-//! Every 25 ms the energy of 17 bands between 300 and 2 000 Hz gives a
+//! Two kinds of print (one is kept after QA m-139fw3 measures both on a real
+//! series; `KINODISC_INTRO_PRINTS=chromaprint` picks the second meanwhile):
+//! - Kinodisc's own (below);
+//! - Chromaprint's method, rewritten in Rust (`chroma_print`).
+//!
+//! Own prints: every 25 ms the energy of 17 bands between 300 and 2 000 Hz gives a
 //! 16-bit print: bit `b` says whether the difference between bands `b` and
 //! `b + 1` grew since the previous step (the Haitsma–Kalker idea). Two
 //! episodes share a passage where their prints agree, frame after frame,
@@ -29,25 +33,62 @@ pub const HOP: usize = 276;
 const PER_SECOND: usize = 40;
 const WINDOW: usize = 2_048;
 const BANDS: usize = 17;
-/// Shortest shared passage that counts as an intro or credits (15 s).
-const MIN_FRAMES: usize = 15 * PER_SECOND;
-/// Frames averaged when deciding whether two passages agree (2 s).
-const SMOOTH: usize = 2 * PER_SECOND;
-/// A break in the agreement this short (a sound effect over the song) does
-/// not end the passage (3 s).
-const MAX_GAP: usize = 3 * PER_SECOND;
+// Every kind of print: a shared passage counts from 15 s; agreement is
+// judged on a 2 s average; a break of up to 3 s (a sound effect over the
+// song) does not end the passage (`longest_shared_with`).
 /// Offsets (best voted, at least 1 s apart) checked in full.
 const OFFSETS_CHECKED: usize = 8;
 /// Mean differing bits per print under which two frames agree (of 16).
 const MAX_BIT_ERRORS: f32 = 4.5;
 
-/// Milliseconds of print `index`.
+/// Milliseconds of print `index` (own prints).
 pub fn frame_ms(index: usize) -> u64 {
-    (index as u64 * HOP as u64 * 1_000) / u64::from(RATE)
+    OWN.ms(index)
 }
 
+/// How one kind of print is compared.
+#[derive(Debug, Clone, Copy)]
+pub struct Scale {
+    /// Samples between prints.
+    pub hop: usize,
+    /// Prints per second (rounded).
+    pub per_second: usize,
+    /// Mean differing bits per print (over 2 s) under which two agree.
+    pub max_errors: f32,
+    /// Samples from a print's start to the end of the sound it depends on.
+    pub span_samples: usize,
+}
+
+impl Scale {
+    /// Milliseconds of print `index`.
+    pub fn ms(&self, index: usize) -> u64 {
+        (index as u64 * self.hop as u64 * 1_000) / u64::from(RATE)
+    }
+
+    fn span_ms(&self) -> u64 {
+        (self.span_samples as u64 * 1_000) / u64::from(RATE)
+    }
+}
+
+/// Kinodisc's own 16-bit prints.
+pub const OWN: Scale = Scale {
+    hop: HOP,
+    per_second: PER_SECOND,
+    max_errors: MAX_BIT_ERRORS,
+    span_samples: HOP,
+};
+
+/// Chromaprint's 32-bit prints (about 8 per second). The threshold is the
+/// same share of bits as the own prints' (4.5 of 16).
+pub const CHROMA: Scale = Scale {
+    hop: crate::chroma_print::HOP,
+    per_second: 8,
+    max_errors: 9.0,
+    span_samples: crate::chroma_print::SPAN_SAMPLES,
+};
+
 /// In-place radix-2 FFT (`re`/`im` of a power-of-two length).
-fn fft(re: &mut [f32], im: &mut [f32]) {
+pub(crate) fn fft(re: &mut [f32], im: &mut [f32]) {
     let n = re.len();
     let mut j = 0;
     for i in 1..n {
@@ -149,13 +190,27 @@ pub struct SharedPassage {
     pub frames: usize,
 }
 
-/// The longest passage `a` and `b` share (at least 15 s), if any.
+/// The longest passage `a` and `b` share (at least 15 s), if any (own
+/// prints).
 pub fn longest_shared(a: &[u16], b: &[u16]) -> Option<SharedPassage> {
-    if a.len() < MIN_FRAMES || b.len() < MIN_FRAMES {
+    longest_shared_with(&widen(a), &widen(b), &OWN)
+}
+
+fn widen(prints: &[u16]) -> Vec<u32> {
+    prints.iter().map(|print| u32::from(*print)).collect()
+}
+
+/// The longest passage `a` and `b` share (at least 15 s), if any.
+pub fn longest_shared_with(a: &[u32], b: &[u32], scale: &Scale) -> Option<SharedPassage> {
+    let per_second = scale.per_second;
+    let min_frames = 15 * per_second;
+    let smooth = 2 * per_second;
+    let max_gap = 3 * per_second;
+    if a.len() < min_frames || b.len() < min_frames {
         return None;
     }
     // Offsets voted by prints that are exactly equal.
-    let mut index: HashMap<u16, Vec<usize>> = HashMap::new();
+    let mut index: HashMap<u32, Vec<usize>> = HashMap::new();
     for (i, print) in a.iter().enumerate() {
         index.entry(*print).or_default().push(i);
     }
@@ -182,7 +237,7 @@ pub fn longest_shared(a: &[u16], b: &[u16]) -> Option<SharedPassage> {
         }
         if chosen
             .iter()
-            .all(|other| other.abs_diff(offset) >= PER_SECOND)
+            .all(|other| other.abs_diff(offset) >= per_second)
         {
             chosen.push(offset);
         }
@@ -199,7 +254,7 @@ pub fn longest_shared(a: &[u16], b: &[u16]) -> Option<SharedPassage> {
             continue;
         }
         let length = (a.len() - first_a).min(b.len() - first_b);
-        if length < MIN_FRAMES {
+        if length < min_frames {
             continue;
         }
         let errors: Vec<f32> = (0..length)
@@ -211,11 +266,11 @@ pub fn longest_shared(a: &[u16], b: &[u16]) -> Option<SharedPassage> {
         for error in &errors {
             prefix.push(prefix.last().copied().unwrap_or(0.0) + error);
         }
-        let window = SMOOTH.min(length);
+        let window = smooth.min(length);
         let agree: Vec<bool> = (0..length)
             .map(|k| {
-                let from = k.saturating_sub(SMOOTH / 2).min(length - window);
-                (prefix[from + window] - prefix[from]) / window as f32 <= MAX_BIT_ERRORS
+                let from = k.saturating_sub(smooth / 2).min(length - window);
+                (prefix[from + window] - prefix[from]) / window as f32 <= scale.max_errors
             })
             .collect();
         // Runs of agreeing frames, joined across short breaks.
@@ -228,7 +283,7 @@ pub fn longest_shared(a: &[u16], b: &[u16]) -> Option<SharedPassage> {
                     k += 1;
                 }
                 match runs.last_mut() {
-                    Some(last) if start - last.1 <= MAX_GAP => last.1 = k,
+                    Some(last) if start - last.1 <= max_gap => last.1 = k,
                     _ => runs.push((start, k)),
                 }
             } else {
@@ -237,19 +292,19 @@ pub fn longest_shared(a: &[u16], b: &[u16]) -> Option<SharedPassage> {
         }
         // The 2 s average starts a run late and ends it early: move each
         // edge out while the next quarter second still agrees.
-        let edge = PER_SECOND / 4;
+        let edge = (per_second / 4).max(1);
         let mean = |from: usize, to: usize| (prefix[to] - prefix[from]) / (to - from) as f32;
         for (start, end) in runs.iter_mut() {
-            while *start >= edge && mean(*start - edge, *start) <= MAX_BIT_ERRORS {
+            while *start >= edge && mean(*start - edge, *start) <= scale.max_errors {
                 *start -= edge;
             }
-            while *end + edge <= length && mean(*end, *end + edge) <= MAX_BIT_ERRORS {
+            while *end + edge <= length && mean(*end, *end + edge) <= scale.max_errors {
                 *end += edge;
             }
         }
         for (start, end) in runs {
             let run = end - start;
-            if run >= MIN_FRAMES && best.is_none_or(|best| run > best.frames) {
+            if run >= min_frames && best.is_none_or(|best| run > best.frames) {
                 best = Some(SharedPassage {
                     start_a: first_a + start,
                     start_b: first_b + start,
@@ -273,9 +328,12 @@ pub struct Repeats {
 /// An intro starting this close to the start is cut; a later one comes
 /// after a scene the episode needs, so it stays.
 pub const INTRO_CUT_WITHIN_MS: u64 = 15_000;
-/// Credits ending at most this far before the end of the video are cut;
-/// a repeated passage earlier than that is not the credits.
-pub const CREDITS_CUT_WITHIN_MS: u64 = 90_000;
+/// Credits ending at most this far before the end of the video are cut,
+/// with everything after them: the preview of the next episode is part of
+/// the credits (owner, 2026-12-07: «los adelantos tambien son parte de los
+/// creditos»; Food Wars ends its credits 15 to 176 s before the end, QA
+/// m-139fw2). The search looks at the last 5 minutes.
+pub const CREDITS_CUT_WITHIN_MS: u64 = 240_000;
 
 impl Repeats {
     /// The intro, when it is safe to cut (it opens the episode).
@@ -296,6 +354,18 @@ impl Repeats {
 /// and `tails` are the prints of those parts; `tail_starts` where each tail
 /// begins (ms).
 pub fn repeats_of(heads: &[Vec<u16>], tails: &[Vec<u16>], tail_starts: &[u64]) -> Vec<Repeats> {
+    let heads: Vec<Vec<u32>> = heads.iter().map(|prints| widen(prints)).collect();
+    let tails: Vec<Vec<u32>> = tails.iter().map(|prints| widen(prints)).collect();
+    repeats_with(&heads, &tails, tail_starts, &OWN)
+}
+
+/// [`repeats_of`] for any kind of print.
+pub fn repeats_with(
+    heads: &[Vec<u32>],
+    tails: &[Vec<u32>],
+    tail_starts: &[u64],
+    scale: &Scale,
+) -> Vec<Repeats> {
     let count = heads.len();
     let mut out = vec![Repeats::default(); count];
     if count < 2 {
@@ -304,41 +374,41 @@ pub fn repeats_of(heads: &[Vec<u16>], tails: &[Vec<u16>], tail_starts: &[u64]) -
     // Each episode is compared with the one before and the one after; the
     // longer passage wins (one neighbour can differ: a recap, a special
     // ending; QA m-139fw).
-    let longest = |parts: &[Vec<u16>], index: usize| {
+    let longest = |parts: &[Vec<u32>], index: usize| {
         [
             index.checked_sub(1),
             Some(index + 1).filter(|next| *next < count),
         ]
         .into_iter()
         .flatten()
-        .filter_map(|other| longest_shared(&parts[index], &parts[other]))
+        .filter_map(|other| longest_shared_with(&parts[index], &parts[other], scale))
         .max_by_key(|shared| (shared.frames, usize::MAX - shared.start_a))
     };
     for index in 0..count {
         if let Some(shared) = longest(heads, index) {
             out[index].intro = Some((
-                frame_ms(shared.start_a),
-                frame_ms(shared.start_a + shared.frames),
+                scale.ms(shared.start_a),
+                scale.ms(shared.start_a + shared.frames - 1) + scale.span_ms(),
             ));
         }
         if let Some(shared) = longest(tails, index) {
             let base = tail_starts[index];
             out[index].credits = Some((
-                base + frame_ms(shared.start_a),
-                base + frame_ms(shared.start_a + shared.frames),
+                base + scale.ms(shared.start_a),
+                base + scale.ms(shared.start_a + shared.frames - 1) + scale.span_ms(),
             ));
         }
     }
     out
 }
 
-/// Prints of `length_ms` of audio track `audio_index` from `start_ms`.
-pub async fn fingerprint_file(
+/// `length_ms` of audio track `audio_index` from `start_ms`, mono at `RATE`.
+async fn decode_sound(
     path: impl AsRef<Path>,
     audio_index: u32,
     start_ms: u64,
     length_ms: u64,
-) -> Result<Vec<u16>, MediaError> {
+) -> Result<Vec<f32>, MediaError> {
     let path = path.as_ref();
     if !path.is_file() {
         return Err(MediaError::NotAFile(path.display().to_string()));
@@ -389,7 +459,7 @@ pub async fn fingerprint_file(
         .iter()
         .map(|chunk| f32::from_le_bytes(*chunk))
         .collect();
-    Ok(fingerprint_samples(&samples))
+    Ok(samples)
 }
 
 /// How much of the start and the end of each episode is searched.
@@ -405,31 +475,47 @@ pub struct EpisodeSound {
     pub duration_ms: u64,
 }
 
+/// Turns decoded sound into prints.
+type PrintsOf = fn(&[f32]) -> Vec<u32>;
+
 /// Finds the intro and the credits of every episode (in order, as on the
 /// disc), comparing each with its neighbour.
 pub async fn detect_repeats(episodes: &[EpisodeSound]) -> Result<Vec<Repeats>, MediaError> {
     let mut heads = Vec::with_capacity(episodes.len());
     let mut tails = Vec::with_capacity(episodes.len());
     let mut tail_starts = Vec::with_capacity(episodes.len());
+    let (scale, prints): (Scale, PrintsOf) = if chromaprint_chosen() {
+        (CHROMA, crate::chroma_print::prints)
+    } else {
+        (OWN, |samples| widen(&fingerprint_samples(samples)))
+    };
     for episode in episodes {
         // In a short video the two parts would overlap and the intro would
         // also be found as the "credits": each gets at most half.
         let half = episode.duration_ms / 2;
         let head = HEAD_MS.min(half);
-        heads.push(fingerprint_file(&episode.path, episode.audio_index, 0, head).await?);
+        heads.push(prints(
+            &decode_sound(&episode.path, episode.audio_index, 0, head).await?,
+        ));
         let tail_start = episode.duration_ms.saturating_sub(TAIL_MS).max(half);
-        tails.push(
-            fingerprint_file(
-                &episode.path,
-                episode.audio_index,
-                tail_start,
-                episode.duration_ms - tail_start,
-            )
-            .await?,
-        );
+        let tail = decode_sound(
+            &episode.path,
+            episode.audio_index,
+            tail_start,
+            episode.duration_ms - tail_start,
+        )
+        .await?;
+        tails.push(prints(&tail));
         tail_starts.push(tail_start);
     }
-    Ok(repeats_of(&heads, &tails, &tail_starts))
+    Ok(repeats_with(&heads, &tails, &tail_starts, &scale))
+}
+
+/// Chromaprint's prints instead of the own ones, while both are measured
+/// (QA m-139fw3). Internal: not in the help.
+fn chromaprint_chosen() -> bool {
+    std::env::var("KINODISC_INTRO_PRINTS")
+        .is_ok_and(|value| value.eq_ignore_ascii_case("chromaprint"))
 }
 
 #[cfg(test)]
@@ -515,6 +601,32 @@ mod tests {
     }
 
     #[test]
+    fn chromaprint_prints_find_the_theme_and_nothing_else() {
+        let theme = music(40.0, 7);
+        let mut a = music(20.017, 1);
+        a.extend(&theme);
+        a.extend(music(30.0, 2));
+        let mut b = theme.clone();
+        b.extend(music(50.0, 3));
+        let pa = crate::chroma_print::prints(&a);
+        let pb = crate::chroma_print::prints(&b);
+        let shared = longest_shared_with(&pa, &pb, &CHROMA).expect("shared theme");
+        let start_a = CHROMA.ms(shared.start_a);
+        let length = CHROMA.ms(shared.frames - 1) + CHROMA.span_ms();
+        assert!(start_a.abs_diff(20_017) <= 1_500, "{start_a}");
+        assert!(length.abs_diff(40_000) <= 3_000, "{length}");
+        let other = crate::chroma_print::prints(&music(60.0, 12));
+        assert_eq!(
+            longest_shared_with(
+                &crate::chroma_print::prints(&music(60.0, 11)),
+                &other,
+                &CHROMA
+            ),
+            None
+        );
+    }
+
+    #[test]
     fn different_music_shares_nothing() {
         let pa = fingerprint_samples(&music(60.0, 11));
         let pb = fingerprint_samples(&music(60.0, 12));
@@ -557,10 +669,11 @@ mod tests {
             credits: Some((1_200_000, 1_290_000)),
         };
         assert_eq!(found.cuttable_intro(), Some((10_000, 100_000)));
-        // Credits ending 90 s before the end of a 23-min video: cut.
-        assert!(found.cuttable_credits(1_380_000).is_some());
-        // 91 s before the end: a passage in the middle, kept.
-        assert!(found.cuttable_credits(1_381_000).is_none());
+        // Credits (and the preview after them) ending 4 min before the end
+        // of the video: cut.
+        assert!(found.cuttable_credits(1_530_000).is_some());
+        // 4 min 1 s before the end: a passage in the middle, kept.
+        assert!(found.cuttable_credits(1_531_000).is_none());
         let after_a_scene = Repeats {
             intro: Some((120_000, 210_000)),
             credits: None,

@@ -58,9 +58,10 @@ Uso:
          la imagen. none: imagen sin ajustes)
   kinodisc-cli project detect-intro <proyecto.json> [--apply]
         (busca la intro y los créditos que se repiten entre episodios,
-         comparando el sonido de cada uno con el siguiente; --apply recorta
-         la intro cuando está al principio y los créditos cuando van al
-         final; una intro después de una escena previa solo se informa)
+         comparando el sonido de cada uno con el anterior y el siguiente;
+         --apply recorta la intro cuando está al principio y los créditos
+         desde que empiezan hasta el final, con el avance del episodio
+         siguiente; una intro después de una escena previa solo se informa)
   kinodisc-cli project bitrate <proyecto.json> <N> <kbps>|auto [--peak <kbps>]
         (tasa de vídeo fija para el episodio N; los demás se reparten lo que
          queda del disco; si pasa del máximo del disco, se baja y se avisa;
@@ -920,9 +921,9 @@ async fn detect_intro(args: &[String]) -> Result<(), String> {
     }
     if apply && changed > 0 {
         save(&project, project_path)?;
-        println!("{changed} recorte(s) guardado(s). Revisalos con «project show» o en la app.");
+        println!("{changed} recorte(s) guardado(s). Revísalos con «project show» o en la app.");
     } else if !apply {
-        println!("Nada cambió: con --apply se recortan.");
+        println!("Nada cambió: con --apply se recortan las intros y los créditos que no dicen «no se recorta».");
     }
     Ok(())
 }

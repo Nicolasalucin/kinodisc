@@ -2127,7 +2127,6 @@ export const ja: Dictionary = {
   "Recortar desde {time}": "{time} 以降をカット",
   "Recortar lo marcado": "チェックした部分をカット",
   "Recortar {span}": "{span} をカット",
-  "Solo se ofrece recortar una intro que empieza en los primeros 15 s y unos créditos que terminan a menos de 90 s del final. Los tiempos son del vídeo completo.": "カットを提案するのは、最初の 15 秒以内に始まるオープニングと、終わりまで 90 秒未満で終わるクレジットだけです。時間は動画全体のものです。",
   "Tramos repetidos por episodio": "エピソードごとの繰り返し部分",
   "{count} episodios con sonido": "音声のあるエピソード {count} 話",
   "{count} recortes hechos. Se deshacen con Deshacer.": "{count} 件カットしました。「元に戻す」で取り消せます。",
@@ -2183,6 +2182,7 @@ export const ja: Dictionary = {
   "Esto es el proyecto en un solo disco; cada disco calcula su propio plan al producirlo.": "これは 1 枚のディスクにまとめた場合の計画です。各ディスクは作成時にそれぞれの計画を計算します。",
   "hasta {rate} kb/s en el disco que menos recibe": "最も少ないディスクで最大 {rate} kb/s",
   "Se creará una imagen .iso por disco, lista para grabar con cualquier herramienta del sistema.": "ディスクごとに .iso イメージを作成します。システムのどのツールでも書き込めます。",
+  "Solo se ofrece recortar una intro que empieza en los primeros 15 s, y los créditos que terminan a menos de 4 minutos del final: se recortan desde ahí hasta el final, con el avance del episodio siguiente. Los tiempos son del vídeo completo.": "カットを提案するのは、最初の 15 秒以内に始まるオープニングと、終わりの 4 分以内に終わるエンディングだけです。エンディングはそこから最後まで、次回予告も含めてカットします。時間は動画全体のものです。",
 };
 
 export const DIAGNOSTIC_JA: Record<string, string> = {

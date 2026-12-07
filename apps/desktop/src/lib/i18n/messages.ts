@@ -1982,7 +1982,6 @@ export const es: Dictionary = {
   "Recortar desde {time}": "Recortar desde {time}",
   "Recortar lo marcado": "Recortar lo marcado",
   "Recortar {span}": "Recortar {span}",
-  "Solo se ofrece recortar una intro que empieza en los primeros 15 s y unos créditos que terminan a menos de 90 s del final. Los tiempos son del vídeo completo.": "Solo se ofrece recortar una intro que empieza en los primeros 15 s y unos créditos que terminan a menos de 90 s del final. Los tiempos son del vídeo completo.",
   "Tramos repetidos por episodio": "Tramos repetidos por episodio",
   "{count} episodios con sonido": "{count} episodios con sonido",
   "{count} recortes hechos. Se deshacen con Deshacer.": "{count} recortes hechos. Se deshacen con Deshacer.",
@@ -2038,6 +2037,7 @@ export const es: Dictionary = {
   "Esto es el proyecto en un solo disco; cada disco calcula su propio plan al producirlo.": "Esto es el proyecto en un solo disco; cada disco calcula su propio plan al producirlo.",
   "hasta {rate} kb/s en el disco que menos recibe": "hasta {rate} kb/s en el disco que menos recibe",
   "Se creará una imagen .iso por disco, lista para grabar con cualquier herramienta del sistema.": "Se creará una imagen .iso por disco, lista para grabar con cualquier herramienta del sistema.",
+  "Solo se ofrece recortar una intro que empieza en los primeros 15 s, y los créditos que terminan a menos de 4 minutos del final: se recortan desde ahí hasta el final, con el avance del episodio siguiente. Los tiempos son del vídeo completo.": "Solo se ofrece recortar una intro que empieza en los primeros 15 s, y los créditos que terminan a menos de 4 minutos del final: se recortan desde ahí hasta el final, con el avance del episodio siguiente. Los tiempos son del vídeo completo.",
 };
 
 export const en: Dictionary = {
@@ -4100,7 +4100,6 @@ export const en: Dictionary = {
   "Recortar desde {time}": "Cut from {time}",
   "Recortar lo marcado": "Cut the marked ones",
   "Recortar {span}": "Cut {span}",
-  "Solo se ofrece recortar una intro que empieza en los primeros 15 s y unos créditos que terminan a menos de 90 s del final. Los tiempos son del vídeo completo.": "Cutting is only offered for an intro that starts within the first 15 s and for credits that end less than 90 s before the end. Times are from the whole video.",
   "Tramos repetidos por episodio": "Repeated passages by episode",
   "{count} episodios con sonido": "{count} episodes with sound",
   "{count} recortes hechos. Se deshacen con Deshacer.": "{count} cuts made. Undo reverts them.",
@@ -4156,4 +4155,5 @@ export const en: Dictionary = {
   "Esto es el proyecto en un solo disco; cada disco calcula su propio plan al producirlo.": "This is the project on a single disc; each disc works out its own plan when it is produced.",
   "hasta {rate} kb/s en el disco que menos recibe": "up to {rate} kb/s on the disc that gets the least",
   "Se creará una imagen .iso por disco, lista para grabar con cualquier herramienta del sistema.": "One .iso image per disc will be created, ready to burn with any tool of your system.",
+  "Solo se ofrece recortar una intro que empieza en los primeros 15 s, y los créditos que terminan a menos de 4 minutos del final: se recortan desde ahí hasta el final, con el avance del episodio siguiente. Los tiempos son del vídeo completo.": "Cutting is only offered for an intro that starts within the first 15 s, and for credits that end less than 4 minutes before the end: they are cut from there to the end, with the preview of the next episode. Times are from the whole video.",
 };

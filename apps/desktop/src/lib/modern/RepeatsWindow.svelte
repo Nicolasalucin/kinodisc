@@ -119,7 +119,7 @@
       </tbody>
     </table>
     <p class="m-hint rhint">
-      {t("Solo se ofrece recortar una intro que empieza en los primeros 15 s y unos créditos que terminan a menos de 90 s del final. Los tiempos son del vídeo completo.")}
+      {t("Solo se ofrece recortar una intro que empieza en los primeros 15 s, y los créditos que terminan a menos de 4 minutos del final: se recortan desde ahí hasta el final, con el avance del episodio siguiente. Los tiempos son del vídeo completo.")}
     </p>
   {/if}
 

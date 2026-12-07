@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kinodisc: DVD, AVCHD y Blu-ray con menús</title>
+<meta name="description" content="Kinodisc convierte tus vídeos en un DVD, AVCHD o Blu-ray con menús, como los de las películas. Gratis y de código abierto, para Windows, Linux y macOS.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="site/favicon.png">
+<script>
+  // Theme before first paint: saved choice, else the system's.
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem("kd-theme"); } catch (e) {}
+    if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+  })();
+</script>
+<style>
+  /* ---------- one palette per theme; every section uses these ---------- */
+  :root {
+    --bg: #f5f6f8;
+    --bg-alt: #eaedf2;
+    --paper: #ffffff;
+    --ink: #161a22;
+    --text: #2b313c;
+    --muted: #5d6573;
+    --line: #d9dde4;
+    --blue: #2b66d9;
+    --blue-strong: #1f4fae;
+    --blue-soft: #e4ecfb;
+    --link: #1f56c4;
+    --amber: #c98d0b;
+    --amber-soft: #fff6dc;
+    --hero-from: #e8eefb;
+    --hero-to: #f5f6f8;
+    --shadow: 0 10px 30px rgba(20, 30, 50, .12);
+    --code: #e9ecf1;
+    --chip: #e4ecfb;
+    --chip-ink: #1f4fae;
+    --bar: #ffffff;
+    --bar-ink: #2b313c;
+    --bar-line: #d9dde4;
+  }
+  :root[data-theme="dark"] {
+    --bg: #11151c;
+    --bg-alt: #161b24;
+    --paper: #1b212c;
+    --ink: #ffffff;
+    --text: #d5dae3;
+    --muted: #98a1b0;
+    --line: #2a3140;
+    --blue: #3a76ea;
+    --blue-strong: #5b8ff0;
+    --blue-soft: #1c2a44;
+    --link: #8fb3ff;
+    --amber: #e0a92a;
+    --amber-soft: #2a2414;
+    --hero-from: #0c1018;
+    --hero-to: #11151c;
+    --shadow: 0 14px 40px rgba(0, 0, 0, .5);
+    --code: #232a37;
+    --chip: #1f2a40;
+    --chip-ink: #c9d8ff;
+    --bar: #0c1018;
+    --bar-ink: #cfd5df;
+    --bar-line: #222937;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #11151c;
+      --bg-alt: #161b24;
+      --paper: #1b212c;
+      --ink: #ffffff;
+      --text: #d5dae3;
+      --muted: #98a1b0;
+      --line: #2a3140;
+      --blue: #3a76ea;
+      --blue-strong: #5b8ff0;
+      --blue-soft: #1c2a44;
+      --link: #8fb3ff;
+      --amber: #e0a92a;
+      --amber-soft: #2a2414;
+      --hero-from: #0c1018;
+      --hero-to: #11151c;
+      --shadow: 0 14px 40px rgba(0, 0, 0, .5);
+      --code: #232a37;
+      --chip: #1f2a40;
+      --chip-ink: #c9d8ff;
+      --bar: #0c1018;
+      --bar-ink: #cfd5df;
+      --bar-line: #222937;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-padding-top: 70px; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.6 "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  h1, h2, h3 { color: var(--ink); }
+  a { color: var(--link); }
+  a:hover { color: var(--blue-strong); }
+  img { max-width: 100%; height: auto; display: block; }
+  code { font: 14px/1.4 Consolas, "Cascadia Mono", Menlo, monospace; background: var(--code); padding: 1px 5px; border-radius: 3px; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+  /* language switch: every text exists twice */
+  html[lang="es"] [lang="en"]:not(html), html[lang="en"] [lang="es"]:not(html) { display: none !important; }
+
+  /* ---------- top bar ---------- */
+  header.top { position: sticky; top: 0; z-index: 5; background: var(--bar); border-bottom: 1px solid var(--bar-line); }
+  header.top .wrap { display: flex; align-items: center; gap: 18px; height: 58px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 700; font-size: 19px; }
+  .brand img { width: 28px; height: 28px; }
+  header.top nav { display: flex; gap: 18px; margin-left: auto; }
+  header.top nav a { color: var(--bar-ink); text-decoration: none; font-size: 15px; }
+  header.top nav a:hover { color: var(--blue); }
+  .tools { display: flex; gap: 8px; }
+  .seg { display: flex; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+  .seg button { background: none; border: 0; color: var(--bar-ink); padding: 4px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--blue-soft); color: var(--ink); font-weight: 600; }
+
+  /* ---------- hero ---------- */
+  .hero { background: linear-gradient(180deg, var(--hero-from), var(--hero-to)); text-align: center; padding: 56px 0 0; }
+  .hero .logo { width: 96px; height: 96px; margin: 0 auto 6px; }
+  .hero h1 { font-size: 64px; line-height: 1.05; margin: 0 0 12px; letter-spacing: -1px; }
+  .hero .tag { font-size: 22px; margin: 0 auto 10px; max-width: 720px; color: var(--text); }
+  .hero .rel { color: var(--muted); font-size: 15px; margin: 0 0 22px; }
+  .osbtns { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+  .os { display: inline-block; min-width: 190px; background: var(--blue); color: #fff; text-decoration: none; font-weight: 700; font-size: 20px; padding: 12px 22px; border-radius: 4px; }
+  .os:hover { background: var(--blue-strong); color: #fff; }
+  .os.mine { outline: 3px solid var(--blue-soft); outline-offset: 2px; }
+  .os.mine::after { content: " ✓"; }
+  .hero .more { margin: 14px 0 34px; }
+  .bigshot { max-width: 980px; margin: 0 auto -90px; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow); position: relative; background: #111; }
+
+  /* ---------- facts ---------- */
+  .facts { background: var(--paper); border-bottom: 1px solid var(--line); padding: 120px 0 30px; }
+  .facts .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; text-align: center; }
+  .facts b { display: block; font-size: 34px; color: var(--blue); line-height: 1.2; }
+  .facts .lbl { color: var(--muted); font-size: 15px; }
+  .light-note { padding: 30px 0 34px; background: var(--paper); border-bottom: 1px solid var(--line); }
+  .light-note .wrap { max-width: 820px; text-align: center; }
+  .light-note h2 { margin: 0 0 8px; font-size: 24px; }
+  .light-note p { margin: 0; }
+
+  /* ---------- sections ---------- */
+  section { padding: 50px 0; border-top: 1px solid var(--line); }
+  section.alt { background: var(--bg-alt); }
+  section h2 { font-size: 34px; letter-spacing: -.5px; margin: 0 0 6px; }
+  section p.sub { color: var(--muted); margin: 0 0 26px; max-width: 760px; }
+  .shot { border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: #111; box-shadow: var(--shadow); }
+
+  /* downloads */
+  .dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 18px; }
+  .box { background: var(--paper); border: 2px solid var(--line); border-radius: 8px; padding: 22px 24px; }
+  .box.stable { border-color: var(--blue); }
+  .box.night { border-color: var(--amber); }
+  .box h3 { margin: 0 0 2px; font-size: 24px; }
+  .box .ver { color: var(--muted); font-size: 14px; margin-bottom: 12px; }
+  .btn { display: inline-block; background: var(--blue); color: #fff; text-decoration: none; padding: 10px 16px; border-radius: 4px; font-weight: 600; }
+  .btn:hover { background: var(--blue-strong); color: #fff; }
+  .btn.amber { background: var(--amber); color: #1a1406; }
+  .btn.amber:hover { filter: brightness(1.08); color: #1a1406; }
+  .box ul.files { list-style: none; margin: 14px 0 0; padding: 0; font-size: 15px; }
+  .box ul.files li { padding: 6px 0; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 10px; }
+  .box ul.files li span { color: var(--muted); }
+  .note { background: var(--amber-soft); border: 1px solid var(--amber); border-radius: 4px; padding: 10px 14px; font-size: 15px; margin-top: 14px; }
+  .small { color: var(--muted); font-size: 15px; }
+
+  /* features */
+  .feat { display: grid; grid-template-columns: 1fr 1.45fr; gap: 40px; align-items: center; padding: 34px 0; }
+  .feat.flip { grid-template-columns: 1.45fr 1fr; }
+  .feat.flip .text { order: 2; }
+  .feat + .feat { border-top: 1px solid var(--line); }
+  .feat h3 { margin: 0 0 10px; font-size: 26px; line-height: 1.25; }
+  .feat p { margin: 0 0 8px; }
+  .feat ul { margin: 6px 0 0; padding-left: 20px; }
+  .eyebrow { display: inline-block; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--chip-ink); background: var(--chip); border-radius: 3px; padding: 2px 8px; margin-bottom: 10px; }
+  .band-title { font-size: 26px; margin: 44px 0 16px; }
+  .discs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 16px; }
+  .disc { background: var(--paper); border: 1px solid var(--line); border-top: 4px solid var(--blue); border-radius: 6px; padding: 20px; }
+  .disc .dname { font-size: 30px; font-weight: 800; color: var(--ink); letter-spacing: -.5px; }
+  .disc .dspec { font-size: 13px; color: var(--link); margin: 2px 0 10px; }
+  .disc p { margin: 0; }
+
+  /* steps + gallery */
+  ol.steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 14px; counter-reset: st; }
+  ol.steps li { counter-increment: st; background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 54px 14px 14px; position: relative; font-size: 15px; }
+  ol.steps li::before { content: counter(st); position: absolute; top: 12px; left: 14px; width: 32px; height: 32px; border-radius: 50%; background: var(--blue); color: #fff; font-weight: 800; display: grid; place-items: center; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr)); gap: 14px; }
+  .gallery figure { margin: 0; }
+  .gallery img { border-radius: 4px; border: 1px solid var(--line); }
+  .gallery figcaption { font-size: 14px; color: var(--muted); margin-top: 5px; }
+
+  /* faq */
+  .faq { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 10px 16px; align-items: start; }
+  details { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 14px 18px; }
+  details[open] { border-color: var(--blue); }
+  details summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+  details p { margin: 8px 0 2px; }
+
+  /* credits */
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 26px; }
+  .cols h3 { margin: 0 0 6px; font-size: 20px; }
+  .names { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .names li { background: var(--chip); color: var(--chip-ink); border-radius: 3px; padding: 3px 10px; font-weight: 600; }
+  .cols ul.plain { margin: 6px 0; padding-left: 18px; }
+
+  /* give back (as Krita does before its footer) */
+  .giveback { text-align: center; padding: 60px 0; background: var(--paper); border-top: 1px solid var(--line); }
+  .giveback h2 { font-size: 34px; margin: 0 0 10px; }
+  .giveback p { max-width: 680px; margin: 0 auto 22px; }
+  .gb-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+  .btn.ghost { background: transparent; color: var(--link); border: 2px solid var(--blue); }
+  .btn.ghost:hover { background: var(--blue-soft); color: var(--link); }
+
+  /* footer (VLC / Audacity layout) */
+  footer { background: var(--bg-alt); border-top: 1px solid var(--line); padding: 44px 0 26px; font-size: 15px; }
+  .fgrid { display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 28px; }
+  .fbrand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 22px; color: var(--ink); text-decoration: none; }
+  .fbrand img { width: 34px; height: 34px; }
+  .fabout { color: var(--muted); margin: 10px 0 14px; max-width: 320px; }
+  footer h4 { margin: 4px 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink); }
+  footer ul { list-style: none; padding: 0; margin: 0; }
+  footer li { margin: 5px 0; }
+  footer li a { color: var(--text); text-decoration: none; }
+  footer li a:hover { color: var(--link); text-decoration: underline; }
+  .fbottom { margin-top: 34px; padding-top: 18px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; align-items: center; }
+  .legal { color: var(--muted); font-size: 13px; max-width: 760px; margin: 0; }
+
+  @media (max-width: 860px) {
+    header.top nav { display: none; }
+    .hero h1 { font-size: 46px; }
+    .hero .tag { font-size: 19px; }
+    .facts .grid4 { grid-template-columns: repeat(2, 1fr); }
+    .bigshot { margin-bottom: -40px; }
+    .facts { padding-top: 70px; }
+    .feat, .feat.flip { grid-template-columns: 1fr; gap: 18px; }
+    .feat.flip .text { order: 0; }
+    .fgrid { grid-template-columns: 1fr 1fr; }
+    section h2 { font-size: 28px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#"><img src="site/favicon.png" alt="" width="28" height="28">Kinodisc</a>
+    <nav>
+      <a href="#descargar"><span lang="es">Descargar</span><span lang="en">Download</span></a>
+      <a href="#funciones"><span lang="es">Qué hace</span><span lang="en">Features</span></a>
+      <a href="#como"><span lang="es">Cómo se usa</span><span lang="en">How to use</span></a>
+      <a href="#preguntas"><span lang="es">Preguntas</span><span lang="en">FAQ</span></a>
+      <a href="#creditos"><span lang="es">Créditos</span><span lang="en">Credits</span></a>
+      <a href="https://github.com/Nicolasalucin/kinodisc">GitHub</a>
+    </nav>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="Tema / Theme">
+        <button type="button" data-theme-set="light" title="Claro / Light">☀</button>
+        <button type="button" data-theme-set="auto" title="Automático / Auto">A</button>
+        <button type="button" data-theme-set="dark" title="Oscuro / Dark">☾</button>
+      </div>
+      <div class="seg" role="group" aria-label="Idioma / Language">
+        <button type="button" data-lang-set="es">ES</button>
+        <button type="button" data-lang-set="en">EN</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+<div class="hero">
+  <div class="wrap">
+    <img class="logo" src="site/icon@2x.png" width="96" height="96" alt="">
+    <h1>Kinodisc</h1>
+    <p class="tag">
+      <span lang="es">Tus vídeos en un DVD o Blu-ray con menú, como los de las películas.</span>
+      <span lang="en">Your videos on a DVD or Blu-ray with a menu, like the ones in films.</span>
+    </p>
+    <p class="rel" id="hero-rel"><span lang="es">Gratis · código abierto · Windows, macOS y Linux</span><span lang="en">Free · open source · Windows, macOS and Linux</span></p>
+    <div class="osbtns">
+      <a class="os" data-os="win" href="https://github.com/Nicolasalucin/kinodisc/releases/latest">Windows</a>
+      <a class="os" data-os="mac" href="https://github.com/Nicolasalucin/kinodisc/releases/latest">macOS</a>
+      <a class="os" data-os="linux" href="https://github.com/Nicolasalucin/kinodisc/releases/latest">Linux</a>
+    </div>
+    <p class="more"><a href="#descargar"><span lang="es">Otras descargas y la versión nightly</span><span lang="en">Other downloads and the nightly version</span></a></p>
+    <div class="bigshot"><img src="screenshots/02-menu-editor.png" width="1280" height="720" alt="Editor de menús de Kinodisc con cuatro episodios"></div>
+  </div>
+</div>
+
+<div class="facts">
+  <div class="wrap grid4">
+    <div><b>6 MB</b><span class="lbl" lang="es">el instalador de Windows</span><span class="lbl" lang="en">the Windows installer</span></div>
+    <div><b><span lang="es">hasta 99,7&nbsp;%</span><span lang="en">up to 99.7&nbsp;%</span></b><span class="lbl" lang="es">del disco aprovechado, medido</span><span class="lbl" lang="en">of the disc used, measured</span></div>
+    <div><b>3</b><span class="lbl" lang="es">tipos de disco: DVD, AVCHD y Blu-ray</span><span class="lbl" lang="en">disc types: DVD, AVCHD and Blu-ray</span></div>
+    <div><b>0</b><span class="lbl" lang="es">anuncios, marcas de agua o cuentas</span><span class="lbl" lang="en">ads, watermarks or accounts</span></div>
+  </div>
+</div>
+
+<div class="light-note">
+  <div class="wrap">
+    <h2><span lang="es">Liviano de verdad</span><span lang="en">Genuinely light</span></h2>
+    <p>
+      <span lang="es">Kinodisc está escrito en Rust y usa el motor web que ya trae tu sistema (WebView2 en Windows) para dibujar la ventana, en vez de traer un navegador entero adentro como hacen muchas apps. Por eso el instalador pesa unos 6 MB y el programa arranca rápido. El trabajo pesado (codificar el vídeo) lo hace FFmpeg, que se descarga una sola vez.</span>
+      <span lang="en">Kinodisc is written in Rust and draws its window with the web engine your system already has (WebView2 on Windows), instead of bundling a whole browser like many apps do. That is why the installer is about 6 MB and the program starts fast. The heavy work (encoding the video) is done by FFmpeg, downloaded once.</span>
+    </p>
+  </div>
+</div>
+
+<section id="descargar">
+  <div class="wrap">
+    <h2><span lang="es">Descargar</span><span lang="en">Download</span></h2>
+    <p class="sub">
+      <span lang="es">Hay dos versiones. Si no sabes cuál elegir, usa la <strong>estable</strong>.</span>
+      <span lang="en">There are two versions. If you are not sure, use the <strong>stable</strong> one.</span>
+    </p>
+    <div class="dl">
+      <div class="box stable" id="stable">
+        <h3><span lang="es">Versión estable</span><span lang="en">Stable version</span></h3>
+        <div class="ver" data-ver><span lang="es">La más probada.</span><span lang="en">The most tested.</span></div>
+        <a class="btn" data-main href="https://github.com/Nicolasalucin/kinodisc/releases/latest"><span lang="es">Ver la versión estable</span><span lang="en">See the stable version</span></a>
+        <ul class="files" data-files></ul>
+      </div>
+      <div class="box night" id="nightly">
+        <h3>Nightly</h3>
+        <div class="ver" data-ver><span lang="es">Lo más nuevo, con menos pruebas.</span><span lang="en">The newest, less tested.</span></div>
+        <a class="btn amber" data-main href="https://github.com/Nicolasalucin/kinodisc/releases"><span lang="es">Ver las nightlies</span><span lang="en">See the nightlies</span></a>
+        <ul class="files" data-files></ul>
+        <div class="note">
+          <span lang="es">La nightly tiene las funciones nuevas antes que nadie, pero puede tener errores. Para un disco importante, usa la estable.</span>
+          <span lang="en">The nightly gets new features first, but it may have bugs. For an important disc, use the stable version.</span>
+        </div>
+      </div>
+    </div>
+    <p class="small" style="margin-top:16px">
+      <span lang="es">Cada versión trae <code>SHA256SUMS.txt</code> para comprobar las descargas. En Windows, la primera vez Kinodisc ofrece bajar FFmpeg y DVDAuthor (unos 120 MB), comprobados. En Linux y macOS se instalan con el gestor de paquetes (ver <a href="#preguntas">preguntas</a>).</span>
+      <span lang="en">Each release includes <code>SHA256SUMS.txt</code> to check the downloads. On Windows, the first time Kinodisc offers to download FFmpeg and DVDAuthor (about 120 MB), checked. On Linux and macOS install them with the package manager (see the <a href="#preguntas">FAQ</a>).</span>
+    </p>
+  </div>
+</section>
+
+<section id="funciones" class="alt">
+  <div class="wrap">
+    <h2><span lang="es">Qué hace</span><span lang="en">What it does</span></h2>
+    <p class="sub">
+      <span lang="es">Todo lo que necesitas para un disco completo, en una sola ventana. Las guías paso a paso están en <a href="https://github.com/Nicolasalucin/kinodisc/blob/main/docs/GUIA-DE-USO.md">español</a> y en <a href="https://github.com/Nicolasalucin/kinodisc/blob/main/docs/USER_GUIDE.md">inglés</a>.</span>
+      <span lang="en">Everything a full disc needs, in one window. Step-by-step guides in <a href="https://github.com/Nicolasalucin/kinodisc/blob/main/docs/USER_GUIDE.md">English</a> and <a href="https://github.com/Nicolasalucin/kinodisc/blob/main/docs/GUIA-DE-USO.md">Spanish</a>.</span>
+    </p>
+
+    <div class="feat">
+      <div class="text">
+        <div class="eyebrow"><span lang="es">Menú</span><span lang="en">Menu</span></div>
+        <h3><span lang="es">Menús como los de las películas</span><span lang="en">Menus like the ones in films</span></h3>
+        <p><span lang="es">Elige una plantilla (boda, cumpleaños, viaje, serie, cine antiguo…), pon un título y una música de fondo, y mueve los botones donde quieras. Para series largas hay plantillas de 12, 18 o 24 episodios por página.</span>
+        <span lang="en">Pick a template (wedding, birthday, trip, TV series, old cinema…), add a title and background music, and place the buttons where you like. Long series get templates with 12, 18 or 24 episodes per page.</span></p>
+        <ul>
+          <li><span lang="es">Miniaturas fijas o en movimiento</span><span lang="en">Still or moving thumbnails</span></li>
+          <li><span lang="es">Menús de escenas para saltar a cada capítulo</span><span lang="en">Scene menus to jump to each chapter</span></li>
+          <li><span lang="es">Intro al poner el disco</span><span lang="en">An intro when the disc starts</span></li>
+        </ul>
+      </div>
+      <div class="shot"><img src="screenshots/11-templates.png" width="1280" height="720" alt="Plantillas de menú" loading="lazy"></div>
+    </div>
+
+    <div class="feat flip">
+      <div class="text">
+        <div class="eyebrow"><span lang="es">Vídeos</span><span lang="en">Videos</span></div>
+        <h3><span lang="es">Recortar y poner capítulos</span><span lang="en">Trim and add chapters</span></h3>
+        <p><span lang="es">Corta el principio y el final de cada vídeo al fotograma, con la onda del sonido a la vista. Los capítulos se pueden poner a mano o en los cambios de escena, de forma automática.</span>
+        <span lang="en">Cut the start and end of each video to the frame, with the sound wave in view. Chapters can be set by hand or at scene changes, automatically.</span></p>
+        <p><span lang="es">También une varios clips en un episodio y arma presentaciones de fotos con música.</span><span lang="en">It also joins several clips into one episode and makes photo slideshows with music.</span></p>
+      </div>
+      <div class="shot"><img src="screenshots/04-videos.png" width="1280" height="720" alt="Recorte y capítulos" loading="lazy"></div>
+    </div>
+
+    <div class="feat">
+      <div class="text">
+        <div class="eyebrow"><span lang="es">Audio y subtítulos</span><span lang="en">Audio and subtitles</span></div>
+        <h3><span lang="es">Idiomas de audio y subtítulos</span><span lang="en">Audio and subtitle languages</span></h3>
+        <p><span lang="es">Hasta 8 pistas de audio y 32 de subtítulos por título en DVD. Los subtítulos .srt, .ass y .vtt se convierten solos. Si tu reproductor no muestra subtítulos, se pueden dibujar dentro de la imagen.</span>
+        <span lang="en">Up to 8 audio tracks and 32 subtitle tracks per DVD title. .srt, .ass and .vtt subtitles are converted for you. If your player shows no subtitles, they can be drawn into the picture.</span></p>
+        <p><span lang="es">Una casilla iguala el volumen de todos los episodios.</span><span lang="en">One checkbox evens out the volume of all episodes.</span></p>
+      </div>
+      <div class="shot"><img src="screenshots/06-audio-subtitles.png" width="1280" height="720" alt="Audio y subtítulos" loading="lazy"></div>
+    </div>
+
+    <div class="feat flip">
+      <div class="text">
+        <div class="eyebrow"><span lang="es">Vista previa</span><span lang="en">Preview</span></div>
+        <h3><span lang="es">Pruébalo antes de grabar</span><span lang="en">Try it before you burn</span></h3>
+        <p><span lang="es">La vista previa tiene un mando virtual: navegas el menú como en el televisor. Antes de grabar, un verificador revisa la estructura de cada imagen.</span>
+        <span lang="en">The preview has a virtual remote: you move through the menu as on the TV. Before burning, a verifier checks the structure of every image.</span></p>
+      </div>
+      <div class="shot"><img src="screenshots/05-preview.png" width="1280" height="720" alt="Vista previa con mando" loading="lazy"></div>
+    </div>
+
+    <div class="feat">
+      <div class="text">
+        <div class="eyebrow"><span lang="es">Espacio y calidad</span><span lang="en">Space and quality</span></div>
+        <h3><span lang="es">El disco bien lleno, sin calcular nada</span><span lang="en">A well-filled disc, no maths</span></h3>
+        <p><span lang="es">Kinodisc reparte el espacio entre los episodios según lo difícil de cada uno y llena el disco en una sola codificación: en dos discos completos de prueba llegó al 99,70 % y al 99,41 %. Una barra te muestra cuánto ocupa y con qué calidad.</span>
+        <span lang="en">Kinodisc shares the space among the episodes by how hard each one is and fills the disc in one encode: 99.70 % and 99.41 % on two full test discs. A bar shows how full the disc is and at what quality.</span></p>
+      </div>
+      <div class="shot"><img src="screenshots/12-space.png" width="1280" height="720" alt="Espacio y calidad" loading="lazy"></div>
+    </div>
+
+    <div class="feat flip">
+      <div class="text">
+        <div class="eyebrow"><span lang="es">Imagen</span><span lang="en">Picture</span></div>
+        <h3><span lang="es">Arreglar el vídeo</span><span lang="en">Fix the video</span></h3>
+        <p><span lang="es">Girar y espejar vídeos del celular, recortar bordes negros (los detecta solo), brillo, contraste, quitar ruido y un fondo desenfocado detrás de los vídeos verticales.</span>
+        <span lang="en">Rotate and mirror phone videos, crop black borders (found automatically), brightness, contrast, noise removal and a blurred background behind vertical videos.</span></p>
+      </div>
+      <div class="shot"><img src="screenshots/09-picture-fixes.png" width="1280" height="720" alt="Arreglar la imagen" loading="lazy"></div>
+    </div>
+
+    <div class="feat">
+      <div class="text">
+        <div class="eyebrow"><span lang="es">Producir disco</span><span lang="en">Produce disc</span></div>
+        <h3><span lang="es">ISO, carpeta o grabar directo</span><span lang="en">ISO, folder or burn directly</span></h3>
+        <p><span lang="es">Genera una imagen .iso, una carpeta VIDEO_TS o BDMV (para un pendrive o Kodi), o graba el disco desde la app. Si el proyecto no entra, lo reparte en varios discos.</span>
+        <span lang="en">Make an .iso image, a VIDEO_TS or BDMV folder (for a USB stick or Kodi), or burn the disc from the app. If the project does not fit, it splits it over several discs.</span></p>
+        <p><span lang="es">También graba discos de datos y carátulas para imprimir.</span><span lang="en">It also burns data discs and prints covers and disc labels.</span></p>
+      </div>
+      <div class="shot"><img src="screenshots/07-production.png" width="1280" height="720" alt="Producir disco" loading="lazy"></div>
+    </div>
+
+    <h3 class="band-title"><span lang="es">Qué discos hace</span><span lang="en">Which discs it makes</span></h3>
+    <div class="discs">
+      <div class="disc">
+        <div class="dname">DVD-Video</div>
+        <div class="dspec">DVD-5 · DVD-9 · MPEG-2 · PAL/NTSC · 4:3/16:9</div>
+        <p><span lang="es">El de siempre. Se ve en casi cualquier reproductor de DVD, en las PlayStation de la 2 a la 5 y en la computadora.</span><span lang="en">The classic. Plays on almost any DVD player, on PlayStation 2 to 5 and on computers.</span></p>
+      </div>
+      <div class="disc">
+        <div class="dname">AVCHD</div>
+        <div class="dspec"><span lang="es">en un DVD común</span><span lang="en">on a regular DVD</span> · H.264 · 720p / 1080i / 1080p</div>
+        <p><span lang="es">Imagen HD en un DVD virgen barato. Se ve en reproductores de Blu-ray que leen AVCHD, en PS3 y en PS4.</span><span lang="en">HD picture on a cheap blank DVD. Plays on Blu-ray players that read AVCHD, on PS3 and on PS4.</span></p>
+      </div>
+      <div class="disc">
+        <div class="dname">Blu-ray</div>
+        <div class="dspec">BD-25 · BD-50 · H.264</div>
+        <p><span lang="es">Para horas de vídeo en alta definición. Necesita una grabadora y discos Blu-ray.</span><span lang="en">For hours of high-definition video. Needs a Blu-ray burner and blank Blu-ray discs.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="como">
+  <div class="wrap">
+    <h2><span lang="es">Cómo se usa</span><span lang="en">How to use it</span></h2>
+    <p class="sub"><span lang="es">La primera vez se abre una guía que te lleva paso a paso.</span><span lang="en">The first time, a guide takes you through each step.</span></p>
+    <ol class="steps">
+      <li lang="es"><strong>Proyecto nuevo</strong>: elige DVD o Blu-ray/AVCHD.</li>
+      <li lang="en"><strong>New project</strong>: choose DVD or Blu-ray/AVCHD.</li>
+      <li lang="es"><strong>Importa los vídeos</strong> (o arrástralos a la ventana): cada uno es un episodio.</li>
+      <li lang="en"><strong>Import the videos</strong> (or drag them onto the window): each one becomes an episode.</li>
+      <li lang="es">En <strong>Vídeos</strong> recorta y pon capítulos; en <strong>Audio y subtítulos</strong> elige los idiomas.</li>
+      <li lang="en">In <strong>Videos</strong>, trim and add chapters; in <strong>Audio and subtitles</strong>, set the languages.</li>
+      <li lang="es">En <strong>Menú</strong> elige una plantilla y escribe el título.</li>
+      <li lang="en">In <strong>Menu</strong>, pick a template and write the title.</li>
+      <li lang="es">Pruébalo en <strong>Vista previa</strong> con el mando virtual.</li>
+      <li lang="en">Try it in <strong>Preview</strong> with the virtual remote.</li>
+      <li lang="es"><strong>Producir disco</strong>: ISO, carpeta o grabar.</li>
+      <li lang="en"><strong>Produce disc</strong>: ISO, folder or burn.</li>
+    </ol>
+
+    <h3 class="band-title"><span lang="es">Capturas</span><span lang="en">Screenshots</span></h3>
+    <div class="gallery">
+      <figure><a href="screenshots/01-welcome.png"><img src="screenshots/01-welcome.png" width="1280" height="720" alt="" loading="lazy"></a><figcaption><span lang="es">Inicio con los proyectos recientes</span><span lang="en">Start screen with recent projects</span></figcaption></figure>
+      <figure><a href="screenshots/02-menu-editor.png"><img src="screenshots/02-menu-editor.png" width="1280" height="720" alt="" loading="lazy"></a><figcaption><span lang="es">Editor de menús</span><span lang="en">Menu editor</span></figcaption></figure>
+      <figure><a href="screenshots/04-videos.png"><img src="screenshots/04-videos.png" width="1280" height="720" alt="" loading="lazy"></a><figcaption><span lang="es">Recorte y capítulos</span><span lang="en">Trim and chapters</span></figcaption></figure>
+      <figure><a href="screenshots/05-preview.png"><img src="screenshots/05-preview.png" width="1280" height="720" alt="" loading="lazy"></a><figcaption><span lang="es">Vista previa con mando</span><span lang="en">Preview with remote</span></figcaption></figure>
+      <figure><a href="screenshots/06-audio-subtitles.png"><img src="screenshots/06-audio-subtitles.png" width="1280" height="720" alt="" loading="lazy"></a><figcaption><span lang="es">Audio y subtítulos</span><span lang="en">Audio and subtitles</span></figcaption></figure>
+      <figure><a href="screenshots/07-production.png"><img src="screenshots/07-production.png" width="1280" height="720" alt="" loading="lazy"></a><figcaption><span lang="es">Producir el disco</span><span lang="en">Produce the disc</span></figcaption></figure>
+      <figure><a href="screenshots/09-picture-fixes.png"><img src="screenshots/09-picture-fixes.png" width="1280" height="720" alt="" loading="lazy"></a><figcaption><span lang="es">Arreglar la imagen</span><span lang="en">Picture fixes</span></figcaption></figure>
+      <figure><a href="screenshots/11-templates.png"><img src="screenshots/11-templates.png" width="1280" height="720" alt="" loading="lazy"></a><figcaption><span lang="es">Plantillas de menú</span><span lang="en">Menu templates</span></figcaption></figure>
+      <figure><a href="screenshots/12-space.png"><img src="screenshots/12-space.png" width="1280" height="720" alt="" loading="lazy"></a><figcaption><span lang="es">Espacio de cada episodio</span><span lang="en">Each episode's share</span></figcaption></figure>
+      <figure><a href="screenshots/08-light-theme.png"><img src="screenshots/08-light-theme.png" width="1280" height="720" alt="" loading="lazy"></a><figcaption><span lang="es">La app también en tema claro</span><span lang="en">The app in its light theme too</span></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="preguntas" class="alt">
+  <div class="wrap">
+    <h2><span lang="es">Preguntas frecuentes</span><span lang="en">Questions</span></h2>
+    <p class="sub"><span lang="es">Lo que más se pregunta. Si no está acá, abre un <a href="https://github.com/Nicolasalucin/kinodisc/issues">issue en GitHub</a>.</span><span lang="en">The most common questions. If yours is not here, open an <a href="https://github.com/Nicolasalucin/kinodisc/issues">issue on GitHub</a>.</span></p>
+    <div class="faq">
+      <details>
+        <summary><span lang="es">¿Cuesta algo? ¿Tiene publicidad o marca de agua?</span><span lang="en">Does it cost anything? Ads or watermarks?</span></summary>
+        <p><span lang="es">No. Es gratis, de código abierto (GPL-3.0) y no pone marcas en tus discos.</span><span lang="en">No. It is free, open source (GPL-3.0) and puts no marks on your discs.</span></p>
+      </details>
+      <details>
+        <summary><span lang="es">¿DVD o AVCHD? ¿Cuál elijo?</span><span lang="en">DVD or AVCHD? Which one?</span></summary>
+        <p><span lang="es">DVD-Video se ve en casi cualquier reproductor, pero en definición estándar. AVCHD usa un DVD común con imagen HD (720p o 1080), y se ve en reproductores de Blu-ray que leen AVCHD y en PS3 y PS4; un reproductor de DVD común no lo lee. Blu-ray necesita una grabadora y discos Blu-ray.</span>
+        <span lang="en">DVD-Video plays on almost any player, in standard definition. AVCHD uses a regular DVD with an HD picture (720p or 1080) and plays on Blu-ray players that read AVCHD and on PS3 and PS4; a plain DVD player cannot read it. Blu-ray needs a Blu-ray burner and blank Blu-ray discs.</span></p>
+      </details>
+      <details>
+        <summary><span lang="es">¿Qué necesito instalar en Linux o macOS?</span><span lang="en">What do I need on Linux or macOS?</span></summary>
+        <p><span lang="es">Debian/Ubuntu: <code>sudo apt install ffmpeg dvdauthor dvd+rw-tools xorriso</code> · Fedora: <code>sudo dnf install ffmpeg dvdauthor dvd+rw-tools xorriso</code> · Arch: <code>sudo pacman -S --needed ffmpeg dvdauthor dvd+rw-tools libisoburn</code> · macOS: <code>brew install ffmpeg dvdauthor</code>. En la barra de estado, «Herramientas» muestra qué falta.</span>
+        <span lang="en">Debian/Ubuntu: <code>sudo apt install ffmpeg dvdauthor dvd+rw-tools xorriso</code> · Fedora: <code>sudo dnf install ffmpeg dvdauthor dvd+rw-tools xorriso</code> · Arch: <code>sudo pacman -S --needed ffmpeg dvdauthor dvd+rw-tools libisoburn</code> · macOS: <code>brew install ffmpeg dvdauthor</code>. In the status bar, "Tools" shows what is missing.</span></p>
+      </details>
+      <details>
+        <summary><span lang="es">¿Se conecta a internet? ¿Manda mis datos?</span><span lang="en">Does it go online? Does it send my data?</span></summary>
+        <p><span lang="es">Funciona sin internet. Solo se conecta para bajar las herramientas de vídeo cuando se lo pides (archivos fijos y comprobados) y, como mucho una vez al día, para preguntarle a GitHub si hay una versión nueva. No manda nada sobre ti, y esa consulta se apaga en Ayuda.</span>
+        <span lang="en">It works offline. It only connects to download the video tools when you ask (pinned, checked files) and, at most once a day, to ask GitHub whether a newer version exists. Nothing about you is sent, and that check can be turned off in Help.</span></p>
+      </details>
+      <details>
+        <summary><span lang="es">¿Hay una versión para la línea de comandos?</span><span lang="en">Is there a command-line version?</span></summary>
+        <p><span lang="es">Sí: <code>kinodisc-cli</code> usa el mismo motor, para guiones y para hacer muchos discos seguidos. Viene en cada versión, también para FreeBSD. Ejemplos en el <a href="https://github.com/Nicolasalucin/kinodisc#command-line">README</a>.</span>
+        <span lang="en">Yes: <code>kinodisc-cli</code> uses the same engine, for scripts and batches of discs. It ships with every release, FreeBSD included. Examples in the <a href="https://github.com/Nicolasalucin/kinodisc#command-line">README</a>.</span></p>
+      </details>
+      <details>
+        <summary><span lang="es">Encontré un error, ¿dónde lo cuento?</span><span lang="en">I found a bug, where do I report it?</span></summary>
+        <p><span lang="es">En <a href="https://github.com/Nicolasalucin/kinodisc/issues">GitHub Issues</a>. Si puedes, di qué versión usas, qué tipo de disco hacías y qué pasó.</span><span lang="en">On <a href="https://github.com/Nicolasalucin/kinodisc/issues">GitHub Issues</a>. If you can, say which version you use, what kind of disc you were making and what happened.</span></p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section id="creditos">
+  <div class="wrap">
+    <h2><span lang="es">Créditos</span><span lang="en">Credits</span></h2>
+    <p class="sub"><span lang="es">Kinodisc existe gracias a la gente que lo prueba y al software libre en el que se apoya.</span><span lang="en">Kinodisc exists thanks to the people who test it and the free software it builds on.</span></p>
+    <div class="cols">
+      <div>
+        <h3><span lang="es">Comunidad</span><span lang="en">Community</span></h3>
+        <p style="margin:0" class="small"><span lang="es">Gracias por encontrar errores y proponer mejoras:</span><span lang="en">Thanks for finding bugs and suggesting improvements:</span></p>
+        <ul class="names">
+          <li>OhItsStefan</li><li>Infinite_Silver483</li><li>Narrow-Chard4152</li><li>Mirandopacuenca67</li><li>Carllito7</li><li>XfheDev</li><li>SpaceAce242</li>
+        </ul>
+      </div>
+      <div>
+        <h3><span lang="es">Hecho con</span><span lang="en">Built with</span></h3>
+        <ul class="plain">
+          <li><a href="https://ffmpeg.org">FFmpeg</a> <span lang="es">(codificación; se descarga aparte, LGPL/GPL)</span><span lang="en">(encoding; downloaded separately, LGPL/GPL)</span></li>
+          <li><a href="https://dvdauthor.sourceforge.net">DVDAuthor</a> <span lang="es">(estructura del DVD, GPL)</span><span lang="en">(DVD structure, GPL)</span></li>
+          <li><a href="https://tauri.app">Tauri</a>, <a href="https://www.rust-lang.org">Rust</a> <span lang="es">y</span><span lang="en">and</span> <a href="https://svelte.dev">Svelte</a></li>
+          <li><span lang="es">Fuente</span><span lang="en">Font</span> <a href="https://github.com/rsms/inter">Inter</a> (SIL OFL 1.1)</li>
+          <li><span lang="es">Los discos AVCHD y Blu-ray siguen las estructuras de</span><span lang="en">AVCHD and Blu-ray discs follow the structures of</span> <a href="https://github.com/justdan96/tsMuxer">tsMuxeR</a> (Apache 2.0)</li>
+        </ul>
+      </div>
+      <div>
+        <h3><span lang="es">Licencia</span><span lang="en">License</span></h3>
+        <p style="margin:6px 0"><span lang="es">Kinodisc es software libre bajo la <a href="https://github.com/Nicolasalucin/kinodisc/blob/main/LICENSE">GPL-3.0-or-later</a>: puedes usarlo, estudiarlo, cambiarlo y compartirlo. Las capturas usan cortos libres de la Blender Foundation.</span>
+        <span lang="en">Kinodisc is free software under the <a href="https://github.com/Nicolasalucin/kinodisc/blob/main/LICENSE">GPL-3.0-or-later</a>: you may use, study, change and share it. The screenshots use open films by the Blender Foundation.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="giveback">
+  <div class="wrap">
+    <h2><span lang="es">Ayuda a mejorar Kinodisc</span><span lang="en">Help make Kinodisc better</span></h2>
+    <p><span lang="es">Kinodisc es un proyecto chico que mejora gracias a quienes lo prueban. Si un disco no se ve en tu reproductor, si algo te confunde o si se te ocurre una idea, cuéntalo: así fueron saliendo muchas de las mejoras.</span>
+    <span lang="en">Kinodisc is a small project that gets better thanks to the people who test it. If a disc does not play on your player, if something is confusing or if you have an idea, say so: that is where many of the improvements came from.</span></p>
+    <div class="gb-actions">
+      <a class="btn" href="https://github.com/Nicolasalucin/kinodisc/issues/new"><span lang="es">Contar un error o una idea</span><span lang="en">Report a bug or an idea</span></a>
+      <a class="btn ghost" href="https://github.com/Nicolasalucin/kinodisc"><span lang="es">Darle una estrella en GitHub</span><span lang="en">Star it on GitHub</span></a>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div>
+        <a class="fbrand" href="#"><img src="site/icon.png" alt="" width="34" height="34">Kinodisc</a>
+        <p class="fabout"><span lang="es">Discos DVD, AVCHD y Blu-ray con menús, gratis y de código abierto.</span><span lang="en">DVD, AVCHD and Blu-ray discs with menus, free and open source.</span></p>
+      </div>
+      <div>
+        <h4><span lang="es">Descargar</span><span lang="en">Download</span></h4>
+        <ul>
+          <li><a href="#descargar">Windows</a></li>
+          <li><a href="#descargar">macOS</a></li>
+          <li><a href="#descargar">Linux</a></li>
+          <li><a href="#nightly">Nightly</a></li>
+          <li><a href="https://github.com/Nicolasalucin/kinodisc/releases"><span lang="es">Todas las versiones</span><span lang="en">All releases</span></a></li>
+        </ul>
+      </div>
+      <div>
+        <h4><span lang="es">Ayuda</span><span lang="en">Help</span></h4>
+        <ul>
+          <li><a href="https://github.com/Nicolasalucin/kinodisc/blob/main/docs/GUIA-DE-USO.md"><span lang="es">Guía de uso</span><span lang="en">Guide (Spanish)</span></a></li>
+          <li><a href="https://github.com/Nicolasalucin/kinodisc/blob/main/docs/USER_GUIDE.md"><span lang="es">Guía en inglés</span><span lang="en">User guide</span></a></li>
+          <li><a href="#preguntas"><span lang="es">Preguntas frecuentes</span><span lang="en">FAQ</span></a></li>
+          <li><a href="https://github.com/Nicolasalucin/kinodisc/issues"><span lang="es">Reportar un error</span><span lang="en">Report a bug</span></a></li>
+        </ul>
+      </div>
+      <div>
+        <h4><span lang="es">Proyecto</span><span lang="en">Project</span></h4>
+        <ul>
+          <li><a href="https://github.com/Nicolasalucin/kinodisc"><span lang="es">Código fuente</span><span lang="en">Source code</span></a></li>
+          <li><a href="https://github.com/Nicolasalucin/kinodisc/blob/main/CHANGELOG.md"><span lang="es">Registro de cambios</span><span lang="en">Changelog</span></a></li>
+          <li><a href="https://github.com/Nicolasalucin/kinodisc/blob/main/ROADMAP.md"><span lang="es">Hoja de ruta</span><span lang="en">Roadmap</span></a></li>
+          <li><a href="https://github.com/Nicolasalucin/kinodisc/blob/main/LICENSE"><span lang="es">Licencia</span><span lang="en">License</span></a></li>
+          <li><a href="#creditos"><span lang="es">Créditos</span><span lang="en">Credits</span></a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="fbottom">
+      <p class="legal">
+        <span lang="es">Kinodisc se entrega «tal cual», sin garantía; revisa la imagen o la carpeta del disco antes de grabar. DVD, Blu-ray, AVCHD y PlayStation son marcas de sus dueños; Kinodisc no está asociado a ellos.</span>
+        <span lang="en">Kinodisc is provided "as is", without warranty; check the disc image or folder before burning. DVD, Blu-ray, AVCHD and PlayStation are trademarks of their owners; Kinodisc is not affiliated with them.</span>
+      </p>
+      <div class="seg" role="group" aria-label="Idioma / Language">
+        <button type="button" data-lang-set="es">Español</button>
+        <button type="button" data-lang-set="en">English</button>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement;
+
+  // ---- language ----
+  var saved = null;
+  try { saved = localStorage.getItem("kd-lang"); } catch (e) {}
+  var lang = saved || ((navigator.language || "es").toLowerCase().indexOf("es") === 0 ? "es" : "en");
+  function setLang(l) {
+    root.lang = l;
+    document.querySelectorAll("[data-lang-set]").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.dataset.langSet === l ? "true" : "false");
+    });
+    try { localStorage.setItem("kd-lang", l); } catch (e) {}
+  }
+  setLang(lang);
+  document.querySelectorAll("[data-lang-set]").forEach(function (b) {
+    b.addEventListener("click", function () { setLang(b.dataset.langSet); });
+  });
+
+  // ---- theme: light, dark or follow the system ----
+  function currentTheme() {
+    var t = null;
+    try { t = localStorage.getItem("kd-theme"); } catch (e) {}
+    return t === "light" || t === "dark" ? t : "auto";
+  }
+  function setTheme(t) {
+    if (t === "auto") root.removeAttribute("data-theme"); else root.setAttribute("data-theme", t);
+    try { if (t === "auto") localStorage.removeItem("kd-theme"); else localStorage.setItem("kd-theme", t); } catch (e) {}
+    document.querySelectorAll("[data-theme-set]").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.dataset.themeSet === t ? "true" : "false");
+    });
+  }
+  setTheme(currentTheme());
+  document.querySelectorAll("[data-theme-set]").forEach(function (b) {
+    b.addEventListener("click", function () { setTheme(b.dataset.themeSet); });
+  });
+
+  // ---- downloads from the GitHub releases ----
+  var ua = navigator.userAgent;
+  var os = /Windows/i.test(ua) ? "win" : /Mac OS X|Macintosh/i.test(ua) ? "mac" : /Linux/i.test(ua) && !/Android/i.test(ua) ? "linux" : "";
+  var kinds = [
+    { os: "win", re: /_x64-setup\.exe$/, es: "Windows 64 bits (instalador)", en: "Windows 64-bit (installer)" },
+    { os: "win", re: /_x64_en-US\.msi$/, es: "Windows 64 bits (.msi)", en: "Windows 64-bit (.msi)" },
+    { os: "win", re: /_x86-setup\.exe$/, es: "Windows 32 bits (instalador)", en: "Windows 32-bit (installer)" },
+    { os: "mac", re: /_aarch64\.dmg$/, es: "macOS Apple Silicon (M1 en adelante)", en: "macOS Apple Silicon (M1 and later)" },
+    { os: "mac", re: /_x64\.dmg$/, es: "macOS Intel", en: "macOS Intel" },
+    { os: "linux", re: /_amd64\.AppImage$/, es: "Linux (AppImage)", en: "Linux (AppImage)" },
+    { os: "linux", re: /_amd64\.deb$/, es: "Linux Debian/Ubuntu (.deb)", en: "Linux Debian/Ubuntu (.deb)" }
+  ];
+  function mb(bytes) { return Math.round(bytes / 1e6) + " MB"; }
+  function el(tag, html) { var e = document.createElement(tag); e.innerHTML = html; return e; }
+  function both(es, en) { return '<span lang="es">' + es + '</span><span lang="en">' + en + "</span>"; }
+  function day(d, l) { return d.toLocaleDateString(l, { day: "numeric", month: "long", year: "numeric" }); }
+
+  function fill(boxId, rel) {
+    var box = document.getElementById(boxId);
+    if (!box || !rel) return;
+    var d = new Date(rel.published_at);
+    box.querySelector("[data-ver]").innerHTML = both(
+      (boxId === "stable" ? "La más probada · " : "Lo más nuevo, con menos pruebas · ") + rel.tag_name + " · " + day(d, "es"),
+      (boxId === "stable" ? "The most tested · " : "The newest, less tested · ") + rel.tag_name + " · " + day(d, "en"));
+    var list = box.querySelector("[data-files]");
+    var main = box.querySelector("[data-main]");
+    var mainSet = false;
+    kinds.forEach(function (k) {
+      var a = rel.assets.filter(function (x) { return k.re.test(x.name); })[0];
+      if (!a) return;
+      list.appendChild(el("li", '<a href="' + a.browser_download_url + '">' + both(k.es, k.en) + "</a><span>" + mb(a.size) + "</span>"));
+      if (!mainSet && k.os === os) {
+        main.href = a.browser_download_url;
+        main.innerHTML = both("Descargar para " + k.es, "Download for " + k.en);
+        mainSet = true;
+      }
+    });
+    list.appendChild(el("li", '<a href="' + rel.html_url + '">' + both("Todos los archivos (línea de comandos, FreeBSD, sumas SHA-256)", "All files (command line, FreeBSD, SHA-256 sums)") + "</a><span></span>"));
+    if (!mainSet) main.href = rel.html_url;
+  }
+
+  fetch("https://api.github.com/repos/Nicolasalucin/kinodisc/releases?per_page=20")
+    .then(function (r) { return r.ok ? r.json() : []; })
+    .then(function (rels) {
+      var published = rels.filter(function (r) { return !r.draft; });
+      var stable = published.filter(function (r) { return !r.prerelease; })[0];
+      var nightly = published.filter(function (r) { return r.prerelease; })[0];
+      fill("stable", stable);
+      if (stable) {
+        var d = new Date(stable.published_at), v = stable.tag_name.replace(/^v/, "");
+        document.getElementById("hero-rel").innerHTML = both(
+          "Última versión " + v + " · " + day(d, "es") + " · gratis y de código abierto",
+          "Latest release " + v + " · " + day(d, "en") + " · free and open source");
+        var first = { win: /_x64-setup\.exe$/, mac: /_aarch64\.dmg$/, linux: /_amd64\.AppImage$/ };
+        document.querySelectorAll(".os").forEach(function (b) {
+          var a = stable.assets.filter(function (x) { return first[b.dataset.os].test(x.name); })[0];
+          if (a) b.href = a.browser_download_url;
+          if (b.dataset.os === os) b.classList.add("mine");
+        });
+      }
+      // A nightly older than the stable release is not worth offering.
+      if (nightly && stable && new Date(nightly.published_at) < new Date(stable.published_at)) nightly = null;
+      if (nightly) fill("nightly", nightly);
+    })
+    .catch(function () { /* the plain links to the releases page stay */ });
+})();
+</script>
+</body>
+</html>

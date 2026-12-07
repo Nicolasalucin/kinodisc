@@ -240,37 +240,16 @@ pub(crate) async fn render(args: &RenderArgs) -> Result<PathBuf, String> {
         .map(|metadata| metadata.len())
         .unwrap_or(0);
     let usage = outcome.usage;
+    let in_mb = usage.image_bytes.max(usage.planned_bytes) < 1_000_000_000;
     println!(
         "Ocupación real: {} de {} GB ({} %); el plan preveía hasta {}",
-        // Under 100 MB in MB, like the planned size (F-1111).
-        if usage.image_bytes < 100_000_000 {
-            format!(
-                "{} MB",
-                kinodisc_domain::decimal(usage.image_bytes as f64 / 1e6, 1)
-            )
-        } else {
-            format!(
-                "{} GB",
-                kinodisc_domain::decimal(usage.image_bytes as f64 / 1e9, 2)
-            )
-        },
+        // Both sizes in one unit: MB when both are under 1 GB (F-1111, F-1119).
+        kinodisc_domain::size_text(usage.image_bytes, in_mb),
         kinodisc_domain::decimal(usage.capacity_bytes as f64 / 1e9, 2),
-        kinodisc_domain::decimal(
-            usage.image_bytes as f64 * 100.0 / usage.capacity_bytes.max(1) as f64,
-            1
+        kinodisc_domain::percent_text(
+            usage.image_bytes as f64 * 100.0 / usage.capacity_bytes.max(1) as f64
         ),
-        // A short disc plans a few MB: «0,00 GB» said nothing (F-1110).
-        if usage.planned_bytes < 100_000_000 {
-            format!(
-                "{} MB",
-                kinodisc_domain::decimal(usage.planned_bytes as f64 / 1e6, 1)
-            )
-        } else {
-            format!(
-                "{} GB",
-                kinodisc_domain::decimal(usage.planned_bytes as f64 / 1e9, 2)
-            )
-        }
+        kinodisc_domain::size_text(usage.planned_bytes, in_mb)
     );
     // Folder output is extracted from the final image, so it is
     // byte-identical to the disc (menus, IG streams and all).

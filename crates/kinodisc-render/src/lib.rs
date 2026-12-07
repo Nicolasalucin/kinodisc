@@ -2635,7 +2635,7 @@ async fn render_avchd_project(
         log(
             &events,
             // A short disc in MB: «unos 0,03 GB» said little (F-1111).
-            if expected < 100_000_000 {
+            if expected < 1_000_000_000 {
                 format!(
                     "Espacio previsto en el disco: unos {} MB de {} GB ({} %).",
                     kinodisc_domain::decimal(expected as f64 / 1e6, 1),
@@ -4740,17 +4740,27 @@ async fn encode_episodes(
     }
     if !pending.is_empty() {
         let expected = controller.expected_bytes() as u64 + reserve;
+        let capacity = project.disc.capacity.nominal_bytes();
+        let percent = kinodisc_domain::decimal(expected as f64 * 100.0 / capacity.max(1) as f64, 2);
+        let total = kinodisc_domain::decimal(capacity as f64 / 1e9, 2);
         log(
             events,
-            format!(
-                "Espacio previsto en el disco: unos {} GB de {} GB ({} %).",
-                kinodisc_domain::decimal(expected as f64 / 1e9, 2),
-                kinodisc_domain::decimal(project.disc.capacity.nominal_bytes() as f64 / 1e9, 2),
-                kinodisc_domain::decimal(
-                    expected as f64 * 100.0 / project.disc.capacity.nominal_bytes().max(1) as f64,
-                    2
+            // A short disc in MB, like the HD line (F-1111, F-1119).
+            if expected < 1_000_000_000 {
+                format!(
+                    "Espacio previsto en el disco: unos {} MB de {} GB ({} %).",
+                    kinodisc_domain::decimal(expected as f64 / 1e6, 1),
+                    total,
+                    percent
                 )
-            ),
+            } else {
+                format!(
+                    "Espacio previsto en el disco: unos {} GB de {} GB ({} %).",
+                    kinodisc_domain::decimal(expected as f64 / 1e9, 2),
+                    total,
+                    percent
+                )
+            },
         )
         .await;
     }
@@ -6096,7 +6106,7 @@ fn ensure_sources_exist(project: &Project, project_dir: &Path) -> Result<(), Ren
     }
     let mut missing: Vec<String> = Vec::new();
     for path in paths {
-        let shown = path.display().to_string();
+        let shown = kinodisc_domain::display_path(path.as_ref());
         if !path.is_file() && !missing.contains(&shown) {
             missing.push(shown);
         }

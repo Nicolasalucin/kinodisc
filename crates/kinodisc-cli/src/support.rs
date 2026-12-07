@@ -44,7 +44,7 @@ pub async fn collect_probes(
                 "W_PROBE_FILE_MISSING",
                 format!(
                     "No existe el archivo {}; se usan los metadatos guardados.",
-                    path.display()
+                    kinodisc_domain::display_path(&path)
                 ),
             ));
             continue;
@@ -163,7 +163,7 @@ pub fn print_plan_summary(plan: &BitratePlan, project: &kinodisc_domain::Project
     );
     println!(
         "  Llenado previsto: hasta {} % del disco (objetivo {} %)",
-        kinodisc_domain::decimal(plan.fill_ppm as f64 / 10_000.0, 1),
+        kinodisc_domain::percent_text(plan.fill_ppm as f64 / 10_000.0),
         kinodisc_domain::decimal(project.budget.disc_fill_ppm() as f64 / 10_000.0, 1)
     );
     println!("  Viable: {}", if plan.feasible { "sí" } else { "no" });

@@ -12,15 +12,15 @@ Discs
 
 Encoding
 - **Suggestions with a button, never a change by itself.** On an HD disc that limits the quality (or whose episodes have a low fixed rate), the produce window suggests a full picture every 2 or 3 s instead of every 1 s (in earlier tests about 5 % and 7 % fewer bits on film, 15 % and 20 % on animation, for the same quality; both are outside the Blu-ray standard, 3 s is experimental). Under 1300 kb/s on 1080 lines it suggests 720p: with x264 on two 60-second clips (anime and CG), 720p scored 0.8 and 2.8 VMAF points more at 1000 kb/s; at 2000 kb/s 1080p was 1.5 points ahead on the anime clip and the two were even on the CG clip (0.01 points). Single runs.
-- **«Automatic» encoder on low-rate HD discs.** On the test PC's graphics card (AMD) the H.264 encoder landed 9 % under to 66 % over the asked rate at 1000-2000 kb/s, and 6 to 7 % under at 3500-8000 kb/s; x264 in two passes stayed within 1 %. «Automatic» now keeps a disc whose episodes get less than 3500 kb/s on x264, and the log says so. A graphics card chosen by name is still used. Other graphics cards (NVIDIA, Intel) were not measured.
+- **«Automatic» encoder on low-rate HD discs.** On the test PC's graphics card (AMD) the H.264 encoder landed 9 % under to 66 % over the asked rate at 1000-2000 kb/s, and 6 to 7 % under at 3500-8000 kb/s (60-second clips; on a 20-second clip it went 7.3 % over at 4000 kb/s and 5.7 % over at 5000 kb/s); x264 in two passes stayed within 1 %. «Automatic» now keeps a disc whose episodes get less than 3500 kb/s on x264, and the log says so. A graphics card chosen by name is still used. Other graphics cards (NVIDIA, Intel) were not measured.
 - The command line prints which H.264 encoder made the disc, and why the graphics card was not used when it was not (a low rate, a full disc or fixed rates, or an interlaced disc, which the card cannot write).
-- `plan` prints the average rate the episodes really get (it printed the disc's maximum when every episode had a fixed rate), and `project bitrate` says at once when a rate is above the disc's maximum.
+- `plan` prints the average of the rates the episodes are given, weighted by length (ceilings, like every rate; it printed the disc's maximum when every episode had a fixed rate), and `project bitrate` says at once when a rate is above the disc's maximum.
 - `project new --mode dvd` refuses `--resolution` (it was dropped without a word: a DVD's picture size comes from NTSC or PAL).
 - x264's two-pass statistics files no longer stay in the output folder of an HD disc.
 
 Picture and slideshows
 - **«VHS tape / old camcorder»** in the picture window and `project picture <json> <N|all> --preset vhs`: keeps the interlacing, light noise reduction, at least 8 lines cropped at the bottom (head-switching noise) and high priority. These are existing settings chosen together; it is not measured to improve the picture.
-- **Moving photos in slideshows** (off by default): a slow zoom and pan on each photo, gentle (8 %) or strong (18 %), always the same way for the same photo order. `slideshow … --motion soft|strong`.
+- **Moving photos in slideshows** (off by default): a slow zoom and pan on each photo, gentle (8 %) or strong (18 %), always the same way for the same photo order. `slideshow … --motion none|soft|strong` (none is the default).
 
 Messages
 - A Blu-ray is called Blu-ray, not AVCHD, in the produce result, the plan, the preview, the map and the command line's plan and render. A disc read from outside (`inspect`, `verify`, the disc inspector) still says «Blu-ray o AVCHD»: both use the same structure.

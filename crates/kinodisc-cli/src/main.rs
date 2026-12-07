@@ -826,6 +826,10 @@ fn help_text() -> String {
         "  kinodisc-cli render <project.json> [-o <dir>] [--mode dvd|avchd] [--encoder <tipo>] [--cpu <uso>] [--no-film-pulldown] [--folder] [--no-probe]");
     let _ = writeln!(
         out,
+        "      -o <dir>  carpeta de trabajo: el disco queda en disc.iso (y en disc/ con --folder); el resto son archivos intermedios"
+    );
+    let _ = writeln!(
+        out,
         "      --no-film-pulldown  DVD NTSC: no guarda las películas de 24 imágenes como 24 con marcas de repetición"
     );
     let _ = writeln!(

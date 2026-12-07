@@ -52,6 +52,35 @@ pub fn decimal(value: f64, places: usize) -> String {
     format!("{value:.places$}").replace('.', ",")
 }
 
+/// A size for the summary lines: in MB (one decimal) when `in_mb`, else in
+/// GB (two decimals). One line uses one unit (F-1119).
+pub fn size_text(bytes: u64, in_mb: bool) -> String {
+    if in_mb {
+        format!("{} MB", decimal(bytes as f64 / 1e6, 1))
+    } else {
+        format!("{} GB", decimal(bytes as f64 / 1e9, 2))
+    }
+}
+
+/// A share of the disc: one decimal, two under 1 % so a short disc does not
+/// read «0,0 %» (F-1112, F-1113).
+pub fn percent_text(percent: f64) -> String {
+    decimal(percent, if percent < 1.0 { 2 } else { 1 })
+}
+
+/// A path for a message, without Windows' long-path prefix (`\\?\`), which
+/// only confuses (F-1114).
+pub fn display_path(path: &std::path::Path) -> String {
+    let text = path.display().to_string();
+    if let Some(rest) = text.strip_prefix(r"\\?\UNC\") {
+        format!(r"\\{rest}")
+    } else if let Some(rest) = text.strip_prefix(r"\\?\") {
+        rest.to_string()
+    } else {
+        text
+    }
+}
+
 /// «1 capítulo», «2 capítulos»: a count with the word in singular or plural
 /// (F-889).
 pub fn count(number: usize, one: &str, many: &str) -> String {

@@ -10,6 +10,11 @@ Discs
 - **Blu-ray and AVCHD subtitles go by position**, like the audio already did: each episode's first subtitle track goes to the disc's first subtitle stream, and so on; an episode without a track there leaves the stream empty while it plays. Until now the subtitles were left out of the whole disc unless every episode had the same tracks, and which episode came first changed the result. A stream whose episodes use different languages is named after the first one, with a warning.
 - A new HD project asked for in PAL stays PAL (25 frames per second; 50 for 720p). The command line used to make it NTSC without saying so; it now refuses 480i in PAL and 576i in NTSC.
 
+Encoding
+- **Suggestions with a button, never a change by itself.** On an HD disc that limits the quality, the produce window suggests a full picture every 2 or 3 s instead of every 1 s (in earlier tests about 5 % and 7 % fewer bits on film, 15 % and 20 % on animation, for the same quality; both are outside the Blu-ray standard, 3 s is experimental). Under 1300 kb/s on 1080 lines it suggests 720p: with x264 on two 60-second clips (anime and CG), 720p scored 0.8 and 2.8 VMAF points more at 1000 kb/s, and no longer won at 2000 kb/s. Single runs.
+- **«Automatic» encoder on low-rate HD discs.** On the test PC's graphics card (AMD) the H.264 encoder landed 9 % under to 66 % over the asked rate at 1000-2000 kb/s, and about 6 % under at 3500-8000 kb/s; x264 in two passes stayed within 1 %. «Automatic» now keeps a disc whose episodes get less than 3500 kb/s on x264, and the log says so. A graphics card chosen by name is still used. Other graphics cards (NVIDIA, Intel) were not measured.
+- The command line prints which H.264 encoder made the disc.
+
 Picture and slideshows
 - **«VHS tape / old camcorder»** in the picture window and `project picture <json> <N|all> --preset vhs`: keeps the interlacing, light noise reduction, at least 8 lines cropped at the bottom (head-switching noise) and high priority. These are existing settings chosen together; it is not measured to improve the picture.
 - **Moving photos in slideshows** (off by default): a slow zoom and pan on each photo, gentle (8 %) or strong (18 %), always the same way for the same photo order. `slideshow … --motion soft|strong`.

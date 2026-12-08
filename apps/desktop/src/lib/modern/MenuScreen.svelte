@@ -27,6 +27,16 @@
     const timer = setTimeout(() => (menuView.said = null), said.bad ? 10_000 : 4_000);
     return () => clearTimeout(timer);
   });
+  // «Duplicar» (button, context menu, Ctrl+D) reports a full menu through the
+  // store, which shows a toast that outlives the screen: say it on this
+  // screen's own line instead, like «Añadir botón» (F-1366).
+  $effect(() => {
+    const error = projectStore.error;
+    if (error && error === t("No queda lugar para otro botón: achica o mueve los botones, o aplica una plantilla de varias páginas.")) {
+      projectStore.error = null;
+      sayBad(error);
+    }
+  });
   // A line said here belongs to this screen: leaving it drops the line (F-1280).
   $effect(() => () => {
     menuView.said = null;

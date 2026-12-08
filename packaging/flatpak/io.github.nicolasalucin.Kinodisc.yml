@@ -62,6 +62,8 @@ modules:
       - type: git
         url: https://git.ffmpeg.org/ffmpeg.git
         tag: n7.1
+        # The commit the tag points to: a moved tag fails the build.
+        commit: b08d7969c550a804a59511c7b83f2dd8cc0499b8
 
   - name: dvdauthor
     buildsystem: simple

@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.3.9 nightly.2 — not published yet
+## 1.3.9 nightly.2 — 2026-12-07
 
 New menu templates and every older one redrawn, a choice of how many discs a project goes on, and finding the intro and the credits a season repeats.
 
@@ -34,7 +34,7 @@ Fixes
 - The GOP (seconds between full pictures, HD discs) is chosen only in the produce window's advanced options: the classic properties panel had a second selector for it. «Try quality» can still apply a GOP it compared, and now says where it is changed.
 - «No free space left with the 4 px minimum gap» (adding or duplicating a menu button) now reads «There is no room on this menu for another button without touching the others».
 
-Not tested yet (this entry is completed after the QA rounds): the new and redrawn templates on a real player and a TV; cutting an intro that opens the episode, on a real series.
+Not tested yet: the new and redrawn templates on a real player and a TV; cutting an intro that opens the episode, on a real series.
 
 ## 1.3.9 nightly.1 — 2026-12-07
 

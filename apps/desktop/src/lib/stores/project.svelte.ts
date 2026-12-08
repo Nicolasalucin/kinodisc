@@ -3132,7 +3132,11 @@ class ProjectStore {
     if (!menu || !source) return false;
     const copy = JSON.parse(JSON.stringify(source)) as typeof source;
     copy.id = crypto.randomUUID();
-    copy.name = freeButtonName(menu, `${source.name} (${t("copia")})`);
+    // A copy of a copy is numbered («X (copia) 2»), not stacked (F-1444).
+    const copyMark = ` (${t("copia")})`;
+    const at = source.name.lastIndexOf(copyMark);
+    const base = at >= 0 && /^( \d+)?$/.test(source.name.slice(at + copyMark.length)) ? source.name.slice(0, at) : source.name;
+    copy.name = freeButtonName(menu, `${base}${copyMark}`);
     // The copy goes to the free place nearest to the original that keeps the
     // 4 px gap to every button (QA ui-137h: a fixed 16 px offset overlapped).
     const width = menu.canvas.width;

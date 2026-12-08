@@ -9,6 +9,10 @@ Episodes
 - **What follows the credits is pointed out.** When more than 15 s come after the ending (the preview of the next episode, or a scene), the list says «After the ending there are … more (a preview or a scene): check it», and `detect-intro` says it too; the cut still runs to the end, as before, and the box can be unticked. In the measurement, 39 s of dialogue came after one ending.
 - «1 episode with sound» in the singular.
 
+Fixes
+- A copy of a copied menu button is numbered («Play (copy) 2») instead of stacking «(copy) (copy)».
+- `project menu --template` on a disc without a menu drops the menus `--none` had kept.
+
 Linux
 - Flatpak (test package): the nightly.3 build stopped at DVDAuthor (the unpacked source had no usable `configure`); it is now regenerated as in the Windows build of DVDAuthor. x264 and FFmpeg already built there. Still not built on this PC.
 

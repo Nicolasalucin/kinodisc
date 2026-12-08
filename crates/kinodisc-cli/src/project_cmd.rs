@@ -1286,6 +1286,8 @@ async fn menu(args: &[String]) -> Result<(), String> {
     let stamp = now();
     if let Some(name) = option(&options, "template") {
         apply_template_keeping_choices(&mut project, template_id(name)?)?;
+        // The new menus replace the ones kept by --none (F-1481).
+        project.hidden_menus.clear();
         println!(
             "Plantilla {name}: {} página(s) de menú.",
             project.menus.len()

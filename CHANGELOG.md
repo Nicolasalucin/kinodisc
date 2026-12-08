@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.3.9 nightly.4 — not published yet
+## 1.3.9 nightly.4 — 2026-12-08
 
 Kinodisc's own DVD authoring, a first experimental step away from DVDAuthor, and «Intro and credits» from the chapters a video file marks.
 

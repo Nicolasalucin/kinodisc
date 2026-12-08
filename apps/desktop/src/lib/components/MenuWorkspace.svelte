@@ -72,6 +72,16 @@
     );
     return () => clearTimeout(timer);
   });
+  // «Duplicar» (context menu, toolbar, Ctrl+D) reports a full menu through
+  // the store, whose header alert outlives the editor: say it on this
+  // editor's own line, like «+ Botón» (F-1441, F-1442; modern: F-1366).
+  $effect(() => {
+    const error = projectStore.error;
+    if (error && error === t("No queda lugar para otro botón: achica o mueve los botones, o aplica una plantilla de varias páginas.")) {
+      projectStore.error = null;
+      localError = error;
+    }
+  });
 
   const project = $derived(projectStore.project);
   const menu = $derived(projectStore.activeMenu);

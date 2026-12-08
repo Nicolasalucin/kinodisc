@@ -17,7 +17,7 @@ Fixes
 - `project detect-intro --apply` run a second time says that nothing was left to cut; a test now covers what `--apply` cuts and keeps.
 - `project show` lists each episode's trims; `split --compare` says when more discs were asked than it can compare.
 - «Maximum» and «Normal» compression say that they change the encoder in the advanced options.
-- «Add button» and «Duplicate» give the same message when the menu is full, in one place (the menu screen's own line, not a toast), and it goes away when you leave the screen.
+- «Add button» and «Duplicate» give the same message when the menu is full, in one place (the menu editor's own line in both interfaces, not a toast or the header alert), and it goes away when you leave the screen.
 - «Add button» finds any free place inside the action-safe area, and a smaller size when the usual one does not fit: it only tried ten places of a fixed grid, so a DVD menu with three template cards refused a button with room to spare. «Duplicate» also keeps the copy inside the safe area and off the menu title (a copy could land on the title).
 - Adding a chapter where one cannot go says why (inside the chosen part, more than 1 s from another chapter, before the last half second).
 - On an NTSC DVD without 24 fps videos, the frame-rate choice says why it is off.

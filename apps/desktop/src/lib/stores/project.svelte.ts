@@ -3123,14 +3123,21 @@ class ProjectStore {
     const from = normalizeRect(source.rect, width, height);
     const w = from.x1 - from.x0;
     const h = from.y1 - from.y0;
-    const others = menu.buttons.map((button) => normalizeRect(button.rect, width, height));
+    // Buttons and the texts of the menu (the title) are taken, as for
+    // «Añadir botón»; the copy stays inside the action-safe area (F-1426: a
+    // copy landed on the template title).
+    const others = [
+      ...menu.buttons.map((button) => button.rect),
+      ...menu.items.filter((item) => item.kind === "text").map((item) => item.rect),
+    ].map((rect) => normalizeRect(rect, width, height));
+    const safe = even(Math.max(menu.canvas.safeMarginPx ?? 0, 0));
     const step = Math.max(2, even(8 * menuScale(menu)));
     // The menu's own spacing first (the gap a new button gets), then the
     // 4 px minimum when nothing else fits.
     const find = (gap: number) => {
       let found: { x: number; y: number; distance: number } | null = null;
-      for (let y = 0; y + h <= height; y += step) {
-        for (let x = 0; x + w <= width; x += step) {
+      for (let y = safe; y + h <= height - safe; y += step) {
+        for (let x = safe; x + w <= width - safe; x += step) {
           const candidate = { x0: x, y0: y, x1: x + w, y1: y + h };
           if (!others.every((other) => hasGap(candidate, other, gap))) continue;
           const distance = Math.hypot(x - from.x0, y - from.y0);

@@ -10,6 +10,17 @@ Linux
 Discs
 - **Pop-up menu (experimental, off by default).** «Pop-up menu» in the disc settings of an AVCHD or Blu-ray project with a menu, and `project menu <json> --popup on|off`: while an episode plays, the remote's pop-up menu key shows «Menú», «Anterior», «Repetir» and «Siguiente» over the picture. The menu travels inside the episodes' own stream, one per episode. Checked on a three-episode 720p Blu-ray: the built-in verifier passed, and the stream carries three pop-up compositions at the three episode starts, with 3, 4 and 3 buttons. Not every player has a pop-up key.
 
+Fixes
+- Menu templates keep every button inside the TV's action-safe area. The default «Cinema tickets» put the third card of a 16:9 DVD 15 px into the edge, and the «Extras» link sat 20 px from the bottom; a new test checks the 24 templates with 1 to 30 episodes, 4:3 and 16:9.
+- «On how many discs?» shows the same video rate as the plan (it showed the shared rate, 9800 kb/s, where the plan said 9788).
+- Intro and credits: the note says that a cut at the start leaves only the intro unmarked, and a cut at the end only the credits. While the search runs, the window says it can be closed when it is done, and «Close» in the modern window waits too.
+- `project detect-intro --apply` run a second time says that nothing was left to cut; a test now covers what `--apply` cuts and keeps.
+- `project show` lists each episode's trims; `split --compare` says when more discs were asked than it can compare.
+- «Maximum» and «Normal» compression say that they change the encoder in the advanced options.
+- «Add button» and «Duplicate» give the same message when the menu is full, and the menu screen's message goes away when you leave it.
+- Adding a chapter where one cannot go says why (inside the chosen part, more than 1 s from another chapter, before the last half second).
+- On an NTSC DVD without 24 fps videos, the frame-rate choice says why it is off.
+
 Not tested yet (this entry is completed after the QA rounds): the pop-up menu on any player (a PS4 included), with a remote, and with subtitles on the same disc.
 
 ## 1.3.9 nightly.2 — 2026-12-07

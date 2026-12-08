@@ -29,7 +29,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .as_str()
             .unwrap_or_default()
             .to_string();
-        if !wanted.is_empty() && !wanted.contains(&slug) {
+        // The CLI spells ids `cinema-dark`, the project file `cinemaDark`:
+        // both are taken (F-1304).
+        let plain = |name: &str| name.replace('-', "").to_lowercase();
+        if !wanted.is_empty() && !wanted.iter().any(|name| plain(name) == plain(&slug)) {
             continue;
         }
         let mut project = base.clone();

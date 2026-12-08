@@ -27,6 +27,10 @@
     const timer = setTimeout(() => (menuView.said = null), said.bad ? 10_000 : 4_000);
     return () => clearTimeout(timer);
   });
+  // A line said here belongs to this screen: leaving it drops the line (F-1280).
+  $effect(() => () => {
+    menuView.said = null;
+  });
 
   // An empty menu of a project with videos opens the templates once.
   let offered = false;

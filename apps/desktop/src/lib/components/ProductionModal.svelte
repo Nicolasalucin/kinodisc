@@ -1117,7 +1117,7 @@
               {/if}
             </select>
           </label>
-          <p class="ui-hint mt-1.5">{t("«Máxima» usa el ajuste más lento del codificador por CPU (x264 veryslow): en las pruebas, 4 a 7 % menos bits que el medio para la misma calidad, con 2 a 2,7 veces el tiempo. «Normal» usa la placa de vídeo si hay una, o el ajuste medio.")}</p>
+          <p class="ui-hint mt-1.5">{t("«Máxima» usa el ajuste más lento del codificador por CPU (x264 veryslow): en las pruebas, 4 a 7 % menos bits que el medio para la misma calidad, con 2 a 2,7 veces el tiempo. «Normal» usa la placa de vídeo si hay una, o el ajuste medio. Las dos cambian el «Codificador» de las opciones avanzadas.")}</p>
           {#if advancedOpen}
             <label class="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
               <span class="text-[13px] text-slate-300">{t("Codificación H.264")}</span>
@@ -1194,6 +1194,7 @@
               class="ui-input ui-input-sm min-w-0 max-w-full"
               value={filmPulldown && filmSources > 0 ? "keep" : "force"}
               disabled={busy || filmSources === 0}
+              title={filmSources === 0 ? t("Ninguno es de 24 imágenes por segundo: todos se graban a 29,97.") : undefined}
               onchange={(event) => (filmPulldown = event.currentTarget.value === "keep")}
             >
               <option value="keep">{t("Mantener las del vídeo cuando el DVD lo permite")} · {t("recomendado")}</option>

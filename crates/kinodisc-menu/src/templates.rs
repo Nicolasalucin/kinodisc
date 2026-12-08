@@ -1344,12 +1344,17 @@ fn free_spot(menu: &Menu, base_w: f64, base_h: f64, preferred: Option<LogicalRec
     let even = |value: f64| (value / 2.0).round() * 2.0;
     let sizes =
         [1.0, 0.8, 0.65, 0.5, 0.4].map(|scale| (even(base_w * scale), even(base_h * scale)));
-    let (safe_left, safe_top) = (even(width * 0.06), even(height * 0.06));
+    // 6 % of each side, and never less than the validator's action-safe
+    // margin (F-1305: 6 % of 480 lines is 29 px, the margin is 36).
+    let safe = f64::from(menu.canvas.safe_margin_px);
+    let (margin_x, margin_y) = ((width * 0.06).max(safe), (height * 0.06).max(safe));
+    let (safe_left, safe_top) = ((margin_x / 2.0).ceil() * 2.0, (margin_y / 2.0).ceil() * 2.0);
     // Corners first (where people look for it); if all four are taken (a
     // centred third card, QA 1.2.2), any free place in the safe area, from
     // the bottom up, before giving up.
     let corners = sizes.iter().flat_map(|&(w, h)| {
-        let (right, bottom) = (even(width * 0.94 - w), even(height * 0.94 - h));
+        let right = ((width - margin_x - w) / 2.0).floor() * 2.0;
+        let bottom = ((height - margin_y - h) / 2.0).floor() * 2.0;
         [
             (safe_left, bottom),
             (right, bottom),
@@ -1359,7 +1364,8 @@ fn free_spot(menu: &Menu, base_w: f64, base_h: f64, preferred: Option<LogicalRec
         .map(|(x, y)| LogicalRect::new(x, y, w, h))
     });
     let anywhere = sizes.iter().flat_map(|&(w, h)| {
-        let (right, bottom) = (even(width * 0.94 - w), even(height * 0.94 - h));
+        let right = ((width - margin_x - w) / 2.0).floor() * 2.0;
+        let bottom = ((height - margin_y - h) / 2.0).floor() * 2.0;
         // Every 4 px, plus the exact edges (a fixed step missed the gap
         // right next to the last card).
         let steps = |from: f64, to: f64| {
@@ -1381,8 +1387,8 @@ fn free_spot(menu: &Menu, base_w: f64, base_h: f64, preferred: Option<LogicalRec
         .find(|rect| free(rect))
         .unwrap_or_else(|| {
             LogicalRect::new(
-                (width * 0.06).round(),
-                (height * 0.94 - base_h).round(),
+                safe_left,
+                ((height - margin_y - base_h) / 2.0).floor() * 2.0,
                 base_w,
                 base_h,
             )
@@ -2271,8 +2277,11 @@ pub(crate) fn grid_rects(
 ) -> Vec<LogicalRect> {
     let width = canvas.width as f64;
     let height = canvas.height as f64;
-    let margin_x = width * template.margin_x as f64;
-    let margin_y = height * template.margin_y as f64;
+    // Never closer to the edge than the action-safe margin the validator
+    // checks (W_BUTTON_OUTSIDE_SAFE_AREA, F-1305).
+    let safe = f64::from(canvas.safe_margin_px);
+    let margin_x = (width * template.margin_x as f64).max(safe);
+    let margin_y = (height * template.margin_y as f64).max(safe);
     let gap = (width.min(height) * template.gap as f64).max(8.0);
     let header = height * template.header_ratio as f64;
     // The page buttons sit inside the action-safe area (see
@@ -2377,11 +2386,14 @@ fn add_extras_link(menu: &mut Menu, template: &MenuTemplate, extras: MenuId) {
     let k = (height / 480.0).max(1.0);
     // Bottom centre when free; it landed on a centred third card before
     // (QA 1.2.2), so otherwise the first free place.
+    // Inside the action-safe area, like the page buttons (F-1305: it sat
+    // 20 px from the bottom).
+    let h = (34.0 * k / 2.0).round() * 2.0;
     let centre = LogicalRect::new(
         ((width - 140.0 * k) / 4.0).round() * 2.0,
-        ((height - 54.0 * k) / 2.0).round() * 2.0,
+        height - nav_bottom_inset(menu.canvas) - h,
         (140.0 * k / 2.0).round() * 2.0,
-        (34.0 * k / 2.0).round() * 2.0,
+        h,
     );
     let spot = free_spot(menu, centre.w, centre.h, Some(centre));
     menu.buttons.push(nav_button(

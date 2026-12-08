@@ -2831,7 +2831,7 @@ class ProjectStore {
         return true;
       }
     }
-    this.error = t("No queda lugar en este menú para otro botón sin tocar a los demás.");
+    this.error = t("No queda lugar para otro botón: achica o mueve los botones, o aplica una plantilla de varias páginas.");
     return false;
   }
 
@@ -3130,7 +3130,7 @@ class ProjectStore {
     };
     const best = find(Math.max(4, Math.round(16 * menuScale(menu)))) ?? find(4);
     if (!best) {
-      this.error = t("No queda lugar en este menú para otro botón sin tocar a los demás.");
+      this.error = t("No queda lugar para otro botón: achica o mueve los botones, o aplica una plantilla de varias páginas.");
       return false;
     }
     copy.rect = { x: best.x, y: best.y, w, h };

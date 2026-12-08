@@ -873,78 +873,95 @@ async fn detect_intro(args: &[String]) -> Result<(), String> {
     let found = kinodisc_media::fingerprint::detect_repeats(&sounds)
         .await
         .map_err(|error| format!("No se pudo leer el sonido: {error}"))?;
-    let seconds = |ms: u64| kinodisc_domain::decimal(ms as f64 / 1_000.0, 1);
     let mut changed = 0usize;
     for (position, index) in order.iter().enumerate() {
         let repeats = found[position];
         let duration = sounds[position].duration_ms;
         let episode = &mut project.episodes[*index];
-        // A trim the episode already has is never replaced (F-1297).
-        let has_start = episode.trim_start_ms.is_some_and(|ms| ms > 0) || episode.trim.is_some();
-        let has_end = episode.trim_end_ms.is_some() || episode.trim.is_some();
-        let intro = match (repeats.cuttable_intro(), repeats.intro) {
-            (Some((start, end)), _) if has_start => format!(
-                "intro {} a {} s; el episodio ya tiene un recorte al principio: no se cambia",
-                seconds(start),
-                seconds(end)
-            ),
-            (Some((start, end)), _) => {
-                if apply {
-                    episode.trim_start_ms = Some(end);
-                    episode.trim = None;
-                    changed += 1;
-                }
-                // The cut starts at 0: what comes before the intro (at most
-                // 15 s) goes too (F-1296).
-                format!(
-                    "intro {} a {} s: se recorta desde el principio hasta {} s{}",
-                    seconds(start),
-                    seconds(end),
-                    seconds(end),
-                    if apply { " (recortada)" } else { "" }
-                )
-            }
-            (None, Some((start, end))) => format!(
-                "intro {} a {} s, después de una escena previa: no se recorta",
-                seconds(start),
-                seconds(end)
-            ),
-            (None, None) => "sin intro repetida".to_string(),
-        };
-        let credits = match (repeats.cuttable_credits(duration), repeats.credits) {
-            (Some((start, _)), _) if has_end => format!(
-                "créditos desde {} s; el episodio ya tiene un recorte al final: no se cambia",
-                seconds(start)
-            ),
-            (Some((start, _)), _) => {
-                if apply {
-                    episode.trim_end_ms = Some(start);
-                    episode.trim = None;
-                    changed += 1;
-                }
-                format!(
-                    "créditos desde {} s hasta el final del vídeo{}",
-                    seconds(start),
-                    if apply { " (recortados)" } else { "" }
-                )
-            }
-            (None, Some((start, end))) => format!(
-                "un tramo repetido de {} a {} s lejos del final: no se recorta",
-                seconds(start),
-                seconds(end)
-            ),
-            // The search only looks at the last 5 minutes (F-1300).
-            (None, None) => "sin créditos repetidos en los últimos 5 minutos".to_string(),
-        };
+        let (intro, credits, cuts) = cut_repeats(episode, repeats, duration, apply);
+        changed += cuts;
         println!("Episodio {}: {intro}; {credits}.", episode.number);
     }
     if apply && changed > 0 {
         save(&project, project_path)?;
         println!("{changed} recorte(s) guardado(s). Revísalos con «project show» o en la app.");
-    } else if !apply {
+    } else if apply {
+        // A second --apply finds the trims already made (F-1347).
+        println!("Nada cambió: no quedaba ninguna intro ni ningún crédito para recortar; el proyecto no se guardó.");
+    } else {
         println!("Nada cambió: con --apply se recortan las intros y los créditos que no dicen «no se recorta».");
     }
     Ok(())
+}
+
+/// What `detect-intro` says and, with `apply`, does for one episode: the
+/// intro and the credits lines and how many trims it made (F-1346).
+fn cut_repeats(
+    episode: &mut kinodisc_domain::Episode,
+    repeats: kinodisc_media::fingerprint::Repeats,
+    duration: u64,
+    apply: bool,
+) -> (String, String, usize) {
+    let seconds = |ms: u64| kinodisc_domain::decimal(ms as f64 / 1_000.0, 1);
+    let mut changed = 0usize;
+    // A trim the episode already has is never replaced (F-1297).
+    let has_start = episode.trim_start_ms.is_some_and(|ms| ms > 0) || episode.trim.is_some();
+    let has_end = episode.trim_end_ms.is_some() || episode.trim.is_some();
+    let intro = match (repeats.cuttable_intro(), repeats.intro) {
+        (Some((start, end)), _) if has_start => format!(
+            "intro {} a {} s; el episodio ya tiene un recorte al principio: no se cambia",
+            seconds(start),
+            seconds(end)
+        ),
+        (Some((start, end)), _) => {
+            if apply {
+                episode.trim_start_ms = Some(end);
+                episode.trim = None;
+                changed += 1;
+            }
+            // The cut starts at 0: what comes before the intro (at most
+            // 15 s) goes too (F-1296).
+            format!(
+                "intro {} a {} s: se recorta desde el principio hasta {} s{}",
+                seconds(start),
+                seconds(end),
+                seconds(end),
+                if apply { " (recortada)" } else { "" }
+            )
+        }
+        (None, Some((start, end))) => format!(
+            "intro {} a {} s, después de una escena previa: no se recorta",
+            seconds(start),
+            seconds(end)
+        ),
+        (None, None) => "sin intro repetida".to_string(),
+    };
+    let credits = match (repeats.cuttable_credits(duration), repeats.credits) {
+        (Some((start, _)), _) if has_end => format!(
+            "créditos desde {} s; el episodio ya tiene un recorte al final: no se cambia",
+            seconds(start)
+        ),
+        (Some((start, _)), _) => {
+            if apply {
+                episode.trim_end_ms = Some(start);
+                episode.trim = None;
+                changed += 1;
+            }
+            format!(
+                "créditos desde {} s hasta el final del vídeo{}",
+                seconds(start),
+                if apply { " (recortados)" } else { "" }
+            )
+        }
+        (None, Some((start, end))) => format!(
+            "un tramo repetido de {} a {} s lejos del final: no se recorta",
+            seconds(start),
+            seconds(end)
+        ),
+        // The search only looks at the last 5 minutes (F-1300).
+        (None, None) => "sin créditos repetidos en los últimos 5 minutos".to_string(),
+    };
+    (intro, credits, changed)
 }
 
 /// A picture preset for one episode or all: `vhs` (tape capture) or `none`.
@@ -1402,6 +1419,9 @@ fn show(args: &[String]) -> Result<(), String> {
             "number": episode.number,
             "title": episode.title,
             "seconds": episode_seconds(&project, episode),
+            // The trims, in seconds of the whole video (F-1298); null = none.
+            "trimStartSeconds": episode.trim_start_ms.map(|ms| ms as f64 / 1000.0),
+            "trimEndSeconds": episode.trim_end_ms.map(|ms| ms as f64 / 1000.0),
             "audioTracks": episode.audio.len(),
             "subtitles": episode.subtitles.len(),
             "chapters": episode.chapters.len(),
@@ -1468,6 +1488,59 @@ mod tests {
         assert!(reject_unknown(&options, &["template"]).is_err());
         let missing: Vec<String> = vec!["p.json".into(), "--title".into()];
         assert!(parse(&missing, &[]).is_err());
+    }
+
+    fn episode(start: Option<u64>, end: Option<u64>) -> kinodisc_domain::Episode {
+        let mut episode: kinodisc_domain::Episode = serde_json::from_value(serde_json::json!({
+            "id": "00000000-0000-0000-0000-000000000001",
+            "number": 1,
+            "title": "Ep",
+            "video": "00000000-0000-0000-0000-000000000002"
+        }))
+        .expect("episode");
+        episode.trim_start_ms = start;
+        episode.trim_end_ms = end;
+        episode
+    }
+
+    #[test]
+    fn detect_intro_apply_cuts_once_and_keeps_trims() {
+        use kinodisc_media::fingerprint::Repeats;
+        let found = Repeats {
+            intro: Some((2_000, 92_000)),
+            credits: Some((1_300_000, 1_390_000)),
+        };
+        let duration = 1_440_000;
+        // Without --apply nothing changes.
+        let mut fresh = episode(None, None);
+        let (_, _, cuts) = cut_repeats(&mut fresh, found, duration, false);
+        assert_eq!(
+            (cuts, fresh.trim_start_ms, fresh.trim_end_ms),
+            (0, None, None)
+        );
+        // --apply cuts from 0 to the intro's end and from the credits to the end.
+        let (intro, credits, cuts) = cut_repeats(&mut fresh, found, duration, true);
+        assert_eq!(cuts, 2, "{intro}; {credits}");
+        assert_eq!(
+            (fresh.trim_start_ms, fresh.trim_end_ms),
+            (Some(92_000), Some(1_300_000))
+        );
+        // A second --apply finds both sides trimmed and changes nothing.
+        let (_, _, again) = cut_repeats(&mut fresh, found, duration, true);
+        assert_eq!(again, 0);
+        assert_eq!(
+            (fresh.trim_start_ms, fresh.trim_end_ms),
+            (Some(92_000), Some(1_300_000))
+        );
+        // A hand trim at the start is kept; the credits are still cut.
+        let mut hand = episode(Some(10_000), None);
+        let (intro, _, cuts) = cut_repeats(&mut hand, found, duration, true);
+        assert_eq!(cuts, 1);
+        assert_eq!(
+            (hand.trim_start_ms, hand.trim_end_ms),
+            (Some(10_000), Some(1_300_000))
+        );
+        assert!(intro.contains("no se cambia"), "{intro}");
     }
 
     #[test]

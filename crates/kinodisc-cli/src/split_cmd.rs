@@ -86,6 +86,14 @@ pub fn run(args: &[String]) -> ExitCode {
                         per_disc.join(" · ")
                     );
                 }
+                // Never more discs than episodes: say so when more were asked (F-1299).
+                let episodes = project.episodes.len();
+                let shown = episodes.min(12);
+                if usize::from(max) > shown {
+                    println!(
+                        "  (se pidieron {max} discos; se comparan como mucho {shown}: uno por episodio, hasta 12; el proyecto tiene {episodes} episodio(s))"
+                    );
+                }
                 ExitCode::SUCCESS
             }
             Err(error) => {

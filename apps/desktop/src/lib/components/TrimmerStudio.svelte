@@ -319,7 +319,7 @@
       notice = t("Capítulo añadido.");
       localError = null;
     } else {
-      localError = t("El capítulo está fuera del rango o demasiado cerca de otro.");
+      localError = t("No se puede poner un capítulo aquí: tiene que estar dentro del tramo elegido, a más de 1 s de otro capítulo y antes del último medio segundo.");
     }
   }
 

@@ -1,4 +1,4 @@
-use kinodisc_domain::{ButtonAction, ButtonId, EpisodeId, MenuTemplateId};
+use kinodisc_domain::{AspectRatio, ButtonAction, ButtonId, EpisodeId, MenuTemplateId};
 use kinodisc_menu::templates::{all_templates, apply_template};
 use kinodisc_menu::{
     build_spumux_xml, generate_menu_layers, CompiledButton, MenuCompileRequest, MenuLayerRequest,
@@ -359,6 +359,35 @@ fn a_single_episode_card_is_centred() {
             "{:?}: card centre {centre} vs {middle}",
             template.id
         );
+    }
+}
+
+#[test]
+fn no_template_button_leaves_the_action_safe_area() {
+    // F-1305: the default «Sala de cine» put the third card of a 16:9 DVD at
+    // y 282-459 (the margin is 36 px of 480) and the Extras link 20 px from
+    // the bottom.
+    for aspect in [AspectRatio::FourThree, AspectRatio::SixteenNine] {
+        for count in [1usize, 2, 3, 4, 5, 6, 7, 8, 9, 12, 13, 24, 30] {
+            for template in all_templates() {
+                let mut project = project_with_episodes(count);
+                project.disc.aspect = aspect;
+                let result = apply_template(&project, template.id).expect("template apply");
+                project.menus = result.menus;
+                project.root_menu = result.root_menu;
+                let outside: Vec<_> = project
+                    .validate()
+                    .into_iter()
+                    .filter(|diagnostic| diagnostic.code == "W_BUTTON_OUTSIDE_SAFE_AREA")
+                    .map(|diagnostic| diagnostic.entity)
+                    .collect();
+                assert!(
+                    outside.is_empty(),
+                    "{} ({aspect:?}, {count} episodes): {outside:?}",
+                    template.name
+                );
+            }
+        }
     }
 }
 

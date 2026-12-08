@@ -1378,7 +1378,7 @@
                       {#if compression === "custom"}<button type="button" aria-pressed="true" disabled>{t("Personalizada")}</button>{/if}
                     </div>
                   </div>
-                  <p class="m-hint">{t("«Máxima» usa el ajuste más lento del codificador por CPU (x264 veryslow): en las pruebas, 4 a 7 % menos bits que el medio para la misma calidad, con 2 a 2,7 veces el tiempo. «Normal» usa la placa de vídeo si hay una, o el ajuste medio.")}</p>
+                  <p class="m-hint">{t("«Máxima» usa el ajuste más lento del codificador por CPU (x264 veryslow): en las pruebas, 4 a 7 % menos bits que el medio para la misma calidad, con 2 a 2,7 veces el tiempo. «Normal» usa la placa de vídeo si hay una, o el ajuste medio. Las dos cambian el «Codificador» de las opciones avanzadas.")}</p>
                   <details class="m-acc adv" open={compression === "custom"}>
                     <summary>{t("Opciones avanzadas")}<span>{encoderOptions.find((option) => option.value === encoderChoice)?.label ?? ""}</span></summary>
                     <div class="m-row">
@@ -1469,8 +1469,8 @@
                     <div class="m-row">
                       <span class="m-label">{t("Imágenes por segundo")}</span>
                       <div class="m-seg" role="group" aria-label={t("Imágenes por segundo")}>
-                        <button type="button" aria-pressed={filmPulldown && filmSources > 0} disabled={busy || filmSources === 0} onclick={() => (filmPulldown = true)}>{t("Mantener las del vídeo")}</button>
-                        <button type="button" aria-pressed={!(filmPulldown && filmSources > 0)} disabled={busy || filmSources === 0} onclick={() => (filmPulldown = false)}>{t("Siempre 29,97")}</button>
+                        <button type="button" aria-pressed={filmPulldown && filmSources > 0} disabled={busy || filmSources === 0} title={filmSources === 0 ? t("Ninguno es de 24 imágenes por segundo: todos se graban a 29,97.") : undefined} onclick={() => (filmPulldown = true)}>{t("Mantener las del vídeo")}</button>
+                        <button type="button" aria-pressed={!(filmPulldown && filmSources > 0)} disabled={busy || filmSources === 0} title={filmSources === 0 ? t("Ninguno es de 24 imágenes por segundo: todos se graban a 29,97.") : undefined} onclick={() => (filmPulldown = false)}>{t("Siempre 29,97")}</button>
                       </div>
                     </div>
                     <p class="m-hint">

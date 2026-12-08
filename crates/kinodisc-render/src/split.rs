@@ -8,7 +8,7 @@
 
 use kinodisc_domain::AssetId;
 use kinodisc_domain::{
-    ButtonAction, ButtonId, Diagnostic, EpisodeId, MediaProbe, Project, ProjectId,
+    BitratePlan, ButtonAction, ButtonId, Diagnostic, EpisodeId, MediaProbe, Project, ProjectId,
 };
 use kinodisc_plan::calculate_bitrate_plan;
 use serde::{Deserialize, Serialize};
@@ -225,8 +225,9 @@ pub fn compare_disc_counts(
             let plan =
                 calculate_bitrate_plan(&part.project, probes).map_err(|error| error.to_string())?;
             option.feasible &= plan.feasible;
-            option.lowest_video_kbps = option.lowest_video_kbps.min(plan.video_kbps);
-            option.video_kbps.push(plan.video_kbps);
+            let kbps = average_video_kbps(&plan);
+            option.lowest_video_kbps = option.lowest_video_kbps.min(kbps);
+            option.video_kbps.push(kbps);
             option.episodes.push(group.len() as u16);
         }
         if option.lowest_video_kbps == u32::MAX {
@@ -235,6 +236,22 @@ pub fn compare_disc_counts(
         options.push(option);
     }
     Ok(options)
+}
+
+/// The rate the episodes really get, averaged by length: the figure the app
+/// shows for the plan (F-1233). The plan's own `video_kbps` is the shared rate
+/// of the episodes without a fixed one.
+fn average_video_kbps(plan: &BitratePlan) -> u32 {
+    let total: u64 = plan.per_episode.iter().map(|entry| entry.duration_ms).sum();
+    if total == 0 {
+        return plan.video_kbps;
+    }
+    let weighted: u64 = plan
+        .per_episode
+        .iter()
+        .map(|entry| u64::from(entry.video_kbps) * entry.duration_ms)
+        .sum();
+    u32::try_from((weighted + total / 2) / total).unwrap_or(plan.video_kbps)
 }
 
 fn subset(project: &Project, keep: &[EpisodeId], index: u16, count: u16) -> DiscPart {

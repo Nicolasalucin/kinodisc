@@ -76,7 +76,7 @@
   {/if}
 
   {#if searching}
-    <p class="m-say lead" role="status">{t("Escuchando {count} episodios… puede tardar unos segundos por episodio.", { count: withSound })}</p>
+    <p class="m-say lead" role="status">{t("Escuchando {count} episodios… puede tardar unos segundos por episodio. La ventana se puede cerrar cuando termine.", { count: withSound })}</p>
   {:else if rows}
     <table class="rtable">
       <caption class="sr">{t("Tramos repetidos por episodio")}</caption>
@@ -123,7 +123,7 @@
       {t("Solo se ofrece recortar una intro que empieza en los primeros 15 s: se recorta desde el principio del episodio hasta que termina. Los créditos se ofrecen si terminan a menos de 4 minutos del final: se recortan desde ahí hasta el final, con el avance del episodio siguiente. Los tiempos son del vídeo completo.")}
     </p>
     {#if rows?.some((row) => projectStore.episodeHasTrim(row.episodeId, "start") || projectStore.episodeHasTrim(row.episodeId, "end"))}
-      <p class="m-hint rhint">{t("Los episodios que ya tienen un recorte quedan sin marcar: márcalos si quieres reemplazarlo.")}</p>
+      <p class="m-hint rhint">{t("Si un episodio ya tiene un recorte al principio, su intro queda sin marcar; si lo tiene al final, sus créditos. Márcalos si quieres reemplazar el recorte.")}</p>
     {/if}
   {/if}
 
@@ -133,7 +133,7 @@
       <MIcon name="search" size={16} />{rows ? t("Buscar de nuevo") : t("Buscar")}
     </button>
     <span class="m-grow"></span>
-    <button type="button" class="m-btn" onclick={onclose}>{t("Cerrar")}</button>
+    <button type="button" class="m-btn" onclick={() => !searching && onclose()} aria-disabled={searching}>{t("Cerrar")}</button>
     <button type="button" class="m-btn m-btn-go m-btn-lg" onclick={apply} disabled={!rows || marked === 0 || searching}>
       {t("Recortar lo marcado")}
     </button>

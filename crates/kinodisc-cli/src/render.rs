@@ -194,13 +194,16 @@ pub(crate) async fn render(args: &RenderArgs) -> Result<PathBuf, String> {
                             || message.starts_with("Codificando episodio")
                             // Which H.264 encoder made the disc (F-967).
                             || message.starts_with("Codificación H.264")
-                            || message.starts_with("Espacio previsto en el disco")) =>
+                            || message.starts_with("Espacio previsto en el disco")
+                            // Whether the pop-up menu went on the disc (F-1356).
+                            || message.starts_with("Menú emergente")) =>
                 {
                     println!("  {message}");
                 }
                 _ => {}
             }
         }
+        shown
     });
 
     // Cancel like the desktop app: raise the flag (libmkiso polls it) and drop
@@ -232,8 +235,15 @@ pub(crate) async fn render(args: &RenderArgs) -> Result<PathBuf, String> {
         }
     };
     // Flush every queued warning/error before propagating the result.
-    let _ = drain.await;
+    let shown = drain.await.unwrap_or_default();
     let outcome = result.map_err(|error| error.to_string())?;
+    // Warnings the render only put in its summary (W_POPUP_MENU_SKIPPED,
+    // F-1357) are printed too, once.
+    for warning in &outcome.warnings {
+        if !shown.contains(&(warning.code.to_string(), warning.message.clone())) {
+            eprintln!("Aviso {}: {}", warning.code, warning.message);
+        }
+    }
 
     let iso_path = PathBuf::from(&outcome.iso_path);
     let iso_bytes = std::fs::metadata(&iso_path)

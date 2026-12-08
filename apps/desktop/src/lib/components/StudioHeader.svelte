@@ -258,7 +258,7 @@
             title={t("Experimental: sobre cada episodio, «Menú», «Anterior», «Repetir» y «Siguiente», con la tecla de menú emergente del control remoto. No todos los reproductores tienen esa tecla; probado solo con el verificador.")}
             onchange={(event) => projectStore.setPopupMenu(event.currentTarget.value === "on")}>
             <option value="off">{t("No")}</option>
-            <option value="on">{t("Sí (experimental)")}</option>
+            <option value="on">{t("Sí")}</option>
           </select>
         {/if}
         {#if projectStore.expertMode}

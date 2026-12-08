@@ -5,7 +5,7 @@
 A pop-up menu on AVCHD and Blu-ray discs (experimental), and a test Flatpak for Linux.
 
 Linux
-- **Flatpak (test package).** The release now tries to build `kinodisc-<version>-x86_64.flatpak` with Kinodisc, FFmpeg with x264 and DVDAuthor 0.7.2 inside, and attaches it to the release when the build works. It does not include the burning tools: make an ISO and burn it with another program. It is not on Flathub. This package was written on Windows and has not been built yet; if it is missing from the release, its build failed.
+- **Flatpak (test package).** The release now tries to build `kinodisc-<version>-x86_64.flatpak` with Kinodisc, FFmpeg with x264 and DVDAuthor 0.7.2 inside, and attaches it to the release when the build works. It does not include the burning tools: make an ISO and burn it with another program. It is not on Flathub. This package was written on Windows and has not been built yet; if it is missing from the release, its build failed. Every source it downloads is pinned to a fixed version (x264 to one commit of its «stable» branch).
 
 Discs
 - **Pop-up menu (experimental, off by default).** «Pop-up menu» in the disc settings of an AVCHD or Blu-ray project with a menu, and `project menu <json> --popup on|off`: while an episode plays, the remote's pop-up menu key shows «Menú», «Anterior», «Repetir» and «Siguiente» over the picture. The menu travels inside the episodes' own stream, one per episode. Checked on a three-episode 720p Blu-ray: the built-in verifier passed, and the stream carries three pop-up compositions at the three episode starts, with 3, 4 and 3 buttons. Not every player has a pop-up key.
@@ -20,6 +20,8 @@ Fixes
 - «Add button» and «Duplicate» give the same message when the menu is full, and the menu screen's message goes away when you leave it.
 - Adding a chapter where one cannot go says why (inside the chosen part, more than 1 s from another chapter, before the last half second).
 - On an NTSC DVD without 24 fps videos, the frame-rate choice says why it is off.
+- `render` on the command line says when the pop-up menu went on the disc, and prints the warnings that were only in `render.json` (such as a pop-up menu left out of a disc without a menu).
+- The pop-up menu choice reads «No / Yes» in both interfaces (the classic one said «Yes (experimental)»; the hint says it is experimental).
 
 Not tested yet (this entry is completed after the QA rounds): the pop-up menu on any player (a PS4 included), with a remote, and with subtitles on the same disc.
 

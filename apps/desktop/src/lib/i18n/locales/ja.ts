@@ -2180,7 +2180,6 @@ export const ja: Dictionary = {
   "Espacio previsto en el disco tras la primera pasada: unos {used} MB de {total} GB ({percent} %).": "1 回目のパス後のディスク予定使用量: 約 {used} MB / {total} GB（{percent} %）",
   "Solo se ofrece recortar una intro que empieza en los primeros 15 s: se recorta desde el principio del episodio hasta que termina. Los créditos se ofrecen si terminan a menos de 4 minutos del final: se recortan desde ahí hasta el final, con el avance del episodio siguiente. Los tiempos son del vídeo completo.": "カットを提案するのは、最初の 15 秒以内に始まるオープニングだけで、エピソードの最初からオープニングの終わりまでをカットします。エンディングは終わりの 4 分以内に終わる場合に提案し、そこから最後まで、次回予告も含めてカットします。時間は動画全体のものです。",
   "Menú emergente": "ポップアップメニュー",
-  "Sí (experimental)": "はい（実験的）",
   "Experimental: sobre cada episodio, «Menú», «Anterior», «Repetir» y «Siguiente», con la tecla de menú emergente del control remoto. No todos los reproductores tienen esa tecla; probado solo con el verificador.": "実験的: 各エピソードの上に「Menú」「Anterior」「Repetir」「Siguiente」（メニュー、前へ、もう一度、次へ）をリモコンのポップアップメニューキーで表示します。このキーがないプレーヤーもあります。検証ツールでのみ確認済み。",
   "Menú emergente en {count} episodio(s) (experimental): se abre con la tecla de menú emergente del control remoto.": "{count} 話にポップアップメニュー（実験的）: リモコンのポップアップメニューキーで開きます。",
   "Si un episodio ya tiene un recorte al principio, su intro queda sin marcar; si lo tiene al final, sus créditos. Márcalos si quieres reemplazar el recorte.": "エピソードの最初にすでにカットがある場合、そのオープニングはチェックなしになります。最後にある場合はエンディングです。カットを置き換えたい場合はチェックしてください。",

@@ -5,13 +5,13 @@
 A pop-up menu on AVCHD and Blu-ray discs (experimental), and a test Flatpak for Linux.
 
 Linux
-- **Flatpak (test package).** The release now tries to build `kinodisc-<version>-x86_64.flatpak` with Kinodisc, FFmpeg with x264 and DVDAuthor 0.7.2 inside, and attaches it to the release when the build works. It does not include the burning tools: make an ISO and burn it with another program. It is not on Flathub. This package was written on Windows and has not been built yet; if it is missing from the release, its build failed. Every source it downloads is pinned to a fixed version (x264 to one commit of its «stable» branch, FFmpeg 7.1 to the commit of its tag).
+- **Flatpak (test package).** The release now tries to build `kinodisc-<version>-x86_64.flatpak` with Kinodisc, FFmpeg with x264 and DVDAuthor 0.7.2 inside, and attaches it to the release when the build works. It does not include the burning tools: make an ISO and burn it with another program. It is not on Flathub. This package was written on Windows and has not been built yet; if it is missing from the release, its build failed. The source code it downloads is pinned: x264 to one commit of its «stable» branch, FFmpeg 7.1 to the commit of its tag, DVDAuthor by checksum; the Flatpak runtime follows its branch.
 
 Discs
 - **Pop-up menu (experimental, off by default).** «Pop-up menu» in the disc settings of an AVCHD or Blu-ray project with a menu, and `project menu <json> --popup on|off`: while an episode plays, the remote's pop-up menu key shows «Menú», «Anterior», «Repetir» and «Siguiente» over the picture. The menu travels inside the episodes' own stream, one per episode. Checked on a three-episode 720p Blu-ray: the built-in verifier passed, and the stream carries three pop-up compositions at the three episode starts, with 3, 4 and 3 buttons. Not every player has a pop-up key.
 
 Fixes
-- Menu templates keep every button inside the TV's action-safe area. The default «Cinema tickets» put the third card of a 16:9 DVD 15 px into the edge, and the «Extras» link sat 20 px from the bottom; a new test checks the 24 templates with 1 to 30 episodes, 4:3 and 16:9.
+- Menu templates keep every button inside the TV's action-safe area: with three episodes, the default «Cinema tickets» put the third card past it on a DVD, and the «Extras» link could sit past it too. Cards and decorations of a template can move a few pixels inward (at most 8 px for a card and 14 px for a decoration in the QA measurement). A new test checks the 24 templates with 13 episode counts from 1 to 30, in 4:3 and 16:9. A menu made before keeps its places until the template is applied again.
 - «On how many discs?» shows the same video rate as the plan (it showed the shared rate, 9800 kb/s, where the plan said 9788).
 - Intro and credits: the note says that a cut at the start leaves only the intro unmarked, and a cut at the end only the credits. While the search runs, the window says it can be closed when it is done, and «Close» in the modern window waits too.
 - `project detect-intro --apply` run a second time says that nothing was left to cut; a test now covers what `--apply` cuts and keeps.

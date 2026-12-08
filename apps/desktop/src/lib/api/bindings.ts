@@ -48,7 +48,7 @@ export const commands = {
 	 *  (1.3.9, item H). `episodes` in disc order; each is compared with its
 	 *  neighbour.
 	 */
-	mediaDetectRepeats: (episodes: RepeatSearch[]) => typedError<RepeatFound_Serialize[], string>(__TAURI_INVOKE("media_detect_repeats", { episodes })),
+	mediaDetectRepeats: (episodes: RepeatSearch_Deserialize[]) => typedError<RepeatFound_Serialize[], string>(__TAURI_INVOKE("media_detect_repeats", { episodes })),
 	/**
 	 *  Black borders of a video (FFmpeg cropdetect on three short samples; the
 	 *  widest picture found wins, so no real picture is ever cut). `None` when
@@ -2072,6 +2072,12 @@ export type RepeatFound_Deserialize = {
 	credits?: [number, number] | null,
 	introLater?: [number, number] | null,
 	creditsEarlier?: [number, number] | null,
+	/**
+	 *  The intro (or the credits) comes from the file's chapter marks, not
+	 *  from the sound.
+	 */
+	introFromMarks: boolean,
+	creditsFromMarks: boolean,
 };
 
 /**
@@ -2084,14 +2090,41 @@ export type RepeatFound_Serialize = {
 	credits: [number, number] | null,
 	introLater: [number, number] | null,
 	creditsEarlier: [number, number] | null,
+	/**
+	 *  The intro (or the credits) comes from the file's chapter marks, not
+	 *  from the sound.
+	 */
+	introFromMarks: boolean,
+	creditsFromMarks: boolean,
 };
 
 /**  One episode to search for a shared intro and credits. */
-export type RepeatSearch = {
+export type RepeatSearch = RepeatSearch_Serialize | RepeatSearch_Deserialize;
+
+/**  One episode to search for a shared intro and credits. */
+export type RepeatSearch_Deserialize = {
 	path: string,
 	/**  Position of the audio track among the file's audio streams. */
 	audioIndex: number,
 	durationMs: number,
+	/**
+	 *  The chapter marks of the file (its probe): they can mark the opening
+	 *  and the ending (nightly.4).
+	 */
+	chapters?: MediaChapter_Deserialize[],
+};
+
+/**  One episode to search for a shared intro and credits. */
+export type RepeatSearch_Serialize = {
+	path: string,
+	/**  Position of the audio track among the file's audio streams. */
+	audioIndex: number,
+	durationMs: number,
+	/**
+	 *  The chapter marks of the file (its probe): they can mark the opening
+	 *  and the ending (nightly.4).
+	 */
+	chapters: MediaChapter_Serialize[],
 };
 
 export type Rotation = "none" | "clockwise" | "half" | "counterClockwise";

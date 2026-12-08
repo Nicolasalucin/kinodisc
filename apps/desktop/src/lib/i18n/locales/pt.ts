@@ -2046,10 +2046,8 @@ export const pt: Dictionary = {
   "Buscar": "Procurar",
   "Buscar de nuevo": "Procurar de novo",
   "Créditos": "Créditos",
-  "Hacen falta al menos dos episodios con sonido: la intro se reconoce porque se repite.": "São necessários pelo menos dois episódios com som: a abertura é reconhecida porque se repete.",
   "Intro y créditos": "Abertura e créditos",
   "Intro y créditos…": "Abertura e créditos…",
-  "Kinodisc compara el sonido de cada episodio con el siguiente: la intro y los créditos que se repiten se pueden recortar. Revisa la lista antes de recortar.": "O Kinodisc compara o som de cada episódio com o seguinte: a abertura e os créditos que se repetem podem ser cortados. Revise a lista antes de cortar.",
   "No encontrada": "Não encontrada",
   "No encontrados": "Não encontrados",
   "No se encontró ningún tramo que se repita entre episodios.": "Nenhum trecho repetido entre episódios foi encontrado.",
@@ -2128,6 +2126,9 @@ export const pt: Dictionary = {
   "Autoría de DVD propia de Kinodisc (experimental), sin DVDAuthor": "Autoria de DVD própria do Kinodisc (experimental), sem o DVDAuthor",
   "Autoría propia: {titles} título(s), {cells} celda(s), {vobus} VOBU, {files} archivo(s) VOB.": "Autoria própria: {titles} título(s), {cells} célula(s), {vobus} VOBU, {files} arquivo(s) VOB.",
   "Compilando DVD con la autoría propia de Kinodisc": "Montando o DVD com a autoria própria do Kinodisc",
+  "Hacen falta dos episodios de la misma serie con sonido (la intro se reconoce porque se repite), o un vídeo con capítulos que marquen la apertura y el cierre.": "São precisos dois episódios da mesma série com som (a abertura é reconhecida porque se repete), ou um vídeo com capítulos que marquem a abertura e o encerramento.",
+  "según los capítulos del archivo": "segundo os capítulos do arquivo",
+  "Kinodisc compara el sonido de cada episodio con el siguiente y lee los capítulos que marque el archivo: la intro y los créditos se pueden recortar. Revisa la lista antes de recortar.": "O Kinodisc compara o som de cada episódio com o seguinte e lê os capítulos que o arquivo marca: a abertura e os créditos podem ser cortados. Revise a lista antes de cortar.",
 };
 
 export const DIAGNOSTIC_PT: Record<string, string> = {

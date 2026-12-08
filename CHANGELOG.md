@@ -2,7 +2,10 @@
 
 ## 1.3.9 nightly.4 — not published yet
 
-Kinodisc's own DVD authoring, a first experimental step away from DVDAuthor.
+Kinodisc's own DVD authoring, a first experimental step away from DVDAuthor, and «Intro and credits» from the chapters a video file marks.
+
+Episodes
+- **Intro and credits from the file's chapters.** Many files from streaming services mark the opening and the ending as chapters, often without a name. «Intro and credits» (and `project detect-intro`) now also reads them: a chapter named «Opening», «Ending», «Credits» and the like, or an unnamed chapter of 75 to 100 s right before or right after the longest one (the story). The sound still comes first; the chapters fill in what it did not find, and the list says «from the file's chapters». So it also works on a single episode, or on episodes of different series. The same rules apply: an intro is cut only when it starts within 15 s, the credits to the end of the video. Its tests use the chapter marks of three episodes of three different series (a 90 s opening and ending each); the measurement on the files themselves is in this nightly's QA.
 
 DVD-Video
 - **Own DVD authoring (experimental, off by default).** «DVD authoring: DVDAuthor / Own (experimental)» in the disc settings, and `project dvd-authoring <json> own|dvdauthor`. Kinodisc then writes the DVD structure itself: the navigation data inside the video (sector numbers, times, the search table of each chapter, the first audio pack), one chapter per cell, `VIDEO_TS.IFO` and `VTS_01_0.IFO` with their backups, and VOB files under 1 GiB. For now it makes discs without a menu, an intro or subtitles; any other disc still goes through DVDAuthor, and the log says why. DVDAuthor stays the default.

@@ -533,6 +533,10 @@ pub struct RepeatSearch {
     /// Position of the audio track among the file's audio streams.
     pub audio_index: u32,
     pub duration_ms: u32,
+    /// The chapter marks of the file (its probe): they can mark the opening
+    /// and the ending (nightly.4).
+    #[serde(default)]
+    pub chapters: Vec<kinodisc_domain::MediaChapter>,
 }
 
 /// What was found in one episode (ms from the start of its video). `intro`
@@ -545,6 +549,10 @@ pub struct RepeatFound {
     pub credits: Option<[u32; 2]>,
     pub intro_later: Option<[u32; 2]>,
     pub credits_earlier: Option<[u32; 2]>,
+    /// The intro (or the credits) comes from the file's chapter marks, not
+    /// from the sound.
+    pub intro_from_marks: bool,
+    pub credits_from_marks: bool,
 }
 
 /// Finds the intro and the credits the episodes share by their sound
@@ -553,8 +561,9 @@ pub struct RepeatFound {
 #[tauri::command]
 #[specta::specta]
 pub async fn media_detect_repeats(episodes: Vec<RepeatSearch>) -> Result<Vec<RepeatFound>, String> {
-    use kinodisc_media::fingerprint;
-    if episodes.len() < 2 {
+    use kinodisc_media::{chapter_marks, fingerprint};
+    let has_marks = episodes.iter().any(|episode| episode.chapters.len() >= 2);
+    if episodes.is_empty() || (episodes.len() < 2 && !has_marks) {
         return Err("Hacen falta al menos dos episodios.".to_string());
     }
     let mut sounds = Vec::with_capacity(episodes.len());
@@ -565,9 +574,13 @@ pub async fn media_detect_repeats(episodes: Vec<RepeatSearch>) -> Result<Vec<Rep
             duration_ms: u64::from(episode.duration_ms),
         });
     }
-    let found = fingerprint::detect_repeats(&sounds)
-        .await
-        .map_err(|error| error.to_string())?;
+    let found = if sounds.len() >= 2 {
+        fingerprint::detect_repeats(&sounds)
+            .await
+            .map_err(|error| error.to_string())?
+    } else {
+        vec![fingerprint::Repeats::default(); sounds.len()]
+    };
     let pair = |(start, end): (u64, u64)| {
         [
             u32::try_from(start).unwrap_or(u32::MAX),
@@ -577,7 +590,11 @@ pub async fn media_detect_repeats(episodes: Vec<RepeatSearch>) -> Result<Vec<Rep
     Ok(found
         .iter()
         .zip(&sounds)
-        .map(|(repeats, sound)| {
+        .zip(&episodes)
+        .map(|((found, sound), episode)| {
+            let marks = chapter_marks::repeats_from_chapters(&episode.chapters, sound.duration_ms);
+            let (repeats, (intro_from_marks, credits_from_marks)) =
+                chapter_marks::fill_from_marks(*found, marks);
             let intro = repeats.cuttable_intro();
             let credits = repeats.cuttable_credits(sound.duration_ms);
             RepeatFound {
@@ -585,6 +602,8 @@ pub async fn media_detect_repeats(episodes: Vec<RepeatSearch>) -> Result<Vec<Rep
                 credits: credits.map(pair),
                 intro_later: repeats.intro.filter(|_| intro.is_none()).map(pair),
                 credits_earlier: repeats.credits.filter(|_| credits.is_none()).map(pair),
+                intro_from_marks,
+                credits_from_marks,
             }
         })
         .collect())

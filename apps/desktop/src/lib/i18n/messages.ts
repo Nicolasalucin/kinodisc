@@ -1966,10 +1966,8 @@ export const es: Dictionary = {
   "Buscar": "Buscar",
   "Buscar de nuevo": "Buscar de nuevo",
   "Créditos": "Créditos",
-  "Hacen falta al menos dos episodios con sonido: la intro se reconoce porque se repite.": "Hacen falta al menos dos episodios con sonido: la intro se reconoce porque se repite.",
   "Intro y créditos": "Intro y créditos",
   "Intro y créditos…": "Intro y créditos…",
-  "Kinodisc compara el sonido de cada episodio con el siguiente: la intro y los créditos que se repiten se pueden recortar. Revisa la lista antes de recortar.": "Kinodisc compara el sonido de cada episodio con el siguiente: la intro y los créditos que se repiten se pueden recortar. Revisa la lista antes de recortar.",
   "No encontrada": "No encontrada",
   "No encontrados": "No encontrados",
   "No se encontró ningún tramo que se repita entre episodios.": "No se encontró ningún tramo que se repita entre episodios.",
@@ -2048,6 +2046,9 @@ export const es: Dictionary = {
   "Autoría de DVD propia de Kinodisc (experimental), sin DVDAuthor": "Autoría de DVD propia de Kinodisc (experimental), sin DVDAuthor",
   "Autoría propia: {titles} título(s), {cells} celda(s), {vobus} VOBU, {files} archivo(s) VOB.": "Autoría propia: {titles} título(s), {cells} celda(s), {vobus} VOBU, {files} archivo(s) VOB.",
   "Compilando DVD con la autoría propia de Kinodisc": "Compilando DVD con la autoría propia de Kinodisc",
+  "Hacen falta dos episodios de la misma serie con sonido (la intro se reconoce porque se repite), o un vídeo con capítulos que marquen la apertura y el cierre.": "Hacen falta dos episodios de la misma serie con sonido (la intro se reconoce porque se repite), o un vídeo con capítulos que marquen la apertura y el cierre.",
+  "según los capítulos del archivo": "según los capítulos del archivo",
+  "Kinodisc compara el sonido de cada episodio con el siguiente y lee los capítulos que marque el archivo: la intro y los créditos se pueden recortar. Revisa la lista antes de recortar.": "Kinodisc compara el sonido de cada episodio con el siguiente y lee los capítulos que marque el archivo: la intro y los créditos se pueden recortar. Revisa la lista antes de recortar.",
 };
 
 export const en: Dictionary = {
@@ -4094,10 +4095,8 @@ export const en: Dictionary = {
   "Buscar": "Search",
   "Buscar de nuevo": "Search again",
   "Créditos": "Credits",
-  "Hacen falta al menos dos episodios con sonido: la intro se reconoce porque se repite.": "At least two episodes with sound are needed: the intro is recognised because it repeats.",
   "Intro y créditos": "Intro and credits",
   "Intro y créditos…": "Intro and credits…",
-  "Kinodisc compara el sonido de cada episodio con el siguiente: la intro y los créditos que se repiten se pueden recortar. Revisa la lista antes de recortar.": "Kinodisc compares the sound of each episode with the next one: the intro and credits that repeat can be cut. Check the list before cutting.",
   "No encontrada": "Not found",
   "No encontrados": "Not found",
   "No se encontró ningún tramo que se repita entre episodios.": "No passage repeated across episodes was found.",
@@ -4176,4 +4175,7 @@ export const en: Dictionary = {
   "Autoría de DVD propia de Kinodisc (experimental), sin DVDAuthor": "Kinodisc's own DVD authoring (experimental), without DVDAuthor",
   "Autoría propia: {titles} título(s), {cells} celda(s), {vobus} VOBU, {files} archivo(s) VOB.": "Own authoring: {titles} title(s), {cells} cell(s), {vobus} VOBU, {files} VOB file(s).",
   "Compilando DVD con la autoría propia de Kinodisc": "Building the DVD with Kinodisc's own authoring",
+  "Hacen falta dos episodios de la misma serie con sonido (la intro se reconoce porque se repite), o un vídeo con capítulos que marquen la apertura y el cierre.": "You need two episodes of the same series with sound (the intro is recognised because it repeats), or a video whose chapters mark the opening and the ending.",
+  "según los capítulos del archivo": "from the file's chapters",
+  "Kinodisc compara el sonido de cada episodio con el siguiente y lee los capítulos que marque el archivo: la intro y los créditos se pueden recortar. Revisa la lista antes de recortar.": "Kinodisc compares the sound of each episode with the next one and reads the chapters the file marks: the intro and the credits can be cut. Check the list before cutting.",
 };

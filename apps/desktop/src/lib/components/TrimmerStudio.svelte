@@ -522,13 +522,13 @@
         <button
           type="button"
           onclick={() => {
-                if (projectStore.episodes.length < 2) {
+                if (!projectStore.canSearchRepeats) {
                   localError = null;
-                  notice = t("Hacen falta al menos dos episodios con sonido: la intro se reconoce porque se repite.");
+                  notice = t("Hacen falta dos episodios de la misma serie con sonido (la intro se reconoce porque se repite), o un vídeo con capítulos que marquen la apertura y el cierre.");
                 } else repeatsOpen = true;
               }}
-              aria-disabled={projectStore.episodes.length < 2}
-          title={projectStore.episodes.length < 2 ? t("Hacen falta al menos dos episodios con sonido: la intro se reconoce porque se repite.") : t("Busca la intro y los créditos que se repiten entre episodios para recortarlos")}
+              aria-disabled={!projectStore.canSearchRepeats}
+          title={!projectStore.canSearchRepeats ? t("Hacen falta dos episodios de la misma serie con sonido (la intro se reconoce porque se repite), o un vídeo con capítulos que marquen la apertura y el cierre.") : t("Busca la intro y los créditos que se repiten entre episodios para recortarlos")}
           class="ui-btn ui-btn-sm"
         >
           {t("Intro y créditos…")}

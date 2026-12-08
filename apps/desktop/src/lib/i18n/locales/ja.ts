@@ -2111,10 +2111,8 @@ export const ja: Dictionary = {
   "Buscar": "検索",
   "Buscar de nuevo": "もう一度検索",
   "Créditos": "クレジット",
-  "Hacen falta al menos dos episodios con sonido: la intro se reconoce porque se repite.": "音声のあるエピソードが 2 話以上必要です。オープニングは繰り返されることで見分けます。",
   "Intro y créditos": "オープニングとクレジット",
   "Intro y créditos…": "オープニングとクレジット…",
-  "Kinodisc compara el sonido de cada episodio con el siguiente: la intro y los créditos que se repiten se pueden recortar. Revisa la lista antes de recortar.": "Kinodisc は各エピソードの音声を次のエピソードと比べます。繰り返されるオープニングとクレジットはカットできます。カットする前に一覧を確認してください。",
   "No encontrada": "見つかりません",
   "No encontrados": "見つかりません",
   "No se encontró ningún tramo que se repita entre episodios.": "エピソード間で繰り返される部分は見つかりませんでした。",
@@ -2193,6 +2191,9 @@ export const ja: Dictionary = {
   "Autoría de DVD propia de Kinodisc (experimental), sin DVDAuthor": "Kinodisc 独自の DVD オーサリング（実験的）、DVDAuthor なし",
   "Autoría propia: {titles} título(s), {cells} celda(s), {vobus} VOBU, {files} archivo(s) VOB.": "独自オーサリング: タイトル {titles}、セル {cells}、VOBU {vobus}、VOB ファイル {files}。",
   "Compilando DVD con la autoría propia de Kinodisc": "Kinodisc 独自のオーサリングで DVD を作成中",
+  "Hacen falta dos episodios de la misma serie con sonido (la intro se reconoce porque se repite), o un vídeo con capítulos que marquen la apertura y el cierre.": "同じシリーズの音声付きエピソードが 2 本必要です（オープニングは繰り返されることで見つけます）。または、オープニングとエンディングをチャプターで示した動画が必要です。",
+  "según los capítulos del archivo": "ファイルのチャプターから",
+  "Kinodisc compara el sonido de cada episodio con el siguiente y lee los capítulos que marque el archivo: la intro y los créditos se pueden recortar. Revisa la lista antes de recortar.": "Kinodisc は各エピソードの音声を次のエピソードと比べ、ファイルのチャプターも読み取ります。オープニングとエンディングはカットできます。カットする前に一覧を確認してください。",
 };
 
 export const DIAGNOSTIC_JA: Record<string, string> = {

@@ -22,6 +22,14 @@
   const withSound = $derived(
     projectStore.episodes.filter((episode) => (projectStore.assetFor(episode.video)?.probe.audio.length ?? 0) > 0).length,
   );
+  // Episodes whose file marks chapters: one is enough to search (nightly.4).
+  const withMarks = $derived(
+    projectStore.episodes.filter((episode) => {
+      const probe = projectStore.assetFor(episode.video)?.probe;
+      return (probe?.audio.length ?? 0) > 0 && (probe?.chapters?.length ?? 0) >= 2;
+    }).length,
+  );
+  const canSearch = $derived(withSound >= 2 || withMarks > 0);
   const marked = $derived(
     rows ? rows.filter((row) => (row.intro && cutIntro[row.episodeId]) || (row.credits && cutCredits[row.episodeId])).length : 0,
   );
@@ -65,7 +73,7 @@
 
 <Window title={t("Intro y créditos")} sub={t("{count} episodios con sonido", { count: withSound })} width={620} busy={searching} {onclose}>
   <p class="m-say lead">
-    {t("Kinodisc compara el sonido de cada episodio con el siguiente: la intro y los créditos que se repiten se pueden recortar. Revisa la lista antes de recortar.")}
+    {t("Kinodisc compara el sonido de cada episodio con el siguiente y lee los capítulos que marque el archivo: la intro y los créditos se pueden recortar. Revisa la lista antes de recortar.")}
   </p>
 
   {#if error}
@@ -95,7 +103,7 @@
               {#if row.intro}
                 <label class="pick">
                   <input type="checkbox" class="m-check" bind:checked={cutIntro[row.episodeId]} />
-                  <span>{t("Recortar {span}", { span: span(row.intro) })}</span>
+                  <span>{t("Recortar {span}", { span: span(row.intro) })}</span>{#if row.introFromMarks}<span class="why">· {t("según los capítulos del archivo")}</span>{/if}
                 </label>
               {:else if row.introLater}
                 <span class="why">{t("{span}, después de una escena: no se recorta", { span: span(row.introLater) })}</span>
@@ -107,7 +115,7 @@
               {#if row.credits}
                 <label class="pick">
                   <input type="checkbox" class="m-check" bind:checked={cutCredits[row.episodeId]} />
-                  <span>{t("Recortar desde {time}", { time: formatDuration(row.credits[0]) })}</span>
+                  <span>{t("Recortar desde {time}", { time: formatDuration(row.credits[0]) })}</span>{#if row.creditsFromMarks}<span class="why">· {t("según los capítulos del archivo")}</span>{/if}
                 </label>
               {:else if row.creditsEarlier}
                 <span class="why">{t("{span}, lejos del final: no se recorta", { span: span(row.creditsEarlier) })}</span>
@@ -129,7 +137,7 @@
 
   {#snippet footer()}
     <!-- Not `disabled` while searching: the pressed button would drop the focus to the page. -->
-    <button type="button" class="m-btn" onclick={search} disabled={withSound < 2} aria-disabled={searching}>
+    <button type="button" class="m-btn" onclick={search} disabled={!canSearch} aria-disabled={searching}>
       <MIcon name="search" size={16} />{rows ? t("Buscar de nuevo") : t("Buscar")}
     </button>
     <span class="m-grow"></span>

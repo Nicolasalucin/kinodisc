@@ -2111,10 +2111,8 @@ export const de: Dictionary = {
   "Buscar": "Suchen",
   "Buscar de nuevo": "Erneut suchen",
   "Créditos": "Abspann",
-  "Hacen falta al menos dos episodios con sonido: la intro se reconoce porque se repite.": "Es werden mindestens zwei Folgen mit Ton benötigt: Der Vorspann wird erkannt, weil er sich wiederholt.",
   "Intro y créditos": "Vorspann und Abspann",
   "Intro y créditos…": "Vorspann und Abspann …",
-  "Kinodisc compara el sonido de cada episodio con el siguiente: la intro y los créditos que se repiten se pueden recortar. Revisa la lista antes de recortar.": "Kinodisc vergleicht den Ton jeder Folge mit der nächsten: Vorspann und Abspann, die sich wiederholen, können geschnitten werden. Prüfen Sie die Liste vor dem Schneiden.",
   "No encontrada": "Nicht gefunden",
   "No encontrados": "Nicht gefunden",
   "No se encontró ningún tramo que se repita entre episodios.": "Es wurde keine Passage gefunden, die sich zwischen Folgen wiederholt.",
@@ -2193,6 +2191,9 @@ export const de: Dictionary = {
   "Autoría de DVD propia de Kinodisc (experimental), sin DVDAuthor": "Eigenes DVD-Authoring von Kinodisc (experimentell), ohne DVDAuthor",
   "Autoría propia: {titles} título(s), {cells} celda(s), {vobus} VOBU, {files} archivo(s) VOB.": "Eigenes Authoring: {titles} Titel, {cells} Zelle(n), {vobus} VOBU, {files} VOB-Datei(en).",
   "Compilando DVD con la autoría propia de Kinodisc": "DVD wird mit dem eigenen Authoring von Kinodisc erstellt",
+  "Hacen falta dos episodios de la misma serie con sonido (la intro se reconoce porque se repite), o un vídeo con capítulos que marquen la apertura y el cierre.": "Es braucht zwei Folgen derselben Serie mit Ton (der Vorspann wird erkannt, weil er sich wiederholt), oder ein Video, dessen Kapitel Vorspann und Abspann markieren.",
+  "según los capítulos del archivo": "laut den Kapiteln der Datei",
+  "Kinodisc compara el sonido de cada episodio con el siguiente y lee los capítulos que marque el archivo: la intro y los créditos se pueden recortar. Revisa la lista antes de recortar.": "Kinodisc vergleicht den Ton jeder Folge mit der nächsten und liest die Kapitel, die die Datei markiert: Vorspann und Abspann lassen sich schneiden. Prüfe die Liste vor dem Schneiden.",
 };
 
 export const DIAGNOSTIC_DE: Record<string, string> = {

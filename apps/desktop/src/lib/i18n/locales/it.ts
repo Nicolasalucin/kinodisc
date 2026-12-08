@@ -2111,10 +2111,8 @@ export const it: Dictionary = {
   "Buscar": "Cerca",
   "Buscar de nuevo": "Cerca di nuovo",
   "Créditos": "Titoli di coda",
-  "Hacen falta al menos dos episodios con sonido: la intro se reconoce porque se repite.": "Servono almeno due episodi con audio: la sigla si riconosce perché si ripete.",
   "Intro y créditos": "Sigla e titoli di coda",
   "Intro y créditos…": "Sigla e titoli di coda…",
-  "Kinodisc compara el sonido de cada episodio con el siguiente: la intro y los créditos que se repiten se pueden recortar. Revisa la lista antes de recortar.": "Kinodisc confronta l'audio di ogni episodio con il successivo: la sigla e i titoli di coda che si ripetono si possono tagliare. Controlla l'elenco prima di tagliare.",
   "No encontrada": "Non trovata",
   "No encontrados": "Non trovati",
   "No se encontró ningún tramo que se repita entre episodios.": "Non è stato trovato alcun tratto ripetuto tra gli episodi.",
@@ -2193,6 +2191,9 @@ export const it: Dictionary = {
   "Autoría de DVD propia de Kinodisc (experimental), sin DVDAuthor": "Authoring DVD proprio di Kinodisc (sperimentale), senza DVDAuthor",
   "Autoría propia: {titles} título(s), {cells} celda(s), {vobus} VOBU, {files} archivo(s) VOB.": "Authoring proprio: {titles} titolo/i, {cells} cella/e, {vobus} VOBU, {files} file VOB.",
   "Compilando DVD con la autoría propia de Kinodisc": "Creazione del DVD con l'authoring proprio di Kinodisc",
+  "Hacen falta dos episodios de la misma serie con sonido (la intro se reconoce porque se repite), o un vídeo con capítulos que marquen la apertura y el cierre.": "Servono due episodi della stessa serie con audio (la sigla si riconosce perché si ripete), oppure un video con capitoli che segnano la sigla iniziale e quella finale.",
+  "según los capítulos del archivo": "secondo i capitoli del file",
+  "Kinodisc compara el sonido de cada episodio con el siguiente y lee los capítulos que marque el archivo: la intro y los créditos se pueden recortar. Revisa la lista antes de recortar.": "Kinodisc confronta l’audio di ogni episodio con il successivo e legge i capitoli che il file segna: la sigla iniziale e i titoli di coda si possono tagliare. Controlla l’elenco prima di tagliare.",
 };
 
 export const DIAGNOSTIC_IT: Record<string, string> = {

@@ -2112,10 +2112,8 @@ export const fr: Dictionary = {
   "Buscar": "Rechercher",
   "Buscar de nuevo": "Rechercher à nouveau",
   "Créditos": "Générique de fin",
-  "Hacen falta al menos dos episodios con sonido: la intro se reconoce porque se repite.": "Il faut au moins deux épisodes avec du son : le générique est reconnu parce qu'il se répète.",
   "Intro y créditos": "Génériques",
   "Intro y créditos…": "Génériques…",
-  "Kinodisc compara el sonido de cada episodio con el siguiente: la intro y los créditos que se repiten se pueden recortar. Revisa la lista antes de recortar.": "Kinodisc compare le son de chaque épisode avec le suivant : les génériques qui se répètent peuvent être coupés. Vérifiez la liste avant de couper.",
   "No encontrada": "Introuvable",
   "No encontrados": "Introuvable",
   "No se encontró ningún tramo que se repita entre episodios.": "Aucun passage répété entre les épisodes n'a été trouvé.",
@@ -2194,6 +2192,9 @@ export const fr: Dictionary = {
   "Autoría de DVD propia de Kinodisc (experimental), sin DVDAuthor": "Création de DVD interne de Kinodisc (expérimental), sans DVDAuthor",
   "Autoría propia: {titles} título(s), {cells} celda(s), {vobus} VOBU, {files} archivo(s) VOB.": "Création interne : {titles} titre(s), {cells} cellule(s), {vobus} VOBU, {files} fichier(s) VOB.",
   "Compilando DVD con la autoría propia de Kinodisc": "Assemblage du DVD avec la création interne de Kinodisc",
+  "Hacen falta dos episodios de la misma serie con sonido (la intro se reconoce porque se repite), o un vídeo con capítulos que marquen la apertura y el cierre.": "Il faut deux épisodes de la même série avec du son (le générique est reconnu parce qu’il se répète), ou une vidéo dont les chapitres marquent le début et la fin.",
+  "según los capítulos del archivo": "d’après les chapitres du fichier",
+  "Kinodisc compara el sonido de cada episodio con el siguiente y lee los capítulos que marque el archivo: la intro y los créditos se pueden recortar. Revisa la lista antes de recortar.": "Kinodisc compare le son de chaque épisode avec le suivant et lit les chapitres que le fichier marque : les génériques de début et de fin peuvent être coupés. Vérifiez la liste avant de couper.",
 };
 
 export const DIAGNOSTIC_FR: Record<string, string> = {

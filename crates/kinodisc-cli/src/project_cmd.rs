@@ -61,8 +61,9 @@ Uso:
          la imagen. none: imagen sin ajustes)
   kinodisc-cli project detect-intro <proyecto.json> [--apply]
         (busca la intro y los créditos que se repiten entre episodios,
-         comparando el sonido de cada uno con el anterior y el siguiente;
-         --apply recorta la intro cuando está al principio y los créditos
+         comparando el sonido de cada uno con el anterior y el siguiente,
+         y los que el archivo marca como capítulos (sirve con un solo
+         episodio o con series distintas); --apply recorta la intro cuando está al principio y los créditos
          desde que empiezan hasta el final, con el avance del episodio
          siguiente; una intro después de una escena previa solo se informa)
   kinodisc-cli project dvd-authoring <proyecto.json> own|dvdauthor
@@ -858,9 +859,16 @@ async fn detect_intro(args: &[String]) -> Result<(), String> {
     };
     let apply = option(&options, "apply").is_some();
     let mut project = load(project_path)?;
-    if project.episodes.len() < 2 {
+    // One episode is enough when its file marks the opening and the ending
+    // as chapters; the sound needs two of the same series (nightly.4).
+    let has_marks = project.episodes.iter().any(|episode| {
+        project
+            .asset(episode.video)
+            .is_some_and(|asset| asset.probe.chapters.len() >= 2)
+    });
+    if project.episodes.is_empty() || (project.episodes.len() < 2 && !has_marks) {
         return Err(
-            "Hacen falta al menos dos episodios: la intro se reconoce porque se repite."
+            "Hacen falta dos episodios de la misma serie (la intro se reconoce porque se repite) o un vídeo con capítulos que marquen la apertura y el cierre."
                 .to_string(),
         );
     }
@@ -871,6 +879,7 @@ async fn detect_intro(args: &[String]) -> Result<(), String> {
     let mut order: Vec<usize> = (0..project.episodes.len()).collect();
     order.sort_by_key(|index| project.episodes[*index].number);
     let mut sounds = Vec::with_capacity(order.len());
+    let mut marks = Vec::with_capacity(order.len());
     for index in &order {
         let episode = &project.episodes[*index];
         let asset = project
@@ -895,22 +904,40 @@ async fn detect_intro(args: &[String]) -> Result<(), String> {
                     .position(|stream| stream.index == audio.source_stream)
             })
             .unwrap_or(0) as u32;
+        marks.push(kinodisc_media::chapter_marks::repeats_from_chapters(
+            &asset.probe.chapters,
+            duration_ms,
+        ));
         sounds.push(kinodisc_media::fingerprint::EpisodeSound {
             path,
             audio_index,
             duration_ms,
         });
     }
-    println!("Comparando el sonido de {} episodios…", sounds.len());
-    let found = kinodisc_media::fingerprint::detect_repeats(&sounds)
-        .await
-        .map_err(|error| format!("No se pudo leer el sonido: {error}"))?;
+    let found = if sounds.len() >= 2 {
+        println!("Comparando el sonido de {} episodios…", sounds.len());
+        kinodisc_media::fingerprint::detect_repeats(&sounds)
+            .await
+            .map_err(|error| format!("No se pudo leer el sonido: {error}"))?
+    } else {
+        vec![kinodisc_media::fingerprint::Repeats::default(); sounds.len()]
+    };
     let mut changed = 0usize;
     for (position, index) in order.iter().enumerate() {
-        let repeats = found[position];
         let duration = sounds[position].duration_ms;
+        let (repeats, from_marks) = with_marks(found[position], marks[position]);
         let episode = &mut project.episodes[*index];
         let (intro, credits, cuts) = cut_repeats(episode, repeats, duration, apply);
+        let intro = if from_marks.0 {
+            format!("{intro} (según los capítulos del archivo)")
+        } else {
+            intro
+        };
+        let credits = if from_marks.1 {
+            format!("{credits} (según los capítulos del archivo)")
+        } else {
+            credits
+        };
         changed += cuts;
         println!("Episodio {}: {intro}; {credits}.", episode.number);
     }
@@ -924,6 +951,15 @@ async fn detect_intro(args: &[String]) -> Result<(), String> {
         println!("Nada cambió: con --apply se recortan las intros y los créditos que no dicen «no se recorta».");
     }
     Ok(())
+}
+
+/// The sound's findings, completed with the file's chapter marks where the
+/// sound found nothing; says which side came from the marks.
+fn with_marks(
+    sound: kinodisc_media::fingerprint::Repeats,
+    marks: kinodisc_media::fingerprint::Repeats,
+) -> (kinodisc_media::fingerprint::Repeats, (bool, bool)) {
+    kinodisc_media::chapter_marks::fill_from_marks(sound, marks)
 }
 
 /// What `detect-intro` says and, with `apply`, does for one episode: the
@@ -966,7 +1002,7 @@ fn cut_repeats(
             seconds(start),
             seconds(end)
         ),
-        (None, None) => "sin intro repetida".to_string(),
+        (None, None) => "sin intro repetida ni marcada en los capítulos".to_string(),
     };
     let credits = match (repeats.cuttable_credits(duration), repeats.credits) {
         (Some((start, _)), _) if has_end => format!(
@@ -991,7 +1027,10 @@ fn cut_repeats(
             seconds(end)
         ),
         // The search only looks at the last 5 minutes (F-1300).
-        (None, None) => "sin créditos repetidos en los últimos 5 minutos".to_string(),
+        (None, None) => {
+            "sin créditos repetidos en los últimos 5 minutos ni marcados en los capítulos"
+                .to_string()
+        }
     };
     (intro, credits, changed)
 }
@@ -1536,6 +1575,26 @@ mod tests {
         episode.trim_start_ms = start;
         episode.trim_end_ms = end;
         episode
+    }
+
+    #[test]
+    fn chapter_marks_fill_what_the_sound_did_not_find() {
+        use kinodisc_media::fingerprint::Repeats;
+        let sound = Repeats {
+            intro: Some((0, 89_500)),
+            credits: None,
+        };
+        let marks = Repeats {
+            intro: Some((0, 90_000)),
+            credits: Some((1_330_000, 1_420_000)),
+        };
+        let (both, from_marks) = with_marks(sound, marks);
+        assert_eq!(both.intro, Some((0, 89_500)), "the sound wins");
+        assert_eq!(both.credits, Some((1_330_000, 1_420_000)));
+        assert_eq!(from_marks, (false, true));
+        let (none, from_marks) = with_marks(Repeats::default(), Repeats::default());
+        assert_eq!(none, Repeats::default());
+        assert_eq!(from_marks, (false, false));
     }
 
     #[test]

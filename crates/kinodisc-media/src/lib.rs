@@ -7,6 +7,7 @@
 use kinodisc_domain::{
     AudioStreamInfo, FrameRate, MediaChapter, MediaProbe, SubtitleStreamInfo, VideoStreamInfo,
 };
+pub mod chapter_marks;
 pub mod fingerprint;
 pub mod picture;
 pub mod scenes;

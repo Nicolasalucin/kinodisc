@@ -84,6 +84,9 @@ export interface RepeatRow {
   credits: [number, number] | null;
   introLater: [number, number] | null;
   creditsEarlier: [number, number] | null;
+  /** The intro or the credits came from the file's chapter marks (nightly.4). */
+  introFromMarks: boolean;
+  creditsFromMarks: boolean;
 }
 export type MediaTab = "media" | "layouts" | "styles";
 export type LayoutKind = "grid2" | "grid3" | "list" | "direct" | "clear";
@@ -2369,6 +2372,18 @@ class ProjectStore {
    * those without a video file or sound are left out. Returns one row per
    * searched episode, or null (with `error`) when the search failed.
    */
+  /**
+   * «Intro y créditos» can search: two episodes to compare by sound, or one
+   * whose file marks chapters (nightly.4).
+   */
+  get canSearchRepeats(): boolean {
+    const episodes = this.project?.episodes ?? [];
+    return (
+      episodes.length >= 2 ||
+      episodes.some((episode) => (this.assetFor(episode.video)?.probe.chapters?.length ?? 0) >= 2)
+    );
+  }
+
   async detectRepeats(): Promise<RepeatRow[] | null> {
     const project = this.project;
     if (!project) return null;
@@ -2380,10 +2395,12 @@ class ProjectStore {
       if (!asset || !path || duration <= 0 || asset.probe.audio.length === 0) continue;
       const stream = episode.audio[0]?.sourceStream;
       const audioIndex = Math.max(0, asset.probe.audio.findIndex((item) => item.index === stream));
-      searched.push({ episode, input: { path, audioIndex, durationMs: Math.round(duration) } });
+      searched.push({ episode, input: { path, audioIndex, durationMs: Math.round(duration), chapters: asset.probe.chapters ?? [] } });
     }
-    if (searched.length < 2) {
-      this.error = t("Hacen falta al menos dos episodios con sonido: la intro se reconoce porque se repite.");
+    // One episode is enough when its file marks the opening and the ending.
+    const withMarks = searched.some((item) => (item.input.chapters?.length ?? 0) >= 2);
+    if (searched.length === 0 || (searched.length < 2 && !withMarks)) {
+      this.error = t("Hacen falta dos episodios de la misma serie con sonido (la intro se reconoce porque se repite), o un vídeo con capítulos que marquen la apertura y el cierre.");
       return null;
     }
     const result = await commands.mediaDetectRepeats(searched.map((item) => item.input));
@@ -2403,6 +2420,8 @@ class ProjectStore {
         credits: found?.credits ?? null,
         introLater: found?.introLater ?? null,
         creditsEarlier: found?.creditsEarlier ?? null,
+        introFromMarks: found?.introFromMarks ?? false,
+        creditsFromMarks: found?.creditsFromMarks ?? false,
       };
     });
   }

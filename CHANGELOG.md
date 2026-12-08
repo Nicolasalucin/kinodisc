@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.3.9 nightly.3 — not published yet
+## 1.3.9 nightly.3 — 2026-12-08
 
 A pop-up menu on AVCHD and Blu-ray discs (experimental), and a test Flatpak for Linux.
 
@@ -25,7 +25,7 @@ Fixes
 - `render` on the command line says when the pop-up menu went on the disc, and prints the warnings that were only in `render.json` (such as a pop-up menu left out of a disc without a menu).
 - The pop-up menu choice reads «No / Yes» in both interfaces (the classic one said «Yes (experimental)»; the hint says it is experimental).
 
-Not tested yet (this entry is completed after the QA rounds): the pop-up menu on any player (a PS4 included), with a remote, and with subtitles on the same disc.
+Not tested yet: the pop-up menu on any player (a PS4 included), with a remote, and with subtitles on the same disc.
 
 ## 1.3.9 nightly.2 — 2026-12-07
 

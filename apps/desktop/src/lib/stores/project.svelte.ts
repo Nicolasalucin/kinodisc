@@ -2969,36 +2969,31 @@ class ProjectStore {
   }
 
   /** The menus «Sin menú» put aside, so turning it off gives them back (this session). */
-  private menulessStash: { projectId: string; menus: Menu_Serialize[]; rootMenu: string } | null = null;
-
   /**
    * «Sin menú» (1.3.9): the disc starts the first episode by itself and plays
-   * them one after another, on DVD as on AVCHD and Blu-ray. Turned off, the
-   * menus come back (same session) or a new main menu is made.
+   * them one after another, on DVD as on AVCHD and Blu-ray. The menus are
+   * kept in the project (`hiddenMenus`, saved with it): turned off, they come
+   * back, or a new main menu is made (F-1461: they were kept in memory only
+   * and a saved project lost them).
    */
   setMenuless(on: boolean): void {
     const project = this.project;
     if (!project) return;
     if (on) {
       if (project.menus.length === 0) return;
-      this.menulessStash = {
-        projectId: project.id,
-        menus: structuredClone($state.snapshot(project.menus) as Menu_Serialize[]),
-        rootMenu: project.rootMenu,
-      };
+      project.hiddenMenus = structuredClone($state.snapshot(project.menus) as Menu_Serialize[]);
       project.menus = [];
       this.selectedMenuId = null;
       this.selectedButtonId = null;
     } else {
       if (project.menus.length > 0) return;
-      const stash = this.menulessStash;
-      if (stash && stash.projectId === project.id) {
-        project.menus = stash.menus;
-        project.rootMenu = stash.rootMenu;
+      const hidden = project.hiddenMenus ?? [];
+      if (hidden.some((menu) => menu.id === project.rootMenu)) {
+        project.menus = hidden;
       } else {
         this.createRootMenu(project);
       }
-      this.menulessStash = null;
+      project.hiddenMenus = [];
       this.selectedMenuId = project.rootMenu;
       this.selectedButtonId = this.activeMenu?.buttons[0]?.id ?? null;
     }

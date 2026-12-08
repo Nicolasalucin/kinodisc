@@ -69,6 +69,13 @@
         "$ref": "#/$defs/menu"
       }
     },
+    "hiddenMenus": {
+      "description": "Menus of a disc set to «Sin menú», kept for when the menu is turned back on; not on the disc.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/menu"
+      }
+    },
     "rootMenu": {
       "type": "string",
       "format": "uuid"

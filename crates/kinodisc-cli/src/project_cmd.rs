@@ -1189,7 +1189,10 @@ async fn menu(args: &[String]) -> Result<(), String> {
                 "--none va solo: un disco sin menú no tiene fondo, música ni título.".to_string(),
             );
         }
-        project.menus.clear();
+        // Kept in the file, so the app's «Con menú» brings them back (F-1461).
+        if !project.menus.is_empty() {
+            project.hidden_menus = std::mem::take(&mut project.menus);
+        }
         save(&project, project_path)?;
         println!("Sin menú: el disco empieza solo y reproduce los episodios seguidos.");
         return Ok(());

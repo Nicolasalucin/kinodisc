@@ -217,6 +217,7 @@ pub fn new_project(
         play_all: PlayAllConfig::default(),
         budget,
         burn: BurnPreferences::default(),
+        hidden_menus: Vec::new(),
     })
 }
 

@@ -1910,6 +1910,12 @@ export type Project_Deserialize = {
 	playAll?: PlayAllConfig_Deserialize,
 	budget?: BudgetPolicy_Deserialize,
 	burn?: BurnPreferences_Deserialize,
+	/**
+	 *  The menus of a disc set to «Sin menú», kept for when the menu is
+	 *  turned back on. They are not on the disc and nothing checks them
+	 *  (F-1461: they were only in memory and a saved project lost them).
+	 */
+	hiddenMenus?: Menu_Deserialize[],
 };
 
 export type Project_Serialize = {
@@ -1928,6 +1934,12 @@ export type Project_Serialize = {
 	playAll: PlayAllConfig_Serialize,
 	budget: BudgetPolicy_Serialize,
 	burn: BurnPreferences_Serialize,
+	/**
+	 *  The menus of a disc set to «Sin menú», kept for when the menu is
+	 *  turned back on. They are not on the disc and nothing checks them
+	 *  (F-1461: they were only in memory and a saved project lost them).
+	 */
+	hiddenMenus?: Menu_Serialize[],
 };
 
 /**  Result of an installation, also written next to the binaries. */

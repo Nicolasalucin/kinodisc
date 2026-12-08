@@ -1217,6 +1217,11 @@ pub struct Project {
     pub budget: BudgetPolicy,
     #[serde(default)]
     pub burn: BurnPreferences,
+    /// The menus of a disc set to «Sin menú», kept for when the menu is
+    /// turned back on. They are not on the disc and nothing checks them
+    /// (F-1461: they were only in memory and a saved project lost them).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub hidden_menus: Vec<Menu>,
 }
 
 impl Project {
@@ -2200,6 +2205,7 @@ mod tests {
             play_all: PlayAllConfig::default(),
             budget: BudgetPolicy::default(),
             burn: BurnPreferences::default(),
+            hidden_menus: Vec::new(),
         }
     }
 

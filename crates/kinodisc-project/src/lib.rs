@@ -212,6 +212,35 @@ mod tests {
     }
 
     #[test]
+    fn hidden_menus_survive_a_save_and_are_left_out_when_empty() {
+        // F-1461: «Sin menú» kept the menus in memory only; a saved project
+        // reopened without them.
+        let mut project = load_project(fixture_path()).expect("fixture must load");
+        let menus = project.menus.len();
+        assert!(menus > 0);
+        project.hidden_menus = std::mem::take(&mut project.menus);
+        let json = project_to_json(&project).expect("serialize");
+        assert!(json.contains("\"hiddenMenus\""));
+        let parsed: Project = serde_json::from_str(&json).expect("parse");
+        assert!(parsed.menus.is_empty());
+        assert_eq!(parsed.hidden_menus.len(), menus);
+        let plain = load_project(fixture_path()).expect("fixture must load");
+        let json = project_to_json(&plain).expect("serialize");
+        assert!(
+            !json.contains("hiddenMenus"),
+            "an ordinary project file does not change"
+        );
+        let schema: serde_json::Value = serde_json::from_str(
+            &std::fs::read_to_string(
+                PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../schemas/project.schema.json"),
+            )
+            .expect("schema"),
+        )
+        .expect("schema JSON");
+        assert!(schema["properties"]["hiddenMenus"].is_object());
+    }
+
+    #[test]
     fn schema_is_valid_json() {
         let path =
             PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../schemas/project.schema.json");

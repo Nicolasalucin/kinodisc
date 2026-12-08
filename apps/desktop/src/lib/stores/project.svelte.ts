@@ -2798,38 +2798,49 @@ class ProjectStore {
       ...menu.buttons.map((existing) => existing.rect),
       ...menu.items.filter((item) => item.kind === "text").map((item) => item.rect),
     ].map((rect) => normalizeRect(rect, menu.canvas.width, menu.canvas.height));
+    // The tidy grid first; if every grid place is taken (template cards sit
+    // where they like), any free place inside the action-safe area, every
+    // 8 px, then the same at smaller sizes (F-1396: a 3-card DVD menu was
+    // refused with room to spare).
+    const safe = Math.max(menu.canvas.safeMarginPx ?? 0, 0);
+    const step = Math.max(8, Math.round(8 * scale));
+    const even = (value: number) => Math.round(value / 2) * 2;
+    const places: { x: number; y: number; w: number; h: number }[] = [];
     for (let row = 0; row < rows; row += 1) {
       for (let column = 0; column < columns; column += 1) {
-        const candidate = normalizeRect(
-          {
-            x: marginX + column * (buttonWidth + gap),
-            y: marginY + row * (buttonHeight + gap),
-            w: buttonWidth,
-            h: buttonHeight,
-          },
-          menu.canvas.width,
-          menu.canvas.height,
-        );
-        if (!occupied.every((existing) => hasGap(candidate, existing, 8))) continue;
-        const button = this.makeButton(
-          {
-            x: candidate.x0,
-            y: candidate.y0,
-            w: candidate.x1 - candidate.x0,
-            h: candidate.y1 - candidate.y0,
-          },
-          styleKind,
-          action,
-          name,
-          episode,
-          scale,
-        );
-        menu.buttons = [...menu.buttons, button];
-        this.selectedButtonId = button.id;
-        this.syncPlayAll();
-        this.touch();
-        return true;
+        places.push({ x: marginX + column * (buttonWidth + gap), y: marginY + row * (buttonHeight + gap), w: buttonWidth, h: buttonHeight });
       }
+    }
+    for (const factor of [1, 0.8, 0.65]) {
+      const w = even(buttonWidth * factor);
+      const h = even(buttonHeight * factor);
+      for (let y = safe; y + h <= menu.canvas.height - safe; y += step) {
+        for (let x = safe; x + w <= menu.canvas.width - safe; x += step) {
+          places.push({ x: even(x), y: even(y), w, h });
+        }
+      }
+    }
+    for (const place of places) {
+      const candidate = normalizeRect(place, menu.canvas.width, menu.canvas.height);
+      if (!occupied.every((existing) => hasGap(candidate, existing, 8))) continue;
+      const button = this.makeButton(
+        {
+          x: candidate.x0,
+          y: candidate.y0,
+          w: candidate.x1 - candidate.x0,
+          h: candidate.y1 - candidate.y0,
+        },
+        styleKind,
+        action,
+        name,
+        episode,
+        scale,
+      );
+      menu.buttons = [...menu.buttons, button];
+      this.selectedButtonId = button.id;
+      this.syncPlayAll();
+      this.touch();
+      return true;
     }
     this.error = t("No queda lugar para otro botón: achica o mueve los botones, o aplica una plantilla de varias páginas.");
     return false;

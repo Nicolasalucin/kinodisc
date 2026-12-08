@@ -1627,7 +1627,10 @@ mod tests {
         let (intro, credits, cuts) = cut_repeats(&mut fresh, found, duration, true);
         assert_eq!(cuts, 2, "{intro}; {credits}");
         // 50 s follow the credits: pointed out (owner: «cortar y avisar»).
-        assert!(credits.contains("después del cierre hay 50,0 s más"), "{credits}");
+        assert!(
+            credits.contains("después del cierre hay 50,0 s más"),
+            "{credits}"
+        );
         assert_eq!(
             (fresh.trim_start_ms, fresh.trim_end_ms),
             (Some(92_000), Some(1_300_000))

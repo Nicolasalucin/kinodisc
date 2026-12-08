@@ -1009,14 +1009,23 @@ fn cut_repeats(
             "créditos desde {} s; el episodio ya tiene un recorte al final: no se cambia",
             seconds(start)
         ),
-        (Some((start, _)), _) => {
+        (Some((start, end)), _) => {
             if apply {
                 episode.trim_end_ms = Some(start);
                 episode.trim = None;
                 changed += 1;
             }
+            let after = duration.saturating_sub(end);
+            let note = if after > kinodisc_media::fingerprint::AFTER_CREDITS_NOTE_MS {
+                format!(
+                    "; después del cierre hay {} s más (avance o escena): revísalo",
+                    seconds(after)
+                )
+            } else {
+                String::new()
+            };
             format!(
-                "créditos desde {} s hasta el final del vídeo{}",
+                "créditos desde {} s hasta el final del vídeo{}{note}",
                 seconds(start),
                 if apply { " (recortados)" } else { "" }
             )
@@ -1615,6 +1624,8 @@ mod tests {
         // --apply cuts from 0 to the intro's end and from the credits to the end.
         let (intro, credits, cuts) = cut_repeats(&mut fresh, found, duration, true);
         assert_eq!(cuts, 2, "{intro}; {credits}");
+        // 50 s follow the credits: pointed out (owner: «cortar y avisar»).
+        assert!(credits.contains("después del cierre hay 50,0 s más"), "{credits}");
         assert_eq!(
             (fresh.trim_start_ms, fresh.trim_end_ms),
             (Some(92_000), Some(1_300_000))

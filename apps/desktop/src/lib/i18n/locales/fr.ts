@@ -2195,6 +2195,8 @@ export const fr: Dictionary = {
   "Hacen falta dos episodios de la misma serie con sonido (la intro se reconoce porque se repite), o un vídeo con capítulos que marquen la apertura y el cierre.": "Il faut deux épisodes de la même série avec du son (le générique est reconnu parce qu’il se répète), ou une vidéo dont les chapitres marquent le début et la fin.",
   "según los capítulos del archivo": "d’après les chapitres du fichier",
   "Kinodisc compara el sonido de cada episodio con el siguiente y lee los capítulos que marque el archivo: la intro y los créditos se pueden recortar. Revisa la lista antes de recortar.": "Kinodisc compare le son de chaque épisode avec le suivant et lit les chapitres que le fichier marque : les génériques de début et de fin peuvent être coupés. Vérifiez la liste avant de couper.",
+  "Después del cierre hay {time} más (avance o escena): revísalo.": "Après le générique de fin, il reste {time} (bande-annonce ou scène) : vérifiez.",
+  "1 episodio con sonido": "1 épisode avec du son",
 };
 
 export const DIAGNOSTIC_FR: Record<string, string> = {

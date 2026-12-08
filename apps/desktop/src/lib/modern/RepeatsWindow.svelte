@@ -71,7 +71,7 @@
   }
 </script>
 
-<Window title={t("Intro y créditos")} sub={t("{count} episodios con sonido", { count: withSound })} width={620} busy={searching} {onclose}>
+<Window title={t("Intro y créditos")} sub={withSound === 1 ? t("1 episodio con sonido") : t("{count} episodios con sonido", { count: withSound })} width={620} busy={searching} {onclose}>
   <p class="m-say lead">
     {t("Kinodisc compara el sonido de cada episodio con el siguiente y lee los capítulos que marque el archivo: la intro y los créditos se pueden recortar. Revisa la lista antes de recortar.")}
   </p>
@@ -115,7 +115,7 @@
               {#if row.credits}
                 <label class="pick">
                   <input type="checkbox" class="m-check" bind:checked={cutCredits[row.episodeId]} />
-                  <span>{t("Recortar desde {time}", { time: formatDuration(row.credits[0]) })}</span>{#if row.creditsFromMarks}<span class="why">· {t("según los capítulos del archivo")}</span>{/if}
+                  <span>{t("Recortar desde {time}", { time: formatDuration(row.credits[0]) })}</span>{#if row.creditsFromMarks}<span class="why">· {t("según los capítulos del archivo")}</span>{/if}{#if row.afterCreditsMs > 15000}<span class="why">{t("Después del cierre hay {time} más (avance o escena): revísalo.", { time: formatDuration(row.afterCreditsMs) })}</span>{/if}
                 </label>
               {:else if row.creditsEarlier}
                 <span class="why">{t("{span}, lejos del final: no se recorta", { span: span(row.creditsEarlier) })}</span>

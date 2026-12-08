@@ -87,6 +87,8 @@ export interface RepeatRow {
   /** The intro or the credits came from the file's chapter marks (nightly.4). */
   introFromMarks: boolean;
   creditsFromMarks: boolean;
+  /** What follows the credits up to the end of the video (ms): a preview or a scene. */
+  afterCreditsMs: number;
 }
 export type MediaTab = "media" | "layouts" | "styles";
 export type LayoutKind = "grid2" | "grid3" | "list" | "direct" | "clear";
@@ -2422,6 +2424,7 @@ class ProjectStore {
         creditsEarlier: found?.creditsEarlier ?? null,
         introFromMarks: found?.introFromMarks ?? false,
         creditsFromMarks: found?.creditsFromMarks ?? false,
+        afterCreditsMs: found?.credits ? Math.max(0, (this.assetFor(episode.video)?.probe.durationMs ?? 0) - found.credits[1]) : 0,
       };
     });
   }

@@ -2194,6 +2194,8 @@ export const ja: Dictionary = {
   "Hacen falta dos episodios de la misma serie con sonido (la intro se reconoce porque se repite), o un vídeo con capítulos que marquen la apertura y el cierre.": "同じシリーズの音声付きエピソードが 2 本必要です（オープニングは繰り返されることで見つけます）。または、オープニングとエンディングをチャプターで示した動画が必要です。",
   "según los capítulos del archivo": "ファイルのチャプターから",
   "Kinodisc compara el sonido de cada episodio con el siguiente y lee los capítulos que marque el archivo: la intro y los créditos se pueden recortar. Revisa la lista antes de recortar.": "Kinodisc は各エピソードの音声を次のエピソードと比べ、ファイルのチャプターも読み取ります。オープニングとエンディングはカットできます。カットする前に一覧を確認してください。",
+  "Después del cierre hay {time} más (avance o escena): revísalo.": "エンディングの後にさらに {time} あります（予告またはシーン）。確認してください。",
+  "1 episodio con sonido": "音声付きエピソード 1 本",
 };
 
 export const DIAGNOSTIC_JA: Record<string, string> = {

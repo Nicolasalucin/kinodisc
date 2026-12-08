@@ -126,7 +126,7 @@
                   {#if row.credits}
                     <label class="flex items-center gap-1.5 tabular-nums">
                       <input type="checkbox" bind:checked={cutCredits[row.episodeId]} />
-                      <span>{t("Recortar desde {time}", { time: formatDuration(row.credits[0]) })}</span>{#if row.creditsFromMarks}<span class="text-xs text-slate-400">· {t("según los capítulos del archivo")}</span>{/if}
+                      <span>{t("Recortar desde {time}", { time: formatDuration(row.credits[0]) })}</span>{#if row.creditsFromMarks}<span class="text-xs text-slate-400">· {t("según los capítulos del archivo")}</span>{/if}{#if row.afterCreditsMs > 15000}<span class="block text-xs text-amber-200">{t("Después del cierre hay {time} más (avance o escena): revísalo.", { time: formatDuration(row.afterCreditsMs) })}</span>{/if}
                     </label>
                   {:else if row.creditsEarlier}
                     <span class="text-slate-400">{t("{span}, lejos del final: no se recorta", { span: span(row.creditsEarlier) })}</span>

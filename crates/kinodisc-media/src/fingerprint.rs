@@ -325,6 +325,11 @@ pub const INTRO_CUT_WITHIN_MS: u64 = 15_000;
 /// creditos»; Food Wars ends its credits 15 to 176 s before the end, QA
 /// m-139fw2). The search looks at the last 5 minutes.
 pub const CREDITS_CUT_WITHIN_MS: u64 = 240_000;
+/// More than this after the credits is pointed out in the list: it can be
+/// the preview (cut, by the owner's rule) or a scene after the credits
+/// (story). The owner chose «cortar y avisar» (2026-12-08, m-139int2: 39 s
+/// of dialogue after an ending); end cards of 5 s are not pointed out.
+pub const AFTER_CREDITS_NOTE_MS: u64 = 15_000;
 
 impl Repeats {
     /// The intro, when it is safe to cut (it opens the episode).

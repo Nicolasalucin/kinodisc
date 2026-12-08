@@ -2049,6 +2049,8 @@ export const es: Dictionary = {
   "Hacen falta dos episodios de la misma serie con sonido (la intro se reconoce porque se repite), o un vídeo con capítulos que marquen la apertura y el cierre.": "Hacen falta dos episodios de la misma serie con sonido (la intro se reconoce porque se repite), o un vídeo con capítulos que marquen la apertura y el cierre.",
   "según los capítulos del archivo": "según los capítulos del archivo",
   "Kinodisc compara el sonido de cada episodio con el siguiente y lee los capítulos que marque el archivo: la intro y los créditos se pueden recortar. Revisa la lista antes de recortar.": "Kinodisc compara el sonido de cada episodio con el siguiente y lee los capítulos que marque el archivo: la intro y los créditos se pueden recortar. Revisa la lista antes de recortar.",
+  "Después del cierre hay {time} más (avance o escena): revísalo.": "Después del cierre hay {time} más (avance o escena): revísalo.",
+  "1 episodio con sonido": "1 episodio con sonido",
 };
 
 export const en: Dictionary = {
@@ -4178,4 +4180,6 @@ export const en: Dictionary = {
   "Hacen falta dos episodios de la misma serie con sonido (la intro se reconoce porque se repite), o un vídeo con capítulos que marquen la apertura y el cierre.": "You need two episodes of the same series with sound (the intro is recognised because it repeats), or a video whose chapters mark the opening and the ending.",
   "según los capítulos del archivo": "from the file's chapters",
   "Kinodisc compara el sonido de cada episodio con el siguiente y lee los capítulos que marque el archivo: la intro y los créditos se pueden recortar. Revisa la lista antes de recortar.": "Kinodisc compares the sound of each episode with the next one and reads the chapters the file marks: the intro and the credits can be cut. Check the list before cutting.",
+  "Después del cierre hay {time} más (avance o escena): revísalo.": "After the ending there are {time} more (a preview or a scene): check it.",
+  "1 episodio con sonido": "1 episode with sound",
 };
